@@ -1,0 +1,446 @@
+@* Air Manifest format *@
+@model SjcEBooking.Application.Pdf.Dto.AirManifestPdfTemplateDto
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARGO MANIFEST - Air</title>
+    <style>
+            @@page {
+                size: A4 landscape;
+                margin: 0;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: Inter, "Noto Sans SC", "Arial Narrow", Arial, sans-serif;
+                font-size: 8.5pt;
+                line-height: 1.1;
+                color: #000;
+                background: white;
+            }
+
+            .container {
+                width: 297mm;
+                min-height: 210mm;
+                margin: 0 auto;
+                padding: 5mm 8mm;
+                box-sizing: border-box;
+            }
+
+            table {
+                border-collapse: collapse;
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            td,
+            th {
+                border: 1px solid #000;
+                padding: 2px 4px;
+                vertical-align: top;
+            }
+
+            .title {
+                font-size: 30pt;
+                font-weight: 400;
+                color: #fff;
+                -webkit-text-stroke: 0.5pt #666; 
+                letter-spacing: 1px;
+                font-family: Inter, "Noto Sans SC", Arial, sans-serif;
+                text-transform: uppercase;
+                line-height: 0.8;
+            }
+
+            .header-layout {
+                border: none;
+                margin-bottom: 2px;
+            }
+
+                .header-layout td {
+                    border: none;
+                    vertical-align: center;
+                    padding: 0;
+                }
+
+            .header-left {
+                width: 62%;
+                padding-right: 8px;
+
+                .title {
+                    padding-bottom: 2px;
+                }
+            }
+
+            .header-brand {
+                width: 38%;
+                padding: 0 4px;
+                vertical-align: middle;
+            }
+
+            .brand-wrap {
+                display: flex;
+                align-items: center; /* 改这里：flex-start -> center */
+                justify-content: flex-start;
+                gap: 8px;
+                width: 100%;
+                min-height: 58px; /* 关键：给它一个高度，才能看出垂直居中 */
+                text-align: center;
+            }
+
+            .logo-box {
+                width: 105px;
+                flex: 0 0 105px;
+                text-align: center;
+                align-items: center;
+                justify-content: center;
+                display: flex;
+            }
+
+            .logo {
+                max-width: 100px;
+                height: auto;
+                margin-top: 2px;
+            }
+
+
+            .header-logo {
+                width: 16%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 0 8px;
+            }
+
+            .header-company {
+                width: 22%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 0 4px;
+            }
+
+            .logo {
+                width: 100px;
+                height: auto;
+                margin-top: 2px;
+            }
+
+       
+            .company-info {
+                flex: 1;
+                min-width: 0;
+                font-size: 8.2pt;
+                line-height: 1.25;
+                text-align: left;
+                font-family: Inter, "Noto Sans SC", Arial, sans-serif;
+                font-weight: normal;
+                word-break: break-word;
+                overflow-wrap: anywhere;
+                white-space: normal;
+            }
+
+            .waybill-table {
+                width: 90%;
+                margin-top: 2px;
+                margin-bottom: 0;
+            }
+
+                .waybill-table td {
+                    padding: 1px 5px;
+                    border: 1px solid #000;
+                    text-align: center;
+                }
+
+            .label-row td {
+                font-size: 9pt;
+                height: 14px;
+                vertical-align: top;
+            }
+
+            .value-row td {
+                font-size: 12pt;
+                font-weight: normal;
+                height: 22px;
+                vertical-align: top;
+                font-family: Inter, "Noto Sans SC", Arial, sans-serif;
+                white-space: nowrap;
+            }
+
+            .info-table td {
+                border: none;
+                padding: 3px 0;
+                font-size: 7.5pt;
+            }
+
+            .main-table th {
+                font-size: 7pt;
+                font-weight: normal;
+                text-align: center;
+                height: 12px;
+                padding: 1px;
+                font-family: Inter, "Noto Sans SC", Arial, sans-serif;
+            }
+
+            .main-table {
+                height: 420px;
+            }
+
+                .main-table td {
+                    padding: 4px 6px;
+                    font-size: 8.5pt;
+                }
+
+            .total-table {
+                border: none;
+                margin-top: 5px;
+            }
+
+                .total-table td {
+                    border: none;
+                    padding: 0;
+                    vertical-align: top;
+                }
+
+            .total-label {
+                font-weight: normal;
+                font-size: 10pt;
+                padding-top: 2px;
+            }
+
+            .total-value-container {
+                border-bottom: 2.5pt double #000;
+                display: inline-block;
+                width: 100%;
+                text-align: center;
+            }
+
+            .total-value {
+                font-weight: normal;
+                font-size: 10pt;
+                display: inline-block;
+                line-height: 1;
+            }
+
+            .total-unit {
+                font-size: 8pt;
+                display: block;
+                text-align: center;
+                margin-top: 2px;
+            }
+
+            .center {
+                text-align: center;
+            }
+
+            .bold {
+                font-weight: normal;
+            }
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-Italic-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: italic;
+            }
+
+            @@font-face {
+                font-family: 'Noto Sans SC';
+                src: url('/fonts/NotoSansSC-VariableFont_wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- Header + Master Waybill -->
+
+        <table class="header-layout">
+            <tr>
+                <td class="header-left">
+                    <div class="title">CARGO MANIFEST</div>
+                    <table class="waybill-table">
+                        <tr class="label-row">
+                            <td style="width: 40%;">Master Air Waybill No.#</td>
+                            <td style="width: 60%;">Destination Airport :</td>
+                        </tr>
+                        <tr class="value-row">
+                            <td>@Model.MasterAirWaybillNo</td>
+                            <td>@Model.DestinationAirport</td>
+                        </tr>
+                    </table>
+                </td>
+
+                <td class="header-brand">
+                    <div class="brand-wrap">
+                        <div class="logo-box">
+                            <img src="@Model.LogoDataUri" alt="Logo" class="logo" />
+                        </div>
+
+                        <div class="company-info">
+                            @Model.CompanyName<br />
+                            <div class="multiline-text">@Model.CompanyAddress1</div>
+                            <div class="multiline-text">@Model.CompanyAddress2</div>
+                            @Model.CompanyTel<br />
+                            @if (!string.IsNullOrWhiteSpace(Model.CompanyEmail))
+                            {
+                                <text>CONTACT EMAIL.: @Model.CompanyEmail</text>
+                            }
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        @*        <table class="header-layout">
+            <tr>
+                <td class="header-left">
+                    <div class="title">CARGO MANIFEST</div>
+                    <table class="waybill-table">
+                        <tr class="label-row">
+                            <td style="width: 40%;">Master Air Waybill No.#</td>
+                            <td style="width: 60%;">Destination Airport :</td>
+                        </tr>
+                        <tr class="value-row">
+                            <td>@Model.MasterAirWaybillNo</td>
+                            <td>@Model.DestinationAirport</td>
+                        </tr>
+                    </table>
+                </td>
+                <td class="header-logo">
+                    <img src="@Model.LogoDataUri" alt="Logo" class="logo" />
+                </td>
+                <td class="header-company">
+                    <div class="company-info">
+                        @Model.CompanyName<br />
+                        <div class="multiline-text">@Model.CompanyAddress</div>
+                        @Model.CompanyTel<br />
+                        @if (!string.IsNullOrWhiteSpace(Model.CompanyEmail))
+                        {
+                            <text>CONTACT EMAIL.: @Model.CompanyEmail</text>
+                        }
+                    </div>
+                </td>
+            </tr>
+        </table> *@
+
+        <!-- Flight & Info -->
+        <table class="info-table" style="margin-bottom: 2px;">
+            <tr>
+                <td style="width: 100px;"><strong>FLIGHT NO.#</strong></td>
+                <td style="width: 320px;">@Model.FlightNo</td>
+                <td style="width: 120px; text-align: left;"><strong>FLIGHT DATE :</strong></td>
+                <td>&nbsp;&nbsp;&nbsp;&nbsp;@Model.FlightDate</td>
+            </tr>
+            <tr>
+                <td><strong>MEMBER :</strong></td>
+                <td>
+                    @Model.MemberName<br />
+                    <div class="multiline-text">@Model.MemberAddress</div>
+                    @Model.MemberTel<br />
+                    @Model.MemberFax
+                </td>
+                <td style="text-align: left;"><strong>CONSIGNED TO :</strong></td>
+                <td>
+                    @Model.ConsignedToName<br />
+                    <div class="multiline-text">@Model.ConsignedToAddress</div>
+                    @if (!string.IsNullOrWhiteSpace(Model.ConsignedToTel) || !string.IsNullOrWhiteSpace(Model.ConsignedToFax))
+                    {
+                        var telFax = string.Join("   ", new[] { Model.ConsignedToTel, Model.ConsignedToFax }.Where(s => !string.IsNullOrWhiteSpace(s)));
+                        <span class="preserve-space">@telFax</span><br />
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.ConsignedToVat))
+                    {
+                        <text>VAT: @Model.ConsignedToVat</text>
+                    }
+                </td>
+            </tr>
+        </table>
+
+        <!-- Main Table -->
+        <table class="main-table">
+            <thead>
+                <tr>
+                    <th style="width: 11%;">Hawb NO.</th>
+                    <th style="width: 7%;">Package(s)</th>
+                    <th style="width: 7%;">Weight (kg)</th>
+                    <th style="width: 27%;">Name of Commodity</th>
+                    <th style="width: 24%;">Name &amp; Address of Shipper</th>
+                    <th style="width: 24%;">Name &amp; Address of Consignee</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.HawbRows)
+                {
+                    <tr>
+                        <td>@row.HawbNo</td>
+                        <td class="center">@row.Packages</td>
+                        <td class="center">@row.Weight</td>
+                        <td class="center">
+                            <div class="multiline-text">@row.Commodity</div>
+                            @if (!string.IsNullOrWhiteSpace(row.WoodPackingDeclaration))
+                            {
+                                <div class="multiline-text" style="font-size: 8pt; margin-top: 10px;">
+                                    @row.WoodPackingDeclaration
+                                </div>
+                            }
+                        </td>
+                        <td class="multiline-text">@row.ShipperNameAddress</td>
+                        <td class="multiline-text">@row.ConsigneeNameAddress</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Total -->
+        <table class="total-table">
+            <tr>
+                <td style="width: 11%;" class="total-label">TOTAL :</td>
+                <td style="width: 14%; border-bottom: 2.5pt double #000;">
+                    <div style="display: flex;">
+                        <div style="width: 50%;" class="center">
+                            <span class="total-value">@Model.TotalPackages</span>
+                        </div>
+                        <div style="width: 50%;" class="center">
+                            <span class="total-value">@Model.TotalWeight</span>
+                        </div>
+                    </div>
+                </td>
+                <td style="width: 75%;"></td>
+            </tr>
+            <tr>
+                <td></td>
+                <td>
+                    <div style="display: flex;">
+                        <div style="width: 50%;" class="center">
+                            <span class="total-unit">(Package)</span>
+                        </div>
+                        <div style="width: 50%;" class="center">
+                            <span class="total-unit">(kgs)</span>
+                        </div>
+                    </div>
+                </td>
+                <td></td>
+            </tr>
+        </table>
+
+    </div>
+</body>
+
+</html>

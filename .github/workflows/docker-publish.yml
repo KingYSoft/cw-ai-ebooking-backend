@@ -1,0 +1,50 @@
+name: Docker Publish
+
+on:
+  release:
+    types:
+      - published
+
+jobs:
+  publish-image:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8.0
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore Dependencies
+        run: dotnet restore SjcEBooking.sln
+
+      - name: Build
+        run: dotnet build SjcEBooking.sln --configuration Release --no-restore
+
+      - name: Login to Azure (Personal Account)
+        run: |
+          az login --username "${{ secrets.REGISTRY_USERNAME }}" --password "${{ secrets.REGISTRY_PASSWORD }}"
+
+      - name: Login to ACR
+        run: az acr login --name sjcacrprd
+
+      - name: Extract Image Metadata
+        id: image-meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ vars.REGISTRY }}/${{ vars.IMAGE_NAMESPACE }}/sjc-backend
+          tags: |
+            type=raw,value=${{ github.event.release.tag_name }}
+            type=raw,value=latest
+
+      - name: Build and Push Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/SjcEBooking.Web.Host/Dockerfile
+          push: true
+          tags: ${{ steps.image-meta.outputs.tags }}
+          labels: ${{ steps.image-meta.outputs.labels }}

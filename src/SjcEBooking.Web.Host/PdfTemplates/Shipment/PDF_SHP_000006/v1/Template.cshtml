@@ -1,0 +1,2338 @@
+@using OfficeOpenXml.FormulaParsing.Excel.Functions.Logical
+@using OfficeOpenXml.FormulaParsing.Excel.Functions.Math
+@model SjcEBooking.Application.Pdf.Dto.AirWaybillPdfTemplateDto
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Model.DocumentTitle</title>
+    <style>
+
+        @@font-face {
+    font-family: 'Inter';
+                src: url('/fonts/Inter-VariableFont_opsz-wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+}
+
+@@font-face {
+    font-family: 'Inter';
+                src: url('/fonts/Inter-Italic-VariableFont_opsz-wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: italic;
+}
+
+@@font-face {
+    font-family: 'Noto Sans SC';
+    src: url('/fonts/NotoSansSC-VariableFont_wght.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+}
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+        color: #000;
+        padding: 0;
+        margin: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .page {
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        width: 100%;
+        page-break-after: always;
+      }
+
+      .page-content {
+        padding: 0;
+      }
+
+      .barcode {
+        width: 395px;
+        height: 64px;
+        margin: 0 auto 4px;
+        background: repeating-linear-gradient(
+          90deg,
+          #111 0,
+          #111 2px,
+          transparent 2px,
+          transparent 5px,
+          #111 5px,
+          #111 6px,
+          transparent 6px,
+          transparent 10px
+        );
+        overflow: hidden;
+      }
+
+            .field_address,
+            .field_account,
+            .field_account_addr,
+            .label-1,
+            .label-2,
+            .hero-title,
+            .hero-subtitle {
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+            }
+
+      .barcode img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+      }
+
+      .header-strip {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 6px;
+        font-size: 16px;
+        line-height: 1;
+      }
+      .awb-table {
+        display: flex;
+        flex-direction: row;
+        border: 0.5mm solid #000;
+      }
+      .awb-table .left,
+      .awb-table .right {
+        flex: 1;
+      }
+
+      .awb-table .left {
+        border-right: 0.5mm solid #000;
+        display: flex;
+        flex-direction: column;
+      }
+      .awb-table .left .cell {
+        display: flex;
+        flex-direction: row;
+        height: 110px;
+        border-bottom: 0.5mm solid #000;
+      }
+      .awb-table .left .cell .addr {
+        width: 60%;
+        padding: 2px 4px;
+      }
+      .awb-table .left .cell .account {
+        width: 40%;
+        border-left: 0.5mm solid #000;
+        border-bottom: 0.5mm solid #000;
+        height: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2px 4px;
+      }
+      .awb-table .right {
+        display: flex;
+        flex-direction: column;
+      }
+      .awb-table .right .cell-cc {
+        display: flex;
+        flex-direction: column;
+        height: 110px;
+        border-bottom: 0.5mm solid #000;
+      }
+      .awb-table .right .cell-cc .hero-wrap {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-around;
+        align-items: center;
+        flex: 1;
+        border-bottom: 0.5mm solid #000;
+      }
+      .awb-table .right .cell-cc .hero-wrap .hero-wrap-s {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .awb-table .right .copy-cell {
+        font-size: 0.55rem;
+        line-height: 1.05;
+        padding: 2px 4px;
+      }
+      .awb-table .right .terms-cell {
+        font-size: 0.55rem;
+        line-height: 1.05;
+        height: 110px;
+        border-bottom: 0.5mm solid #000;
+        padding: 2px 4px;
+      }
+
+      .awb-table .left .cell-account {
+        height: 110px;
+        display: flex;
+        flex-direction: column;
+        border-bottom: 0.5mm solid #000;
+      }
+      .awb-table .right .cell-account {
+        height: 110px;
+        display: flex;
+        flex-direction: column;
+        border-bottom: 0.5mm solid #000;
+      }
+      .awb-table .right .cell-account .ss {
+        padding: 2px 4px;
+      }
+      .awb-table .left .cell-account .ss {
+        padding: 2px 4px;
+        height: 70%;
+        border-bottom: 0.5mm solid #000;
+      }
+      .awb-table .left .cell-account .dd {
+        height: 30%;
+
+        display: flex;
+        flex-direction: row;
+      }
+      .awb-table .left .cell-account .dd .code-1 {
+        padding: 2px 4px;
+        width: 60%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .awb-table .left .cell-account .dd .code-2 {
+        padding: 2px 4px;
+        width: 40%;
+        border-left: 0.5mm solid #000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .awb-table .left .cell-ee {
+        padding: 2px 4px;
+        height: 32px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-bottom: 0.5mm solid #000;
+      }
+      .awb-table .right .cell-ss {
+        height: 32px;
+        display: flex;
+        flex-direction: row;
+        border-bottom: 0.5mm solid #000;
+      }
+      .awb-table .right .cell-ss .ppp-1 {
+        padding: 2px 4px;
+        flex: 1;
+        border-right: 0.5mm solid #000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .awb-table .right .cell-ss .ppp-2 {
+        flex: 2;
+        display: flex;
+        flex-direction: column;
+      }
+      .awb-table .right .cell-ss .ppp-2 .down {
+        display: flex;
+        flex-direction: row;
+        flex: 1;
+      }
+      .awb-table .right .cell-ss .ppp-2 .down .hhh {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .awb-table .right .cell-ss .ppp-2 .ttt {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        font-size: 10px;
+        line-height: 1;
+        white-space: nowrap;
+        padding: 0 20px;
+        padding-bottom: 2px;
+        width: 100%;
+        position: relative;
+      }
+      .awb-table .right .cell-ss .ppp-2 .ttt::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 28px;
+        right: 28px;
+        height: 0.3mm;
+        background: #000;
+      }
+      .awb-table .right .cell-ss .ppp-2 .name {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 0 20px;
+        font-size: 0.5rem;
+      }
+      .awb-table .right .cell-ss .ppp-2 .ttt .name::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(-45deg);
+        transform-origin: top left;
+      }
+      .awb-table .right .cell-ss .ppp-2 .ttt .name::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(45deg);
+        transform-origin: top right;
+      }
+
+      .awb-table .left .cell-routing {
+        height: 32px;
+        display: flex;
+        flex-direction: row;
+      }
+      .awb-table .left .cell-routing .box-1,
+      .awb-table .left .cell-routing .box-2,
+      .awb-table .left .cell-routing .box-3,
+      .awb-table .left .cell-routing .box-4,
+      .awb-table .left .cell-routing .box-5,
+      .awb-table .left .cell-routing .box-6 {
+        flex: 0.5;
+
+        padding: 2px 4px;
+        border-right: 0.5mm solid #000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .awb-table .left .cell-routing .box-2 {
+        flex: 3;
+        padding: 0;
+      }
+      .awb-table .left .cell-routing .box-6 {
+        border-right: none;
+      }
+
+      .awb-table .left .cell-routing .box-2 .label-2 {
+        display: flex;
+        flex-direction: row;
+      }
+      .awb-table .left .cell-routing .box-2 .label-2 .s {
+        padding-left: 4px;
+        padding-right: 4px;
+      }
+      .awb-table .left .cell-routing .box-2 .field_account {
+        padding-bottom: 2px;
+        padding-bottom: 2px;
+        display: flex;
+        justify-content: center;
+      }
+      .awb-table .left .cell-routing .box-2 .label-2 .ttt {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        font-size: 10px;
+        line-height: 1;
+        white-space: nowrap;
+        padding: 0;
+        padding-bottom: 2px;
+        width: 100%;
+        position: relative;
+      }
+      .awb-table .left .cell-routing .box-2 .label-2 .ttt::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 7px;
+        right: 7px;
+        height: 0.3mm;
+        background: #000;
+      }
+      .awb-table .left .cell-routing .box-2 .label-2 .ttt .name::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(-45deg);
+        transform-origin: top left;
+      }
+      .awb-table .left .cell-routing .box-2 .label-2 .ttt .name::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(45deg);
+        transform-origin: top right;
+      }
+      .awb-table .left .cell-routing .box-2 .label-2 .ttt .name {
+        font-size: 0.4rem;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 0;
+      }
+
+      .awb-table .right .cell-charge {
+        height: 32px;
+        display: flex;
+        flex-direction: row;
+      }
+      .awb-table .right .cell-charge .box-1,
+      .awb-table .right .cell-charge .box-2,
+      .awb-table .right .cell-charge .box-3,
+      .awb-table .right .cell-charge .box-4,
+      .awb-table .right .cell-charge .box-5,
+      .awb-table .right .cell-charge .box-6 {
+        flex: 0.5;
+
+        padding: 2px 4px;
+        border-right: 0.5mm solid #000;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .awb-table .right .cell-charge .box-2 {
+        flex: 0.2;
+      }
+      .awb-table .right .cell-charge .box-5,
+      .awb-table .right .cell-charge .box-6 {
+        flex: 2;
+      }
+      .awb-table .right .cell-charge .box-2 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .awb-table .right .cell-charge .box-2 .label-1 {
+        font-size: 0.4rem;
+      }
+      .awb-table .right .cell-charge .box-3 {
+        padding: 0;
+      }
+      .awb-table .right .cell-charge .box-3 .sub__box {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+        border-top: 0.5mm solid #000;
+      }
+      .awb-table .right .cell-charge .box-3 .label-1 {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        padding: 0 4px;
+      }
+      .awb-table .right .cell-charge .box-3 .sub__box .sub__box_left .label-1,
+      .awb-table .right .cell-charge .box-3 .sub__box .sub__box_right .label-1 {
+        padding-top: 2px;
+      }
+      .awb-table .right .cell-charge .box-3 .sub__box .sub__box_left,
+      .awb-table .right .cell-charge .box-3 .sub__box .sub__box_right {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .awb-table .right .cell-charge .box-3 .sub__box .sub__box_left {
+        border-right: 0.5mm solid #000;
+      }
+
+      .awb-table .right .cell-charge .box-4 {
+        padding: 0;
+      }
+      .awb-table .right .cell-charge .box-4 .sub__box {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+        border-top: 0.5mm solid #000;
+      }
+      .awb-table .right .cell-charge .box-4 .label-1 {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        padding: 0 4px;
+      }
+
+      .awb-table .right .cell-charge .box-4 .sub__box .sub__box_left .label-1,
+      .awb-table .right .cell-charge .box-4 .sub__box .sub__box_right .label-1 {
+        padding-top: 2px;
+      }
+      .awb-table .right .cell-charge .box-4 .sub__box .sub__box_left,
+      .awb-table .right .cell-charge .box-4 .sub__box .sub__box_right {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .awb-table .right .cell-charge .box-4 .sub__box .sub__box_left {
+        border-right: 0.5mm solid #000;
+      }
+
+      .awb-table .right .cell-charge .box-5 .label-1,
+      .awb-table .right .cell-charge .box-6 .label-1 {
+        font-size: 0.4rem;
+      }
+
+      .label-2 {
+        font-size: 0.5rem;
+        line-height: 1.05;
+      }
+      .label-1 {
+        font-size: 0.5rem;
+        line-height: 1.05;
+      }
+      .field_address {
+        font-size: 0.7rem;
+        line-height: 1.28;
+        white-space: pre-line;
+        margin-top: -1em;
+      }
+      .field_account {
+        font-size: 0.7rem;
+        line-height: 1.28;
+      }
+      .field_account_addr {
+        white-space: pre-line;
+        margin-top: -1em;
+      }
+      .accounting-cell {
+        height: 100px;
+      }
+
+      .hero-title {
+        font-size: 1rem;
+        line-height: 1.1;
+        font-weight: 700;
+      }
+
+      .hero-subtitle {
+        font-size: 0.5rem;
+        font-weight: 400;
+      }
+
+      .sjc-logo {
+        width: 20%;
+      }
+
+      .logo-slot,
+      .logo-fallback {
+        width: 100%;
+        height: 100%;
+      }
+
+      .logo-slot {
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo-slot.is-visible {
+        display: flex;
+      }
+
+      .logo-slot img {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+
+      .logo-fallback {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .logo-fallback.is-hidden {
+        display: none;
+      }
+
+      .tb-flight {
+        width: 100%;
+        height: 40px;
+        display: flex;
+        flex-direction: row;
+      }
+      .tb-flight .tb-flight-left,
+      .tb-flight .tb-flight-right {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+      }
+
+      .tb-flight .tb-flight-left .tb-flight-left__ll {
+        width: 30%;
+        height: 100%;
+      }
+      .tb-flight .tb-flight-left .tb-flight-left__rr {
+        width: 70%;
+        height: 100%;
+      }
+      .tb-flight .tb-flight-left .tb-flight-left__ll,
+      .tb-flight .tb-flight-left .tb-flight-left__rr {
+        display: flex;
+        flex-direction: column;
+      }
+      .tb-flight .tb-flight-left .tb-flight-left__ll .field_account,
+      .tb-flight .tb-flight-left .tb-flight-left__rr .field_account {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 0 4px;
+      }
+      .tb-flight .tb-flight-left .tb-flight-left__ll .ttt {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        font-size: 0.5rem;
+        line-height: 1;
+        white-space: nowrap;
+        padding: 0;
+        width: 100%;
+        position: relative;
+        height: 12px;
+      }
+      .tb-flight .tb-flight-left .tb-flight-left__ll .t1,
+      .tb-flight .tb-flight-left .tb-flight-left__rr .t1 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        font-size: 0.4rem;
+        line-height: 1;
+        white-space: nowrap;
+        padding: 0;
+        width: 100%;
+        position: relative;
+        height: 12px;
+      }
+      .tb-flight .tb-flight-left .tb-flight-left__ll .t1::after,
+      .tb-flight .tb-flight-left .tb-flight-left__rr .t1::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 12px;
+        right: 12px;
+        height: 0.3mm;
+        background: #000;
+      }
+
+      .tb-flight .tb-flight-left .tb-flight-left__ll .t1 .name::before,
+      .tb-flight .tb-flight-left .tb-flight-left__rr .t1 .name::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(-45deg);
+        transform-origin: top left;
+      }
+      .tb-flight .tb-flight-left .tb-flight-left__ll .t1 .name::after,
+      .tb-flight .tb-flight-left .tb-flight-left__rr .t1 .name::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(45deg);
+        transform-origin: top right;
+      }
+      .tb-flight .tb-flight-left .tb-flight-left__ll .vvv,
+      .tb-flight .tb-flight-left .tb-flight-left__rr .vvv {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+      }
+      .tb-flight .tb-flight-left .tb-flight-left__rr .vvv .field_account {
+        flex: 1;
+      }
+
+      .tb-flight .tb-flight-right .tb-flight-right__11 {
+        width: 30%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .tb-flight .tb-flight-right .tb-flight-right__rr {
+        width: 70%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .tb-flight .tb-flight-right .tb-flight-right__11 .ttt,
+      .tb-flight .tb-flight-right .tb-flight-right__rr .ttt {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        font-size: 0.5rem;
+        line-height: 1;
+        white-space: wrap;
+        padding: 0;
+        width: 100%;
+        position: relative;
+        height: 12px;
+      }
+      .tb-flight .tb-flight-right .tb-flight-right__rr .ttt {
+        padding: 0 4px;
+      }
+      .tb-flight .tb-flight-right .tb-flight-right__11 .vvv {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+      }
+      .tb-flight .tb-flight-right .tb-flight-right__11 .vvv .field_account {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 0 4px;
+      }
+      .tb-arrival {
+        border-left: 0.5mm solid #000;
+        border-right: 0.5mm solid #000;
+        border-bottom: 0.5mm solid #000;
+        display: flex;
+        flex-direction: row;
+        height: 60px;
+      }
+      .tb-arrival .tb-arrival_ss {
+        flex: 1;
+      }
+      .tb-arrival .tb-arrival_ss .label-1 {
+        padding: 2px 4px;
+      }
+      .tb-arrival .tb-arrival_ss .field_account {
+        padding: 2px 4px;
+      }
+      .tb-arrival .tb-arrival_end {
+        width: 200px;
+        display: flex;
+        flex-direction: column;
+      }
+      .tb-arrival .tb-arrival_end .tb-arrival_end__code {
+        height: 30px;
+        font-size: 0.7rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .tb-arrival .tb-arrival_end .tb-arrival_end__box {
+        flex: 1;
+        border-top: 0.5mm solid #000;
+        border-left: 0.5mm solid #000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .tb-arrival
+        .tb-arrival_end
+        .tb-arrival_end__box
+        .tb-arrival_end__box__tt {
+        font-size: 0.5rem;
+      }
+
+      .tk-gw {
+        border-left: 0.5mm solid #000;
+        border-right: 0.5mm solid #000;
+        border-bottom: 0.5mm solid #000;
+        display: flex;
+        flex-direction: column;
+        height: 170px;
+      }
+
+      .tk-gw .row-th {
+        display: flex;
+        flex-direction: row;
+        height: 32px;
+      }
+      .tk-gw .row-th .col-1 {
+        width: 50px;
+      }
+      .tk-gw .row-th .col-1 .c_title {
+        height: 100%;
+        font-size: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .tk-gw .row-th .col-2 {
+        width: 80px;
+      }
+      .tk-gw .row-th .col-2 .c_title {
+        height: 100%;
+        font-size: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .tk-gw .row-th .col-3 {
+        width: 18px;
+      }
+      .tk-gw .row-th .col-3 .c_title {
+        height: 100%;
+        font-size: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .tk-gw .row-th .col-gg {
+        width: 12px;
+        background-color: #bcbcbc;
+        border-left: 0.5mm solid #000;
+        border-right: 0.5mm solid #000;
+      }
+      .tk-gw .row-th .col-5 {
+        width: 100px;
+        font-size: 0.5rem;
+        display: flex;
+        flex-direction: column;
+      }
+      .tk-gw .row-th .col-5 .col-5_cc {
+        width: 100%;
+        flex: 1;
+        align-items: center;
+        display: flex;
+        padding-left: 4px;
+      }
+      .tk-gw .row-th .col-5 .col-5_box {
+        align-self: flex-end;
+        width: 85%;
+        border-top: 0.5mm solid #000;
+        border-left: 0.5mm solid #000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .tk-gw .row-th .col-7 {
+        width: 80px;
+      }
+      .tk-gw .row-th .col-7 .c_title {
+        height: 100%;
+        font-size: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .tk-gw .row-th .col-8 {
+        width: 100px;
+        position: relative;
+        overflow: hidden;
+        font-size: 0.5rem;
+      }
+
+      .tk-gw .row-th .col-8::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to right bottom,
+          transparent calc(50% - 1px),
+          #000,
+          transparent calc(50% + 1px)
+        );
+      }
+      .tk-gw .row-th .col-8 .col-8_rate {
+        position: absolute;
+        left: 20%;
+        top: 40%;
+        transform: translate(-50%, -50%);
+      }
+      .tk-gw .row-th .col-8 .col-8_charge {
+        position: absolute;
+        left: 80%;
+        top: 60%;
+        transform: translate(-50%, -50%);
+      }
+
+      .tk-gw .row-th .col-10 {
+        width: 80px;
+      }
+      .tk-gw .row-th .col-10 .c_title {
+        height: 100%;
+        font-size: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .tk-gw .row-th .col-12 {
+        flex: 1;
+      }
+      .tk-gw .row-th .col-12 .c_title {
+        height: 100%;
+        font-size: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .tk-gw .row-th.gw_tr {
+        flex: 1;
+        font-size: 0.7rem;
+      }
+
+      .tk-gw .row-th.gw_tr .col-8.gw_no_c::before {
+        content: none;
+      }
+
+      .tk-gw .row-th.gw_tr .col-5 .col-5_box {
+        border-top: none;
+        height: 100%;
+      }
+      .tk-gw .row-th.gw_tr .col-1 {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .tk-gw .row-th.gw_tr .col-1 .sss {
+        height: 20px;
+      }
+
+      .tk-gw .row-th.gw_tr .col-2 {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .tk-gw .row-th.gw_tr .col-2 .sss {
+        height: 20px;
+      }
+
+      .tk-gw .row-th.gw_tr .col-10 {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .tk-gw .row-th.gw_tr .col-10 .sss {
+        height: 20px;
+      }
+
+      .border-right {
+        border-right: 0.5mm solid #000;
+      }
+      .border-left {
+        border-left: 0.5mm solid #000;
+      }
+
+      .border-bottom {
+        border-bottom: 0.5mm solid #000;
+      }
+      .border-top {
+        border-top: 0.5mm solid #000;
+      }
+
+      .padding-left-20 {
+        padding-left: 20px;
+      }
+      .padding-right-20 {
+        padding-right: 20px;
+      }
+
+      .padding-left-80 {
+        padding-left: 80px;
+      }
+      .padding-right-80 {
+        padding-right: 80px;
+      }
+
+      .padding-left-120 {
+        padding-left: 120px;
+      }
+      .padding-right-120 {
+        padding-right: 120px;
+      }
+
+      .tb-charge-line {
+        display: flex;
+        flex-direction: row;
+        border-left: 0.5mm solid #000;
+        border-right: 0.5mm solid #000;
+      }
+      .tb-charge-line .charge-line-left {
+        width: 40%;
+        height: 100%;
+        border-right: 0.5mm solid #000;
+        display: flex;
+        flex-direction: column;
+      }
+      .tb-charge-line .charge-line-left .lll-title {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        height: 12px;
+      }
+      .tb-charge-line .charge-line-left .lll-title .t1,
+      .tb-charge-line .charge-line-left .lll-title .t2,
+      .tb-charge-line .charge-line-left .lll-title .t3 {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        font-size: 0.4rem;
+        line-height: 1;
+        white-space: nowrap;
+        padding: 0;
+        width: 100%;
+        position: relative;
+      }
+      .tb-charge-line .charge-line-left .lll-title .t1::after,
+      .tb-charge-line .charge-line-left .lll-title .t2::after,
+      .tb-charge-line .charge-line-left .lll-title .t3::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 12px;
+        right: 12px;
+        height: 0.3mm;
+        background: #000;
+      }
+      .tb-charge-line .charge-line-left .lll-title .t1.no-ddd::after {
+        content: none;
+      }
+
+      .tb-charge-line .charge-line-left .lll-title .t1 .name::before,
+      .tb-charge-line .charge-line-left .lll-title .t2 .name::before,
+      .tb-charge-line .charge-line-left .lll-title .t3 .name::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(-45deg);
+        transform-origin: top left;
+      }
+      .tb-charge-line .charge-line-left .lll-title .t1 .name::after,
+      .tb-charge-line .charge-line-left .lll-title .t2 .name::after,
+      .tb-charge-line .charge-line-left .lll-title .t3 .name::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(45deg);
+        transform-origin: top right;
+      }
+      .tb-charge-line .charge-line-left .lll-row {
+        display: flex;
+        flex-direction: row;
+        height: 20px;
+      }
+      .tb-charge-line .charge-line-left .lll-row .field_account {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: center;
+      }
+
+      .tb-charge-line .charge-line-left .lll-row .field_account.gap-gery {
+        background-color: #bcbcbc;
+      }
+
+      .tb-charge-line .charge-line-left .lll-row .rrrrr {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        height: 12px;
+      }
+
+      .tb-charge-line .charge-line-left .lll-row .rrrrr .t1 {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        font-size: 0.4rem;
+        line-height: 1;
+        white-space: nowrap;
+        padding: 0;
+        width: 100%;
+        position: relative;
+      }
+      .tb-charge-line .charge-line-left .lll-row .rrrrr .t1::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 12px;
+        right: 12px;
+        height: 0.3mm;
+        background: #000;
+      }
+      .tb-charge-line .charge-line-left .lll-row .rrrrr .t1 .name::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(-45deg);
+        transform-origin: top left;
+      }
+      .tb-charge-line .charge-line-left .lll-row .rrrrr .t1 .name::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(45deg);
+        transform-origin: top right;
+      }
+
+      .tb-charge-line .charge-line-right {
+        width: 60%;
+        height: 100%;
+
+        display: flex;
+        flex-direction: column;
+      }
+      .tb-charge-line .charge-line-right .charge-box1 {
+        height: 96px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 0 4px;
+      }
+      .tb-charge-line .charge-line-right .charge-box1 .ttt {
+        font-size: 0.45rem;
+      }
+      .tb-charge-line .charge-line-right .charge-box1 .vvv {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+      }
+
+      .tb-charge-line .charge-line-right .charge-box2 {
+        height: 72px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 0 4px;
+      }
+      .tb-charge-line .charge-line-right .charge-box2 .ttt {
+        font-size: 0.45rem;
+      }
+      .tb-charge-line .charge-line-right .charge-box2 .vvv {
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+        align-items: end;
+        justify-content: center;
+      }
+      .tb-charge-line .charge-line-right .charge-box3 {
+        font-size: 0.45rem;
+        border-top: 0.5mm dotted #000;
+        display: flex;
+        flex-direction: row;
+        align-items: end;
+        justify-content: center;
+        height: 12px;
+      }
+      .tb-charge-line .charge-line-right .charge-box4 {
+        border-bottom: 0.5mm dotted #000;
+        display: flex;
+        flex-direction: row;
+        align-items: end;
+        justify-content: center;
+        height: 40px;
+        padding: 0 4px;
+      }
+      .tb-charge-line .charge-line-right .charge-box4 .vvv {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+      }
+
+      .tb-charge-line .charge-line-right .charge-box5 {
+        height: 28px;
+        padding: 0 4px;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+      }
+
+      .tb-charge-line .charge-line-right .charge-box5 .ssss {
+        height: 100%;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .tb-charge-line .charge-line-right .charge-box5 .ssss .ts {
+        font-size: 0.45rem;
+      }
+      .tb-charge-line .charge-line-right .charge-box5 .ssss .vs {
+        font-size: 0.5rem;
+      }
+      .tb-charge-line .charge-line-right .charge-box6 {
+        height: 28px;
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+      }
+      .tb-charge-line .charge-line-right .charge-box6 .ll-xx,
+      .tb-charge-line .charge-line-right .charge-box6 .rr-xx {
+        height: 100%;
+      }
+      .tb-charge-line .charge-line-right .charge-box6 .ll-xx {
+        width: 200px;
+        display: flex;
+        flex-direction: column;
+        border-right: 0.5mm solid #000;
+        padding: 0 20px;
+      }
+      .tb-charge-line .charge-line-right .charge-box6 .ll-xx .tt {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        font-size: 0.4rem;
+        line-height: 1;
+        white-space: nowrap;
+        padding: 0;
+        width: 100%;
+        position: relative;
+        height: 12px;
+      }
+      .tb-charge-line .charge-line-right .charge-box6 .ll-xx .tt::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 12px;
+        right: 12px;
+        height: 0.3mm;
+        background: #000;
+      }
+      .tb-charge-line .charge-line-right .charge-box6 .ll-xx .tt .name::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(-45deg);
+        transform-origin: top left;
+      }
+      .tb-charge-line .charge-line-right .charge-box6 .ll-xx .tt .name::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 1px;
+        height: 150%;
+        background: #000;
+        transform: rotate(45deg);
+        transform-origin: top right;
+      }
+
+      .tb-charge-line .charge-line-right .charge-box6 .ll-xx .field_account {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        flex: 1;
+        flex-direction: row;
+      }
+      .page-tab {
+        width: 100%;
+        text-align: center;
+        font-size: 1rem;
+        font-weight: bold;
+      } 
+
+      .page .is-title {
+        font-size: 1rem;
+        font-weight: bold;
+        text-align: center;
+      }
+      .page .is-sub-title {
+        font-size: 0.8rem;
+        text-align: center;
+        margin: 4px 0;
+      }
+      .page .is-content {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+      }
+      .page .is-content .is-left {
+        margin-right: 2px;
+      }
+      .page .is-content .is-right {
+        margin-left: 2px;
+      }
+      .page .is-content p.term {
+        font-size: 0.5rem;
+      }
+    </style>
+    <style media="print">
+      .sjc-logo {
+        width: 65%;
+      }
+    </style>
+</head>
+
+<body>
+    @for (var ii = 0; ii < Model.PageCount; ii++)
+    { 
+            <div class="page">
+                <div class="page-content">
+                    <div class="barcode"></div>
+
+                    <div class="header-strip">
+                        <div id="field-awb_code">@Model.AwbCode</div>
+                        <div id="field-hawb_no">@Model.HawbNo</div>
+                    </div>
+
+                    <div class="awb-table">
+                        <div class="left">
+                            <div class="cell">
+                                <div class="addr">
+                                    <div class="label-1">@("Shipper's Name and Address")</div>
+                                    <div class="field_address field_account_addr">
+                                        @Model.ShipperDesc
+                                    </div>
+                                </div>
+                                <div class="account">
+                                    <div class="label-1">@("Shipper's Account Number")</div>
+                                    <div class="field_account">@Model.ConsigneeAccountNumber</div>
+                                </div>
+                            </div>
+                            <div class="cell">
+                                <div class="addr">
+                                    <div class="label-1">@("Consignee's Name and Address")</div>
+                                    <div class="field_address field_account_addr">
+                                        @Model.ConsigneeDesc
+                                    </div>
+                                </div>
+                                <div class="account">
+                                    <div class="label-1">@("Consignee's Account Number")</div>
+                                    <div class="field_account">@Model.ShipperAccountNumber</div>
+                                </div>
+                            </div>
+                            <div class="cell-account">
+                                <div class="ss">
+                                    <div class="label-1">@("Issuing Carrier's Name and City")</div>
+                                    <div class="field_account">
+                                        @Model.IssuingCarrierNameCity
+                                    </div>
+                                </div>
+                                <div class="dd">
+                                    <div class="code-1">
+                                        <div class="label-1">@("IATA Code")</div>
+                                        <div class="field_account">@Model.IataCode</div>
+                                    </div>
+                                    <div class="code-2">
+                                        <div class="label-1">@("Account No.")</div>
+                                        <div class="field_account"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cell-ee">
+                                <div class="label-1">
+                                    @("Place/Airport of Departure (Addr. of First Carrier) and Requested Routing")
+                                </div>
+                                <div class="field_account">@Model.DepartureAirport</div>
+                            </div>
+                            <div class="cell-routing">
+                                <div class="box-1">
+                                    <div class="label-1">@("To")</div>
+                                    <div class="field_account">@Model.RoutingTo1</div>
+                                </div>
+                                <div class="box-2">
+                                    <div class="label-2">
+                                        <div class="s">@("By First Carrier")</div>
+                                        <div class="ttt">
+                                            <div class="name">@("Routing and Destination")</div>
+                                        </div>
+                                    </div>
+                                    <div class="field_account">@Model.RoutingByFirstCarrier</div>
+                                </div>
+                                <div class="box-3">
+                                    <div class="label-1">@("To")</div>
+                                    <div class="field_account">@Model.RoutingTo2</div>
+                                </div>
+                                <div class="box-4">
+                                    <div class="label-1">@("By")</div>
+                                    <div class="field_account">@Model.RoutingBy2</div>
+                                </div>
+                                <div class="box-5">
+                                    <div class="label-1">@("To")</div>
+                                    <div class="field_account"></div>
+                                </div>
+                                <div class="box-6">
+                                    <div class="label-1">@("By")</div>
+                                    <div class="field_account"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="right">
+                            <div class="cell-cc">
+                                <div class="hero-wrap">
+                                    <div class="hero-wrap-s">
+                                        <div class="hero-subtitle">@("Not Negotiable")</div>
+                                        <div class="hero-title">@("Air Waybill")</div>
+                                        <div class="hero-subtitle">@("Issued by")</div>
+                                    </div>
+
+                                    <img class="sjc-logo" src="@Model.LogoDataUri" />
+                                </div>
+                                <div class="copy-cell">
+                                    @("Copies 1, 2 and 3 of this Air Waybill are originals and have the same validity.")
+                                </div>
+                            </div>
+                            <div class="terms-cell">
+                                @(@"It is agreed that the goods described herein are accepted in
+                                apparent good order and condition (except as noted) for carriage
+                                SUBJECT TO THE TERMS AND CONDITIONS ON THE FRONT AND REVERSE PAGES
+                                OF THIS AIR WAYBILL. ALL GOODS MAY BE CARRIED BY ANY OTHER MEANS
+                                INCLUDING ROAD OR ANY OTHER CARRIER UNLESS SPECIFIC CONTRARY
+                                INSTRUCTIONS ARE GIVEN HEREON BY THE SHIPPER, AND THE SHIPPER
+                                AGREES THAT THE SHIPMENT MAY BE CARRIED VIA INTERMEDIATE STOPPING
+                                PLACES WHICH THE CARRIER DEEMS APPROPRIATE. THE SHIPPER'S
+                                ATTENTION IS DRAWN TO THE NOTICE CONCERNING CARRIER'S LIMITATION
+                                OF LIABILITY. Shipper may increase such limitation of liability by
+                                declaring a higher value for carriage and paying a supplemental
+                                charge if required.")
+                            </div>
+                            <div class="cell-account">
+                                <div class="ss">
+                                    <div class="label-1">@("Accounting Information")</div>
+                                    <div class="field_account field_account_addr">
+                                        @Model.AccountingInformation
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="cell-ss">
+                                <div class="ppp-1">
+                                    <div class="label-1">@("Reference Number")</div>
+                                    <div class="field_account">@Model.ReferenceNumber</div>
+                                </div>
+                                <div class="ppp-2">
+                                    <div class="ttt">
+                                        <div class="name">@("Optional Shipping Information")</div>
+                                    </div>
+                                    <div class="down">
+                                        <div class="hhh border-right">
+                                            <div class="field_account">@Model.OptionalShippingInformation</div>
+                                        </div>
+                                        <div class="hhh">
+                                            <div class="field_account"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cell-charge">
+                                <div class="box-1">
+                                    <div class="label-1">@("Currency")</div>
+                                    <div class="field_account">@Model.Currency</div>
+                                </div>
+                                <div class="box-2">
+                                    <div class="label-1">@("CHGS")</div>
+                                    <div class="label-1">@("Code")</div>
+                                    <div class="field_account">@Model.ChargesCode</div>
+                                </div>
+                                <div class="box-3">
+                                    <div class="label-1">@("WT/VAL")</div>
+                                    <div class="sub__box">
+                                        <div class="sub__box_left">
+                                            <div class="label-1">@("PPD")</div>
+                                            <div class="field_account">@Model.WtValPrepaidMark</div>
+                                        </div>
+                                        <div class="sub__box_right">
+                                            <div class="label-1">@("COLL")</div>
+                                            <div class="field_account">@Model.WtValCollectMark</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="box-4">
+                                    <div class="label-1">@("Other")</div>
+                                    <div class="sub__box">
+                                        <div class="sub__box_left">
+                                            <div class="label-1">@("PPD")</div>
+                                            <div class="field_account">@Model.OtherPrepaidMark</div>
+                                        </div>
+                                        <div class="sub__box_right">
+                                            <div class="label-1">@("COLL")</div>
+                                            <div class="field_account">@Model.OtherCollectMark</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="box-5">
+                                    <div class="label-1">@("Declared Value for Carriage")</div>
+                                    <div class="field_account">@Model.DeclaredValueCarriage</div>
+                                </div>
+                                <div class="box-6">
+                                    <div class="label-1">@("Declared Value for Customs")</div>
+                                    <div class="field_account">@Model.DeclaredValueCustoms</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tb-flight border-bottom border-left border-right">
+                        <div class="tb-flight-left border-right">
+                            <div class="tb-flight-left__ll border-right">
+                                <div class="ttt">@("Place/Airport of Destination")</div>
+                                <div class="vvv">
+                                    <div class="field_account">@Model.DestinationAirport</div>
+                                </div>
+                            </div>
+                            <div class="tb-flight-left__rr">
+                                <div class="t1">
+                                    <div class="name">@("Requested Flight/Date")</div>
+                                </div>
+                                <div class="vvv">
+                                    <div class="field_account border-right">@Model.RequestedFlightDate1</div>
+                                    <div class="field_account">@Model.RequestedFlightDate2</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tb-flight-right">
+                            <div class="tb-flight-right__11 border-right">
+                                <div class="ttt">@("Amount of cargo insurance")</div>
+                                <div class="vvv">
+                                    <div class="field_account">@Model.CargoInsuranceAmount</div>
+                                </div>
+                            </div>
+
+                            <div class="tb-flight-right__rr">
+                                <div class="ttt">
+                                    @(@"CARGO INSURANCE - If Carrier offers cargo Insurance, and such Insurance is requested in accordance with the conditions thereof, indicate amount to be insured in figures in box marked ""amount of cargo insurance"".")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tb-arrival">
+                        <div class="tb-arrival_ss">
+                            <div class="label-1">
+                                @("Handling Information")
+                            </div>
+                            <div class="field_account_addr">
+                                @Model.HandlingInformation
+                            </div>
+                        </div>
+                        <div class="tb-arrival_end">
+                            <div class="tb-arrival_end__code">@("IMP :" + Model.ImpCode)</div>
+                            <div class="tb-arrival_end__box">
+                                <div class="tb-arrival_end__box__tt">@("SCI")</div>
+                                <div class="tb-arrival_end__box__desc"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tk-gw">
+                        <div class="row-th">
+                            <div class="col-1 border-bottom border-right">
+                                <div class="c_title">
+                                    <div>@("No. Of")</div>
+                                    <div>@("Pieces")</div>
+                                    <div>@("RCP")</div>
+                                </div>
+                            </div>
+                            <div class="col-2 border-bottom">
+                                <div class="c_title">
+                                    <div>@("Gross")</div>
+                                    <div>@("Weight")</div>
+                                </div>
+                            </div>
+                            <div class="col-3 border-left border-bottom">
+                                <div class="c_title">
+                                    <div>@("KG")</div>
+                                    <div>@("LB")</div>
+                                </div>
+                            </div>
+                            <div class="col-gg"></div>
+                            <div class="col-5 border-bottom">
+                                <div class="col-5_cc">@("Rate Class")</div>
+                                <div class="col-5_box">
+                                    <div>@("Commodity")</div>
+                                    <div>@("Item No.")</div>
+                                </div>
+                            </div>
+                            <div class="col-gg"></div>
+                            <div class="col-7 border-bottom">
+                                <div class="c_title">
+                                    <div>@("Chargeable")</div>
+                                    <div>@("Weight")</div>
+                                </div>
+                            </div>
+                            <div class="col-gg"></div>
+                            <div class="col-8 border-bottom">
+                                <div class="col-8_rate">@("Rate")</div>
+                                <div class="col-8_charge">@("Charge")</div>
+                            </div>
+                            <div class="col-gg"></div>
+                            <div class="col-10 border-bottom">
+                                <div class="c_title">
+                                    <div>@("Totale")</div>
+                                </div>
+                            </div>
+                            <div class="col-gg"></div>
+                            <div class="col-12 border-bottom">
+                                <div class="c_title">
+                                    <div>@("Nature and Quantity of Goods")</div>
+                                    <div>@("(incl. Dimensions or Volume)")</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row-th gw_tr">
+                            <div class="col-1 border-right">
+                                <div class="t1">@Model.Pieces</div>
+                                <div class="sss border-top"></div>
+                            </div>
+                            <div class="col-2">
+                                <div class="t1">@Model.GrossWeight</div>
+                                <div class="sss border-top"></div>
+                            </div>
+                            <div class="col-3 border-left">@Model.WeightUnit</div>
+                            <div class="col-gg"></div>
+                            
+                            <div class="col-5" style="
+                                flex-direction: row;
+                                align-items: flex-start;
+                                font-size: 1rem;
+                                ">
+                                <div class="col-5_cc" style="flex: none; width: 15px; padding: 0; font-size: 0.8rem;">
+                                    @Model.RateClass
+                                </div>
+                                <div class="col-5_box field_account_addr"
+                                     style="align-items: flex-end; justify-content: start;">@Model.Commodity</div>
+                            </div>
+                            <div class="col-gg"></div>
+                            <div class="col-7">@Model.ChargeableWeight</div>
+                            <div class="col-gg"></div>
+                            <div class="col-8 gw_no_c"></div>
+                            <div class="col-9"></div>
+                            <div class="col-gg"></div>
+                            <div class="col-10">
+                                <div class="t1">@Model.TotalAmount</div>
+                                <div class="sss border-top"></div>
+                            </div>
+                            <div class="col-11"></div>
+                            <div class="col-gg"></div>
+                            <div class="col-12 field_account_addr">
+                                @Model.GoodsDescription
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tb-charge-line">
+                        <div class="charge-line-left">
+                            <div class="lll-title padding-left-20 padding-right-20">
+                                <div class="t1">
+                                    <div class="name">@("Prepaid")</div>
+                                </div>
+                                <div class="t2">
+                                    <div class="name">@("Weight Charge")</div>
+                                </div>
+                                <div class="t3">
+                                    <div class="name">@("Collect")</div>
+                                </div>
+                            </div>
+                            <div class="lll-row border-bottom">
+                                <div class="field_account border-right"></div>
+                                <div class="field_account"></div>
+                            </div>
+
+                            <div class="lll-title padding-left-80 padding-right-80">
+                                <div class="t1">
+                                    <div class="name">@("Valuation Charge")</div>
+                                </div>
+                            </div>
+                            <div class="lll-row border-bottom">
+                                <div class="field_account border-right"></div>
+                                <div class="field_account"></div>
+                            </div>
+                            <div class="lll-title padding-left-120 padding-right-120">
+                                <div class="t1">
+                                    <div class="name">@("Tax")</div>
+                                </div>
+                            </div>
+                            <div class="lll-row border-bottom">
+                                <div class="field_account border-right"></div>
+                                <div class="field_account"></div>
+                            </div>
+                            <div class="lll-title padding-left-80 padding-right-80">
+                                <div class="t1">
+                                    <div class="name">@("Total Other Charges Due Agent")</div>
+                                </div>
+                            </div>
+                            <div class="lll-row border-bottom">
+                                <div class="field_account border-right">@(Model.TotalOtherDueAgent)</div>
+                                <div class="field_account"></div>
+                            </div>
+                            <div class="lll-title padding-left-80 padding-right-80">
+                                <div class="t1">
+                                    <div class="name">@("Total Other Charges Due Carrier")</div>
+                                </div>
+                            </div>
+                            <div class="lll-row border-bottom">
+                                <div class="field_account border-right"></div>
+                                <div class="field_account"></div>
+                            </div>
+                            <div class="lll-row border-bottom">
+                                <div class="field_account gap-gery border-right"></div>
+                                <div class="field_account gap-gery"></div>
+                            </div>
+                            <div class="lll-title padding-left-20 padding-right-20">
+                                <div class="t1 border-right">
+                                    <div class="name">@("Total Prepaid")</div>
+                                </div>
+                                <div class="t2">
+                                    <div class="name">@("Total Collect")</div>
+                                </div>
+                            </div>
+                            <div class="lll-row border-bottom">
+                                <div class="field_account border-right">@Model.TotalPrepaid</div>
+                                <div class="field_account">@Model.TotalCollect</div>
+                            </div>
+                            <div class="lll-title padding-left-20 padding-right-20">
+                                <div class="t1 border-right">
+                                    <div class="name">@("Currency Conversion Rates")</div>
+                                </div>
+                                <div class="t2">
+                                    <div class="name">@("CC. Charges in Dest. Currency")</div>
+                                </div>
+                            </div>
+                            <div class="lll-row border-bottom">
+                                <div class="field_account border-right"></div>
+                                <div class="field_account"></div>
+                            </div>
+                            <div class="lll-title padding-left-20 padding-right-20">
+                                <div class="t1 no-ddd border-right"></div>
+                                <div class="t2">
+                                    <div class="t1">
+                                        <div class="name">@("Charges at Destination")</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="lll-row border-bottom">
+                                <div class="field_account" style="font-size: 0.45rem; align-self: center">
+                                    @("For Carrier's use only at Destination")
+                                </div>
+                                <div class="field_account border-left"></div>
+                            </div>
+                        </div>
+                        <div class="charge-line-right">
+                            <div class="charge-box1 border-bottom">
+                                <div class="ttt">@("Other Charges")</div>
+                                @foreach (var row in Model.OtherCharges)
+                                {
+                                    <div class="vvv">
+                                        <div class="field_account">
+                                            @row.Description
+                                        </div>
+                                        <div class="field_account">@row.Amount</div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="charge-box2">
+                                <div class="ttt">
+                                    @(@"Shipper certifies that the particulars on the face hereof are
+                                    correct and that insofar as any part of the consignment contains
+                                    dangerous goods, such part is properly described by name and is
+                                    in proper condition for carriage by air according to the
+                                    applicable Dangerous Goods Regulations.")
+                                </div>
+                                <div class="vvv">
+                                    <div class="name">@Model.ShipperSignatureName</div>
+                                </div>
+                            </div>
+                            <div class="charge-box3 border-bottom">
+                                @("Signature of Shipper or its Agent")
+                            </div>
+                            <div class="charge-box4">
+                                <div class="vvv">
+                                    <div class="field_account">@Model.ExecutedDate</div>
+                                    <div class="field_account">
+                                        @Model.ExecutedPlace
+                                    </div>
+                                    <div class="field_account">
+                                        @Model.IssuingCarrierAgent
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="charge-box5 border-bottom">
+                                <div class="ssss">
+                                    <div class="ts" style="margin-right: 4px">
+                                        @("Executed on (date)")
+                                    </div>
+                                </div>
+                                <div class="ssss">
+                                    <div class="ts" style="margin-right: 4px">@("at (place)")</div>
+                                </div>
+                                <div class="ssss">
+                                    <div class="ts">
+                                        @("Stamp/Signature of Issuing Carrier or its Agent")
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="charge-box6 border-bottom">
+                                <div class="ll-xx">
+                                    <div class="tt">
+                                        <div class="name">@("Total Collect Charges")</div>
+                                    </div>
+                                    <div class="field_account"></div>
+                                </div>
+                                <div class="rr-xx">@Model.AwbFooterNumber</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page-tab">@(ii%2 == 0 ? "Original 2 - (for Consignee)" : (ii%2 != 0 ? "Original 3 - (for Shipper)" : ""))
+                </div>
+            </div>
+            <div class="page">
+                <div class="is-title">
+                    @("NOTICE CONCERNING CARRIER'S LIMITATION OF LIABILITY")
+                </div>
+                <div class="is-sub-title">
+                    @(@"IF THE CARRIAGE INVOLVES AN ULTIMATE DESTINATION OR STOP IN A COUNTRY
+                    OTHER THAN THE COUNTRY OF DEPARTURE, THE WARSAW CONVENTION MAY BE
+                    APPLICABLE AND THE CONVENTION GOVERNS AND IN MOST CASES LIMITS THE
+                    LIABILITY OF THE CARRIER IN RESPECT OF LOSS, DAMAGE, OR DELAY TO GOODS.")
+                </div>
+                <div class="is-content">
+                    <div class="is-left">
+                        <p class="term">
+                            <span class="term-number">@("1.")</span> @("In this Air Waybill, the")
+                            @("following words have the following meanings:")<br />
+                            @("\"Carrier\" means SJC LINE LIMITED.")<br />
+                            @("\"Merchant\" means the shipper, and the consignee.")<br />
+                            @("\"goods\" includes goods, cargoes, wares, merchandise, and articles of")
+                            @("every kind whatsoever (including articles of transport not supplied")
+                            @("by or on behalf of the Carrier).")<br />
+                            @("\"Dangerous Goods\" means the goods which are dangerous, explosive,")
+                            @("inflammable, radioactive and/or damaging nature.")<br />
+                            @("\"Services\" means any services of the Carrier provided for the")
+                            @("Merchant e.g. carriage of goods by air, land, road, sea, inland")
+                            @("waterway and/or rail, and/or storage, labelling, loading, unloading,")
+                            @("packing, unpacking, consolidation, de-consolidation, collection,")
+                            @("delivery and/or other handling of goods.")<br />
+                            @("\"Warsaw Convention\" means the Convention for the Unification of")
+                            @("Certain Rules Relating to International Carriage by Air signed at")
+                            @("Warsaw on 12/10/1929 or the aforesaid Convention as amended by the")
+                            @("Hague Protocol of 28/9/1955, whichever may be legally applicable.")<br />
+                            @("\"Montreal Convention\" means the Convention for the Unification of")
+                            @("Certain Rules for International Carriage by Air done at Montreal on")
+                            @("28/5/1999.")<br />
+                            @("\"SDR\" means Special Drawing Rights as defined by the International")
+                            @("Monetary Fund.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("2.1.")</span> @("If at any time one or more of")
+                            @("the terms in this Air Waybill becomes invalid or illegal, the")
+                            @("validity or legality of the remaining terms of this Air Waybill")
+                            @("shall not in any way be affected.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("2.2.")</span> @("The carriage by air comprises")
+                            @("the period during which the goods are in the charge of the Carrier,")
+                            @("whether in an airport or on board an aircraft, or, in the case of a")
+                            @("landing outside an airport, in any place whatsoever. The period of")
+                            @("the carriage by air does not extend to any services (e.g. carriage")
+                            @("by land, road, rail, sea, or inland waterway) performed outside an")
+                            @("airport.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("2.3.")</span> @("As far as the carriage by air")
+                            @("is concerned, the Carrier's liability shall be determined by the")
+                            @("Montreal Convention or any legislation making the Montreal")
+                            @("Convention or the Warsaw Convention compulsorily applicable to this")
+                            @("Air Waybill.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("2.4.")</span> @("Regarding the responsibility")
+                            @("and liability of the Carrier (i) for loss of or damage to, or (ii)")
+                            @("in connection with the goods prior to and subsequent to the carriage")
+                            @("by air, shall such shall be determined by the terms of this Air")
+                            @("Waybill but not by the Warsaw Convention nor the Montreal")
+                            @("Convention.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("2.5.")</span> @("To the extent not in conflict")
+                            @("with Clause 2.3, the Services (including those outside aircraft and")
+                            @("airport) are subject to the terms of this Air Waybill.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("2.6.")</span> @("In this Air Waybill, words")
+                            @("importing the singular include the plural and vice versa; words")
+                            @("importing a gender include every gender.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("2.7.")</span> @("Wherever it is provided in")
+                            @("this Air Waybill that notice shall be despatched by the Carrier to")
+                            @("the Merchant, such notice shall be deemed to having been dispatched")
+                            @("if (i) the Carrier does not know the address, e-mail address or fax")
+                            @("number of the Merchant or (ii) the notice cannot reach the Merchant")
+                            @("through its address, e-mail address or fax number last known to the")
+                            @("Carrier.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("2.8.")</span> @("The Merchant's liability under")
+                            @("this Air Waybill shall be joint and several.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("3.1.")</span> @("This Air Waybill is prima")
+                            @("facie evidence of receipt of the goods by the Carrier.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("3.2.")</span> @("The Carrier will give notice")
+                            @("to the consignee as soon as the goods arrive. The consignee is")
+                            @("entitled, on arrival of the goods at the place of destination, to")
+                            @("require the Carrier to deliver the goods to, on payment of the")
+                            @("charges due and on complying with the terms set out in this Air")
+                            @("Waybill. If the consignee declines to accept the goods, or if it")
+                            @("cannot be communicated with, the shipper resumes their right of")
+                            @("disposition of the goods.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("4.")</span> @("The Merchant warrants that:")<br />
+                            @("a. all the goods have been properly and sufficiently packed,")
+                            @("labelled and/or marked, and")<br />
+                            @("b. the goods are fit and suitable for the carriage, storage and/or")
+                            @("any other handling, and")<br />
+                            @("c. the Merchant shall fully comply with the applicable laws and/or")
+                            @("regulations of airports, Customs, and other authorities.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("5.1.")</span> @("The Merchant shall indemnify")
+                            @("the Carrier against all claims, liability, losses, damage, costs")
+                            @("and/or expenses (including loss of and/or damage to any aircraft)")
+                            @("arising from or in connection with (i) the Carrier acting in")
+                            @("accordance with the Merchant's instructions, (ii) a breach of")
+                            @("warranty and/or obligation on the part of the Merchant, (iii) the")
+                            @("inaccurate and/or insufficient information provided by the Merchant,")
+                            @("and/or (iv) the mistake, negligence or wilful default of the")
+                            @("Merchant, its employee, agent or contractor.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("5.2.")</span> @("The Merchant undertakes that")
+                            @("no claim shall be made against any employee, agent or sub-contractor")
+                            @("of the Carrier if such claim imposes upon them any liability in")
+                            @("connection with any Services provided by the Carrier. If any such")
+                            @("claim should nevertheless be made, the Merchant shall indemnify the")
+                            @("Carrier against all consequences. Each such employee, agent and/or")
+                            @("sub-contractor shall have the benefit of all the terms herein")
+                            @("benefiting the Carrier as if such terms were expressly provided for")
+                            @("his or her benefit. For these purposes, the Carrier contracts for")
+                            @("itself and as agent and trustee for each such employee, agent and")
+                            @("sub-contractor.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("5.3.")</span> @("The Merchant shall defend,")
+                            @("indemnify and hold harmless the Carrier from and against all claims,")
+                            @("costs and demands whatsoever and by whomsoever made or preferred in")
+                            @("excess of the liability of the Carrier under the terms of this Air")
+                            @("Waybill, and such indemnity shall include all claims, costs and")
+                            @("demands arising from the negligence or mistake of the Carrier and")
+                            @("from the mistake, negligence, wilful default or deliberate")
+                            @("wrongdoing of the Carrier's employee, agent or sub-contractor.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("6.")</span> @("Except under special")
+                            @("arrangements previously made in writing, the Merchant warrants that")
+                            @("the goods are not Dangerous Goods, nor are goods of combustible")
+                            @("hazard, nor are goods otherwise likely to cause damage. The goods")
+                            @("that are likely to cause damage include the goods that are likely to")
+                            @("encourage vermin, and the goods that are likely to encourage other")
+                            @("pests. Should the Merchant nevertheless deliver any such goods to")
+                            @("the Carrier or cause the Carrier to handle any such goods otherwise")
+                            @("than under special arrangements previously made in writing and/or")
+                            @("whether or not the Carrier is aware of the nature of such goods, the")
+                            @("Merchant shall be liable for all expenses, losses and/or damage")
+                            @("whatsoever caused by or to or in connection with such goods and")
+                            @("howsoever arising, and shall indemnify the Carrier against all")
+                            @("penalties, claims, damages, costs, expenses and/or liability")
+                            @("whatsoever arising from or in connection with such goods, and such")
+                            @("goods may be destroyed or otherwise dealt with at the risk and")
+                            @("expenses of the Merchant at the sole discretion of and without any")
+                            @("liability to the Carrier. If such goods are handled by the Carrier")
+                            @("under arrangements previously made in writing, they may nevertheless")
+                            @("be destroyed at the risk and expenses of the Merchant at the sole")
+                            @("discretion of and without any liability to the Carrier on account of")
+                            @("risk to other goods, property, life or health.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("7.")</span> @("Except under special")
+                            @("arrangements previously made in writing, the Carrier will not deal")
+                            @("with bullion, bank notes, coins, cheques, bonds, negotiable")
+                            @("documents and securities, precious stones, precious metal objects,")
+                            @("jewellery, valuables, antiques, valuable works of art, live animals")
+                            @("or live plants. Should the Merchant nevertheless deliver any such")
+                            @("goods to the Carrier or cause the Carrier to handle any such goods")
+                            @("otherwise than under special arrangements previously made in")
+                            @("writing, the Carrier shall be under no liability whatsoever and")
+                            @("howsoever arising in connection with such goods and notwithstanding")
+                            @("the value of any such goods may be shown, declared or indicated on")
+                            @("any documents accompanying such goods.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("8.1.")</span> @("If delivery of the goods is")
+                            @("not taken by the Merchant at the time and place when and where")
+                            @("delivery should be taken, the Carrier shall be entitled (but not")
+                            @("obliged) to store the goods at the sole risk of the Merchant,")
+                            @("whereupon any liability which the Carrier may have in respect of the")
+                            @("goods stored as aforesaid shall wholly cease and the cost of such")
+                            @("storage shall be paid by the Merchant at their cost.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("8.2.")</span> @("The Carrier is entitled (but")
+                            @("not obliged) to sell the goods by public auction or private treaty")
+                            @("or to dispose of the goods at the Carrier's sole discretion if")
+                            @("delivery of the goods is not taken by the Merchant within 14 days")
+                            @("after notice has been despatched to the Merchant's address, e-mail")
+                            @("address or fax number last known to the Carrier. In case the")
+                            @("Merchant does not receive the notice despatched by the Carrier")
+                            @("asking the Merchant to take delivery of the goods, such shall not")
+                            @("affect the Carrier's aforesaid right to sell or dispose of the")
+                            @("uncollected goods. The Merchant shall pay all costs and expenses")
+                            @("(including storage costs) incurred in connection with the storage")
+                            @("and the sale or disposal of the goods.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("8.3.")</span> @("All goods and documents")
+                            @("relating to such goods shall be subject to (i) particular lien for")
+                            @("monies due in respect of such goods, and (ii) general lien for any")
+                            @("other monies (not relating to such goods) due from the Merchant to")
+                            @("the Carrier. If any such monies due to the Carrier are not paid")
+                            @("within 14 days after notice has been despatched to the Merchant's")
+                            @("address, e-mail address or fax number last known to the Carrier, the")
+                            @("goods may be sold by public auction or private treaty or may be")
+                            @("disposed of at the sole discretion of the Carrier at the expense of")
+                            @("the Merchant, and the proceeds if any (after the expenses in")
+                            @("connection with such sale) shall be applied in satisfaction of such")
+                            @("debts, and the Carrier shall not be liable for any reduction in")
+                            @("value received on the sale of the goods, nor shall the Merchant be")
+                            @("relieved from the liability of any outstanding debts merely because")
+                            @("the goods have been sold or disposed of.")
+                        </p>
+                    </div>
+
+                    <!-- 右侧内容列 -->
+                    <div class="is-right">
+                        <p class="term">
+                            @("In case the Merchant does not receive the notice despatched by the")
+                            @("Carrier asking the Merchant to pay the outstanding monies, such")
+                            @("shall not affect the Carrier's aforesaid right to sell or dispose of")
+                            @("the goods. The Merchant is responsible for payment of all costs and")
+                            @("expenses (including storage costs) being incurred when the goods are")
+                            @("being liened.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("9.1.")</span> @("Charges for the Services shall")
+                            @("be deemed fully earned and non-returnable upon receipt of the goods")
+                            @("by the Carrier. The Merchant shall pay to the Carrier all sums")
+                            @("immediately when due without deduction on account of any claim,")
+                            @("counterclaim or set-off. Except under other special arrangement")
+                            @("agreed by the Carrier in writing, payment by the Carrier is due as")
+                            @("soon as an invoice is rendered to the Merchant. For any amount")
+                            @("unpaid within 30 days from the due date, the Carrier shall be")
+                            @("entitled to interest from the date of the invoice until payment at")
+                            @("2% per month.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("9.2.")</span> @("If the shipment is on the")
+                            @("freight collect basis but the consignee does not take delivery of")
+                            @("the goods within 14 days from the date of the goods' arrival at the")
+                            @("place of or at destination, the shipper shall be responsible for")
+                            @("payment of all the outstanding freight charges, and costs and")
+                            @("expenses (including storage costs) incurred until the goods are duly")
+                            @("delivered or are sold or disposed of as per Clauses 8.2 and/or 8.3.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("10.1.")</span> @("The Carrier shall be entitled")
+                            @("to sub-contract on any terms to any agents and/or sub-contractors")
+                            @("the whole or any part of the Services whatsoever undertaken by the")
+                            @("Carrier.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("10.2.")</span> @("The Carrier reserves to")
+                            @("itself absolute discretion as to the means, the manner, the routes")
+                            @("and the procedures to be followed in the performance of the Services")
+                            @("including the carriage, the transhipment, the storage and the other")
+                            @("handling of the goods. The Carrier has liberty to use any means,")
+                            @("routes and procedures, including using any flight and/or airline not")
+                            @("named on the front page of this Air Waybill. Anything done in")
+                            @("accordance with the aforesaid discretion and/or liberty shall not be")
+                            @("a deviation of whatsoever nature or degree.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("11.")</span> @("If there is any loss, damage,")
+                            @("deterioration, delay, non-compliance or miscompliance of")
+                            @("instructions, non-delivery, misdelivery (other than the one")
+                            @("described in Clause 12), unauthorised delivery or misdirection of or")
+                            @("to or in connection with the goods that arises from the negligence")
+                            @("or mistake of the Carrier or that arises from the negligence,")
+                            @("mistake, wilful default or deliberate wrongdoing of the Carrier's")
+                            @("employee, agent or sub-contractor, the Carrier shall be liable for")
+                            @("any claim relating to the aforesaid incident. However, the Carrier's")
+                            @("aforesaid liability shall not exceed a sum calculated at the rate of")
+                            @("26 SDR per kilogram of the gross weight of that part of the goods in")
+                            @("respect of which a claim arises.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("12.")</span> @("If the Carrier's employee,")
+                            @("agent or sub-contractor negligently or deliberately misdelivers the")
+                            @("goods to a person (not entitled to receive the goods) without the")
+                            @("Carrier's instruction or approval, the Carrier shall be liable for")
+                            @("any claim relating to the aforesaid misdelivery of goods. However,")
+                            @("the Carrier's aforesaid liability shall not exceed a sum calculated")
+                            @("at the rate of 26 SDR per kilogram of the gross weight of that part")
+                            @("of the goods misdelivered.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("13.")</span> @("Notwithstanding any other terms")
+                            @("in this Air Waybill to the contrary but subject to Clause 2.3, the")
+                            @("Carrier shall not be liable for any claim relating to:")<br />
+                            @("a. any special, incidental, indirect, consequential or economic loss")
+                            @("(including loss of market, loss of profit, loss of tax, loss of tax")
+                            @("return, loss of revenue, loss of business, and loss of goodwill);")
+                            @("or")<br />
+                            @("b. any loss, damage, expense or cost arising from or in connection")
+                            @("with fire, flood, storm, typhoon, explosion, deviation, airport")
+                            @("congestion, strike, lock out, stoppage or restraint of labour)")<br />
+                            @("regardless of whether or not the aforesaid incident arises from the")
+                            @("negligence or mistake of the Carrier or from the negligence,")
+                            @("mistake, wilful default or deliberate wrongdoing of the Carrier's")
+                            @("employee, agent or sub-contractor. However, if the Carrier is still")
+                            @("legally held liable for the aforesaid incident despite the aforesaid")
+                            @("provision, the Carrier's liability shall not exceed a sum calculated")
+                            @("at the rate of 26 SDR per kilogram of the gross weight of that part")
+                            @("of the goods in respect of which the claim arises.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("14.")</span> @("If there is any claim that the")
+                            @("Carrier is legally held liable and there are no other terms in this")
+                            @("Air Waybill suited to that claim for limiting the Carrier's")
+                            @("liability, the Carrier's aforesaid liability shall not exceed a sum")
+                            @("calculated at the rate of 26 SDR per kilogram of the gross weight of")
+                            @("that part of the goods in respect of which the claim arises.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("15.")</span> @("The liability accepted by the")
+                            @("Carrier under Clauses 11, 12, 13 and 14 shall be subject to a")
+                            @("further limit of 200,000 SDR per event. i.e. the Carrier's aforesaid")
+                            @("liability described under Clauses 11, 12, 13 and 14 shall not in any")
+                            @("circumstances whatsoever exceed 200,000 SDR per event or events")
+                            @("arising from a common cause.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("16.")</span> @("The Carrier may accept")
+                            @("liability in excess of the limits set out in Clauses 2.3, 11, 12,")
+                            @("13, 14 and 15 provided that (i) the value of the goods is declared")
+                            @("in writing by the shipper and accepted by the Carrier in writing and")
+                            @("(ii) the Merchant pays to the Carrier the additional charges as")
+                            @("decided by the Carrier. Details of the additional charges will be")
+                            @("provided upon written request by the shipper. The declared value")
+                            @("accepted shall be the Carrier's limitation of liability and shall")
+                            @("replace the limits in Clauses 2.3, 11, 12, 13, 14 and 15.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("17.")</span> @("Any Services provided by the")
+                            @("Carrier gratuitously are provided on the basis that the Carrier will")
+                            @("not accept any liability whatsoever and howsoever arising.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("18.")</span> @("Any superficial rust,")
+                            @("oxidation, discoloration, or any like condition due to moisture is")
+                            @("not a condition of damage but is inherent to the nature of the")
+                            @("goods, and acknowledgement of receipt of the goods by the Carrier in")
+                            @("apparent good order and condition is not a representation that such")
+                            @("rust, oxidation, discoloration, or the like condition due to")
+                            @("moisture did not exist on receipt.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("19.")</span> @("No cargo insurance will be")
+                            @("arranged except upon Merchant's written instruction accepted by the")
+                            @("Carrier. In so far as the Carrier agrees to arrange cargo insurance,")
+                            @("the Carrier acts solely as the agent of the Merchant. Any cargo")
+                            @("insurance arranged by the Merchant is subject to the exceptions and")
+                            @("conditions of the insurance policy. Should the insurance company")
+                            @("disputes its liability, the Merchant shall have recourse against the")
+                            @("insurance company only and the Carrier shall have no liability")
+                            @("whatsoever and howsoever arising.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("20.")</span> @("If the Services are or are")
+                            @("likely to be affected by any risk, delay, hindrance, difficulty")
+                            @("and/or disadvantage of any kind whatsoever, whensoever and howsoever")
+                            @("arising (including airport congestion, strike, lock out, stoppage,")
+                            @("restraint of labour), and/or the Merchant's failure to pay the")
+                            @("Services charges that are outstanding for 2 months or more, the")
+                            @("Carrier may terminate and/or abandon the Services and place the")
+                            @("goods at any place for the Merchant to take delivery of them,")
+                            @("whereupon the Carrier's liability and responsibility in respect of")
+                            @("the goods shall cease. If the Merchant does not take delivery of the")
+                            @("goods within 14 days after notice has been despatched to the")
+                            @("Merchant's address, e-mail address or fax number last known to the")
+                            @("Carrier, the Carrier is entitled (but not obliged) to sell the goods")
+                            @("by public auction or private treaty or to dispose of the goods at")
+                            @("the Carrier's sole discretion at the expense of the Merchant. In")
+                            @("case the Merchant does not receive the notice despatched by the")
+                            @("Carrier asking the Merchant to take delivery of the goods, such")
+                            @("shall not affect the Carrier's aforesaid right to sell or dispose of")
+                            @("the goods. The Merchant is responsible for payment of all the")
+                            @("outstanding Services charges, and costs and expenses (including")
+                            @("storage costs) incurred until the goods are taken delivery, disposed")
+                            @("of or sold.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("21.")</span> @("Receipt by the person entitled")
+                            @("to delivery of goods without complaint is prima facie evidence that")
+                            @("the same has been delivered in good condition. In the case of")
+                            @("damage, the person entitled to delivery must complain to the Carrier")
+                            @("after the discovery of the damage, and at the latest, within 14 days")
+                            @("from the date of receipt of the goods. In the case of delay, the")
+                            @("complaint must be made at the latest within 21 days from the date on")
+                            @("which the goods have been placed at his disposal. Every complaint")
+                            @("must be made in writing upon the document of carriage or by separate")
+                            @("note in writing despatched within the times aforesaid. Failing")
+                            @("complaint within the times aforesaid, no action shall lie against")
+                            @("the Carrier, save in the case of fraud on its part.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("22.")</span> @("The Carrier shall in any event")
+                            @("be discharged of all liability whatsoever and howsoever arising in")
+                            @("respect of the Services, unless suit is brought against the Carrier")
+                            @("in the courts of the Hong Kong Special Administrative Region within")
+                            @("two years from the date of arrival at the destination, or from the")
+                            @("date on which the aircraft ought to have arrived, or from the date")
+                            @("on which the carriage stopped.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("23.")</span> @("The defences, exemptions and")
+                            @("limitations of liability provided for in this Air Waybill shall")
+                            @("apply in any action against the Carrier whether such action is")
+                            @("founded in contract or in tort. Moreover, the Carrier shall not be")
+                            @("liable for any claims of whatsoever nature except those claims for")
+                            @("which the Carrier has specified its accepting liability under")
+                            @("Clauses 2.3, 11, 12, 13, 14, 15 and 16.")
+                        </p>
+
+                        <p class="term">
+                            <span class="term-number">@("24.")</span> @("The contract evidenced by this")
+                            @("Air Waybill is governed by the law of the Hong Kong Special")
+                            @("Administrative Region. Any claim or dispute must be determined")
+                            @("exclusively by the courts in the Hong Kong Special Administrative")
+                            @("Region and no other court.")<br />
+                            @("Copyright © 2024 SMCL")
+                        </p>
+                    </div>
+                </div>
+            </div>
+    }
+</body>
+
+</html>

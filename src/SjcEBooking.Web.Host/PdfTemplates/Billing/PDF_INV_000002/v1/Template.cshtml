@@ -1,0 +1,768 @@
+@* 提单 / Consol Invoice PDF Template *@
+@using SjcEBooking.Application.Pdf.Dto
+@model ConsolInvoicePdfTemplateDto
+@{
+    Layout = null;
+
+    string FmtDate(DateTime date) => date == default ? string.Empty : date.ToString("dd-MMM-yyyy");
+    string FmtShortDate(DateTime date) => date == default ? string.Empty : date.ToString("dd-MMM-yy");
+    string FmtNullableDate(DateTime? date) => date.HasValue ? date.Value.ToString("dd-MMM-yyyy") : string.Empty;
+    string FmtMoney(decimal amount) => amount.ToString("N2");
+}
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice @Model.InvoiceNo</title>
+    <style>
+        @@page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 10px;
+            line-height: 1.2;
+            color: #000;
+        }
+
+        .container {
+            width: 190mm;
+            min-height: auto;
+            margin: 0 auto;
+            padding: 10mm 10mm;
+            box-sizing: border-box;
+            background: #fff;
+        }
+
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            border: none;
+        }
+
+        .header-table td {
+            border: none;
+            padding: 0;
+            vertical-align: middle;
+        }
+
+        .company-name {
+            font-size: 12pt;
+            font-weight: bold;
+            color: #1007a0;
+            margin-bottom: 5px;
+        }
+
+        .company-details {
+            font-size: 7pt;
+            color: #4090f7;
+            line-height: 1.2;
+        }
+
+        .title-section {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .cover-title-box {
+            border: 1px solid #ACACAC;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            padding: 0;
+            font-size: 18pt;
+            font-weight: bold;
+            margin-bottom: 5px;
+            width: 100%;
+        }
+
+        .cover-title-text {
+            padding: 2px;
+            flex-grow: 1;
+            border-right: 1px solid #ACACAC;
+            height: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .cover-title-empty {
+            width: 150px;
+            height: 100%;
+            font-size: 10pt !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .top-left-desc {
+            float: left;
+            width: 250px;
+            margin-top: 0;
+            margin-left: 8%;
+        }
+
+        .desc-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: none;
+        }
+
+        .desc-table td {
+            padding: 1px 5px;
+            font-size: 8pt;
+            border: none;
+        }
+
+        .desc-table td.desc {
+            text-align: left;
+            width: 122px;
+        }
+
+        .top-right-info {
+            float: right;
+            width: 250px;
+            margin-top: 0;
+        }
+
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #ACACAC;
+        }
+
+        .info-table td {
+            padding: 1px 5px;
+            font-size: 9px;
+            border: 1px solid #ACACAC;
+        }
+
+        .info-table td.label {
+            font-weight: 600;
+            text-align: right;
+            width: 78px;
+        }
+
+        .info-table td.value {
+            text-align: left;
+            width: 122px;
+        }
+
+        .clear {
+            clear: both;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ACACAC;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        .section-header-box {
+            border: 1px solid #ACACAC;
+            padding: 2px 5px;
+            margin-top: 2px;
+            margin-bottom: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .section-header {
+            font-weight: bold;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .gapped-table {
+            border-collapse: separate;
+            border-spacing: 5px 0;
+            margin-left: -5px;
+            width: calc(100% + 10px);
+            border: none;
+        }
+
+        .gapped-table td {
+            border: 1px solid #ACACAC;
+            padding: 0;
+        }
+
+        .agent-cell-content {
+            padding: 2px 5px;
+            font-size: 9px;
+        }
+
+        .cell-content {
+            padding: 2px 5px;
+            font-size: 9px;
+            min-height: 70px;
+            white-space: pre-line;
+        }
+
+        .label-cell {
+            font-weight: bold;
+            font-size: 9px;
+            padding: 1px 5px;
+        }
+
+        .logo-cell {
+            width: 45mm;
+            max-width: 45mm;
+            vertical-align: top !important;
+            padding-right: 6mm !important;
+        }
+
+        .company-logo {
+            width: 42mm;
+            max-width: 42mm;
+            max-height: 24mm;
+            display: block;
+        }
+
+        .company-info {
+            text-align: left;
+            vertical-align: top !important;
+            padding-top: 2px;
+        }
+
+        .split-cell-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            min-height: 20px;
+            padding: 2px 5px;
+            font-size: 9px;
+            box-sizing: border-box;
+        }
+
+        .split-item {
+            width: 50%;
+            box-sizing: border-box;
+        }
+
+        .split-item:last-child {
+            text-align: right;
+        }
+
+        .split-label {
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+
+        .ref-header-box {
+            justify-content: flex-start;
+            gap: 6px;
+        }
+
+        .ref-header-box .ref-value {
+            font-weight: bold;
+            font-size: 7pt;
+            text-align: left;
+        }
+
+        .refund-table,
+        .refund-table tr,
+        .refund-table td {
+            border: none !important;
+        }
+
+        .section-footer-box {
+            border: 1px solid #ACACAC;
+            padding: 2px 5px;
+            margin-top: 2px;
+            margin-bottom: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .section-footer {
+            font-weight: bold;
+            font-size: 10px;
+            text-transform: uppercase;
+        }
+
+        .total-charges-detail {
+            width: 100%;
+            font-size: 10px;
+            color: #000;
+        }
+
+        .total-summary-table,
+        .payment-info-table,
+        .bank-detail-table,
+        .issued-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2px;
+        }
+
+        .total-summary-table td,
+        .payment-info-table td,
+        .bank-detail-table td,
+        .issued-table td {
+            border: 1px solid #ACACAC;
+            padding: 2px 4px;
+            vertical-align: top;
+            font-size: 10px;
+            line-height: 1.15;
+        }
+
+        .total-summary-left {
+            width: 63%;
+            height: 48px;
+            border-right: 1px solid #ACACAC !important;
+        }
+
+        .total-summary-right {
+            width: 37%;
+            padding: 0 !important;
+        }
+
+        .total-amount-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        .total-amount-table td {
+            border: 1px solid #ACACAC;
+            padding: 2px 4px;
+            font-size: 12px;
+        }
+
+        .total-amount-label {
+            font-weight: bold;
+            text-align: center;
+            width: 45%;
+            text-transform: uppercase;
+        }
+
+        .total-amount-value {
+            text-align: right;
+            font-family: "Courier New", monospace;
+            font-size: 14px !important;
+        }
+
+        .total-usd-row td {
+            height: 26px;
+            vertical-align: middle;
+        }
+
+        .grand-total-value {
+            font-size: 17px !important;
+            font-weight: bold;
+        }
+
+        .payment-strip {
+            border-top: 1px dotted #ACACAC;
+            margin-top: 4px;
+            padding-top: 4px;
+        }
+
+        .payment-info-table td {
+            border: none;
+            font-size: 11px;
+            padding: 1px 4px;
+            vertical-align: top;
+        }
+
+        .payment-label {
+            font-weight: bold;
+            text-align: right;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .payment-value {
+            text-align: left;
+        }
+
+        .payment-amount {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .bank-address-wrap {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .bank-panel,
+        .address-panel {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+            box-sizing: border-box;
+        }
+
+        .bank-panel {
+            padding-right: 2px;
+        }
+
+        .address-panel {
+            padding-left: 2px;
+        }
+
+        .bank-detail-table td {
+            font-size: 11px;
+            padding: 2px 4px;
+        }
+
+        .bank-title,
+        .address-title,
+        .issued-title {
+            font-weight: bold;
+        }
+
+        .bank-label {
+            width: 16%;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .bank-value {
+            width: 34%;
+        }
+
+        .bank-name-cell {
+            height: 52px;
+            font-size: 11px !important;
+        }
+
+        .address-box {
+            border: 1px solid #ACACAC;
+            min-height: 95px;
+            padding: 2px 4px;
+            box-sizing: border-box;
+            font-size: 11px;
+            line-height: 1.15;
+        }
+
+        .pay-ref-label {
+            width: 16%;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .issued-table td {
+            font-size: 11px;
+            font-weight: bold;
+            padding: 3px 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <table class="header-table">
+            <tr>
+                <td class="logo-cell">
+                    @if (!string.IsNullOrWhiteSpace(Model.LogoBase64))
+                    {
+<img class="company-logo" src="@Model.LogoBase64" />                    }
+                </td>
+
+                <td class="company-info">
+                  <div class="company-name">@Model.CompanyName</div>
+<div class="company-details">@Model.CompanyAddress1</div>
+<div class="company-details">@Model.CompanyAddress2</div>
+<div class="company-details">@Model.CompanyPhone</div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="title-section">
+            <div class="cover-title-box">
+                <div class="cover-title-text">INVOICE @Model.InvoiceNo</div>
+                <div class="cover-title-empty">Page @Model.PageNumber of @Model.TotalPages</div>
+            </div>
+        </div>
+
+        <div class="top-left-desc">
+            <table class="desc-table">
+                @foreach (var line in Model.BillToLines ?? new List<string>())
+                {
+                    <tr>
+                        <td class="desc">@line</td>
+                    </tr>
+                }
+            </table>
+        </div>
+
+        <div class="top-right-info">
+            <table class="info-table">
+                <tr>
+                    <td class="label">INVOICE DATE</td>
+                    <td class="value">@FmtDate(Model.InvoiceDate)</td>
+                </tr>
+                <tr>
+                    <td class="label">CUSTOMER ID</td>
+                    <td class="value">@Model.CustomerId</td>
+                </tr>
+                <tr>
+                    <td class="label">CONSOL</td>
+                    <td class="value">@Model.ConsolNo</td>
+                </tr>
+                <tr>
+                    <td class="label">REGISTRATION #</td>
+                    <td class="value">@Model.RegistrationNo</td>
+                </tr>
+                <tr>
+                    <td class="label">DUE DATE</td>
+                    <td class="value">@FmtDate(Model.DueDate)</td>
+                </tr>
+                <tr>
+                    <td class="label">TERMS</td>
+                    <td class="value">@Model.Terms</td>
+                </tr>
+            </table>
+        </div>
+        <div class="clear"></div>
+
+        <div class="section-header-box">
+            <div class="section-header">CONSOL DETAILS</div>
+            <div style="font-weight: bold; font-size: 8px;">PRINTED BY: @Model.PrintedBy</div>
+        </div>
+
+        <table class="gapped-table" style="margin-top: 0;">
+            <tr>
+                <td style="width: 50%;">
+                    <div class="label-cell">EXPORT AGENT</div>
+                    <div class="agent-cell-content">@Model.ExportAgent</div>
+                </td>
+                <td style="width: 50%;">
+                    <div class="label-cell">IMPORT AGENT</div>
+                    <div class="agent-cell-content">@Model.ImportAgent</div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="gapped-table">
+            <tr>
+                <td style="width: 50%;">
+                    <div class="label-cell">Carrier</div>
+                    <div class="cell-content" style="min-height: 20px;">@Model.Carrier</div>
+                </td>
+                <td style="width: 24%;">
+                    <div class="split-cell-content">
+                        <div class="split-item">
+                            <div class="split-label">LOADING</div>
+                            <div>@Model.Loading</div>
+                        </div>
+                        <div class="split-item">
+                            <div class="split-label">ETD</div>
+                            <div>@FmtNullableDate(Model.Etd)</div>
+                        </div>
+                    </div>
+                </td>
+                <td style="width: 24%;">
+                    <div class="split-cell-content">
+                        <div class="split-item">
+                            <div class="split-label">DISCHARGE</div>
+                            <div>@Model.Discharge</div>
+                        </div>
+                        <div class="split-item">
+                            <div class="split-label">ETA</div>
+                            <div>@FmtNullableDate(Model.Eta)</div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="gapped-table">
+            <tr>
+                <td style="width: 100%;">
+                    <div class="label-cell">Carrier</div>
+                    <div class="cell-content" style="min-height: 20px;">@Model.CarrierReference</div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="gapped-table">
+            <tr>
+                <td style="width: 50%;">
+                    <div class="label-cell">CLIENT REFERENCE</div>
+                    <div class="cell-content" style="min-height: 20px;">@Model.ClientReference</div>
+                </td>
+                <td style="width: 10%;">
+                    <div class="label-cell">WEIGHT</div>
+                    <div class="cell-content" style="min-height: 20px;">@Model.Weight</div>
+                </td>
+                <td style="width: 10%;">
+                    <div class="label-cell">VOLUME</div>
+                    <div class="cell-content" style="min-height: 20px;">@Model.Volume</div>
+                </td>
+                <td style="width: 30%;">
+                    <div class="label-cell">VESSEL / VOYAGE / IMO(LLOYDS)</div>
+                    <div class="cell-content" style="min-height: 20px;">@Model.VesselVoyageImo</div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="gapped-table">
+            <tr>
+                <td style="width: 100%;">
+                    <div class="label-cell">CONTAINERS</div>
+                    <div class="cell-content" style="min-height: 20px;">@Model.Containers</div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="section-header-box">
+            <div class="section-header">CHARGES</div>
+            <div style="font-weight: bold; font-size: 8px;"></div>
+        </div>
+
+        <div class="section-header-box">
+            <div class="section-header">DESCRIPTION</div>
+            <div style="font-weight: bold; font-size: 8px;">CHARGES IN USD</div>
+        </div>
+
+        @foreach (var job in Model.Jobs ?? new List<InvoiceJobChargeDto>())
+        {
+            <div>
+                <div class="section-header-box ref-header-box">
+                    <div class="section-header">REF:</div>
+                    <div class="ref-value">@job.Ref</div>
+                </div>
+                <table class="refund-table" style="border: none;">
+                    <tr>
+                        <td colspan="2">Consignor/consignee: @job.ConsignorConsignee</td>
+                    </tr>
+                    @foreach (var charge in job.Charges ?? new List<InvoiceChargeLinesDto>())
+                    {
+                        <tr>
+                            <td style="padding-left: 6%;">@charge.Description</td>
+                            <td style="text-align: right;">@FmtMoney(charge.Amount)</td>
+                        </tr>
+                    }
+                </table>
+                <div class="section-header-box">
+                    <div class="section-header">Job Total</div>
+                    <div style="font-weight: bold; font-size: 8px;">@FmtMoney(job.JobTotal)</div>
+                </div>
+            </div>
+        }
+
+        <div class="section-footer-box" style="margin-top: 5%;">
+            <div class="section-footer">Total CHARGES</div>
+        </div>
+
+        <div class="total-charges-detail">
+            <table class="total-summary-table">
+                <tr>
+                    <td class="total-summary-left">Please contact us within 7 days should there be any discrepancies.</td>
+                    <td class="total-summary-right">
+                        <table class="total-amount-table">
+                            <tr>
+                                <td class="total-amount-label">SUBTOTAL</td>
+                                <td class="total-amount-value">@FmtMoney(Model.SubTotal)</td>
+                            </tr>
+                            <tr>
+                                <td>&nbsp;</td>
+                                <td>&nbsp;</td>
+                            </tr>
+                            <tr class="total-usd-row">
+                                <td class="total-amount-label">TOTAL USD</td>
+                                <td class="total-amount-value grand-total-value">@FmtMoney(Model.TotalUsd)</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="payment-strip">
+                <table class="payment-info-table">
+                    <tr>
+                        <td class="payment-label" style="width: 15%;">CUSTOMER ID</td>
+                        <td class="payment-value" style="width: 22%;">@Model.CustomerId</td>
+                        <td class="payment-label" style="width: 12%;">Invoiced</td>
+                        <td class="payment-value" style="width: 20%;">USD @FmtMoney(Model.TotalUsd)</td>
+                        <td class="payment-label" style="width: 18%;">BALANCE DUE</td>
+                        <td class="payment-amount" style="width: 12%;">USD @FmtMoney(Model.BalanceDue)</td>
+                    </tr>
+                    <tr>
+                        <td class="payment-label" style="width: 15%;">PAYMENT METHOD</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td class="payment-label">DUE DATE</td>
+                        <td class="payment-amount" style="font-weight: normal;">@FmtShortDate(Model.DueDate)</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="bank-address-wrap">
+                <div class="bank-panel">
+                    <table class="bank-detail-table">
+                        <tr>
+                            <td colspan="4" class="bank-title">Transfer Funds To:</td>
+                        </tr>
+                        <tr>
+                            <td class="bank-label">Bank</td>
+                            <td></td>
+                            <td class="bank-label">SWIFT</td>
+                            <td class="bank-value">@Model.Bank?.Swift</td>
+                        </tr>
+                        <tr>
+                            <td class="bank-label">Account</td>
+                            <td colspan="3">@Model.Bank?.Account</td>
+                        </tr>
+                        <tr>
+                            <td colspan="4" class="bank-name-cell">
+                                @Model.Bank?.BankName<br />
+                                @foreach (var line in Model.Bank?.BankAddressLines ?? new List<string>())
+                                {
+                                    @line<br />
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="pay-ref-label">Pay Ref</td>
+                            <td colspan="3">@Model.PayRef</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="address-panel">
+                    <div class="address-box">
+                        <div class="address-title">Address:</div>
+                        @foreach (var line in Model.CompanyAddressLines ?? new List<string>())
+                        {
+                            <div class="address-title">@line</div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <table class="issued-table">
+                <tr>
+                    <td><span class="issued-title">Issued by:</span> @Model.IssuedBy</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

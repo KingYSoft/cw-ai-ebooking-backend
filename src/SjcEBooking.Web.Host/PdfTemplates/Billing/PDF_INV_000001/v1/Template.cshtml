@@ -1,0 +1,1148 @@
+@* 提单 *@
+@using SjcEBooking.Application.Pdf.Dto
+@model InvoicePdfTemplateDto
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>SJC Invoice - Sheet1 Printable</title>
+    <meta content="LibreOffice 25.2.3.2 (Linux)" name="generator">
+    <meta content="CargoWise One by WiseTech Global (www.wisetechglobal.com)" name="author">
+    <meta content="2007-08-03T12:06:08" name="created">
+    <meta content="Eric Li" name="changedby">
+    <meta content="2026-04-13T08:26:43" name="changed">
+    <meta content="15.0000" name="AppVersion">
+
+    <style type="text/css">
+            body,
+            div,
+            table,
+            thead,
+            tbody,
+            tfoot,
+            tr,
+            th,
+            td,
+            p {
+                font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+                font-size: 11px;
+            }
+
+            a.comment-indicator:hover + comment {
+                background: #ffd;
+                position: absolute;
+                display: block;
+                border: 1px solid black;
+                padding: 0.5em;
+            }
+
+            a.comment-indicator {
+                background: red;
+                display: inline-block;
+                border: 1px solid black;
+                width: 0.5em;
+                height: 0.5em;
+            }
+
+            comment {
+                display: none;
+            }
+    </style>
+
+    <style type="text/css">
+            @@page {
+                size: A4 portrait;
+                margin: 10mm 10mm 3mm 10mm;
+            }
+
+            html,
+            body {
+                margin: 0;
+                padding: 0;
+                background: #fff;
+            }
+
+            body {
+                font-family: Inter, "Noto Sans SC", Arial, "Helvetica Neue", Helvetica, sans-serif;
+            }
+
+            /* 父div  开始*/
+            .invoice-parent-container {
+                width: 190mm;
+                margin: 0 auto;
+                padding: 0;
+                position: relative;
+                isolation: isolate;
+                box-sizing: border-box;
+            }
+
+            /* 父div  结束*/
+
+           
+            /* 头信息标题 开始 */
+
+            .company-header {
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+                width: 100%;
+                overflow: hidden;
+                padding-bottom: 8px;
+                /* border-bottom: 1px solid #d6dce8; */
+            }
+
+            /* logo 区域不要太宽 */
+            .company-logo-box {
+                width: 45mm;
+                max-width: 45mm;
+                height: 100px;
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+                margin-right: 16px;
+                overflow: hidden;
+            }
+
+            /* 图片本身按比例缩放 */
+            .company-header .logo {
+                width: 45mm;
+                max-width: 45mm;
+                max-height: 100px;
+                height: auto;
+                display: block;
+                object-fit: contain;
+            }
+
+            /* 公司信息紧跟在 logo 右边 */
+            .company-info {
+                flex: 0 1 auto;
+                min-width: 0;
+                text-align: left;
+            }
+
+            .company-header .company-name {
+                font-family: Inter, "Noto Sans SC", Arial, "Helvetica Neue", Helvetica, sans-serif;
+                font-size: 12pt;
+                font-weight: 700;
+                letter-spacing: 0.5px;
+                line-height: 1.15;
+                color: #1007A0;
+                margin: 0 0 8px 0;
+            }
+
+            .company-address,
+            .company-phone {
+                font-family: Inter, "Noto Sans SC", Arial, "Helvetica Neue", Helvetica, sans-serif;
+                font-size: 7pt;
+                font-weight: 500;
+                line-height: 1.35;
+                color: #4090F7;
+                margin: 0;
+            }
+
+            .company-phone {
+                margin-top: 2px;
+            }
+
+            /* 头信息标题 结束 */
+
+            /* 第一块：发票信息 开始*/
+            .first-container-invoice-info {
+                width: 100%;
+                box-sizing: border-box;
+                background: #fff;
+                border-top: 2px solid black;
+                /*底部边框线 */
+            }
+
+            .invoice-title {
+                text-align: center;
+                padding-top: 1%;
+                margin-bottom: 1%;
+                font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+                font-size: 25px;
+                font-weight: 700;
+                letter-spacing: 1px;
+                line-height: 1.2;
+            }
+
+            /* 左右两栏 */
+            .invoice-top-flex {
+                display: flex;
+                align-items: stretch;
+                justify-content: space-between;
+                gap: 18px;
+            }
+
+            /* 左侧 To 区域 */
+            .invoice-top-left {
+                flex: 0 0 42%;
+                padding-right: 14px;
+                box-sizing: border-box;
+            }
+
+                .invoice-top-left > div:first-child {
+                    font-size: 11px;
+                    font-weight: 400;
+                    margin-bottom: 6px;
+                    line-height: 1;
+                }
+
+                .invoice-top-left > div:last-child {
+                    font-size: 11px;
+                    line-height: 1;
+                    word-break: break-word;
+                    white-space: normal;
+                    text-transform: uppercase;
+                }
+
+            /* 右侧信息区 */
+            .invoice-top-right {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+                /*上下间隔 */
+                justify-content: flex-end;
+                text-align: right;
+            }
+
+            /* 每一行 */
+            .first-info-row {
+                display: flex;
+                align-items: flex-start;
+                padding: 0px 0;
+            }
+
+                .first-info-row:last-child {
+                    border-bottom: none;
+                }
+
+                /* 左侧标签 */
+                .first-info-row .label {
+                    flex: 0 0 115px;
+                    font-size: 11px;
+                    font-weight: 400;
+                    line-height: 1.4;
+                    padding-right: 1px;
+                    box-sizing: border-box;
+                    white-space: nowrap;
+                }
+
+                /* 右侧值 */
+                .first-info-row .value {
+                    flex: 1;
+                    font-size: 11px;
+                    line-height: 1.4;
+                    word-break: break-word;
+                    white-space: normal;
+                    text-transform: uppercase;
+                    text-align: left;
+                }
+
+            /* 第一块：发票信息 结束*/
+
+            /* 第二块：左右两栏  开始*/
+            .second-container-invoice-info {
+                width: 100%;
+                margin-top: 6px;
+                border-top: 1px solid #000;
+                box-sizing: border-box;
+                background: #fff;
+                /* padding: 8px 0; */
+            }
+
+            .second-pair-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 20px;
+                padding: 3px 3px 3px 3px;
+                box-sizing: border-box;
+                margin-top: 3px;
+            }
+
+            .pair-item {
+                flex: 0 0 calc(50% - 10px);
+                display: flex;
+                align-items: flex-start;
+                min-width: 0;
+            }
+
+                .pair-item .label {
+                    flex: 0 0 130px;
+                    font-size: 11px;
+                    font-weight: 400;
+                    line-height: 0.8;
+                    white-space: nowrap;
+                    box-sizing: border-box;
+                }
+
+                .pair-item .value {
+                    flex: 1;
+                    min-width: 0;
+                    font-size: 11px;
+                    line-height: 1;
+                    word-break: break-word;
+                    white-space: normal;
+                    text-transform: uppercase;
+                }
+
+                /* 左边一组：左对齐 */
+                .pair-item.left {
+                    justify-content: flex-start;
+                    text-align: left;
+                }
+
+                    .pair-item.left .label {
+                        text-align: left;
+                        padding-right: 6px;
+                    }
+
+                /* 右边一组：整体靠右，但内容仍清晰排版 */
+                .pair-item.right {
+                    justify-content: flex-end;
+                    text-align: right;
+                }
+
+                    .pair-item.right .label {
+                        text-align: right;
+                        padding-right: 6px;
+                    }
+
+                    .pair-item.right .value {
+                        text-align: left;
+                    }
+
+            /* 第二块：左右两栏  结束*/
+
+
+            /* 第三块：表格区域  开始*/
+            .third-container-invoice-tb {
+                width: 100%;
+                /* margin-top: 2px; */
+                box-sizing: border-box;
+                background: #fff;
+                padding: 0;
+            }
+
+            /* 表格主体 */
+            .invoice-table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+            }
+
+                /* 表头 */
+                .invoice-table thead th {
+                    padding: 6px 4px;
+                    font-size: 11px;
+                    font-weight: 500;
+                    text-align: center;
+                    vertical-align: middle;
+                    line-height: 1.25;
+                    word-break: break-word;
+                    white-space: normal;
+                    background-color: #9cf;
+                }
+
+                    .invoice-table thead th:first-child {
+                        text-align: left;
+                    }
+
+                    .invoice-table thead th:nth-child(2) {
+                        text-align: left;
+                    }
+
+                    .invoice-table thead th:nth-child(3),
+                    .invoice-table thead th:nth-child(4) {
+                        text-align: center;
+                    }
+
+                    .invoice-table thead th:last-child {
+                        border-right: none;
+                        text-align: right;
+                    }
+
+                .invoice-table tbody tr {
+                    min-height: 24px;
+                }
+
+                /* 表体单元格 */
+                .invoice-table tbody td {
+                    padding: 4px 0px;
+                    font-size: 11px;
+                    line-height: 1.25;
+                    vertical-align: top;
+                    word-break: break-word;
+                    white-space: normal;
+                    overflow: visible;
+                    text-overflow: clip;
+                    text-transform: uppercase;
+                    box-sizing: border-box;
+                    padding-bottom: 0px !important;
+                }
+
+                    .invoice-table tbody td:last-child {
+                        border-right: none;
+                    }
+
+                .invoice-table tbody tr:last-child td {
+                    border-bottom: none;
+                }
+
+                /* 对齐方式 */
+                .invoice-table tbody td:nth-child(1) {
+                    text-align: left;
+                }
+
+                .invoice-table tbody td:nth-child(2) {
+                    text-align: left;
+                    vertical-align: middle;
+                }
+
+                .invoice-table tbody td:nth-child(3) {
+                    vertical-align: middle;
+                    text-align: center;
+                }
+
+                .invoice-table tbody td:nth-child(4) {
+                    vertical-align: middle;
+                    text-align: center;
+                }
+
+                .invoice-table tbody td:nth-child(5) {
+                    vertical-align: middle;
+                    text-align: center;
+                }
+
+               .invoice-table .col-1 {
+                    width: 36%;
+                }
+
+                .invoice-table .col-2 {
+                    width: 14%;
+                }
+
+                .invoice-table .col-3 {
+                    width: 5%;
+                }
+
+                .invoice-table .col-4 {
+                    width: 7%;
+                }
+
+                .invoice-table .col-5 {
+                    width: 10%;
+                }
+
+                .invoice-table .col-6 {
+                    width: 18%;
+                }
+
+                /* 金额单元格 */
+                .invoice-table tbody td.amount-cell {
+                    padding: 4px 6px !important;
+                    vertical-align: middle;
+                }
+
+                /* 默认：金额整体靠左，CNY 和金额贴近 */
+                .invoice-table .money-wrap {
+                    display: flex;
+                    align-items: center;
+                    justify-content: flex-start;
+                    gap: 4px;
+                    /* 间隔可调：3px~6px */
+                    width: 100%;
+                    line-height: 1;
+                }
+
+                    /* 金额列内容 */
+                    .invoice-table .money-wrap .currency,
+                    .invoice-table .money-wrap .amount {
+                        display: inline-flex;
+                        align-items: center;
+                        line-height: 1;
+                    }
+
+                    /* currency 这一行：整体靠右，currency 在金额左边 */
+                    .invoice-table .money-wrap.currency-right {
+                        justify-content: flex-end;
+                        gap: 4px;
+                    }
+
+            /* 第三块：表格区域  结束*/
+
+            /* 第四块右侧金额内容  开始 */
+            .invoice-summary {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                margin-top: 2px;
+                font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+                font-size: 11px;
+                line-height: 1.6;
+                border-top: 1px solid black;
+            }
+
+                .invoice-summary .summary-row {
+                    display: inline-flex;
+                    justify-content: flex-end;
+                    align-items: center;
+                    gap: 16px;
+                    width: auto;
+                    min-width: 260px;
+                    /* 基础宽度 */
+                    white-space: nowrap;
+                    margin-top: 8px;
+                }
+
+                .invoice-summary .summary-label {
+                    flex: 0 0 50px;
+                    text-align: left;
+                    white-space: nowrap;
+                }
+
+                .invoice-summary .summary-value {
+                    flex: 0 0 auto;
+                    min-width: 144px;
+                    /* 金额短的时候保持整齐 */
+                    text-align: right;
+                    white-space: nowrap;
+                }
+
+                .invoice-summary .summary-row-total {
+                    font-weight: bold;
+                }
+
+            /* 第四块右侧金额内容  结束 */
+            .invoice-main-content {
+                /* flex: 1 1 auto; */
+                display: block;
+                border-top: 1px solid #000;
+                margin-top: 4px;
+            }
+
+            /* 第5块底部银行信息内容  开始 */
+            .bank-info-box {
+                margin-top: 0;
+                padding-top: 8px;
+                border-top: 1px solid #000000;
+                font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+                font-size: 11px;
+                line-height: 1.6;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                box-sizing: border-box;
+            }
+
+            .invoice-footer-block {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .five-container-bank-info {
+                width: 100%;
+                margin-top: 8px;
+                border-top: 1px solid #000;
+                box-sizing: border-box;
+                background: #fff;
+                /* padding: 8px 0; */
+            }
+
+
+            .five-pair-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 20px;
+                padding: 3px 3px 3px 3px;
+                box-sizing: border-box;
+            }
+
+            .five-pair-item {
+                flex: 0 0 calc(50% - 10px);
+                display: flex;
+                align-items: flex-start;
+                min-width: 0;
+            }
+
+                .five-pair-item .label {
+                    /* flex: 0 0 130px; */
+                    font-size: 11px;
+                    font-weight: 400;
+                    line-height: 1;
+                    white-space: nowrap;
+                    box-sizing: border-box;
+                }
+
+                .five-pair-item .value {
+                    flex: 1;
+                    min-width: 0;
+                    font-size: 11px;
+                    line-height: 1;
+                    word-break: break-word;
+                    white-space: normal;
+                    text-transform: uppercase;
+                }
+
+                /* 左边一组：左对齐 */
+                .five-pair-item.left {
+                    justify-content: flex-start;
+                    text-align: left;
+                }
+
+                    .five-pair-item.left .label {
+                        text-align: left;
+                        padding-right: 2px;
+                    }
+
+                /* 右边一组：整体靠右，但内容仍清晰排版 */
+                .five-pair-item.right {
+                    justify-content: flex-end;
+                    text-align: right;
+                }
+
+                    .five-pair-item.right .label {
+                        text-align: right;
+                        padding-right: 6px;
+                    }
+
+                    .five-pair-item.right .value {
+                        text-align: left;
+                    }
+
+            /* 第6块底部银行信息内容 结束 */
+
+
+            /* 水印样式  开始*/
+            .sheet-watermark {
+                position: fixed;
+                left: 50%;
+                top: 56%;
+                transform: translate(-50%, -50%) rotate(-32deg);
+                transform-origin: center;
+                z-index: 9999;
+                pointer-events: none;
+                user-select: none;
+                -webkit-user-select: none;
+                white-space: nowrap;
+            }
+
+                .sheet-watermark span {
+                    display: inline-block;
+                    font-size: 120px;
+                    font-weight: 700;
+                    font-family: Arial, sans-serif;
+                    text-transform: uppercase;
+                    letter-spacing: 18px;
+                    /* 字母间隔 */
+                    color: rgba(120, 120, 120, 0.16);
+                    /* 水印透明度 */
+                    line-height: 1;
+                }
+
+            /* 水印样式  结束*/
+
+            @@media screen {
+                body {
+                    padding: 16px;
+                    background: #fff;
+                }
+
+                .invoice-parent-container {
+                    background: #fff;
+                    /* box-shadow: 0 2px 12px rgba(0,0,0,.08); */
+                    padding: 10mm 10mm 1mm 10mm;
+                }
+            }
+
+            #bank-bottom-spacer {
+                height: 0;
+            }
+
+            @@media print {
+                @@page {
+                    size: A4 portrait;
+                    margin: 8mm 8mm 3mm 8mm;
+                    /* 比原来再紧一点 */
+                }
+
+                body {
+                    padding: 0;
+                    background: #fff;
+                }
+
+                .invoice-parent-container {
+                    width: auto;
+                    margin: 0;
+                    padding: 0;
+                    box-sizing: border-box;
+                }
+
+                a {
+                    color: inherit;
+                    text-decoration: none;
+                }
+
+                .first-container-invoice-info {
+                    margin-top: 10px;
+                    break-inside: avoid;
+                    page-break-inside: avoid;
+                }
+
+                .invoice-top-flex {
+                    gap: 14px;
+                }
+
+                .invoice-top-left > div:last-child,
+                .info-row .value {
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+
+                .third-container-invoice-tb {
+                    break-inside: auto;
+                    page-break-inside: auto;
+                }
+
+                .invoice-table {
+                    width: 100%;
+                    table-layout: fixed;
+                }
+
+                    .invoice-table thead {
+                        display: table-header-group;
+                    }
+
+                    .invoice-table tr {
+                        page-break-inside: avoid;
+                        break-inside: avoid;
+                    }
+
+                    .invoice-table td,
+                    .invoice-table th {
+                        word-break: break-word;
+                        white-space: normal;
+                        overflow: visible;
+                        text-overflow: clip;
+                        -webkit-print-color-adjust: exact;
+                        print-color-adjust: exact;
+                    }
+
+                .sheet-watermark {
+                    position: fixed;
+                    left: 50%;
+                    top: 56%;
+                    transform: translate(-50%, -50%) rotate(-32deg);
+                    z-index: 9999;
+                    pointer-events: none;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+
+                    .sheet-watermark span {
+                        color: rgba(120, 120, 120, 0.16);
+                    }
+
+                .invoice-main-content {
+                    /* flex: 1 0 auto; */
+                    /* flex: 1 1 auto; */
+                    display: block;
+                    border-top: 1px solid #000;
+                }
+
+                #bank-bottom-spacer {
+                    display: block;
+                    height: 0;
+                }
+
+                .bank-info-box {
+                    margin-top: 0;
+                    padding-top: 8px;
+                    border-top: 1px solid #000000;
+                    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+                    font-size: 11px;
+                    line-height: 1.6;
+                    break-inside: avoid;
+                    page-break-inside: avoid;
+                    box-sizing: border-box;
+                }
+            }
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-Italic-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: italic;
+            }
+
+            @@font-face {
+                font-family: 'Noto Sans SC';
+                src: url('/fonts/NotoSansSC-VariableFont_wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+    </style>
+
+    <script>
+            (function () {
+                function mmToPx(mm) {
+                    const div = document.createElement('div');
+                    div.style.width = mm + 'mm';
+                    div.style.position = 'absolute';
+                    div.style.visibility = 'hidden';
+                    document.body.appendChild(div);
+                    const px = div.getBoundingClientRect().width;
+                    div.remove();
+                    return px;
+                }
+
+                function placeFooterAtLastPageBottom() {
+                    const spacer = document.getElementById('bank-bottom-spacer');
+                    const footer = document.querySelector('.invoice-footer-block');
+                    const container = document.querySelector('.invoice-parent-container');
+
+                    if (!spacer || !footer || !container) return;
+
+                    spacer.style.height = '0px';
+
+                    // A4内容区高度 = 297mm - 上下10mm页边距
+                    const pageHeight = mmToPx(277);
+
+                    const containerRect = container.getBoundingClientRect();
+                    const footerRect = footer.getBoundingClientRect();
+
+                    // footer顶部相对容器顶部的位置
+                    const footerTop = footerRect.top - containerRect.top;
+                    const footerHeight = footerRect.height;
+
+                    // footer前面的内容已经占了多少页
+                    const usedOnLastPage = footerTop % pageHeight;
+
+                    let spacerHeight = pageHeight - usedOnLastPage - footerHeight;
+
+                    // 如果当前页放不下 footer，则把 footer 推到下一页底部
+                    if (spacerHeight < 0) {
+                        spacerHeight += pageHeight;
+                    }
+
+                    spacer.style.height = spacerHeight + 'px';
+                }
+
+                function delayedPlace() {
+                    setTimeout(placeFooterAtLastPageBottom, 80);
+                }
+
+                window.addEventListener('load', delayedPlace);
+                window.addEventListener('resize', delayedPlace);
+
+                window.addEventListener('beforeprint', function () {
+                    placeFooterAtLastPageBottom();
+                });
+
+                if (window.matchMedia) {
+                    const mediaQueryList = window.matchMedia('print');
+                    mediaQueryList.addEventListener?.('change', function (mql) {
+                        if (mql.matches) {
+                            placeFooterAtLastPageBottom();
+                        }
+                    });
+                }
+            })();
+    </script>
+
+</head>
+
+<body>
+    <div class="invoice-parent-container">
+
+        <!-- 水印 -->
+        <div class="sheet-watermark">
+            <span>@Model.Watermark</span>
+        </div>
+
+        <!-- 标题+logo -->
+        <div class="company-header">
+            <div class="company-logo-box">
+                <img class="logo" src="@Model.LogoBase64" alt="SJC logo">
+            </div>
+
+            <div class="company-info">
+                <div class="company-name">@Model.CompanyName</div>
+                <div class="company-address">@Model.CompanyAddress1</div>
+                <div class="company-address">@Model.CompanyAddress2</div>
+                <div class="company-phone">Phone: @Model.CompanyPhone</div>
+            </div>
+
+        </div>
+
+        <!-- 第一块发票内容div -->
+        <div class="first-container-invoice-info">
+            <!-- 标题 -->
+            <div class="invoice-title">-@Model.Title-</div>
+            <div class="invoice-top-flex">
+                <div class="invoice-top-left">
+                    <div> To : </div>
+                    <div>@Model.BillingPartyCompanyName</div>
+                    <br />
+                    <br />
+                    <div>@Model.BillingPartyAddress</div>
+                </div>
+                <div class="invoice-top-right">
+                    <div class="first-info-row">
+                        <div class="label">INVOICE NO.:</div>
+                        <div class="value">@Model.InvoiceNo</div>
+                    </div>
+                    <div class="first-info-row">
+                        <div class="label">INVOICE DATE:</div>
+                        <div class="value">@Model.InvoiceDate</div>
+                    </div>
+                    <div class="first-info-row">
+                        <div class="label">SHIPPER:</div>
+                        <div class="value"> @Model.ShipperName</div>
+                    </div>
+                    <div class="first-info-row">
+                        <div class="label">CONSIGNEE:</div>
+                        <div class="value">@Model.ConsigneeName</div>
+                    </div>
+                    <div class="first-info-row">
+                        <div class="label">SHIPMENT NO.:</div>
+                        <div class="value">@Model.ShipmentNo</div>
+                    </div>
+                    <div class="first-info-row">
+                        <div class="label">TERMS:</div>
+                        <div class="value">@Model.Terms</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 第二块发票内容div -->
+        <div class="second-container-invoice-info">
+            <div class="second-pair-row">
+                <div class="pair-item left">
+                    <div class="label">VSL/VOY NO:</div>
+                    <div class="value">@Model.VesselVoyage</div>
+                </div>
+                <div class="pair-item right">
+                    <div class="label">ETD:</div>
+                    <div class="value">@Model.Etd</div>
+                </div>
+            </div>
+
+            <div class="second-pair-row">
+                <div class="pair-item left">
+                    <div class="label">CONSOL NO:</div>
+                    <div class="value">@Model.ConsolNo</div>
+                </div>
+                <div class="pair-item right">
+                    <div class="label">ETA:</div>
+                    <div class="value">@Model.Eta</div>
+                </div>
+            </div>
+
+            <div class="second-pair-row">
+                <div class="pair-item left">
+                    <div class="label">MB/L NO:</div>
+                    <div class="value">@Model.MblNo</div>
+                </div>
+                <div class="pair-item right">
+                    <div class="label">ORIGIN:</div>
+                    <div class="value">@Model.Origin</div>
+                </div>
+            </div>
+
+            <div class="second-pair-row">
+                <div class="pair-item left">
+                    <div class="label">HB/L NO:</div>
+                    <div class="value">@Model.HblNo</div>
+                </div>
+                <div class="pair-item right">
+                    <div class="label">DESTINATION:</div>
+                    <div class="value">@Model.Destination</div>
+                </div>
+            </div>
+
+            <div class="second-pair-row">
+                <div class="pair-item left">
+                    <div class="label">PO NUMBER:</div>
+                    <div class="value">@Model.PoNumber</div>
+                </div>
+            </div>
+
+            <div class="second-pair-row">
+                <div class="pair-item left">
+                    <div class="label">GROSS WEIGHT:</div>
+                    <div class="value">@Model.GrossWeight</div>
+                </div>
+                <div class="pair-item right">
+                    <div class="label">DUE DATE:</div>
+                    <div class="value">@Model.DueDate</div>
+                </div>
+            </div>
+
+            <div class="second-pair-row">
+                <div class="pair-item left">
+                    <div class="label">CBM:</div>
+                    <div class="value">@Model.Cbm</div>
+                </div>
+                <div class="pair-item right">
+                    <div class="label">ISSUED DATE:</div>
+                    <div class="value">@Model.IssuedDate</div>
+                </div>
+            </div>
+
+            <div class="second-pair-row">
+                <div class="pair-item left">
+                    <div class="label">CONTAINER NO./SEAL NO.:</div>
+                    <div class="value">@Model.ContainerSealNos</div>
+                </div>
+                <div class="pair-item right">
+                    <div class="label">ISSUED BY:</div>
+                    <div class="value">@Model.IssuedBy</div>
+                </div>
+            </div>
+
+            <div class="second-pair-row">
+                <div class="pair-item left">
+                    <div class="label">NO.OF CONTAINER(S):</div>
+                    <div class="value">@Model.ContainerCount</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 第三块 表格内容 -->
+        <div class="invoice-main-content">
+            <div class="third-container-invoice-tb">
+                <table class="invoice-table">
+                    <colgroup>
+                        <col class="col-1">
+                        <col class="col-2">
+                        <col class="col-3">
+                        <col class="col-4">
+                        <col class="col-5">
+                        <col class="col-6">
+                    </colgroup>
+
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Unit Price</th>
+                            <th>QTY</th>
+                            <th>Unit</th>
+                            <th>Exchange</th>
+                            <th>Charges In ( @Model.Currency )</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                                              
+                        @foreach (var line in Model.ChargeLines)
+                        {
+                            <tr>
+                                <td>@line.Description</td>
+                                <td class="amount-cell">
+                                    <div class="money-wrap">
+                                        <span class="currency">@line.TtlTsCurrency</span>
+                                        <span class="amount">@line.TtlUnitPrice</span>
+                                    </div>
+                                </td>
+                                <td>@line.Qty</td>
+                                <td>@line.Unit</td>
+                                <td class="amount-cell">@line.InvoiceExchangeRate</td>
+                                <td class="amount-cell">
+                                    <div class="money-wrap currency-right">
+                                        @* <span class="currency">@line.InvoiceCurrency</span> *@
+                                        <span class="amount">@line.InvoiceAmount</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 第四块内容 右侧金额 -->
+        <div class="invoice-summary">
+
+            <div class="summary-row">
+                <div class="summary-label">Sub Total</div>
+                <div class="summary-value">@Model.SubTotal</div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Vat))
+            {
+                <div class="summary-row">
+                    <div class="summary-label">VAT</div>
+                    <div class="summary-value">@Model.Vat</div>
+                </div>
+            }
+
+            <div class="summary-row summary-row-total">
+                <div class="summary-label">Total</div>
+                <div class="summary-value">@Model.Total</div>
+            </div>
+        </div>
+        <div id="bank-bottom-spacer"></div>
+
+        <!--第五块内容 银行信息-->
+        <div class="invoice-footer-block">
+            <div class="five-container-bank-info">
+                <div class="five-pair-row">
+                    <div class="five-pair-item left">
+                        <div class="label">Bank Information:</div>
+                        <div class="value"></div>
+                    </div>
+                </div>
+
+                <div class="second-pair-row">
+                    <div class="five-pair-item left">
+                        <div class="label">BENEFICIARY:</div>
+                        <div class="value">@Model.BankBeneficiary</div>
+                    </div>
+
+                    <div class="five-pair-item right">
+                        <div class="label">NAME OF BANK:</div>
+                        <div class="value">@Model.BankName</div>
+                    </div>
+                </div>
+
+                <div class="second-pair-row">
+                    <div class="five-pair-item left">
+                        <div class="label">SWIFT Code:</div>
+                        <div class="value"> @Model.BankSwift</div>
+                    </div>
+
+                    <div class="five-pair-item right">
+                        <div class="label">Account Number:</div>
+                        <div class="value">@Model.BankAccountNumber</div>
+                    </div>
+                </div>
+
+
+                <div class="second-pair-row">
+                    <div class="five-pair-item left">
+                        <div class="label">Bank's Address:</div>
+                        <div class="value">@Model.BankAddress</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- <br clear="left"> -->
+</body>
+
+</html>

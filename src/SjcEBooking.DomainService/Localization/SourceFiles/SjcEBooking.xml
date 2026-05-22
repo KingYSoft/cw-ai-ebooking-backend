@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<localizationDictionary culture="en">
+  <texts>
+    <text name="HomePage" value="Home page" />
+    <text name="About" value="About" />
+    <text name="WelcomeMessage" value="Welcome to SjcEBooking!" />
+
+
+	  <text name="LoginError" value="Email or Password is incorrect."></text>
+    <text name="PoNumberCannotBeEmpty" value="PO number cannot be empty" />
+    <text name="PoNotFound" value="PO number '{0}' not found" />
+    <text name="ChargeTypeCannotBeEmpty" value="Charge type cannot be empty (AP or AR)" />
+
+    
+    <text name="UserBranchNotFound" value="User branch not found" />
+    <text name="UserCompanyNotFound" value="User company not found" />
+    <text name="BranchInternalCodeNotFound" value="Branch internal code not found" />
+
+    <text name="Permission.Root" value="Root" />
+    <text name="Permission.Dashboard" value="Dashboard" />
+    <text name="Permission.Business" value="Business" />
+    <text name="Permission.Business.Booking" value="Booking" />
+    <text name="Permission.Business.Shipment" value="Shipment" />
+    <text name="Permission.Business.Consolidation" value="Consolidation" />
+    <text name="Permission.Business.CarrierContract" value="Carrier Contract" />
+    <text name="Permission.Business.ConsigneeContract" value="Consignee Contract" />
+    <text name="Permission.Business.Reports" value="Reports" />
+    <text name="Permission.Document" value="Document" />
+    <text name="Permission.Document.Upload" value="Document Upload" />
+    <text name="Permission.Document.DocsOCR" value="Docs OCR" />
+    <text name="Permission.Document.DocsChecklist" value="Docs Checklist" /> 
+    <text name="Permission.Control" value="Control" />
+    <text name="Permission.Control.PaymentApproval" value="Payment Approval" />
+    <text name="Permission.Control.VATInvoiceApproval" value="VAT Invoice Approval" />
+    <text name="Permission.Control.BLReleaseApproval" value="BL Release Approval" />
+    <text name="Permission.Control.CreditLimitApproval" value="Credit Limit Approval" />
+    <text name="Permission.Control.ExchangeRateApproval" value="Exchange Rate Approval" />
+    <text name="Permission.Control.VoidInvoiceApproval" value="Void Invoice Approval" />
+    <text name="Permission.Control.JobReOpenApproval" value="Job Re-Open Approval" />
+    <text name="Permission.PoManagement" value="Po Management" />
+    <text name="Permission.PoManagement.PoDetails" value="Po Details" />
+    <text name="Permission.PoManagement.PoReports" value="Po Reports" />
+    <text name="Permission.Settlement" value="Settlement" />
+    <text name="Permission.Settlement.ReceivableTransactions" value="Receivable Transactions" />
+    <text name="Permission.Settlement.PayableTransactions" value="Payable Transactions" />
+    <text name="Permission.Settlement.MatchTransactions" value="Match Transactions" />
+    <text name="Permission.Settlement.Statements" value="Statements" />
+    <text name="Permission.Settlement.Reports" value="Reports" />
+    <text name="Permission.EDI" value="EDI" />
+    <text name="Permission.EDI.Customization" value="EDI Customization" />
+    <text name="Permission.EDI.MessageLog" value="Message Log" />
+    <text name="Permission.EDI.CustomsFiling" value="Customs Filing" />
+    <text name="Permission.EDI.APIWithAccountingSoftware" value="API With Accounting Software" />
+    <text name="Permission.EDI.EVgm" value="eVGM" />
+    <text name="Permission.BI" value="BI" />
+    <text name="Permission.BI.CostAnalysis" value="Cost Analysis" />
+    <text name="Permission.Maintain" value="Maintain" />
+    <text name="Permission.Maintain.Airlines" value="Airlines" />
+    <text name="Permission.Maintain.Bank" value="Bank" />
+    <text name="Permission.Maintain.CharterFlight" value="Charter Flight" />
+    <text name="Permission.Maintain.ChargeCode" value="Charge Code" />
+    <text name="Permission.Maintain.Commodities" value="Commodities" />
+    <text name="Permission.Maintain.Containers" value="Containers" />
+    <text name="Permission.Maintain.Currency" value="Currency" />
+    <text name="Permission.Maintain.Equipment" value="Equipment" />
+    <text name="Permission.Maintain.ExchangeRate" value="Exchange Rate" />
+    <text name="Permission.Maintain.MAWBStock" value="MAWB Stock" />
+    <text name="Permission.Maintain.Organization" value="Organization" />
+    <text name="Permission.Maintain.PackageTypes" value="Package Types" />
+    <text name="Permission.Maintain.PortCode" value="Port Code" />
+    <text name="Permission.Maintain.ServiceLevel" value="Service Level" />
+    <text name="Permission.Maintain.ShippingLines" value="Shipping Lines" />
+    <text name="Permission.Maintain.ShippingSchedule" value="Shipping Schedule" />
+    <text name="Permission.Maintain.InternationalZone" value="International Zone" />
+    <text name="Permission.Maintain.Warehouse" value="Warehouse" />
+    <text name="Permission.Maintain.Vessel" value="Vessel" />
+    <text name="Permission.System" value="System" />
+    <text name="Permission.System.User" value="User" />
+    <text name="Permission.System.Group" value="Group" />
+    <text name="Permission.System.Company" value="Company" />
+    <text name="Permission.System.Branch" value="Branch" />
+    <text name="Permission.System.Department" value="Department" />
+    <text name="Permission.System.Security" value="Security" />
+    <text name="Permission.System.Logs" value="Logs" />
+
+
+
+  </texts>
+</localizationDictionary>

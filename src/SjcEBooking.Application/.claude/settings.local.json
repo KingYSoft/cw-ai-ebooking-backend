@@ -1,0 +1,10 @@
+﻿{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build:*)",
+      "Bash(xargs grep:*)",
+      "Read(//c/Users/nwj04/RiderProjects/first-cargo-backend/**)",
+      "Bash(pwsh build.ps1)"
+    ]
+  }
+}

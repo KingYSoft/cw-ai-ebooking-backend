@@ -1,0 +1,43 @@
+{
+  "ConnectionStrings": {
+    "Default": "Server=localhost;Database=Db;User ID=test;Password=pwd;TrustServerCertificate=True;Pooling=True;Max Pool Size=1024;"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Warning",
+      "System": "Warning",
+      "Microsoft": "Warning"
+    }
+  },
+  "App": {
+    "ServerRootAddress": "http://localhost:21021/",
+    "ClientRootAddress": "http://localhost:4200/",
+    "CorsOrigins": "http://localhost:4200,http://localhost:8080,http://localhost:3000,http://localhost:3001"
+  },
+  "Authentication": {
+    "JwtBearer": {
+      "IsEnabled": "true",
+      "SecurityKey": "SjcEBooking_CAA1AAA1AAEE0DAEE0DE9CCGVSSAAAA1AAEE0D114E9CAA1AAEE0DAA1AAEE0D",
+      "Issuer": "SjcEBooking",
+      "Audience": "SjcEBooking"
+    }
+  },
+  "FacadeConfiguration": {
+    "AppName": "SjcEBooking_Dev",
+    "WebIndexPath": "",
+    "ProtCodeExcelPath": "",
+    "OCRUrl": "",
+    "BaiwangBaseUrl": "https://sandbox-openapi.baiwang.com",
+    "BaiwangAppKey": "1002948",
+    "BaiwangAppSecret": "223998c6-5b76-4724-b5c9-666ff4215b45",
+    "BaiwangUsername": "admin_3sylog6ryv8cs",
+    "BaiwangPassword": "Aa2345678@",
+    "BaiwangOrgAuthCode": "",
+    "BaiwangSaltValue": "521c0eea19f04367ad20a3be12c9b4bc",
+    "BaiwangCallBackUrl": "https://xxxxxx/api/baiwang/einvoice/invoice-callback",
+    "SmtpHost": "",
+    "SmtpPort": "",
+    "SmtpUserName": "",
+    "SmtpPassword": ""
+  }
+}

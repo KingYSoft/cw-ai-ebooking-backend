@@ -1,0 +1,775 @@
+@* Sea Manifest  *@
+@model SjcEBooking.Application.Pdf.Dto.OceanManifestPdfTemplateDto
+@{
+    var routingRows = Model.RoutingRows ?? new List<SjcEBooking.Application.Pdf.Dto.OceanManifestRoutingRow>();
+    var containerRows = Model.ContainerRows ?? new List<SjcEBooking.Application.Pdf.Dto.OceanManifestContainerRow>();
+    var shipmentRows = Model.ShipmentRows ?? new List<SjcEBooking.Application.Pdf.Dto.OceanManifestShipmentRow>();
+}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sea Freight Manifest</title>
+    <style>
+            @@page {
+                size: A4 landscape;
+                margin: 0;
+            }
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-Italic-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: italic;
+            }
+
+            @@font-face {
+                font-family: 'Noto Sans SC';
+                src: url('/fonts/NotoSansSC-VariableFont_wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+                font-size: 8pt;
+                color: #000;
+                background: #fff;
+            }
+
+            .container {
+                width: 297mm;
+                padding: 10mm;
+                box-sizing: border-box;
+                margin: 0 auto;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+            }
+
+            td,
+            th {
+                border: 1px solid #000;
+                padding: 2px 4px;
+                vertical-align: top;
+                overflow: hidden;
+                word-wrap: break-word;
+            }
+
+            .no-border td {
+                border: none;
+            }
+
+            .bg-grey {
+                background-color: #999999;
+                color: #fff;
+                font-weight: bold;
+                padding: 3px 5px;
+            }
+
+            .bg-black {
+                background-color: #333333;
+                color: #fff;
+                font-weight: bold;
+                padding: 2px 5px;
+            }
+
+            .text-blue {
+                color: #1007A0;
+                font-weight: bold;
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+            }
+
+            .text-sky-blue {
+                color: #4090F7;
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+                font-weight: normal;
+            }
+
+            .bg-black-val {
+                background-color: #000;
+                color: #fff;
+                padding: 1px 4px;
+                font-weight: bold;
+                display: block;
+                width: 90%;
+            }
+
+            .label-black-inline {
+                background-color: #000;
+                color: #fff;
+                padding: 0 2px;
+                font-weight: bold;
+                display: inline-block;
+                margin-right: 2px;
+                font-size: 7pt;
+            }
+
+            .label-cell {
+                background-color: #333;
+                color: #fff;
+                font-weight: bold;
+                font-size: 7pt;
+                padding: 1px 4px;
+                text-transform: uppercase;
+                line-height: 1.2;
+            }
+
+            .data-cell {
+                padding: 1px 4px;
+                font-size: 8pt;
+                min-height: 14px;
+                line-height: 1.2;
+            }
+
+            .text-right {
+                text-align: right;
+            }
+
+            .text-center {
+                text-align: center;
+            }
+
+            .bold {
+                font-weight: bold;
+            }
+
+            .font-large {
+                font-size: 18pt;
+            }
+
+            .header-meta {
+                width: 220px;
+                float: right;
+            }
+
+                .header-meta td {
+                    padding: 0;
+                    border: 1px solid #000;
+                }
+
+                .header-meta .label {
+                    background-color: #333;
+                    color: #fff;
+                    font-weight: bold;
+                    padding: 1px 4px;
+                    font-size: 7.5pt;
+                }
+
+                .header-meta .value {
+                    padding: 1px 4px;
+                    font-size: 8.5pt;
+                }
+
+            .company-info {
+                font-size: 7.5pt;
+                line-height: 1.2;
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+            }
+
+            .company-name {
+                font-size: 11pt;
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+                margin-bottom: 2px;
+            }
+
+            .main-title-bar {
+                background-color: #999;
+                color: #fff;
+                padding: 2px 10px;
+                margin: 10px 0 2px 0;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .section-header {
+                background-color: #999;
+                color: #fff;
+                font-size: 8pt;
+                padding: 2px 5px;
+                display: flex;
+                justify-content: space-between;
+            }
+
+            .data-row td {
+                height: 25px;
+            }
+
+            .routing-table th,
+            .container-table th {
+                background-color: #333;
+                color: #fff;
+                font-weight: normal;
+                font-size: 7.5pt;
+                text-align: left;
+                border-left: none;
+                border-right: none;
+            }
+
+            .routing-table td,
+            .container-table td {
+                text-align: left;
+                border-left: none;
+                border-right: none;
+            }
+
+                .routing-table th:first-child,
+                .routing-table td:first-child,
+                .container-table th:first-child,
+                .container-table td:first-child {
+                    border-left: 1px solid #000;
+                }
+
+                .routing-table th:last-child,
+                .routing-table td:last-child,
+                .container-table th:last-child,
+                .container-table td:last-child {
+                    border-right: 1px solid #000;
+                }
+
+            .shipment-details td {
+                border: 1px solid #000;
+                border-left: none;
+                border-right: none;
+            }
+
+                .shipment-details td:first-child {
+                    border-left: 1px solid #000;
+                }
+
+                .shipment-details td:last-child {
+                    border-right: 1px solid #000;
+                }
+
+            .footer-bar {
+                background-color: #999;
+                color: #fff;
+                text-align: center;
+                padding: 2px;
+                margin-top: 10px;
+                font-weight: bold;
+            }
+
+            .gapped-table {
+                border-collapse: separate;
+                border-spacing: 2px 2px;
+                margin-top: 0;
+                border: none;
+            }
+
+                .gapped-table td {
+                    border: 1px solid #000;
+                    padding: 0;
+                    background-color: #fff;
+                }
+
+            .logo {
+                width: 145px;
+                max-height: 90px;
+                height: auto;
+                object-fit: contain;
+            }
+
+            .clearfix::after {
+                content: "";
+                clear: both;
+                display: table;
+            }
+
+            .page-break {
+                page-break-before: always;
+                break-before: page;
+                height: 0;
+                line-height: 0;
+                font-size: 0;
+            }
+
+            .page-top-content {
+                padding-top: 10mm;
+            }
+
+            .shipment-header-table {
+                margin-bottom: 0;
+            }
+
+            .shipment-item {
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin-bottom: 0;
+            }
+
+                .shipment-item tr,
+                .shipment-item td,
+                .shipment-item div {
+                    page-break-inside: avoid;
+                    break-inside: avoid;
+                }
+
+            .multiline-text {
+                white-space: pre-line;
+            }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Top Header -->
+        <div class="clearfix">
+            <div style="float: left; width: 70%;">
+                <table class="no-border">
+                    <tr>
+                        <td style="width: 155px; vertical-align: middle;">
+                            <img src="@Model.LogoDataUri" alt="Logo" class="logo">
+                        </td>
+                        <td class="company-info" style="vertical-align: middle;">
+                            <div class="text-blue company-name" style="font-size: 13pt; margin-bottom: 8px;">@Model.CompanyName</div>
+                            <div class="text-sky-blue" style="font-size: 6pt; letter-spacing: 0.2px;">@Model.CompanyAddress1</div>
+                            <div class="text-sky-blue" style="font-size: 6pt; letter-spacing: 0.2px;">@Model.CompanyAddress2</div>
+                            <div class="text-sky-blue" style="font-size: 6pt; margin-top: 2px;">
+                                Phone: @Model.CompanyTel &nbsp;&nbsp;&nbsp;&nbsp; Fax: @Model.CompanyFax
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="header-meta">
+                <table>
+                    <tr>
+                        <td class="label">CONSOL</td>
+                    </tr>
+                    <tr>
+                        <td class="value">@Model.ConsolNumber</td>
+                    </tr>
+                    <tr>
+                        <td class="label">OCEAN BILL OF LADING</td>
+                    </tr>
+                    <tr>
+                        <td class="value">@Model.OceanBillOfLading</td>
+                    </tr>
+                    <tr>
+                        <td class="label">DATE</td>
+                    </tr>
+                    <tr>
+                        <td class="value">@Model.GeneratedDateTime</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Main Title Bar -->
+        <div class="main-title-bar">
+            <span class="font-large bold">Sea Freight Manifest</span>
+            @* <span class="bold" style="font-size: 10pt;">Page 1 of 7</span> *@
+            <span class="bold" style="font-size: 10pt;">
+                Page 1 of @Model.TotalPages
+            </span>
+        </div>
+
+        <!-- Consol Details Header -->
+        <div class="section-header">
+            <span>CONSOL DETAILS</span>
+            <span>PRINTED BY: @Model.PrintedBy</span>
+        </div>
+
+        <!-- Consol Details Grid -->
+        <table class="gapped-table">
+            <tr>
+                <td colspan="4" style="padding: 0;">
+                    <div class="label-cell">EXPORT AGENT</div>
+                    <div style="padding: 2px 4px; min-height: 80px; line-height: 1.1; white-space: pre-line;">
+                        @Model.ExportAgentInfo
+                    </div>
+                </td>
+                <td colspan="4" style="padding: 0;">
+                    <div class="label-cell">IMPORT AGENT</div>
+                    <div style="padding: 2px 4px; min-height: 80px; line-height: 1.1;">
+                        @if (!string.IsNullOrWhiteSpace(Model.ImportAgent?.Contact))
+                        {
+                            <div>@Model.ImportAgent.Contact</div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImportAgent?.CompanyName))
+                        {
+                            <div>@Model.ImportAgent.CompanyName</div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImportAgent?.Address1))
+                        {
+                            <div>@Model.ImportAgent.Address1</div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImportAgent?.Address2))
+                        {
+                            <div>@Model.ImportAgent.Address2</div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImportAgent?.Address3))
+                        {
+                            <div>@Model.ImportAgent.Address3</div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImportAgent?.City) ||
+                             !string.IsNullOrWhiteSpace(Model.ImportAgent?.State) ||
+                             !string.IsNullOrWhiteSpace(Model.ImportAgent?.PostalCode))
+                        {
+                            <div>
+                                @Model.ImportAgent.City
+                                @Model.ImportAgent.State
+                                @Model.ImportAgent.PostalCode
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImportAgent?.CountryCode))
+                        {
+                            <div>@Model.ImportAgent.CountryCode</div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImportAgent?.Phone) ||
+                             !string.IsNullOrWhiteSpace(Model.ImportAgent?.Fax))
+                        {
+                            <div>
+                                @if (!string.IsNullOrWhiteSpace(Model.ImportAgent?.Phone))
+                                {
+                                    <span>Phone: @Model.ImportAgent.Phone</span>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(Model.ImportAgent?.Fax))
+                                {
+                                    <span style="margin-left: 40px;">Fax: @Model.ImportAgent.Fax</span>
+                                }
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.ImportAgent?.Email))
+                        {
+                            <div>Email: @Model.ImportAgent.Email</div>
+                        }
+                    </div>
+                </td>
+                <td colspan="3" style="padding: 0;">
+                    <div class="label-cell">DEPARTURE CFS</div>
+                    <div style="padding: 2px 4px; min-height: 80px;">
+                        @Model.DepartureCfsInfo
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="padding: 0;">
+                    <div class="label-cell">TOTAL WEIGHT</div>
+                    <div style="padding: 2px 4px;">@Model.TotalWeight</div>
+                </td>
+                <td colspan="1" style="padding: 0;">
+                    <div class="label-cell">TOTAL VOLUME</div>
+                    <div style="padding: 2px 4px;">@Model.TotalVolume</div>
+                </td>
+                <td colspan="1" style="padding: 0;">
+                    <div class="label-cell">CHARGEABLE</div>
+                    <div style="padding: 2px 4px;">@Model.ChargeableWeight</div>
+                </td>
+                <td colspan="4" style="padding: 0;">
+                    <div class="label-cell">CARRIER</div>
+                    <div style="padding: 2px 4px;">@Model.Carrier</div>
+                </td>
+                <td colspan="3" style="padding: 0;">
+                    <div class="label-cell">CUSTOMS ENTRY NUMBER</div>
+                    <div style="padding: 2px 4px;">@Model.CustomsEntryNumber</div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="padding: 0;">
+                    <div class="label-cell">PACKAGES</div>
+                    <div style="padding: 2px 4px;">@Model.TotalPackages</div>
+                </td>
+                <td colspan="2" style="padding: 0;">
+                    <div class="label-cell">MASTER FREIGHT</div>
+                    <div style="padding: 2px 4px;">@Model.MasterFreight</div>
+                </td>
+                <td colspan="4" style="padding: 0; position: relative;">
+                    <div class="label-cell" style="display: flex; justify-content: space-between;">
+                        <span>ORIGIN</span>
+                        <span style="padding-right: 4px;">ETD</span>
+                    </div>
+                    <div style="padding: 2px 4px;">@Model.OriginPort</div>
+                    <div style="position: absolute; right: 0; bottom: 0; width: 80px;">
+                        <div class="text-right" style="padding-right: 4px; font-size: 7.5pt; padding-bottom: 2px;">
+                            @Model.OriginEtd
+                        </div>
+                    </div>
+                </td>
+                <td colspan="3" style="padding: 0; position: relative;">
+                    <div class="label-cell" style="display: flex; justify-content: space-between;">
+                        <span>DESTINATION</span>
+                        <span style="padding-right: 4px;">ETA</span>
+                    </div>
+                    <div style="padding: 2px 4px;">@Model.DestinationPort</div>
+                    <div style="position: absolute; right: 0; bottom: 0; width: 80px;">
+                        <div class="text-right" style="padding-right: 4px; font-size: 7.5pt; padding-bottom: 2px;">
+                            @Model.DestinationEta
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="4" style="padding: 0;">
+                    <div class="label-cell">CARRIER BOOKING REFERENCE</div>
+                    <div style="padding: 2px 4px;">@Model.CarrierBookingReference</div>
+                </td>
+                <td colspan="4" style="padding: 0;">
+                    <div class="label-cell">AGENT'S REFERENCE</div>
+                    <div style="padding: 2px 4px;">@Model.AgentsReference</div>
+                </td>
+                <td colspan="3" style="padding: 0;">
+                    <div class="label-cell">LAST FOREIGN PORT</div>
+                    <div style="padding: 2px 4px;">@Model.LastForeignPort</div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Routing Information -->
+        <div class="section-header" style="margin-top: 10px;">
+            <span>ROUTING INFORMATION</span>
+        </div>
+        <table class="routing-table">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">Mode</th>
+                    <th>Vessel / Voyage / IMO(Lloyds)</th>
+                    <th style="width: 200px;">Carrier</th>
+                    <th style="width: 80px;">Load</th>
+                    <th style="width: 80px;">Disch.</th>
+                    <th style="width: 80px;">ETD</th>
+                    <th style="width: 80px;">ETA</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (routingRows.Any())
+                {
+                    foreach (var route in routingRows)
+                    {
+                        <tr>
+                            <td>@(route.Mode ?? string.Empty)</td>
+                            <td>@(route.VesselVoyageImo ?? string.Empty)</td>
+                            <td>@(route.Carrier ?? string.Empty)</td>
+                            <td>@(route.LoadPort ?? string.Empty)</td>
+                            <td>@(route.DischargePort ?? string.Empty)</td>
+                            <td>@(route.Etd ?? string.Empty)</td>
+                            <td>@(route.Eta ?? string.Empty)</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7">&nbsp;</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Container Info -->
+        <table class="container-table" style="margin-top: 10px;">
+            <thead>
+                <tr>
+                    <th>CONTAINER</th>
+                    <th>SEAL</th>
+                    <th>TYPE</th>
+                    <th>TARE WEIGHT</th>
+                    <th>NET WEIGHT</th>
+                    <th>GROSS WEIGHT</th>
+                    <th>VOLUME</th>
+                    <th>PACKAGES</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (containerRows.Any())
+                {
+                    foreach (var containerRow in containerRows)
+                    {
+                        <tr>
+                            <td>@(containerRow.ContainerNumber ?? string.Empty)</td>
+                            <td>@(containerRow.SealNumber ?? string.Empty)</td>
+                            <td>@(containerRow.ContainerType ?? string.Empty)</td>
+                            <td>@(containerRow.TareWeight ?? string.Empty)</td>
+                            <td>@(containerRow.NetWeight ?? string.Empty)</td>
+                            <td>@(containerRow.GrossWeight ?? string.Empty)</td>
+                            <td>@(containerRow.Volume ?? string.Empty)</td>
+                            <td>@(containerRow.Packages ?? string.Empty)</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8">&nbsp;</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Shipment Details -->
+        <div class="section-header" style="margin-top: 10px;">
+            <span>SHIPMENT DETAILS</span>
+        </div>
+ 
+        <table class="shipment-header-table">
+            <tr>
+                <td style="width: 15%; padding: 0;">
+                    <div class="label-cell">HOUSE</div>
+                </td>
+                <td style="width: 18%; padding: 0;">
+                    <div class="label-cell">CONSIGNOR</div>
+                </td>
+                <td style="width: 18%; padding: 0;">
+                    <div class="label-cell">CONSIGNEE</div>
+                </td>
+                <td style="width: 24%; padding: 0;">
+                    <div class="label-cell">NATURE OF GOODS</div>
+                </td>
+                <td style="width: 25%; padding: 0;">
+                    <div class="label-cell">HANDLING INSTRUCTIONS</div>
+                </td>
+            </tr>
+        </table>
+
+        @if (shipmentRows.Any())
+        {
+            foreach (var shipmentRow in shipmentRows)
+            {
+                @if (shipmentRow.PageBreakBefore)
+                {
+                    <div class="page-break"></div>
+
+                    <div class="page-top-content">
+                   @*      <div class="section-header" style="margin-top: 0;">
+                            <span>SHIPMENT DETAILS</span>
+                        </div>*@
+
+                        <table class="shipment-header-table">
+                            <tr>
+                                <td style="width: 15%; padding: 0;">
+                                    <div class="label-cell">HOUSE</div>
+                                </td>
+                                <td style="width: 18%; padding: 0;">
+                                    <div class="label-cell">CONSIGNOR</div>
+                                </td>
+                                <td style="width: 18%; padding: 0;">
+                                    <div class="label-cell">CONSIGNEE</div>
+                                </td>
+                                <td style="width: 24%; padding: 0;">
+                                    <div class="label-cell">NATURE OF GOODS</div>
+                                </td>
+                                <td style="width: 25%; padding: 0;">
+                                    <div class="label-cell">HANDLING INSTRUCTIONS</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                }
+
+                <table class="shipment-details shipment-item">
+                    <tr>
+                        <td style="width: 15%; padding: 0; vertical-align: top;">
+                            <div style="padding: 0; font-size: 7.5pt; display: flex;">
+                                <div style="background-color: #000; color: #fff; width: 52px; padding: 2px 4px; font-weight: bold; font-size: 7pt; line-height: 1.1; flex-shrink: 0;">
+                                    HBL:<br>
+                                    Job Ref:<br>
+                                    Wgt / Vol /<br>
+                                    Pkg:<br>
+                                    Incoterms:<br>
+                                    Board<br>
+                                    Origin:<br>
+                                    Destination<br>
+                                    Shippers<br>
+                                    Ref:<br>
+                                    Service<br>
+                                    Level:<br>
+                                    Master:
+                                </div>
+                                <div style="padding: 2px 4px; line-height: 1.1; font-size: 7.5pt; word-break: break-all;">
+                                    @(shipmentRow.HouseAirWaybillNo ?? string.Empty)<br>
+                                    @(shipmentRow.JobReference ?? string.Empty)<br>
+                                    @(shipmentRow.WeightVolumePackage ?? string.Empty)<br>
+                                    @(shipmentRow.Incoterms ?? string.Empty)<br>
+                                    @(shipmentRow.BoardOrigin ?? string.Empty)<br>
+                                    @(shipmentRow.Destination ?? string.Empty)<br>
+                                    @(shipmentRow.ShipperReference ?? string.Empty)<br>
+                                    @(shipmentRow.ServiceLevel ?? string.Empty)<br>
+                                    @(shipmentRow.MasterBillNo ?? string.Empty)
+                                </div>
+                            </div>
+                        </td>
+
+                        <td style="width: 18%; padding: 0; vertical-align: top;">
+                            <div style="padding: 2px 4px; font-size: 7.5pt; line-height: 1.1; white-space: pre-line;">
+                                @(shipmentRow.ShipperInfo ?? string.Empty)
+                            </div>
+                        </td>
+
+                        <td style="width: 18%; padding: 0; vertical-align: top;">
+                            <div style="padding: 2px 4px; font-size: 7.5pt; line-height: 1.1; white-space: pre-line;">
+                                @(shipmentRow.ConsigneeInfo ?? string.Empty)
+                            </div>
+                        </td>
+
+                        <td style="width: 24%; padding: 0; vertical-align: top;">
+                            <div style="padding: 2px 4px; font-size: 7.5pt;">
+                                <div style="margin-bottom: 5px;">
+                                    <span style="font-weight: bold;">Release:</span><br>
+                                    @(shipmentRow.ReleaseInstructions ?? string.Empty)
+                                </div>
+                                <div style="margin-top: 15px;">
+                                    <span style="font-weight: bold;">Type:</span><br>
+                                    <span class="bg-black-val">@(shipmentRow.GoodsType ?? string.Empty)</span>
+                                </div>
+                                <div style="margin-top: 5px;">
+                                    <span style="font-weight: bold;">Goods Description:</span><br>
+                                    <span class="bg-black-val">@(shipmentRow.GoodsDescription ?? string.Empty)</span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td style="width: 25%; padding: 0; vertical-align: top;">
+                            <div style="padding: 2px 4px; font-size: 7.5pt;">
+                                &nbsp;
+                            </div>
+                            <div style="margin-top: 60px;">
+                                <div style="font-weight: bold; font-size: 7pt; padding: 1px 4px;">Marks &amp; Numbers:</div>
+                                <div style="padding: 2px 4px; font-size: 7.5pt;">
+                                    <span class="bg-black-val">@(shipmentRow.MarksAndNumbers ?? string.Empty)</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            }
+        }
+        else
+        {
+            <table class="shipment-details shipment-item">
+                <tr>
+                    <td colspan="5" style="padding: 8px;">&nbsp;</td>
+                </tr>
+            </table>
+        }
+        <div class="footer-bar">
+            Continued Over...
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,1117 @@
+@using OfficeOpenXml.FormulaParsing.Excel.Functions.Logical
+@model SjcEBooking.Application.Pdf.Dto.BillOfLadingPdfTemplateDto
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>@Model.DocumentTitle</title>
+    <style>
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-Italic-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: italic;
+            }
+
+            @@font-face {
+                font-family: 'Noto Sans SC';
+                src: url('/fonts/NotoSansSC-VariableFont_wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+                font-size: 11px;
+                line-height: 1.2;
+            }
+
+            .bol {
+                max-width: 730px;
+                margin: 0 auto;
+                border: 1px solid #000;
+                border-left: none;
+                border-right: none;
+                border-top: none;
+                border-bottom: none;
+                background: #fff;
+                box-sizing: border-box;
+                page-break-after: always;
+            }
+
+            .cell {
+                border-right: 1px solid #000;
+                border-bottom: 1px solid #000;
+                min-height: 8px;
+            }
+
+            .cell:last-child {
+                border-right: none;
+            }
+
+            .row {
+                display: flex;
+                width: 100%;
+            }
+
+            .row>.cell {
+                flex: 1 1 auto;
+            }
+
+            .header-top {
+                display: flex;
+                border-bottom: 1px solid #000;
+            }
+
+            .header-left {
+                flex: 0 0 45%;
+                display: flex;
+                flex-direction: column;
+                border-right: 1px solid #000;
+                border-top: 1px solid #000;
+            }
+
+            .header-left .cell {
+                height: 110px;
+                min-height: 0;
+                border-right: none;
+            }
+
+            .field-label {
+                font-size: 9px;
+                font-family: Arial, Helvetica, sans-serif;
+                color: #000;
+                font-weight: bold;
+                padding: 0 4px;
+            }
+
+            .field-body-address {
+                font-size: 10px;
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+                text-transform: uppercase;
+                color: #000;
+                white-space: pre-line;
+                padding: 0 4px;
+                margin-top: -1em;
+            }
+
+            .header-left .cell:last-child {
+                border-bottom: none;
+            }
+
+            .header-left .cell-box {
+                display: flex;
+                border-bottom: 1px solid #000;
+                height: 40px;
+            }
+
+            .header-left .cell-box .cell__left,
+            .header-left .cell-box .cell__left {
+                flex: 1
+            }
+
+            .header-left .cell-box:last-child {
+                border-bottom: none;
+            }
+
+            .header-left .cell-box .field-desc {
+                font-size: 10px;
+                font-family: "Lucida Console";
+                text-transform: uppercase;
+                color: #000;
+                padding: 0 4px;
+            }
+
+            .header-right {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+
+            .header-right-top {
+                display: flex;
+                padding-right: 8px;
+                flex-direction: column;
+                border-bottom: 1px solid #000;
+                height: 110px;
+            }
+
+            .header-right-title__1 {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .header-right-title {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                padding: 6px 8px 8px 10px;
+                border: none;
+                outline: none;
+                align-items: center;
+            }
+
+            .header-agent {
+                border-top: 1px solid #000;
+                border-bottom: 1px solid #000;
+                height: 110px;
+            }
+
+            .bol-main-title {
+                font-size: 1.0rem;
+                font-weight: 700;
+                letter-spacing: 0.02em;
+                text-transform: uppercase;
+                border: none;
+                outline: none;
+            }
+
+            .bol-subtitle {
+                margin-top: 4px;
+                font-size: 1.0rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.03em;
+                border: none;
+                outline: none;
+            }
+
+            .header-bol-no {
+                width: 180px;
+                display: flex;
+                flex-direction: row;
+                align-self: end;
+                border: 1px solid #000;
+                box-sizing: border-box;
+            }
+
+            .header-bol-no .field-label {
+                margin-bottom: 4px;
+            }
+
+            .bol-number-value {
+                font-family: "Lucida Console";
+                font-size: 12px;
+                letter-spacing: 0.04em;
+                padding: 0 4px;
+                flex: 1;
+                display: flex;
+                justify-content: end;
+                align-items: center;
+                border-right: 1px solid #000;
+            }
+
+            .bol-number-value__c {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                border-left: 1px sliod;
+                font-size: 0.45rem;
+                padding: 0 4px;
+
+            }
+
+            .bol-number-value .code {}
+
+            .bol-number-value__c .code {
+                font-weight: bold;
+                font-size: 0.7rem;
+            }
+
+            .header-right-body {
+                flex: 1;
+                height: 270px;
+                padding: 0;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .header-brand {
+                display: flex;
+                justify-content: center;
+                margin: 20px 0;
+            }
+
+            .header-logo {
+                width: 80%;
+                height: auto;
+                display: block;
+                object-fit: contain;
+            }
+
+            .header-legal {
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+                font-size: 8.5px;
+                color: #000;
+                text-align: left;
+                margin-top: 8px;
+            }
+
+            .header-legal p {
+                margin: 0;
+            }
+
+            .release {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                color: blue;
+                font-weight: 900;
+                padding: 0 4px;
+                font-size: 1.8rem;
+                flex: 1;
+            }
+
+            .transport .cell {
+                height: 44px;
+                display: flex;
+                flex-direction: column;
+                justify-content: flex-start;
+                width: 25%;
+            }
+
+            .transport-value {
+                font-size: 10px;
+                font-family: "Lucida Console";
+                color: #000;
+                padding: 0 4px;
+            }
+
+            .transport-value-declaration {
+                font-size: 0.5rem;
+                color: #000;
+                padding: 0 4px;
+            }
+
+            .cargo {
+                height: 370px;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .cargo-header-row {
+                display: flex;
+                width: 100%;
+                align-items: flex-start;
+                padding: 0 4px;
+            }
+
+            .cargo-body-row {
+                flex: 1
+            }
+
+            .cargo-header-row .cargo-h-marks {
+                flex: 4.5;
+                text-align: left;
+            }
+
+            .cargo-header-row .cargo-h-desc {
+                flex: 4;
+            }
+
+            .cargo-header-row .cargo-h-weight,
+            .cargo-header-row .cargo-h-measure {
+                flex: 1.5;
+                text-align: right;
+            }
+
+            .cargo-h-label {
+                font-size: 9px;
+                font-family: Arial, Helvetica, sans-serif;
+                display: block;
+                font-weight: bold;
+            }
+
+            .cargo-body-grid {
+                display: flex;
+                width: 100%;
+                align-items: flex-start;
+                padding: 0 4px;
+                border: none;
+                margin-bottom: 4px;
+            }
+
+            .cargo-col {
+                border: none;
+                padding: 0;
+                font-size: 10px;
+                font-family: "Lucida Console";
+                color: #000;
+                white-space: pre-line;
+                margin-top: -1em;
+            }
+
+            .cargo-col--desc {
+                padding-left: 4px;
+                padding-right: 6px;
+            }
+
+            .cargo-col--marks {
+                flex: 4.5;
+            }
+
+            .cargo-col--desc {
+                flex: 4;
+            }
+
+            .cargo-col--w,
+            .cargo-col--m {
+                flex: 1.5;
+                text-align: right;
+                padding-right: 0;
+            }
+
+            .cargo-container-block {
+                padding: 4px 8px;
+            }
+
+            .cargo-container-labels,
+            .cargo-container-values {
+                display: grid;
+                grid-template-columns: 1fr 0.7fr 1fr 1fr 1fr 1fr 1fr;
+                gap: 4px;
+                align-items: start;
+                width: 80%;
+            }
+
+            .cargo-container-labels {
+                font-size: 10px;
+                font-family: "Lucida Console";
+                margin-bottom: 4px;
+            }
+
+            .cargo-container-labels span {
+                text-align: center;
+            }
+
+            .cargo-container-labels span:first-child {
+                text-align: left;
+            }
+
+            .cargo-container-values {
+                font-size: 10px;
+                font-family: "Lucida Console";
+            }
+
+            .cargo-container-values span {
+                text-align: center;
+            }
+
+            .cargo-container-values span:first-child {
+                text-align: left;
+            }
+
+            .cargo-mid-footer {
+                display: flex;
+                flex-direction: row;
+                align-items: flex-end;
+                justify-content: space-between;
+                padding: 0 4px;
+                font-size: 10px;
+                font-family: "Lucida Console";
+                margin-top: 4px;
+            }
+
+            .cargo-mid-footer-left_11 {
+                font-family: "Lucida Console";
+            }
+
+            .cargo-mid-footer-left {
+                font-family: "Lucida Console";
+                font-size: 1rem;
+            }
+
+            .up {
+                display: flex;
+            }
+            .down{
+                display: flex;
+            }
+
+            .__tt {
+                margin-right: 8px;
+                font-weight: bold;    
+                width: 100px;
+            }
+
+            .cargo-mid-right__pp {
+                width: 250px;
+                text-align: center;
+                font-size: 0.5rem;
+            }
+
+            .cargo-mid-center {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                font-size: 1rem;
+            }
+
+            .cargo-mid-right {
+                flex: 0 0 auto;
+                font-style: italic;
+                text-align: right;
+            }
+
+            .footer-page {
+                display: flex;
+                flex-direction: row;
+                align-items: stretch;
+                width: 100%;
+                border-top: 1px solid #000;
+            }
+
+            .footer-left {
+                flex: 0 0 60%;
+                max-width: 60%;
+                border-right: 1px solid #000;
+                display: flex;
+                flex-direction: column;
+                border-bottom: 1px solid #000;
+            }
+
+            .footer-delivery {
+                border-bottom: 1px solid #000;
+            }
+
+            .footer-delivery-address {
+                font-size: 10px;
+                font-family: "Lucida Console";
+                text-transform: uppercase;
+                color: #000;
+                white-space: pre-line;
+                margin-top: -1em;
+                padding: 0 4px;
+                height: 110px;
+            }
+
+            .footer-middle-block {
+                flex: 1;    
+                display: flex;
+                flex-direction: column;
+            }
+
+            .footer-issue {
+                height: 48px;
+                border-bottom: 1px solid #000;
+            }
+
+            .footer-issue-row {
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-top: 4px;
+                font-size: 10px;
+                font-family: "Lucida Console";
+                text-transform: uppercase;
+                height: 20px;
+                padding: 0 4px;
+            }
+
+            .footer-signature-block {
+                flex: 1;
+    display: flex;
+    flex-direction: column;
+            }
+
+            .footer-agent-text {
+                    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    font-size: 10px;
+    font-family: "Lucida Console";
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    height: 50px;
+    padding: 0 4px;
+    flex: 1;
+            }
+
+            .footer-law {
+                border-top: 1px solid #000;
+            }
+
+            .footer-law-title {
+                font-size: 9px;
+                font-weight: 700;
+                font-family: Arial, Helvetica, sans-serif;
+                text-transform: uppercase;
+                margin-bottom: 4px;
+                letter-spacing: 0.02em;
+                padding: 0 4px;
+            }
+
+            .footer-law-body {
+                font-size: 8px;
+                font-family: Arial, Helvetica, sans-serif;
+                text-align: left;
+                color: #000;
+                padding: 0 4px;
+            }
+
+            .footer-right {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                border-bottom: 1px solid #000;
+            }
+
+            .footer-freight-section {
+                flex: 1;
+                border-bottom: 1px solid #000;
+            }
+
+            .footer-freight-spacer {}
+
+            .footer-total-section {}
+
+            .footer-total-value {
+                margin-top: 4px;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 10px;
+                text-transform: uppercase;
+                padding: 0 4px;
+            }
+
+            .p-header {
+                display: flex;
+                justify-content: space-between;
+                font-weight: bold;
+                font-size: 1.25rem;
+                border-bottom: 2px solid #000;
+                padding-bottom: 8px;
+            }
+
+            .p-section {
+                display: flex;
+                border-bottom: 2px solid #000;
+            }
+
+            .p-col {
+                display: flex;
+                flex-direction: column;
+                flex: 1;
+            }
+
+            .p-addr {
+                height: 110px;
+            }
+
+            .p-addr,
+            .p-dds {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .p-title,
+            .p-dds__name {
+                font-size: 9px;
+                font-family: Arial, Helvetica, sans-serif;
+                color: #000;
+                font-weight: bold;
+                padding: 0 4px;
+            }
+
+            .p-addr__desc,
+            .p-dds__value {
+                font-size: 10px;
+                font-family: "Lucida Console";
+                text-transform: uppercase;
+                color: #000;
+                white-space: pre-line;
+                padding: 0 4px;
+                margin-top: -1em;
+            }
+
+            .p-row {
+                display: flex;
+            }
+
+            .p-dds {
+                flex: 1;
+            }
+
+            .p-dds-dd {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .cargo-aaa {
+                
+                font-size: 8px;
+                font-family: Arial, Helvetica, sans-serif;
+                text-align: left;
+                color: #000;
+                padding: 4px 4px;
+                border-top: 1px solid #000;
+            }
+
+            .law {
+                font-size: 0.5rem;
+            }
+
+            .box {
+                height: 40px;
+                border-bottom: 1px solid #000;
+                border-left: 1px solid #000;
+            }
+
+            .box:last-child {
+                border-bottom: none;
+            }
+
+            .box .field-label-value {
+                font-family: "Lucida Console";
+                text-transform: uppercase;
+                padding: 0 4px;
+                font-size: 0.7rem;
+                margin-top: 4px;
+            }
+
+            .footer-left__1 {
+                display: flex;
+                border-bottom: 1px solid #000;
+            }
+
+            .tttt {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .ssss {
+                width: 174px;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .footer-left__2 {
+                display: flex;
+            }
+
+            .field-label_2 {
+                font-size: 9px;
+                font-family: Arial, Helvetica, sans-serif;
+                color: #000;
+                font-weight: bold;
+                padding: 0 4px;
+            }
+
+            .field-label-value_2 {
+                font-family: "Lucida Console";
+                text-transform: uppercase;
+                padding: 0 4px;
+                font-size: 0.7rem;
+                margin-top: 4px;
+                height: 80px;
+            }
+
+            .tttt .field-label-value {
+                    font-family: "Lucida Console";
+                    text-transform: uppercase;
+                    padding: 0 4px;
+                    font-size: 0.7rem;
+                    margin-top: 4px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    flex: 1;
+            }
+    </style>
+</head>
+
+<body>
+    @for (var ii = 0; ii < Model.PageCount; ii++)
+    {
+        var totalPages = Model.MarksAndNumbersRows.Count;
+        var firstPage = Model.MarksAndNumbersRows.Count > 0 ? Model.MarksAndNumbersRows[0] : new
+              SjcEBooking.Application.Pdf.Dto.BillOfLadingPdfMarksAndNumbersRow();
+          
+        <div class="bol">
+            <div class="header-top">
+                <div class="header-left">
+                    <div class="cell">
+                        <div class="field-label">@("Shipper")</div>
+                        <div class="field-body-address">
+                            @Model.ShipperDesc
+                        </div>
+                    </div>
+                    <div class="cell">
+                        <div class="field-label">@("Consignee (if 'To Order' so indicate)")</div>
+                        <div class="field-body-address">
+                            @Model.ConsigneeDesc
+                        </div>
+                    </div>
+                    <div class="cell">
+                        <div class="field-label">
+                            @("Notify party (No claim shall attach for failure to notify)")
+                        </div>
+                        <div class="field-body-address">
+                            @Model.NotifyPartyDesc
+                        </div>
+                    </div>
+                    <div class="cell-box">
+                        <div class="cell__left">
+                            <div class="field-label"></div>
+                            <div class="field-desc"></div>
+                        </div>
+                        <div class="cell__right">
+                            <div class="field-label">@("Place of Receipt")</div>
+                            <div class="field-desc">
+                                @Model.PlaceOfReceipt
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cell-box">
+                        <div class="cell__left">
+                            <div class="field-label">@("Vessel")</div>
+                            <div class="field-desc">
+                                @Model.VesselVoyage
+                            </div>
+                        </div>
+                        <div class="cell__right">
+                            <div class="field-label">@("Port of Loading")</div>
+                            <div class="field-desc">
+                                @Model.PortOfLoading
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cell-box">
+                        <div class="cell__left">
+                            <div class="field-label">@("Port of discharge")</div>
+                            <div class="field-desc">
+                                @Model.PortOfDischarge
+                            </div>
+                        </div>
+                        <div class="cell__right">
+                            <div class="field-label">@("Place of Delivery")</div>
+                            <div class="field-desc">
+                                @Model.PlaceOfDelivery
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="header-right-top">
+                        <div class="header-bol-no">
+                            <div class="bol-number-value">
+                                <span class="code">@Model.BillNo</span>
+                            </div>
+                            <div class="bol-number-value__c">
+                                <div>@("Country")</div>
+                                <div>@("Code")</div>
+                                <div class="code">@Model.CountryCode</div>
+                            </div>
+                        </div>
+                        <div class="header-right-title">
+                            <div class="header-right-title__1">
+                                <div class="bol-main-title">@("BILL OF LADING")</div>
+                                <div class="bol-subtitle">
+                                    @(ii < (Model.PageCount / 2) ? "ORIGINAL" : "COPY - NON NEGOTIABLE")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="header-right-body">
+                        <div class="header-brand">
+                            <img class="header-logo" src="@Model.LogoDataUri" />
+                        </div>
+                        <div class="header-agent">
+                            
+                            <div class="field-label">
+                                @("For delivery of goods please apply to:")
+                            </div>
+                            <div class="field-body-address">
+                                @Model.DeliveryAgentDesc
+                            </div>
+                            
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model.TelexRelease))
+                        {
+                            <div class="release">@Model.TelexRelease</div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <!-- 3. 货描区（仅表头下粗线；中间无格线） -->
+            <div class="cargo">
+                <div class="cargo-header-row">
+                    <div class="cargo-h-marks">
+                        <span class="cargo-h-label">@("Marks and Numbers")</span>
+                    </div>
+                    <div class="cargo-h-desc">
+                        <span class="cargo-h-label">@("Number and Kind of packages / Description of Goods")</span>
+                    </div>
+                    <div class="cargo-h-weight">
+                        <span class="cargo-h-label">@("Gross Weight Kgds.")</span>
+                    </div>
+                    <div class="cargo-h-measure">
+                        <span class="cargo-h-label">@("Measurement M3")</span>
+                    </div>
+                </div>
+                <div class="cargo-body-row">
+                    <div class="cargo-body-grid">
+                        <div class="cargo-col cargo-col--marks">
+                            @firstPage.MarksAndNumbers
+                        </div>
+                        <div class="cargo-col cargo-col--desc">
+                            @firstPage.DescriptionOfGoods
+                        </div>
+                        <div class="cargo-col cargo-col--w">
+                            @firstPage.TotalGrossWeight
+                        </div>
+                        <div class="cargo-col cargo-col--m">
+                            @firstPage.TotalMeasurement
+                        </div>
+                    </div>
+                    <div class="cargo-container-block">
+                        <div class="cargo-container-labels">
+                            <span>@("Container")</span>
+                            <span>@("Seals")</span>
+                            <span>@("Type")</span>
+                            <span>@("Weight")</span>
+                            <span>@("Volume")</span>
+                            <span>@("Packages")</span>
+                            <span>@("Mode")</span>
+                        </div>
+                        @foreach (var row in Model.ContainerRows)
+                        {
+                            <div class="cargo-container-values">
+                                <span>@row.ContainerNumber</span>
+                                <span>@row.SealNumber</span>
+                                <span>@row.Type</span>
+                                <span>@row.Weight</span>
+                                <span>@row.Volume</span>
+                                <span>@row.Packages</span>
+                                <span>@row.Mode</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <div class="cargo-mid-footer">
+                    <div class="cargo-mid-footer-left_11">
+                        <div class="up">
+                            <div class="__tt">
+                                @("Total Packages:")
+                            </div>
+                            <div class="__ts">
+                                @Model.SayTotal
+                            </div>
+                        </div>
+                        <div class="down">
+                            <div class="__tt">
+                                @("Consol Ref.:")
+                            </div>
+                            <div class="__ts">
+                                @Model.ConsolRefNo
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cargo-mid-center">
+                    </div>
+                    <div class="cargo-mid-right">@("*Shipper Load and Count")</div>
+                </div>
+                <div class="cargo-mid-footer">
+                    <div class="cargo-mid-center">
+                        @("SHIPPED ON BOARD") @Model.ShippedOnBoardDate
+                    </div>
+                    <div class="cargo-mid-footer-left">@Model.FreightTerms</div>
+                    <div class="cargo-mid-right__pp">
+                        @("Above Particulars of the goods Furnished by Shipper, and are unknown to the Carrier.")
+                    </div>
+                </div>
+            </div>
+            <div class="cargo-aaa">
+                @(@"The weight, measure, marks and numbers, quality, contents and values, being particulars of the goods and being furnished by the Shipper, are Not checked by the Carrier on loading.
+The Carrier received the above goods in apparent good order and condition, unless otherwise specified, for carriage to the place as agreed above subject to the terms of this Bill of Lading including those on the back
+page.
+The Shipper, Consignee and the Holder of this Bill of Lading hereby expressly accept and agree to all printed, written or stamped provisions, exceptions and conditions of this Bill of Lading, including those on the
+back page.
+One original of this Bill of Lading must be surrendered duly endorsed in exchange for the goods. In witness whereof the original Bill of Lading has been signed in the number stated below, one of which being
+accomplished, the other(s) to be void.
+")
+            </div>
+            <!-- 4. 页脚：与图一致，仅指定位置有线 -->
+            <div class="footer-page">
+                <div class="footer-left">
+                   <div class="footer-left__1"> 
+                    <div class="tttt">
+                        <div class="field-label">@("Freight amount")</div>
+                        <div class="field-label-value">
+                            @("AS ARRANGED")
+                        </div>
+                    </div>
+                    <div class="ssss">
+                        <div class="box">
+                            <div class="field-label">@("Freight Payable at")</div>
+                            <div class="field-label-value">@Model.PayAtDesc</div>
+                        </div>
+                        <div class="box">
+                            <div class="field-label">@("No. of Originals")</div>
+                            <div class="field-label-value">@Model.NoOfOriginalsDesc</div>
+                        </div>
+                    </div>
+                   </div>
+                    <div class="footer-left__2"> 
+                        <div  class="field-label_2">
+                            @("(Excess limit declaration as per clause 16)")
+                        </div>
+                        <div class="field-label-value_2"></div>
+                    </div>
+                </div>
+                <div class="footer-right">
+                     <div class="footer-middle-block">
+                        <div class="footer-issue">
+                            <div class="field-label">@("Place and Date of issue")</div>
+                            <div class="footer-issue-row">
+                                <span>@Model.PlaceOfIssue</span>
+                                <span>@Model.PlaceOfIssueDate</span>
+                            </div>
+                        </div>
+                        <div class="footer-signature-block">
+                            <div class="field-label">
+                                @("Stamp/Signature of the Carrier or its agent")
+                            </div>
+                            <div class="footer-agent-text">
+                                <div class="desc">
+                                    @Model.AsAgentOption
+                                </div>
+                                <div class="desc">
+                                    @Model.AsAgentDetail
+                                </div>
+                            </div>
+                        </div>
+                    </div> 
+                </div>
+            </div>
+            <div class="law">
+                @(@"The contract evidenced by this Bill of Lading is governed by the laws of the Hong Kong Special Administrative Region. Any claim or dispute must be determined exclusively by the courts in the Hong Kong Special
+Administrative Region and no other court.")
+            </div>
+        </div>
+ 
+        for (var p = 1; p < totalPages; p++)
+        {
+            var rowData = Model.MarksAndNumbersRows[p];
+            <div class="bol">
+                <div class="p-header">
+                    <div>@("CONTINUATION PAG")E</div>
+                    <div>@("BILL OF LADING - " + Model.BillNo)</div>
+                </div>
+        
+                <div class="p-section">
+                    <div class="p-col">
+                        <div class="p-addr">
+                            <div class="p-title">@("Shipper")</div>
+                            <div class="p-addr__desc">
+                                @Model.ShipperDesc
+                            </div>
+                        </div>
+                        <div class="p-addr">
+                            <div class="p-title">@("Notify Party")</div>
+                            <div class="p-addr__desc">
+                                @Model.NotifyPartyDesc
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-col">
+                        <div class="p-addr">
+                            <div class="p-title">@("Consignee")</div>
+                            <div class="p-addr__desc">
+                                @Model.ConsigneeDesc
+                            </div>
+                        </div>
+                        <div class="p-dds-dd">
+                            <div class="p-dds">
+                                <div class="p-dds__name">@("Goods Collected From")</div>
+                                <div class="p-dds__value">
+                                    @Model.PortOfOrigin
+                                </div>
+                            </div>
+                            <div class="p-dds">
+                                <div class="p-dds__name">@("Goods Delivered To")</div>
+                                <div class="p-dds__value">
+                                    @Model.PortOfDestination
+                                </div>
+                            </div>
+                            <div class="p-row">
+                                <div class="p-dds">
+                                    <div class="p-dds__name">@("Gross Weight")</div>
+                                    <div class="p-dds__value">
+                                        @Model.Gw
+                                    </div>
+                                </div>
+                                <div class="p-dds">
+                                    <div class="p-dds__name">@("Volume")</div>
+                                    <div class="p-dds__value">
+                                        @Model.Cbm
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-dds">
+                                <div class="p-dds__name">@("Package Quantity")</div>
+                                <div class="p-dds__value">
+                                    @Model.PackageCount
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="cargo">
+                    <div class="cargo-header-row">
+                        <div class="cargo-h-marks">
+                            <span class="cargo-h-label">@("Marks & Numbers")</span>
+                        </div>
+                        <div class="cargo-h-desc">
+                            <span class="cargo-h-label">@("Goods Description")</span>
+                        </div>
+                        <div class="cargo-h-weight">
+                            <span class="cargo-h-label">@("Gross Wt.")</span>
+                        </div>
+                        <div class="cargo-h-measure">
+                            <span class="cargo-h-label">@("Volume")</span>
+                        </div>
+                    </div>
+                    <div class="cargo-body-grid">
+                        <div class="cargo-col cargo-col--marks">
+                            @rowData.MarksAndNumbers
+                        </div>
+                        <div class="cargo-col cargo-col--desc">
+                            @rowData.DescriptionOfGoods
+                        </div>
+                        <div class="cargo-col cargo-col--w">
+                            @rowData.TotalGrossWeight
+                        </div>
+                        <div class="cargo-col cargo-col--m">
+                            @rowData.TotalMeasurement
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</body>
+
+</html>

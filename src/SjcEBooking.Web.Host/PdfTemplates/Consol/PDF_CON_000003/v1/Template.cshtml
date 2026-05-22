@@ -1,0 +1,629 @@
+@* Consol Cover Note *@
+@model SjcEBooking.Application.Pdf.Dto.CoverNotePdfTemplateDto
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Consol Cover Note</title>
+    <style>
+        @@page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f3f3;
+            font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+            color: #111;
+        }
+
+        .page {
+            width: 794px;
+            min-height: 1123px;
+            margin: 20px auto;
+            padding: 54px 42px;
+            background: #fff;
+            position: relative;
+        }
+
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            border: none;
+        }
+
+        .header-table td {
+            border: none;
+            padding: 0;
+            vertical-align: middle;
+        }
+
+           .logo-cell {
+             width: 160px;
+    padding-right: 18px;
+        }
+
+        .company-logo {
+            width: 150px;
+    height: auto;
+    display: block;
+            height: auto;
+            display: block;
+        }
+
+        .company-info {
+            text-align: left;
+            vertical-align: top;
+            padding-top: 5px;
+        }
+
+        .company-name {
+            font-size: 12pt;
+            font-weight: bold;
+            color: #1007a0;
+            margin-bottom: 5px;
+            font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+        }
+
+        .company-details {
+            font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+            font-size: 7pt;
+            color: #4090f7;
+            line-height: 1.2;
+        }
+
+        .title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .title-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2px;
+            table-layout: fixed;
+        }
+
+        .title-table td {
+            border: none;
+            padding: 0;
+            vertical-align: top;
+        }
+
+        .title-cell {
+            width: auto;
+            font-size: 35px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .doc-info-cell {
+            width: 260px;
+            text-align: right;
+        }
+
+        .doc-info-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .doc-info-table td {
+            border: none;
+            padding: 0 0 2px 0;
+            font-size: 12px;
+            line-height: 1.15;
+            vertical-align: middle !important;
+            /* border: none;
+            padding: 0 0 2px 0;
+            font-size: 12px;
+            line-height: 1.15; */
+        }
+
+        .doc-label {
+            width: 75px;
+            text-align: right;
+            font-weight: 400;
+            padding-right: 8px !important;
+        }
+
+        .doc-value {
+            text-align: right;
+        }
+
+        .consol-no {
+            font-size: 17pt !important;
+            font-weight: 800;
+            line-height: 1;
+            /* text-align: center !important; */
+            vertical-align: middle !important;
+
+        }
+
+        .doc-info-table tr:first-child td {
+            height: 28px;
+            vertical-align: middle !important;
+        }
+
+        .doc-value.consol-no {
+            vertical-align: middle !important;
+            font-size: 17pt !important;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        .section-title {
+            background: #000;
+            color: #fff;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 2px 5px;
+            line-height: 1.1;
+        }
+
+        .row {
+            display: flex;
+        }
+
+        .row-withborder {
+            display: flex;
+            border: 1px solid black;
+        }
+
+        .agent-row {
+            padding-top: 2px;
+            display: flex;
+            gap: 4px;
+
+        }
+
+        .cell {
+            padding: 3px 5px;
+            font-size: 11px;
+            line-height: 1.15;
+            min-height: 18px;
+
+            display: flex;
+            align-items: center;
+            /* 上下居中 */
+        }
+
+        .cell-value {
+            padding: 3px 5px;
+            font-size: 11px;
+            line-height: 1.15;
+            min-height: 18px;
+
+            display: flex;
+            /* 上下居中 */
+        }
+
+        .label {
+            font-weight: 700;
+            background: #f5f5f5;
+            padding: 0 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .w-50-noborder {
+            flex: 0 0 50%;
+        }
+
+        .w-50-left,
+        .w-50-right {
+            flex: 1;
+            border: 1px solid black;
+        }
+
+        .w-50-right {
+            padding-left: 2px;
+        }
+
+        .w-50 {
+            flex: 0 0 50%;
+        }
+
+        .w-20 {
+            flex: 0 0 20%;
+        }
+
+        .w-25 {
+            flex: 0 0 25%;
+        }
+
+        .value-col {
+            flex: 1;
+        }
+
+        .w-33 {
+            flex: 0 0 33.333%;
+        }
+
+        .w-40 {
+            flex: 0 0 40%;
+        }
+
+        .w-60 {
+            flex: 0 0 60%;
+        }
+
+        .w-100 {
+            flex: 0 0 100%;
+        }
+
+        .address {
+            min-height: 72px;
+            font-size: 11px;
+        }
+
+        .shipment {
+            border-left: 1px solid #333;
+            border-right: 1px solid #333;
+            border-bottom: 1px solid #333;
+        }
+
+        .shipment-item {
+            display: flex;
+            border-bottom: 1px solid #333;
+            padding: 4px 0;
+        }
+
+        .shipment-item:last-child {
+            border-bottom: none;
+        }
+
+        .left-info {
+            flex: 0 0 34%;
+            padding: 0 5px;
+            font-size: 11px;
+            line-height: 1.25;
+        }
+
+        .right-info {
+            flex: 1;
+            padding: 0 5px;
+            font-size: 11px;
+            line-height: 1.25;
+        }
+
+        .line {
+            display: flex;
+            gap: 8px;
+        }
+
+        .strong {
+            font-weight: 700;
+        }
+
+        .spacer {
+            flex: 1;
+        }
+
+        @@media print {
+            body {
+                background: #fff;
+            }
+
+            .page {
+                margin: 0;
+                width: 210mm;
+                min-height: 297mm;
+                box-shadow: none;
+            }
+
+            .section-title {
+                background: #000 !important;
+                color: #fff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .label {
+                background: #f5f5f5 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+
+
+
+        .cell.label {
+            padding: 0 5px;
+            line-height: 1;
+            min-height: 14px;
+            height: 14px;
+        }
+
+
+        .shipment-grid {
+            display: block;
+            border-bottom: 1px solid #333;
+            padding: 4px 0;
+        }
+
+        .shipment-line {
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .ship-col {
+            padding: 0 5px;
+            font-size: 11px;
+            line-height: 1.25;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .col-left {
+            flex: 0 0 34%;
+        }
+
+        .col-middle {
+            flex: 1;
+        }
+
+        .col-right {
+            flex: 0 0 18%;
+        }
+
+        
+@@font-face {
+font-family: 'Inter';
+src: url('/fonts/Inter-VariableFont_opsz-wght.ttf') format('truetype');
+font-weight: 100 900;
+font-style: normal;
+}
+
+@@font-face {
+font-family: 'Inter';
+src: url('/fonts/Inter-Italic-VariableFont_opsz-wght.ttf') format('truetype');
+font-weight: 100 900;
+font-style: italic;
+}
+
+@@font-face {
+font-family: 'Noto Sans SC';
+src: url('/fonts/NotoSansSC-VariableFont_wght.ttf') format('truetype');
+font-weight: 100 900;
+font-style: normal;
+}
+
+    </style>
+</head>
+<body>
+
+    <div class="page">
+
+        <table class="header-table">
+            <tr>
+                <td class="logo-cell">
+                    <img class="company-logo" src="@Model.LogoBase64" />
+                </td>
+
+                <td class="company-info">
+                    <div class="company-name">@Model.CompanyName</div>
+                    <div class="company-details">
+                        @Model.CompanyAddress1
+                    </div>
+                    <div class="company-details">
+                        @Model.CompanyAddress2
+                    </div>
+                    <div class="company-details">
+                        @Model.CompanyPhone
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="title-row">
+            <table class="title-table">
+                <tr>
+                    <td class="title-cell">
+                        Consol Cover Note
+                    </td>
+
+                    <td class="doc-info-cell">
+                        <table class="doc-info-table">
+                            <tr>
+                               <td class="doc-label" style="font-weight: 800;">CONSOL:</td>
+                                <td class="doc-value consol-no">@Model.ConsolNo</td>
+                            </tr>
+                            <tr>
+                                <td class="doc-label">TYPE:</td>
+                                <td class="doc-value">@Model.ConReleaseType</td>
+                            </tr>
+                            <tr>
+                                <td class="doc-label">DATE:</td>
+                                <td class="doc-value">@Model.PrintDateText</td>
+                            </tr>
+                            <tr>
+                                <td class="doc-label">PAGE:</td>
+                                <td class="doc-value">1 of 1</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="section-title">CONSOL DETAILS</div>
+
+        <div class="grid">
+            <div class="row agent-row">
+                <div class="cell label w-50-left">SENDING AGENT : &nbsp;&nbsp;&nbsp; STFREIHKG</div>
+                <div class="cell label w-50-right">RECEIVING AGENT : &nbsp;&nbsp;&nbsp; UNILOGHAN</div>
+            </div>
+
+            <div class="row">
+                <div class="cell-value address w-50-noborder">
+                    @Model.ExportAgent.Name<br>
+                    @Model.ExportAgent.AddressMultiLine<br>
+                </div>
+                <div class="cell-value address w-50-noborder">
+                    @Model.ImportAgent.Name<br>
+                    @Model.ImportAgent.AddressMultiLine<br>
+                </div>
+            </div>
+
+            <div class="row agent-row">
+                <div class="cell label w-50-left">PACKAGE QUANTITY</div>
+                <div class="cell label w-50-left">CRN</div>
+                <div class="cell label w-50-left">WEIGHT</div>
+                <div class="cell label w-50-left">VOLUME</div>
+                <div class="cell label w-50-left">CHARGEABLE</div>
+            </div>
+            <div class="row agent-row">
+                <div class="cell value-col">@Model.TotalOuterPackages Package(s)</div>
+                <div class="cell value-col"></div>
+                <div class="cell value-col">@Model.TotalWeight KG</div>
+                <div class="cell value-col">@Model.TotalVolume M3</div>
+                <div class="cell value-col">@Model.TotalChargeable M3</div>
+            </div>
+
+            <div class="row agent-row">
+                <div class="cell label w-50-left">VESSEL / VOYAGE / IMO(Lloyds)</div>
+                <div class="cell label w-50-left">OCEAN BILL OF LADING</div>
+                <div class="cell label w-50-left">MASTER FREIGHT TERMS</div>
+            </div>
+
+            <div class="row agent-row">
+                <div class="cell value-col">@Model.VesselVoyageIMOText</div>
+                <div class="cell value-col">@Model.OceanBillOfLading</div>
+                <div class="cell value-col">@Model.MasterFreight</div>
+            </div>
+
+            <div class="row agent-row">
+                <div class="cell label w-50-left">CARRIER</div>
+                <div class="cell label w-50-left">BOOKING REF</div>
+                <div class="cell label w-50-left">AGENT REF</div>
+            </div>
+
+            <div class="row agent-row">
+                <div class="cell value-col">@Model.Carrier</div>
+                <div class="cell value-col">@Model.CarrierBookingReference</div>
+                <div class="cell value-col">@Model.AgentsReference</div>
+            </div>
+
+            <div class="row-withborder">
+                <div class="cell label w-40">VESSEL / VOYAGE</div>
+                <div class="cell label w-15" style="flex-basis:15%">LOAD</div>
+                <div class="cell label w-15" style="flex-basis:15%">ETD</div>
+                <div class="cell label w-15" style="flex-basis:15%">DISCH</div>
+                <div class="cell label w-15" style="flex-basis:15%">ETA</div>
+            </div>
+            @foreach (var row in Model.RoutingRows)
+            {
+            <div class="row">
+                @* <div class="cell w-40">@row.VesselVoyage</div> *@
+                <div class="cell w-40">@Model.VesselVoyageText</div>
+                <div class="cell" style="flex-basis:15%">@row.LoadPort</div>
+                <div class="cell" style="flex-basis:15%">@row.Etd</div>
+                <div class="cell" style="flex-basis:15%">@row.DischargePort</div>
+                <div class="cell" style="flex-basis:15%">@row.Eta</div>
+            </div>
+            }
+            <div class="row-withborder">
+                <div class="cell label w-20">CONTAINER NUMBER</div>
+                <div class="cell label w-20">SEAL</div>
+                <div class="cell label w-15" style="flex-basis:15%">TYPE</div>
+                <div class="cell label w-15" style="flex-basis:15%">WEIGHT</div>
+                <div class="cell label w-15" style="flex-basis:15%">VOLUME</div>
+                <div class="cell label w-15" style="flex-basis:15%">PACKAGES</div>
+            </div>
+            @foreach (var row in Model.ContainerRows)
+            {
+            <div class="row">
+                <div class="cell w-20">@row.ContainerNo</div>
+                <div class="cell w-20">@row.SealNo</div>
+                <div class="cell" style="flex-basis:15%">@row.Type</div>
+                <div class="cell" style="flex-basis:15%">@row.WeightText</div>
+                <div class="cell" style="flex-basis:15%">@row.VolumeText</div>
+                <div class="cell" style="flex-basis:15%">@row.PacksText</div>
+            </div>
+            }
+        </div>
+        <div class="section-title">SHIPMENT DETAILS</div>
+        <div class="shipment">
+            <div class="shipment">
+                @foreach (var row in Model.ShipmentRows)
+                {
+                <div class="shipment-item shipment-grid">
+
+                    <div class="shipment-line">
+                        <div class="ship-col col-left">
+                            <span class="strong">HBL:</span>&nbsp;&nbsp;&nbsp; @row.Hbl
+                        </div>
+                        <div class="ship-col col-middle">
+                            <span class="strong">Goods Description:</span>&nbsp;&nbsp;&nbsp; @row.GoodsDescription
+                        </div>
+                        <div class="ship-col col-right">&nbsp;</div>
+                    </div>
+
+                    <div class="shipment-line">
+                        <div class="ship-col col-left">
+                            <span class="strong">Job Ref:</span>&nbsp;&nbsp; @row.JobRef
+                        </div>
+                        <div class="ship-col col-middle">
+                            <span class="strong">Destination Fee:</span> @row.DestinationFee
+                        </div>
+                        <div class="ship-col col-right">&nbsp;</div>
+                    </div>
+
+                    <div class="shipment-line">
+                        <div class="ship-col col-left">&nbsp;</div>
+                        <div class="ship-col col-middle">
+                            <span class="strong">Weight/Volume/Outers:</span>
+                            @row.WeightText / @row.VolumeText / @Model.TotalOuterPackages
+                        </div>
+                        <div class="ship-col col-right">&nbsp;</div>
+                    </div>
+
+                    <div class="shipment-line">
+                        <div class="ship-col col-left">
+                            <span class="strong">Consignor:</span>&nbsp;&nbsp;
+                            @row.ConsignorShipperCode
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            @row.ConsignorOriginCode
+                        </div>
+                        <div class="ship-col col-middle">
+                            <span class="strong">Consignee:</span>&nbsp;&nbsp;
+                            @row.ConsigneeCode
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            @row.ConsigneeDestination
+                        </div>
+                        <div class="ship-col col-right">
+                            <span class="strong">Release:</span> @row.ReleaseType
+                        </div>
+                    </div>
+
+                    <div class="shipment-line">
+                        <div class="ship-col col-left">
+                            @row.ConsignorShipperDesc
+                        </div>
+                        <div class="ship-col col-middle">
+                            @row.ConsigneeDesc
+                        </div>
+                        <div class="ship-col col-right">
+                            <span class="strong">Charges:</span> CCX
+                        </div>
+                    </div>
+
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

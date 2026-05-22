@@ -1,0 +1,694 @@
+@* Arrival Notice *@
+@model SjcEBooking.Application.Pdf.Dto.ArrivalNoticePdfTemplateDto
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arrival Notice</title>
+    <style>
+            @@page {
+                size: A4;
+                margin: 0;
+            }
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-Italic-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: italic;
+            }
+
+            @@font-face {
+                font-family: 'Noto Sans SC';
+                src: url('/fonts/NotoSansSC-VariableFont_wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+            * {
+                box-sizing: border-box;
+                -webkit-print-color-adjust: exact;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+                background-color: #f0f0f0;
+                display: flex;
+                justify-content: center;
+                color: #000;
+                -webkit-font-smoothing: antialiased;
+            }
+
+            .page {
+                width: 210mm;
+                min-height: 297mm;
+                background-color: white;
+                padding: 10mm 12mm;
+                box-sizing: border-box;
+                box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+                position: relative;
+            }
+
+            .header {
+                display: flex;
+                align-items: center;
+                margin-bottom: 15px;
+                padding-bottom: 10px;
+            }
+
+            .logo-container {
+                width: 150px;
+                margin-right: 20px;
+                flex-shrink: 0;
+            }
+
+            .logo-img {
+                width: 100%;
+                height: auto;
+                display: block;
+            }
+
+            .company-info {
+                flex-grow: 1;
+                color: #1a4fa3;
+                text-align: left;
+            }
+
+            .company-name {
+                font-size: 15pt;
+                font-weight: bold;
+                margin-bottom: 5px;
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+                color: #1007A0;
+            }
+
+            .company-address {
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+                font-size: 7pt;
+                line-height: 1.3;
+                font-weight: bold;
+                white-space: pre-line;
+                color: #4090F7;
+            }
+
+            .company-phone {
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+                font-size: 7pt;
+                margin-top: 2px;
+                font-weight: bold;
+                color: #4090F7;
+            }
+
+            .company-name,
+            .company-address,
+            .company-phone {
+                font-family: Inter, "Noto Sans SC", Arial, Helvetica, sans-serif;
+            }
+
+            .arrival-notice-container {
+                border: 2px solid black;
+                margin-bottom: 10px;
+                display: flex;
+                height: 45px;
+                align-items: center;
+                background-color: #fff;
+            }
+
+            .arrival-notice-title {
+                font-size: 26pt;
+                font-weight: bold;
+                padding-left: 10px;
+                flex-grow: 1;
+            }
+
+            .arrival-notice-empty {
+                width: 25%;
+                height: 100%;
+                border-left: 2px solid black;
+            }
+
+            .top-meta-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 10px;
+            }
+
+                .top-meta-table td {
+                    vertical-align: top;
+                    padding: 0;
+                }
+
+            .party-info-cell {
+                font-size: 10pt;
+                line-height: 1.4;
+                width: 60%;
+                padding-left: 25px;
+                font-weight: normal;
+            }
+
+            .meta-info-cell {
+                width: 40%;
+            }
+
+            .top-meta-gap {
+                width: 3px;
+            }
+
+            .meta-info-table {
+                width: 100%;
+                border-collapse: separate;
+                border-spacing: 0 3px;
+            }
+
+                .meta-info-table td {
+                    border: 0.5pt solid #000;
+                    padding: 1px 4px;
+                    font-size: 8pt;
+                    height: 18px;
+                    background-color: #fff;
+                }
+
+            .meta-label {
+                font-weight: bold;
+                text-align: left;
+                width: 100px;
+            }
+
+            .meta-value {
+                text-align: left;
+                font-weight: normal;
+            }
+
+            .main-data-table {
+                width: 100%;
+                border-collapse: separate;
+                border-spacing: 3px;
+                table-layout: fixed;
+                margin: -3px;
+            }
+
+                .main-data-table td {
+                    border: 0.5pt solid #000;
+                    padding: 2px 4px;
+                    font-size: 8pt;
+                    vertical-align: top;
+                    background-color: #fff;
+                }
+
+            .gap-cell {
+                border: none !important;
+                width: 3px !important;
+                background-color: transparent !important;
+                padding: 0 !important;
+            }
+
+            .section-header {
+                font-weight: bold;
+                font-size: 9pt;
+                background-color: #fff !important;
+                padding: 1px 4px !important;
+                border: 0.5pt solid #000 !important;
+            }
+
+            .printed-by {
+                float: right;
+                font-size: 9.5pt;
+            }
+
+            .field-label {
+                font-weight: bold;
+                font-size: 8.5pt;
+                display: block;
+                margin-bottom: 2px;
+                text-transform: uppercase;
+            }
+
+            .field-value {
+                display: block;
+                line-height: 1.2;
+                font-weight: normal;
+                font-size: 9pt;
+            }
+
+            .field-value-pre {
+                display: block;
+                line-height: 1.2;
+                font-weight: normal;
+                font-size: 9pt;
+                white-space: pre-wrap;
+            }
+
+            .description-box {
+                min-height: 90px;
+            }
+
+            .marks-box {
+                min-height: 70px;
+            }
+
+            .flex-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+            }
+
+            .flex-container {
+                display: flex;
+                width: 100%;
+            }
+
+            .flex-item {
+                flex: 1;
+            }
+
+            .text-right {
+                text-align: right;
+            }
+
+            .footer-text {
+                font-size: 8.2pt;
+                margin-top: 10px;
+                line-height: 1.25;
+                font-weight: normal;
+                margin-left: -3px;
+            }
+
+            .closing {
+                margin-top: 40px;
+                font-size: 10pt;
+                margin-left: -3px;
+            }
+
+            .container-detail-table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+                font-size: 8pt;
+            }
+
+                .container-detail-table th,
+                .container-detail-table td {
+                    padding: 2px 10px 2px 10px;
+                    font-size: 8pt;
+                    line-height: 1.15;
+                    vertical-align: top;
+                    background-color: #fff;
+                    border: none;
+                }
+
+                .container-detail-table th {
+                    font-weight: bold;
+                    text-align: left;
+                    text-transform: uppercase;
+                    padding-top: 4px;
+                    /* padding-bottom: 4px; */
+                }
+
+                .container-detail-table td {
+                    font-weight: normal;
+                    padding-top: 1px;
+                    padding-bottom: 2px;
+                }
+
+                .container-detail-table .text-right {
+                    text-align: right;
+                }
+    </style>
+</head>
+<body>
+    <div class="page">
+
+        <!-- Header: Logo + Company Info -->
+        <div class="header">
+            @if (!string.IsNullOrEmpty(Model.LogoDataUri))
+            {
+                <div class="logo-container">
+                    <img src="@Model.LogoDataUri" alt="logo" class="logo-img" />
+                </div>
+            }
+            <div class="company-info">
+                <div class="company-name">@(Model.CompanyName ?? "")</div>
+                <div class="company-address">@(Model.CompanyAddress1 ?? "")</div>
+                <div class="company-address">@(Model.CompanyAddress2 ?? "")</div>
+                @if (!string.IsNullOrEmpty(Model.CompanyTel))
+                {
+                    <div class="company-phone">Phone: @Model.CompanyTel</div>
+                }
+            </div>
+        </div>
+
+        <!-- Arrival Notice Title -->
+        <div class="arrival-notice-container">
+            <div class="arrival-notice-title">Arrival Notice</div>
+            <div class="arrival-notice-empty"></div>
+        </div>
+
+        <!-- Top Meta: Consignee Address (left) + Meta Info (right) -->
+        <table class="top-meta-table">
+            <tr>
+                <td class="party-info-cell">
+                    @(Model.ConsigneeHeader ?? "")<br />
+                    @if (!string.IsNullOrEmpty(Model.ConsigneeCompanyName))
+                    {
+                        @Model.ConsigneeCompanyName
+                        <text><br /></text>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.ConsigneeAddress))
+                    {
+                        <span style="white-space:pre-line">@Model.ConsigneeAddress</span>
+                    }
+                </td>
+                <td class="top-meta-gap"></td>
+                <td class="meta-info-cell">
+                    <table class="meta-info-table">
+                        <tr>
+                            <td class="meta-label">SHIPMENT</td>
+                            <td class="meta-value">@(Model.ShipmentNo ?? "")</td>
+                        </tr>
+                        <tr>
+                            <td class="meta-label">CONSOL</td>
+                            <td class="meta-value">@(Model.ConsolNo ?? "")</td>
+                        </tr>
+                        <tr>
+                            <td class="meta-label">DATE</td>
+                            <td class="meta-value">@(Model.PrintedDate ?? "")</td>
+                        </tr>
+                        <tr>
+                            <td class="meta-label">AVAILABLE DATE</td>
+                            <td class="meta-value">@(Model.AvailableDate ?? "")</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Main Data Grid -->
+        <table class="main-data-table">
+            <colgroup>
+                <col span="60" />
+            </colgroup>
+
+            <!-- Section Header -->
+            <tr>
+                <td colspan="60" class="section-header">
+                    SHIPMENT DETAILS
+                    <span class="printed-by">PRINTED BY: @(Model.PrintedBy ?? "")</span>
+                </td>
+            </tr>
+
+            <!-- Consignor / Consignee -->
+            <tr>
+                <td colspan="30">
+                    <span class="field-label">CONSIGNOR</span>
+                    <div class="field-value" style="white-space:pre-line">@(Model.ConsignorDesc ?? "")</div>
+                </td>
+                <td colspan="30">
+                    <span class="field-label">CONSIGNEE</span>
+                    <div class="field-value" style="white-space:pre-line">@(Model.ConsigneeDesc ?? "")</div>
+                </td>
+            </tr>
+
+            <!-- Order Numbers / Ocean B/L / House B/L -->
+            <tr>
+                <td colspan="30">
+                    <span class="field-label">ORDER NUMBERS / REFERENCE</span>
+                    <div class="field-value">@(Model.OrderNumbers ?? "")</div>
+                </td>
+                <td colspan="15">
+                    <span class="field-label">OCEAN BILL OF LADING</span>
+                    <div class="field-value">@(Model.OceanBillOfLading ?? "")</div>
+                </td>
+                <td colspan="15">
+                    <span class="field-label">HOUSE BILL OF LADING</span>
+                    <div class="field-value">@(Model.HouseBillOfLading ?? "")</div>
+                </td>
+            </tr>
+
+            <!-- Vessel/Voyage | Destination + ETA -->
+            <tr>
+                <td colspan="30">
+                    <span class="field-label">VESSEL / VOYAGE</span>
+                    <div class="field-value">@(Model.VesselVoyage ?? "")</div>
+                </td>
+                <td colspan="30">
+                    <div class="flex-row">
+                        <div>
+                            <span class="field-label">DESTINATION</span>
+                            <div class="field-value">@(Model.Destination ?? "")</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="field-label">ETA</span>
+                            <div class="field-value">@(Model.Eta ?? "")</div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+
+            <!-- Goods Collected From + ETD | Goods Delivered To + ETA -->
+            <tr>
+                <td colspan="30">
+                    <div class="flex-row">
+                        <div>
+                            <span class="field-label">GOODS COLLECTED FROM</span>
+                            <div class="field-value">@(Model.GoodsCollectedFrom ?? "")</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="field-label">ETD</span>
+                            <div class="field-value">@(Model.Etd ?? "")</div>
+                        </div>
+                    </div>
+                </td>
+                <td colspan="30">
+                    <div class="flex-row">
+                        <div>
+                            <span class="field-label">GOODS DELIVERED TO</span>
+                            <div class="field-value">@(Model.GoodsDeliveredTo ?? "")</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="field-label">ETA</span>
+                            <div class="field-value">@(Model.EtaDelivery ?? "")</div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+
+            <!-- Release Type | Commodity Type -->
+            <tr>
+                <td colspan="30">
+                    <span class="field-label">RELEASE TYPE</span>
+                    <div class="field-value">@(Model.ReleaseType ?? "")</div>
+                </td>
+                <td colspan="30">
+                    <span class="field-label">COMMODITY TYPE</span>
+                    <div class="field-value">@(Model.CommodityType ?? "")</div>
+                </td>
+            </tr>
+
+            <!-- Container Rows -->
+
+            <tr>
+                <td colspan="60" style="border: 0.5pt solid #000; padding: 0;">
+                    <table class="container-detail-table">
+                        <colgroup>
+                            <col style="width: 16%;">
+                            <col style="width: 16%;">
+                            <col style="width: 18%;">
+                            <col style="width: 18%;">
+                            <col style="width: 18%;">
+                            <col style="width: 14%;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Container</th>
+                                <th>Seal</th>
+                                <th>Type</th>
+                                <th class="text-right">Weight</th>
+                                <th class="text-right">Volume</th>
+                                <th class="text-right">Packs</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.ContainerRows != null && Model.ContainerRows.Count > 0)
+                            {
+                                foreach (var container in Model.ContainerRows)
+                                {
+                                    <tr>
+                                        <td>@container.ContainerNo</td>
+                                        <td>@container.SealNo</td>
+                                        <td>@container.ContainerType</td>
+                                        <td class="text-right">@container.Weight</td>
+                                        <td class="text-right">@container.Volume</td>
+                                        <td class="text-right">@container.Packs</td>
+                                    </tr>
+                            
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td>N/A</td>
+                                    <td>&nbsp;</td>
+                                    <td>&nbsp;</td>
+                                    <td class="text-right">&nbsp;</td>
+                                    <td class="text-right">&nbsp;</td>
+                                    <td class="text-right">PACKS</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            @*  @if (Model.ContainerRows != null && Model.ContainerRows.Any())
+        {
+            foreach (var row in Model.ContainerRows)
+            {
+                <tr>
+                    <td colspan="60">
+                        <div class="flex-container">
+                            <div class="flex-item">
+                                <span class="field-label">CONTAINER</span>
+                                <div class="field-value">@(row.ContainerNo ?? "")</div>
+                            </div>
+                            <div class="flex-item">
+                                <span class="field-label">SEAL</span>
+                                <div class="field-value">@(row.SealNo ?? "")</div>
+                            </div>
+                            <div class="flex-item">
+                                <span class="field-label">TYPE</span>
+                                <div class="field-value">@(row.ContainerType ?? "")</div>
+                            </div>
+                            <div class="flex-item text-right">
+                                <span class="field-label">WEIGHT</span>
+                                <div class="field-value">@(row.Weight ?? "")</div>
+                            </div>
+                            <div class="flex-item text-right">
+                                <span class="field-label">VOLUME</span>
+                                <div class="field-value">@(row.Volume ?? "")</div>
+                            </div>
+                            <div class="flex-item text-right">
+                                <span class="field-label">PACKS</span>
+                                <div class="field-value">@(row.Packs ?? "")</div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="60">
+                    <div class="flex-container">
+                        <div class="flex-item">
+                            <span class="field-label">CONTAINER</span>
+                            <div class="field-value">N/A</div>
+                        </div>
+                        <div class="flex-item">
+                            <span class="field-label">SEAL</span>
+                            <div class="field-value">&nbsp;</div>
+                        </div>
+                        <div class="flex-item">
+                            <span class="field-label">TYPE</span>
+                            <div class="field-value">&nbsp;</div>
+                        </div>
+                        <div class="flex-item text-right">
+                            <span class="field-label">WEIGHT</span>
+                            <div class="field-value">&nbsp;</div>
+                        </div>
+                        <div class="flex-item text-right">
+                            <span class="field-label">VOLUME</span>
+                            <div class="field-value">&nbsp;</div>
+                        </div>
+                        <div class="flex-item text-right">
+                            <span class="field-label">PACKS</span>
+                            <div class="field-value">&nbsp;</div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        } *@
+
+            <!-- Package Summary -->
+            <tr>
+                <td colspan="20">
+                    <span class="field-label">PACKAGES</span>
+                    <div class="field-value">@(Model.Packages ?? "")</div>
+                </td>
+                <td colspan="10">
+                    <span class="field-label">WEIGHT</span>
+                    <div class="field-value">@(Model.PackageWeight ?? "")</div>
+                </td>
+                <td colspan="10">
+                    <span class="field-label">VOLUME</span>
+                    <div class="field-value">@(Model.PackageVolume ?? "")</div>
+                </td>
+                <td colspan="10">
+                    <span class="field-label">CHARGEABLE</span>
+                    <div class="field-value">@(Model.Chargeable ?? "")</div>
+                </td>
+                <td colspan="10">
+                    <span class="field-label">EST DELIVERY</span>
+                    <div class="field-value">@(Model.EstDelivery ?? "")</div>
+                </td>
+            </tr>
+
+            <!-- Goods Description -->
+            <tr>
+                <td colspan="60" class="description-box">
+                    <span class="field-label">GOODS DESCRIPTION</span>
+                    <div class="field-value-pre">@(Model.GoodsDescription ?? "")</div>
+                </td>
+            </tr>
+
+            <!-- Marks and Numbers -->
+            <tr>
+                <td colspan="60" class="marks-box">
+                    <span class="field-label">MARKS AND NUMBERS</span>
+                    <div class="field-value-pre">@(Model.MarksAndNumbers ?? "")</div>
+                </td>
+            </tr>
+
+        </table>
+
+        <!-- Footer Notes -->
+        <div class="footer-text">
+            Please submit your import licence to our office on or before ship's arrival, otherwise all penalties and
+            demurrage charges incurred by your delay would be for the cargo's account.<br />
+            請 注 意 :<br />
+            ** 如貨物需要任何 Import License / Permit, 請於船到香港前4天提供給予我司遞交船公司及有關政府部門, 否則一切責任由貴司自行承擔 **<br />
+            ** 如是私人行李 / 私人用品, 請於船到香港前4天提供Packing List給我司遞交船公司及有關政府部門, 否則一切責任由貴司自行承擔 **<br />
+            有關進口貨物是否受香港政府監管, 詳情可查詢工業貿易署網業 : https://www.tid.gov.hk/service/utf/EnqIE.do<br />
+            =============================================================================================================<br />
+            領單時請攜帶以下文件 (信件文件恕不接受傳真熱感紙或環保紙)<br />
+            1) 公司印章<br />
+            2) 支票 (我司只接受收貨人公司支票或已受權的第三者公司支票)<br />
+            3) 正本提單或正本 "LETTER OF GUARANTEE" "電放保函"<br />
+            4) 正本授權信或正本解釋信(如需要)<br />
+            *** 請於十四天內自行報關<br />
+            *** 如需委託第三者轉單及提貨, 請提供正本授權書. (內容需要有船名, 航次, 貨代公司名稱, 聯絡人, 電話, 及說明委託貨代公司代轉單、付款香港LOCAL費用、並提貨一切手續,
+            另外必須寫"若因此上所產生問題之責任 均由本公司承擔") ***<br />
+            *** 如需提供三連碼或磅單, 請於船到日(ETA)前, 向我司提出申請, 倉庫有權收取有關手續費<br />
+            Any question for the shipment please feel free contact us<br />
+            *** the sailing schedule is based on current carrier announcement and it should be subject to carrier change
+            with/without prior notice. ***
+        </div>
+
+     @*    <div class="closing">
+            Yours Sincerely,<br />
+            <br />
+            <br />
+        </div> *@
+
+    </div>
+</body>
+</html>

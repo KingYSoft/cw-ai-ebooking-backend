@@ -1,0 +1,631 @@
+@* Letter of Guarantee *@
+@model SjcEBooking.Application.Pdf.Dto.LetterOfGuaranteePdfTemplateDto
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@Model.Title - @Model.CompanyName</title>
+    <style>
+            @@page {
+                size: A4;
+                margin: 0;
+            }
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+            @@font-face {
+                font-family: 'Inter';
+                src: url('/fonts/Inter-Italic-VariableFont_opsz-wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: italic;
+            }
+
+            @@font-face {
+                font-family: 'Noto Sans SC';
+                src: url('/fonts/NotoSansSC-VariableFont_wght.ttf') format('truetype');
+                font-weight: 100 900;
+                font-style: normal;
+            }
+
+            * {
+                box-sizing: border-box;
+                -webkit-print-color-adjust: exact;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: Inter, "Noto Sans SC", Arial, "Helvetica Neue", Helvetica, sans-serif;
+                background-color: #f0f0f0;
+                display: flex;
+                justify-content: center;
+                color: #000;
+                -webkit-font-smoothing: antialiased;
+            }
+
+            .page {
+                width: 210mm;
+                height: 297mm;
+                background-color: white;
+                padding: 10mm 12mm;
+                box-sizing: border-box;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .header {
+                margin-bottom: 14px;
+                padding-bottom: 8px;
+                border-bottom: 1px solid #d6dce8;
+            }
+
+            .company-header-row {
+                display: flex;
+                align-items: center;
+                width: 100%;
+            }
+
+            .company-logo-box {
+                width: 45mm;
+                min-width: 45mm;
+                height: 32mm;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-right: 6mm;
+            }
+
+            .company-logo {
+                max-width: 45mm;
+                max-height: 32mm;
+                object-fit: contain;
+                display: block;
+            }
+
+            .company-info {
+                flex: 1;
+                text-align: left;
+                min-width: 0;
+            }
+
+            .company-name {
+                font-family: Inter, "Noto Sans SC", Arial, "Helvetica Neue", Helvetica, sans-serif;
+                font-size: 14pt;
+                font-weight: 700;
+                letter-spacing: 0.2px;
+                color: #1007A0;
+                margin: 0 0 4px 0;
+                line-height: 1.1;
+            }
+
+            .company-address {
+                font-family: Inter, "Noto Sans SC", Arial, "Helvetica Neue", Helvetica, sans-serif;
+                font-size: 7pt;
+                font-weight: 500;
+                line-height: 1.25;
+                color: #4090F7;
+                margin: 0;
+                max-width: 135mm;
+            }
+
+            .company-phone {
+                font-family: Inter, "Noto Sans SC", Arial, "Helvetica Neue", Helvetica, sans-serif;
+                font-size: 7pt;
+                font-weight: 500;
+                line-height: 1.25;
+                color: #4090F7;
+                margin: 0;
+                max-width: 135mm;
+            }
+
+            .title-container {
+                border: 2px solid black;
+                margin-bottom: 10px;
+                display: flex;
+                height: 45px;
+                align-items: center;
+                background-color: #fff;
+                justify-content: space-between;
+                padding: 0 10px;
+            }
+
+            .main-title {
+                font-size: 26pt;
+                font-weight: bold;
+                text-decoration: none;
+                font-family: Arial, sans-serif;
+            }
+
+            .page-number {
+                font-size: 14pt;
+                font-weight: bold;
+                border-left: 2px solid black;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                padding: 0 15px;
+                margin-right: -10px;
+            }
+
+            .top-meta-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 10px;
+            }
+
+                .top-meta-table td {
+                    vertical-align: top;
+                    padding: 0;
+                }
+
+            .party-info-cell {
+                /*    font-size: 10pt;
+                                                line-height: 1.2;
+                                                width: 60%;
+                                                padding-left: 25px;
+                                                font-weight: normal;
+                                                white-space: pre-line; */
+            
+                font-size: 10pt;
+                line-height: 1.2;
+                width: 60%;
+                font-weight: normal;
+                white-space: pre-line;
+                /* text-align: center; */
+                vertical-align: middle;
+                padding-left: 0;
+            }
+
+            .meta-info-cell {
+                width: 40%;
+            }
+
+            .meta-info-table {
+                width: 100%;
+                border-collapse: separate;
+                border-spacing: 0 3px;
+                border: none;
+            }
+
+                .meta-info-table td {
+                    border: 0.5pt solid #000;
+                    padding: 1px 4px;
+                    font-size: 8pt;
+                    height: 18px;
+                    background-color: #fff;
+                }
+
+            .meta-label {
+                font-weight: bold;
+                text-align: right;
+                width: 120px;
+                background-color: #fff;
+                text-transform: uppercase;
+            }
+
+            .meta-value {
+                text-align: left;
+                font-weight: normal;
+            }
+
+            .main-data-table {
+                width: 100%;
+                border-collapse: separate;
+                border-spacing: 3px;
+                table-layout: fixed;
+                border: none;
+                margin: 0;
+            }
+
+                .main-data-table td {
+                    border: 0.5pt solid #000;
+                    padding: 2px 4px;
+                    font-size: 8pt;
+                    vertical-align: top;
+                    height: auto;
+                    background-color: #fff;
+                }
+
+            .section-header {
+                font-weight: bold;
+                font-size: 9pt;
+                background-color: #fff !important;
+                padding: 1px 4px !important;
+                border: 0.5pt solid #000 !important;
+                text-transform: uppercase;
+            }
+
+            .printed-by {
+                float: right;
+                font-size: 9pt;
+                font-weight: bold;
+            }
+
+            .field-label {
+                font-weight: bold;
+                font-size: 8.5pt;
+                display: block;
+                margin-bottom: 2px;
+                text-transform: uppercase;
+            }
+
+            .field-value {
+                display: block;
+                line-height: 1.2;
+                font-weight: normal;
+                font-size: 9pt;
+                white-space: pre-line;
+            }
+
+            .flex-row {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+            }
+
+            .text-right {
+                text-align: right;
+            }
+
+            .declaration-container {
+                border: 0.5pt solid #000;
+                padding: 8px 10px;
+                margin-top: 3px;
+                font-size: 8pt;
+                line-height: 1.25;
+                background-color: #fff;
+            }
+
+            .declaration-title {
+                font-weight: bold;
+                text-transform: uppercase;
+                margin-bottom: 5px;
+                font-size: 9pt;
+            }
+
+            .declaration-text {
+                margin-bottom: 10px;
+            }
+
+            .declaration-list {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+
+                .declaration-list li {
+                    margin-bottom: 5px;
+                    display: flex;
+                    align-items: flex-start;
+                }
+
+            .li-number {
+                width: 18px;
+                flex-shrink: 0;
+            }
+
+            .signature-section {
+                margin-top: 20px;
+                display: flex;
+                justify-content: space-between;
+            }
+
+            .sig-block {
+                width: 48%;
+            }
+
+            .sig-line {
+                border-bottom: 1px dotted #000;
+                margin-top: 30px;
+                margin-bottom: 5px;
+            }
+
+            .sig-label {
+                font-weight: bold;
+                font-size: 8.5pt;
+            }
+
+            .container-detail-table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+                font-size: 8pt;
+            }
+
+                .container-detail-table th,
+                .container-detail-table td {
+                    padding: 2px 10px 2px 10px;
+                    font-size: 8pt;
+                    line-height: 1.15;
+                    vertical-align: top;
+                    background-color: #fff;
+                    border: none;
+                }
+
+                .container-detail-table th {
+                    font-weight: bold;
+                    text-align: left;
+                    text-transform: uppercase;
+                    padding-top: 4px;
+                    /* padding-bottom: 4px; */
+                }
+
+                .container-detail-table td {
+                    font-weight: normal;
+                    padding-top: 1px;
+                    padding-bottom: 2px;
+                }
+
+                .container-detail-table .text-right {
+                    text-align: right;
+                }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+
+        <div class="header">
+            <div class="company-header-row">
+                <div class="company-logo-box">
+                    <img class="company-logo" src="@Model.CompanyLogoBase64" />
+                </div>
+
+                <div class="company-info">
+                    <div class="company-name">@Model.CompanyName</div>
+                    <div class="company-address">@Model.CompanyAddress1</div>
+                    <div class="company-phone"> @Model.CompanyAddress2</div>
+                    <div class="company-phone">Phone: @Model.CompanyPhone</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="title-container">
+            <div class="main-title">@Model.Title</div>
+            <div class="page-number">@Model.PageText</div>
+        </div>
+
+        <table class="top-meta-table">
+            <tr>
+                <td class="party-info-cell">@Model.RecipientBlock</td>
+                <td class="meta-info-cell">
+                    <table class="meta-info-table">
+                        <tr>
+                            <td class="meta-label">Shipment</td>
+                            <td class="meta-value">@Model.ShipmentNo</td>
+                        </tr>
+                        <tr>
+                            <td class="meta-label">Consol</td>
+                            <td class="meta-value">@Model.ConsolNo</td>
+                        </tr>
+                        <tr>
+                            <td class="meta-label">Date</td>
+                            <td class="meta-value">@Model.PrintedDate</td>
+                        </tr>
+                        <tr>
+                            <td class="meta-label">Available Date</td>
+                            <td class="meta-value">@Model.AvailableDate</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <table class="main-data-table">
+            <colgroup>
+                <col span="60">
+            </colgroup>
+            <tr>
+                <td colspan="60" class="section-header">
+                    Shipment Details
+                    <span class="printed-by">PRINTED BY: @Model.PrintedBy</span>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="30">
+                    <span class="field-label">Consignor</span>
+                    <div class="field-value">@Model.ConsignorBlock</div>
+                </td>
+                <td colspan="30">
+                    <span class="field-label">Consignee</span>
+                    <div class="field-value">@Model.ConsigneeBlock</div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="30">
+                    <span class="field-label">Vessel / Voyage / IMO(LLOYDS)</span>
+                    <div class="field-value">@Model.VesselVoyageImoText</div>
+                </td>
+                <td colspan="10">
+                    <span class="field-label">Weight</span>
+                    <div class="field-value">@Model.WeightText</div>
+                </td>
+                <td colspan="10">
+                    <span class="field-label">Volume</span>
+                    <div class="field-value">@Model.VolumeText</div>
+                </td>
+                <td colspan="10">
+                    <span class="field-label">Chargeable</span>
+                    <div class="field-value">@Model.ChargeableText</div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="30">
+                    <div class="flex-row">
+                        <div>
+                            <span class="field-label">Port of Loading</span>
+                            <div class="field-value">@Model.PortOfLoadingText</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="field-label">ETD</span>
+                            <div class="field-value">@Model.EtdText</div>
+                        </div>
+                    </div>
+                </td>
+                <td colspan="30">
+                    <div class="flex-row">
+                        <div>
+                            <span class="field-label">Port of Discharge</span>
+                            <div class="field-value">@Model.PortOfDischargeText</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="field-label">ETA</span>
+                            <div class="field-value">@Model.EtaText</div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="30" style="height: 80px;">
+                    <span class="field-label">Goods Description</span>
+                    <div class="field-value">@Model.GoodsDescription</div>
+                </td>
+                <td colspan="15">
+                    <span class="field-label">Ocean Bill of Lading</span>
+                    <div class="field-value">@Model.OceanBillOfLading</div>
+                </td>
+                <td colspan="15">
+                    <span class="field-label">House Bill of Lading</span>
+                    <div class="field-value">@Model.HouseBillOfLading</div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="60" style="height: 60px;">
+                    <span class="field-label">Marks and Numbers</span>
+                    <div class="field-value">@Model.MarksAndNumbers</div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="60" style="border: 0.5pt solid #000; padding: 0;">
+                    <table class="container-detail-table">
+                        <colgroup>
+                            <col style="width: 16%;">
+                            <col style="width: 16%;">
+                            <col style="width: 18%;">
+                            <col style="width: 18%;">
+                            <col style="width: 18%;">
+                            <col style="width: 14%;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>Container</th>
+                                <th>Seal</th>
+                                <th>Type</th>
+                                <th class="text-right">Weight</th>
+                                <th class="text-right">Volume</th>
+                                <th class="text-right">Packs</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.ContainerRow != null && Model.ContainerRow.Count > 0)
+                            {
+                                foreach (var container in Model.ContainerRow)
+                                {
+                                    <tr>
+                                        <td>@container.ContainerNo</td>
+                                        <td>@container.SealNo</td>
+                                        <td>@container.TypeText</td>
+                                        <td class="text-right">@container.WeightText</td>
+                                        <td class="text-right">@container.VolumeText</td>
+                                        <td class="text-right">@container.PacksText</td>
+                                    </tr>
+                            
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td>&nbsp;</td>
+                                    <td>&nbsp;</td>
+                                    <td>&nbsp;</td>
+                                    <td class="text-right">&nbsp;</td>
+                                    <td class="text-right">&nbsp;</td>
+                                    <td class="text-right">&nbsp;</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+            @* <tr>
+                <td colspan="60" style="border: 0.5pt solid #000; padding: 2px 0;">
+                    <div style="display: flex; width: 100%; justify-content: space-between; padding: 0 4px;">
+                        <div style="flex: 1.2;">
+                            <span class="field-label">Container</span>
+                            <div class="field-value">@Model.ContainerRow.ContainerNo</div>
+                        </div>
+                        <div style="flex: 1.2;">
+                            <span class="field-label">Seal</span>
+                            <div class="field-value">@Model.ContainerRow.SealNo</div>
+                        </div>
+                        <div style="flex: 1;">
+                            <span class="field-label">Type</span>
+                            <div class="field-value">@Model.ContainerRow.TypeText</div>
+                        </div>
+                        <div style="flex: 1.5; text-align: right;">
+                            <span class="field-label" style="text-align: right;">Weight</span>
+                            <div class="field-value">@Model.ContainerRow.WeightText</div>
+                        </div>
+                        <div style="flex: 1.5; text-align: right;">
+                            <span class="field-label" style="text-align: right;">Volume</span>
+                            <div class="field-value">@Model.ContainerRow.VolumeText</div>
+                        </div>
+                        <div style="flex: 1; text-align: right;">
+                            <span class="field-label" style="text-align: right;">Packs</span>
+                            <div class="field-value">@Model.ContainerRow.PacksText</div>
+                        </div>
+                    </div>
+                </td>
+            </tr> *@
+        </table>
+
+        <div class="declaration-container">
+            <div class="declaration-title">@Model.DeclarationTitle</div>
+            <div class="declaration-text">
+                @Model.DeclarationIntro1
+                <br>
+                @Model.DeclarationIntro2
+            </div>
+            <ul class="declaration-list">
+                @for (var i = 0; i < Model.DeclarationClauses.Count; i++)
+                {
+                    <li>
+                        <span class="li-number">@(i + 1).</span>
+                        <span>@Model.DeclarationClauses[i]</span>
+                    </li>
+                }
+            </ul>
+
+            <div class="signature-section">
+                <div class="sig-block">
+                    <div class="sig-label">@Model.SignatureLabel</div>
+                    <div class="sig-line"></div>
+                </div>
+                <div class="sig-block">
+                    <div class="sig-label">@Model.SignatureDateLabel</div>
+                    <div class="sig-line"></div>
+                </div>
+            </div>
+
+            <div class="signature-section" style="margin-top: 5px;">
+                <div class="sig-block">
+                    <div class="sig-label">@Model.CompanyStampLabel</div>
+                    <div class="sig-line" style="margin-top: 40px;"></div>
+                </div>
+                <div class="sig-block">
+                    <div class="sig-label">@Model.AuthorisedSignatoryLabel</div>
+                    <div class="sig-line" style="margin-top: 40px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

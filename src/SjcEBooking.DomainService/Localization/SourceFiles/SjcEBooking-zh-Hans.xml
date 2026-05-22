@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<localizationDictionary culture="zh-Hans">
+  <texts>
+    <text name="HomePage" value="主页" />
+    <text name="About" value="关于我们" />
+    <text name="WelcomeMessage" value="欢迎使用 SjcEBooking!" />
+
+
+	  <text name="LoginError" value="电子邮件或密码不正确"></text>
+    <text name="PoNumberCannotBeEmpty" value="订单号不能为空" />
+    <text name="PoNotFound" value="找不到订单号为 '{0}' 的订单" />
+    <text name="ShpPkCannotBeEmpty" value="Shipment PK 不能为空" />
+    <text name="ChargeTypeCannotBeEmpty" value="费用类型不能为空 (AP 或 AR)" />
+
+
+    <text name="UserBranchNotFound" value="用户分公司未找到" />
+    <text name="UserCompanyNotFound" value="用户公司未找到" />
+    <text name="BranchInternalCodeNotFound" value="分公司内部代码未找到" />
+
+    <text name="Permission.Root" value="所有" />
+    <text name="Permission.Dashboard" value="仪表盘" />
+    <text name="Permission.Business" value="业务管理" />
+    <text name="Permission.Business.Booking" value="订舱" />
+    <text name="Permission.Business.Shipment" value="出运" />
+    <text name="Permission.Business.Consolidation" value="拼箱" />
+    <text name="Permission.Business.CarrierContract" value="承运商合同" />
+    <text name="Permission.Business.ConsigneeContract" value="收货人合同" />
+    <text name="Permission.Business.Reports" value="报表" />
+    <text name="Permission.Document" value="单证" />
+    <text name="Permission.Document.Upload" value="单证上传" />
+    <text name="Permission.Document.DocsOCR" value="单证识别" />
+    <text name="Permission.Document.DocsChecklist" value="单证核对清单" /> 
+    <text name="Permission.Control" value="控制中心" />
+    <text name="Permission.Control.PaymentApproval" value="付款审批" />
+    <text name="Permission.Control.VATInvoiceApproval" value="增值税发票审批" />
+    <text name="Permission.Control.BLReleaseApproval" value="提单放货审批" />
+    <text name="Permission.Control.CreditLimitApproval" value="信用额度审批" />
+    <text name="Permission.Control.ExchangeRateApproval" value="汇率审批" />
+    <text name="Permission.Control.VoidInvoiceApproval" value="作废发票审批" />
+    <text name="Permission.Control.JobReOpenApproval" value="重开 Job 审批" />
+    <text name="Permission.PoManagement" value="PO 管理" />
+    <text name="Permission.PoManagement.PoDetails" value="PO 明细" />
+    <text name="Permission.PoManagement.PoReports" value="PO 报表" />
+    <text name="Permission.Settlement" value="结算" />
+    <text name="Permission.Settlement.ReceivableTransactions" value="应收交易" />
+    <text name="Permission.Settlement.PayableTransactions" value="应付交易" />
+    <text name="Permission.Settlement.MatchTransactions" value="对账交易" />
+    <text name="Permission.Settlement.Statements" value="对账单" />
+    <text name="Permission.Settlement.Reports" value="报表" />
+    <text name="Permission.EDI" value="EDI" />
+    <text name="Permission.EDI.Customization" value="EDI 定制" />
+    <text name="Permission.EDI.MessageLog" value="消息日志" />
+    <text name="Permission.EDI.CustomsFiling" value="报关申报" />
+    <text name="Permission.EDI.APIWithAccountingSoftware" value="会计软件接口" />
+    <text name="Permission.EDI.EVgm" value="电子 VGM" />
+    <text name="Permission.BI" value="商业智能" />
+    <text name="Permission.BI.CostAnalysis" value="成本分析" />
+    <text name="Permission.Maintain" value="主数据维护" />
+    <text name="Permission.Maintain.Airlines" value="航空公司" />
+    <text name="Permission.Maintain.Bank" value="银行" />
+    <text name="Permission.Maintain.CharterFlight" value="包机" />
+    <text name="Permission.Maintain.ChargeCode" value="费用代码" />
+    <text name="Permission.Maintain.Commodities" value="商品" />
+    <text name="Permission.Maintain.Containers" value="集装箱" />
+    <text name="Permission.Maintain.Currency" value="币种" />
+    <text name="Permission.Maintain.Equipment" value="设备" />
+    <text name="Permission.Maintain.ExchangeRate" value="汇率" />
+    <text name="Permission.Maintain.MAWBStock" value="主单号库存" />
+    <text name="Permission.Maintain.Organization" value="组织" />
+    <text name="Permission.Maintain.PackageTypes" value="包装类型" />
+    <text name="Permission.Maintain.PortCode" value="港口代码" />
+    <text name="Permission.Maintain.ServiceLevel" value="服务等级" />
+    <text name="Permission.Maintain.ShippingLines" value="船公司" />
+    <text name="Permission.Maintain.ShippingSchedule" value="船期" />
+    <text name="Permission.Maintain.InternationalZone" value="国际区域" />
+    <text name="Permission.Maintain.Warehouse" value="仓库" />
+    <text name="Permission.Maintain.Vessel" value="船舶" />
+    <text name="Permission.System" value="系统管理" />
+    <text name="Permission.System.User" value="用户" />
+    <text name="Permission.System.Group" value="组" />
+    <text name="Permission.System.Company" value="公司" />
+    <text name="Permission.System.Branch" value="分公司" />
+    <text name="Permission.System.Department" value="部门" />
+    <text name="Permission.System.Security" value="权限" />
+    <text name="Permission.System.Logs" value="日志" />
+
+
+  </texts>
+</localizationDictionary>
+
+
