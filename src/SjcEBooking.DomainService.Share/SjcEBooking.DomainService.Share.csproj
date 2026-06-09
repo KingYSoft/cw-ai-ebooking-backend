@@ -13,8 +13,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-	  <PackageReference Include="Facade.Dapper.SqlServer" Version="6.0.4" /> 
-    <PackageReference Include="Facade.NLogger" Version="6.0.4" />
+	  <PackageReference Include="Facade.Dapper.SqlServer" Version="6.0.8" /> 
+    <PackageReference Include="Facade.NLogger" Version="6.0.8" />
   </ItemGroup>
  
 
