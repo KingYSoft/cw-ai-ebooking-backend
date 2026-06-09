@@ -251,6 +251,9 @@ paket-files/
 .idea/**
 *.sln.iml
 
+# Local code graph index
+.codegraph/
+
 #SjcEBooking
 **/SjcEBooking.EntityGenerate/**
 **/App_Data/**
