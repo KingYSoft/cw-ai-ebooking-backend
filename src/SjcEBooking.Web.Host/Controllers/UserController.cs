@@ -54,7 +54,8 @@ namespace SjcEBooking.Web.Host.Controllers
             // var u = await _userApplication.Login(input);
             // var identity = CreateClaimsIdentity($"{u.Id}", u.full_name, string.Empty,
             //     u.current_login_company_pk, u.current_login_branch_pk, u.current_login_dept_pk);
-            if ((input.email == "admin" && input.password == "123456"))
+            if ((input.email == "admin" && input.password == "123456")
+            || (input.email == "sjcadmin" && input.password == "1@3456!"))
             {
                 var identity = CreateClaimsIdentity($"1", "Admin", "2", "company_pk", "branch_pk", "dept_pk");
                 var accessToken = GetEncrpyedAccessToken(CreateAccessToken(CreateJwtClaims(identity)));
