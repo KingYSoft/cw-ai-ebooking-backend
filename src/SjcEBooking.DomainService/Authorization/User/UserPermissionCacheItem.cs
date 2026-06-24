@@ -15,18 +15,16 @@ namespace SjcEBooking.DomainService.Authorization.User
         public const string CacheStoreName = "SjcEBookingUserPermissions";
 
         public long user_id { get; set; }
-        public string home_company { get; set; }
-        public string home_branch { get; set; }
-        public string home_department { get; set; }
+        public string org_header_pk { get; set; }
+        public string org_code { get; set; }
+        public string org_full_name { get; set; }
 
         public HashSet<string> permission_names { get; set; }
 
-        public List<UserSessionCompanyDto> company_list { get; set; }
 
         public UserPermissionCacheItem()
         {
             permission_names = new HashSet<string>();
-            company_list = new List<UserSessionCompanyDto>();
         }
     }
     [Serializable]

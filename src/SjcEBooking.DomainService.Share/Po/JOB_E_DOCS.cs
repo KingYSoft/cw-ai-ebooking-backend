@@ -38,6 +38,13 @@ namespace SjcEBooking.DomainService.Share.Po
         public string remarks { get; set; }
         public DateTime? received_time { get; set; }
 
+        [MaxLength(200)]
+        public string company_pk { get; set; }
+        [MaxLength(200)]
+        public string department_pk { get; set; }
+        [MaxLength(200)]
+        public string branch_pk { get; set; }
+
 
         [MaxLength(200)]
         public string create_user { get; set; }

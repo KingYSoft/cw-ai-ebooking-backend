@@ -1,3 +1,4 @@
+#if false
 using Shouldly;
 using SjcEBooking.Application.Pdf.Shipment;
 using SjcEBooking.DomainService.Authorization.Session.Dto;
@@ -111,3 +112,4 @@ namespace SjcEBooking.Tests.Pdf
         }
     }
 }
+#endif

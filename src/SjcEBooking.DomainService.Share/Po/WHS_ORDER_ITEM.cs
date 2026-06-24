@@ -93,5 +93,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string create_user { get; set; }
 
+
+        [MaxLength(200)]
+        public string woi_invoice_no { get; set; }
+
     }
 }

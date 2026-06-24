@@ -209,6 +209,8 @@ namespace SjcEBooking.DomainService.Share.Po
         public new DateTime? LastModificationTime { get; set; }
         [DisableAuditing]
         public new long? LastModifierUserId { get; set; }
+        [MaxLength(200)]
+        public string wso_po_number { get; set; }
 
 
     }

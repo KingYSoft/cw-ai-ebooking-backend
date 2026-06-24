@@ -13,21 +13,36 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(36)]
         public string pk { get; set; }
 
+        /// <summary>
+        /// AP invoice ref
+        /// </summary>
         [MaxLength(200)]
         public string tth_consolidated_invoice_ref { get; set; }
 
+        /// <summary>
+        /// related 业务中的编号
+        /// </summary>
         [MaxLength(200)]
         public string tth_job_number { get; set; }
 
+        /// <summary>
+        /// AR / AP
+        /// </summary>
         [MaxLength(200)]
         public string tth_ledger { get; set; }
 
+        /// <summary>
+        /// INV
+        /// </summary>
         [MaxLength(200)]
         public string tth_type { get; set; }
 
         [MaxLength(200)]
         public string tth_sub_type { get; set; }
 
+        /// <summary>
+        /// invoice Number
+        /// </summary>
         [MaxLength(200)]
         public string tth_number { get; set; }
 
@@ -214,6 +229,21 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string tth_baiwang_red_serial_no { get; set; }
+
+        /// <summary>
+        /// 是否 做过 ap allocated
+        /// </summary>
+        [MaxLength(200)]
+        public string tth_allocated_status { get; set; }
+        /// <summary>
+        /// ap tth pk
+        /// </summary>
+        [MaxLength(200)]
+        public string tth_allocated_ap_tth { get; set; }
+
+        public DateTime? tth_allocated_time { get; set; }
+
+
     }
 }
 

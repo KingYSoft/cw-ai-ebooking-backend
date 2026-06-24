@@ -9,15 +9,19 @@ namespace SjcEBooking.DomainService.Share.Po
 {
     public class CON_TEMP_LINES : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
+
+        [Comment("GUID PK")]
+        [MaxLength(36)]
+        public string pk { get; set; }
         /// <summary>
         /// related JCH_CON_CHARGE PK
         /// </summary>
         [MaxLength(200)]
         public string job_charge_pk { get; set; }
 
-        [Comment("GUID PK")]
-        [MaxLength(36)]
-        public string pk { get; set; }
+        /// <summary>
+        /// 1 = cancelled
+        /// </summary>
         public int ttl_is_cancelled { get; set; }
         [MaxLength(200)]
         public string ttl_line_type { get; set; }
@@ -89,6 +93,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string ttl_tth { get; set; }
 
+        /// <summary>
+        /// consol pk
+        /// </summary>
         [MaxLength(200)]
         public string ttl_job { get; set; }
 
@@ -140,9 +147,19 @@ namespace SjcEBooking.DomainService.Share.Po
         public decimal? ttl_invoice_exchange { get; set; }
 
         /// <summary>
+        /// related CON_COST PK (展开到 shipment 时关联的子项)
+        /// </summary>
+        [MaxLength(200)]
+        public string cost_pk { get; set; }
+
+        /// <summary>
         /// 自动生成号码，如 AP26000001
         /// </summary>
         [MaxLength(200)]
         public string ttl_consolidated_invoice_ref { get; set; }
+        [MaxLength(200)]
+        public string ap_invoice_date { get; set; }
+        [MaxLength(200)]
+        public string ap_tax_invoice_number { get; set; }
     }
 }

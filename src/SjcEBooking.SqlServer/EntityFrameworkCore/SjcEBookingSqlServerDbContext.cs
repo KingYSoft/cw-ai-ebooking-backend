@@ -10,7 +10,7 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
     {
         // 配置 DbSet 自动注册 ef core IRepotory 
 
-        public virtual DbSet<SYS_USER> SysUser { get; set; }
+        public virtual DbSet<EBOOKING_SYS_USER> EBookingSysUser { get; set; }
 
         public SjcEBookingSqlServerDbContext(DbContextOptions<SjcEBookingSqlServerDbContext> options)
           : base(options)
@@ -25,6 +25,88 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
             builder.HasSequence<long>("seq_s");
             builder.HasSequence<long>("seq_shipment");
             builder.HasSequence<long>("seq_approve");
+
+
+            #region  EBOOKING
+            builder.Entity<EBOOKING_SYS_USER>(t =>
+            {
+                var t_table_name = nameof(EBOOKING_SYS_USER).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("EBooking User");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.pk, a.is_active, a.can_login })
+                    .HasDatabaseName("IX_sys_user_pk_active_login")
+                    .IncludeProperties(a => new { a.email_address, a.full_name });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+                t.Property(a => a.is_active).HasDefaultValue(1);
+                t.Property(a => a.can_login).HasDefaultValue(1);
+                t.Property(a => a.is_admin).HasDefaultValue(0);
+                t.Property(a => a.password_never_expire).HasDefaultValue(0);
+                t.Property(a => a.is_robot).HasDefaultValue(0);
+                t.Property(a => a.is_two_factor_authentication_enabled).HasDefaultValue(0);
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+            });
+            builder.Entity<EBOOKING_SYS_GROUP>(t =>
+            {
+                var t_table_name = nameof(EBOOKING_SYS_GROUP).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("ebooking group");
+                });
+                t.HasIndex(a => new { a.pk });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+                t.Property(a => a.is_active).HasDefaultValue(1);
+                t.Property(a => a.is_admin).HasDefaultValue("N");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+            });
+            builder.Entity<EBOOKING_SYS_GROUP_USER>(t =>
+            {
+                var t_table_name = nameof(EBOOKING_SYS_GROUP_USER).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("ebooking group user");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.group_pk, a.user_pk })
+                    .HasDatabaseName("IX_sys_group_user_group_user");
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+            });
+            builder.Entity<EBOOKING_SYS_GROUP_PERMISSION_NAME>(t =>
+            {
+                var t_table_name = nameof(EBOOKING_SYS_GROUP_PERMISSION_NAME).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("group permission");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.group_pk });
+                t.HasIndex(a => new { a.permission_name });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+            });
+            #endregion
+
 
             builder.Entity<CON_CONSOL>(t =>
             {

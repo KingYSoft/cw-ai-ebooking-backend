@@ -181,7 +181,7 @@ namespace SjcEBooking.Application.EditLock
                 return null;
             }
 
-            var user = await _repositoryService.SysUserRepository.GetAllReadonly()
+            var user = await _repositoryService.EbookingSysUserRepository.GetAllReadonly()
                 .Where(u => u.Id == setting.UserId.Value)
                 .FirstOrDefaultAsync();
 

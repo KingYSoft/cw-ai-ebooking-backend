@@ -38,52 +38,52 @@ namespace SjcEBooking.Application.Logs
             _changeSetRepository = changeSetRepository;
         }
 
-        public async Task<PagedResultDto<LogsDtoOutput>> PageLogs(LogsPageQueryInput input)
-        {
-            //根据pk、type 查询logs信息
-            var query = _repositoryService.JobLogsRepository.GetAll()
-                .Where(x => x.related_key == input.related_key &&
-                        x.parent_table == input.parent_table);
+        // public async Task<PagedResultDto<LogsDtoOutput>> PageLogs(LogsPageQueryInput input)
+        // {
+        //     //根据pk、type 查询logs信息
+        //     var query = _repositoryService.JobLogsRepository.GetAll()
+        //         .Where(x => x.related_key == input.related_key &&
+        //                 x.parent_table == input.parent_table);
 
-            var totalCount = await query.CountAsync();
+        //     var totalCount = await query.CountAsync();
 
-            //logs排序
-            var items = query
-                .OrderByDescending(x => x.event_time)
-                .Skip(input.SkipCount)
-                .Take(input.MaxResultCount)
-                .ToList();
+        //     //logs排序
+        //     var items = query
+        //         .OrderByDescending(x => x.event_time)
+        //         .Skip(input.SkipCount)
+        //         .Take(input.MaxResultCount)
+        //         .ToList();
 
-            var logItems = new List<LogsDtoOutput>();
-            foreach (var item in items)
-            {
-                LogsDtoOutput logs = new LogsDtoOutput();
-                logs.pk = item.pk;
-                logs.parent_table = item.parent_table;
-                logs.related_key = item.related_key;
-                logs.event_code = item.event_code;
-                logs.event_name = item.event_name;
-                logs.event_time = item.event_time;
-                logs.posted_time = item.posted_time;
-                logs.reference = item.reference;
-                logs.event_details = item.event_details;
-                logItems.Add(logs);
-            }
+        //     var logItems = new List<LogsDtoOutput>();
+        //     foreach (var item in items)
+        //     {
+        //         LogsDtoOutput logs = new LogsDtoOutput();
+        //         logs.pk = item.pk;
+        //         logs.parent_table = item.parent_table;
+        //         logs.related_key = item.related_key;
+        //         logs.event_code = item.event_code;
+        //         logs.event_name = item.event_name;
+        //         logs.event_time = item.event_time;
+        //         logs.posted_time = item.posted_time;
+        //         logs.reference = item.reference;
+        //         logs.event_details = item.event_details;
+        //         logItems.Add(logs);
+        //     }
 
-            //查询日志创建用户
-            var userQuery = _repositoryService.SysUserRepository.GetAll().ToList();
-            foreach (var log in items)
-            {
-                var user = userQuery.Where(i => i.Id == log.CreatorUserId).FirstOrDefault();
-                var item = logItems.Where(i => i.pk == log.pk).FirstOrDefault();
-                if (user != null)
-                {
-                    item.created_by = user.full_name;
-                }
-            }
+        //     //查询日志创建用户
+        //     var userQuery = _repositoryService.SysUserRepository.GetAll().ToList();
+        //     foreach (var log in items)
+        //     {
+        //         var user = userQuery.Where(i => i.Id == log.CreatorUserId).FirstOrDefault();
+        //         var item = logItems.Where(i => i.pk == log.pk).FirstOrDefault();
+        //         if (user != null)
+        //         {
+        //             item.created_by = user.full_name;
+        //         }
+        //     }
 
-            return new PagedResultDto<LogsDtoOutput>(totalCount, logItems);
-        }
+        //     return new PagedResultDto<LogsDtoOutput>(totalCount, logItems);
+        // }
 
         private string QueryAuditLogBuildWhere(List<LogsQueryAuditLogFilterInput> filters, Dapper.DynamicParameters dp)
         {
@@ -229,12 +229,12 @@ OFFSET @skipCount ROWS FETCH NEXT @takeCount ROWS ONLY
                         .Take(input.MaxResultCount)
                         .ToList();
             var userIds = items.Where(a => a.UserId.HasValue).Select(a => a.UserId.Value).Distinct();
-            var users = new List<SysUserDtoOutput>();
+            var users = new List<EbookingSysUserDtoOutput>();
             if (items.Count > 0)
             {
-                users = _repositoryService.SysUserRepository.GetAllReadonly()
+                users = _repositoryService.EbookingSysUserRepository.GetAllReadonly()
                      .Where(a => userIds.Any(x => x == a.Id))
-                     .Select(x => new SysUserDtoOutput
+                     .Select(x => new EbookingSysUserDtoOutput
                      {
                          Id = x.Id,
                          full_name = x.full_name,

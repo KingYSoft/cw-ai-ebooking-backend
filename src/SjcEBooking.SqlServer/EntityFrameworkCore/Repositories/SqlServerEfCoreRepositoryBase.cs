@@ -38,16 +38,16 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
             }
             using (var aa = IocManager.Instance.ResolveAsDisposable<IDbContextProvider<SjcEBookingSqlServerDbContext>>())
             {
-                var dd = aa.Object.GetDbContext().SysUser
+                var dd = aa.Object.GetDbContext().EBookingSysUser
                     .AsNoTracking()
                     .FirstOrDefault(u => u.Id == AbpSession.UserId.Value);
 
                 if (dd != null)
                 {
-                    return !string.IsNullOrWhiteSpace(dd.short_code)
-                        ? dd.short_code
-                        : (!string.IsNullOrWhiteSpace(dd.full_name)
-                            ? dd.full_name : dd.login_name);
+                    return !string.IsNullOrWhiteSpace(dd.full_name)
+                        ? dd.full_name
+                        : (!string.IsNullOrWhiteSpace(dd.short_code)
+                            ? dd.short_code : dd.login_name);
                 }
                 else
                 {

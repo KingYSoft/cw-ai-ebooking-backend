@@ -1,9 +1,9 @@
-using System;
-using SjcEBooking.Application.Po.Dto;
+// using System;
+// using SjcEBooking.Application.Po.Dto;
 
-namespace SjcEBooking.Application.Edoc.Dto
-{
-    public class EdocSaveInput : JobEDocsCreateUpdateDtoInput
-    {
-    }
-}
+// namespace SjcEBooking.Application.Edoc.Dto
+// {
+//     public class EdocSaveInput : JobEDocsCreateUpdateDtoInput
+//     {
+//     }
+// }

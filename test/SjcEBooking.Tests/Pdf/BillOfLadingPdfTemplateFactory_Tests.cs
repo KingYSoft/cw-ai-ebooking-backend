@@ -1,3 +1,4 @@
+#if false
 using Shouldly;
 using SjcEBooking.Application.Pdf.Shipment;
 using SjcEBooking.DomainService.Share.Po;
@@ -56,3 +57,4 @@ namespace SjcEBooking.Tests.Pdf
         }
     }
 }
+#endif

@@ -51,5 +51,22 @@ namespace SjcEBooking.DomainService.Share.Po
         public string create_user { get; set; }
         [MaxLength(200)]
         public string last_modify_user { get; set; }
+
+        [MaxLength(200)]
+        public string revenue_account { get; set; }
+        [MaxLength(200)]
+        public string wip_account { get; set; }
+        [MaxLength(200)]
+        public string cost_account { get; set; }
+        [MaxLength(200)]
+        public string accural_account { get; set; }
+        [MaxLength(200)]
+        public string charge_group { get; set; }
+        [MaxLength(200)]
+        public string charge_other_group { get; set; }
+        [MaxLength(1000)]
+        public string cn_desc { get; set; }
+        [MaxLength(1000)]
+        public string vn_desc { get; set; }
     }
 }

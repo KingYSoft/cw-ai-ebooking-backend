@@ -15,7 +15,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string code { get; set; }
         /// <summary>
-        /// Y = active
+        /// 1 = active
         /// </summary> 
         public int is_active { get; set; }
 

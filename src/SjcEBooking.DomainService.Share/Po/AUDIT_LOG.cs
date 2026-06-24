@@ -210,18 +210,18 @@ namespace SjcEBooking.DomainService.Share.Po
                             memberNames = " (" + string.Join(", ", validationResult.MemberNames) + ")";
                         }
 
-                        clearMessage += "\r\n" + validationResult.ErrorMessage + memberNames;
+                        clearMessage += Environment.NewLine + validationResult.ErrorMessage + memberNames;
                     }
 
                     break;
 
                 case UserFriendlyException userFriendlyException:
                     clearMessage =
-                        $"UserFriendlyException.Code:{userFriendlyException.Code}\r\nUserFriendlyException.Details:{userFriendlyException.Details}";
+                        $"UserFriendlyException.Code:{userFriendlyException.Code}{Environment.NewLine}UserFriendlyException.Details:{userFriendlyException.Details}";
                     break;
             }
 
-            return exception + (clearMessage.IsNullOrWhiteSpace() ? "" : "\r\n\r\n" + clearMessage);
+            return exception + (clearMessage.IsNullOrWhiteSpace() ? "" : Environment.NewLine + clearMessage);
         }
     }
 }
