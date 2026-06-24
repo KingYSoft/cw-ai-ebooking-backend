@@ -126,6 +126,8 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string con_create_department { get; set; }
+        [MaxLength(200)]
+        public string con_create_company { get; set; }
 
         [MaxLength(200)]
         public string con_vessel { get; set; }

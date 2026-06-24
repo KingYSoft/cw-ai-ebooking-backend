@@ -22,17 +22,17 @@ namespace SjcEBooking.Web.Host.Controllers
             _logsApplication = logsApplication;
         }
 
-        /// <summary>
-        /// 搜索Logs列表（分页）
-        /// </summary>
-        /// <returns></returns>
-        [HttpPost]
-        [Route("search")]
-        public async Task<JsonResponse<PagedResultDto<LogsDtoOutput>>> Search([FromBody] LogsPageQueryInput input)
-        {
-            var result = await _logsApplication.PageLogs(input);
-            return new JsonResponse<PagedResultDto<LogsDtoOutput>>(result);
-        }
+        // /// <summary>
+        // /// 搜索Logs列表（分页）
+        // /// </summary>
+        // /// <returns></returns>
+        // [HttpPost]
+        // [Route("search")]
+        // public async Task<JsonResponse<PagedResultDto<LogsDtoOutput>>> Search([FromBody] LogsPageQueryInput input)
+        // {
+        //     var result = await _logsApplication.PageLogs(input);
+        //     return new JsonResponse<PagedResultDto<LogsDtoOutput>>(result);
+        // }
 
         [HttpPost]
         [Route("query-audit-log")]

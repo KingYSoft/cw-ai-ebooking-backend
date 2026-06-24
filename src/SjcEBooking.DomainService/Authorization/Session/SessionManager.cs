@@ -51,7 +51,7 @@ namespace SjcEBooking.DomainService.Authorization.Session
             var deptClaim = claimsPrincipal?.Claims?.FirstOrDefault(c => c.Type == SjcEBookingClaimTypes.DeptPK);
             var dept_pk = deptClaim?.Value;
 
-            var cacheKey = $"{user_id + "@" + 0}";
+            var cacheKey = $"{user_id + "@" + SjcEBookingConsts.TenantId}";
             var output = await _cacheManager.GetUserSessionInfoCache().GetAsync(cacheKey, async () =>
              {
                  var dp = new Dapper.DynamicParameters();

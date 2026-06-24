@@ -24,7 +24,7 @@ namespace SjcEBooking.DomainService.Share.Po
         public int sort_no { get; set; }
         /// <summary>
         /// the path of the template file.
-        /// e.g. src/SjcEBooking.Web.Host/PdfTemplates/Booking/PDF_BKG_000001/v1/Template.cshtml
+        /// e.g. src/Sjc.Web.Host/PdfTemplates/Booking/PDF_BKG_000001/v1/Template.cshtml
         /// </summary>
         [MaxLength(200)]
         [Comment("the path of the template file")]

@@ -12,6 +12,10 @@ namespace SjcEBooking.DomainService.Share.Po
         [Comment("GUID PK")]
         [MaxLength(36)]
         public string pk { get; set; }
+
+        /// <summary>
+        /// consol pk
+        /// </summary>
         [MaxLength(200)]
         public string jch_job { get; set; }
 

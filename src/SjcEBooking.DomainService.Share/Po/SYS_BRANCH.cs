@@ -82,6 +82,12 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [Comment("1= VAT")]
         public int is_vat { get; set; }
+
+        /// <summary>
+        /// 财务 group code
+        /// </summary>
+        [MaxLength(200)]
+        public string finance_group_code { get; set; }
     }
 }
 

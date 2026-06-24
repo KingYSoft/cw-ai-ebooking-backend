@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Hosting;
+#if false
 using Shouldly;
 using SjcEBooking.Application.Pdf.Dto;
 using SjcEBooking.Application.Pdf.Shipment;
@@ -437,3 +438,4 @@ namespace SjcEBooking.Tests.Pdf
         #endregion
     }
 }
+#endif

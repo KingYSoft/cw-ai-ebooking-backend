@@ -11,6 +11,7 @@ namespace SjcEBooking.DomainService.Share
         public const bool MultiTenancyEnabled = true;
 
         public const string DebounceCacheName = "Debounce";
+        public const int TenantId = 2;
 
 
     }

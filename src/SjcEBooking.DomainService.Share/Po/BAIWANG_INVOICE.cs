@@ -120,6 +120,9 @@ namespace SjcEBooking.DomainService.Share.Po
         public string branch_pk { get; set; }
         [MaxLength(200)]
         public string company_pk { get; set; }
+
+        [MaxLength(200)]
+        public string department_pk { get; set; }
         /// <summary>
         /// 状态字段
         /// Draft / Submitting / Invoiced / Failed / RedStamped
@@ -233,5 +236,35 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string red_deliver_short_url { get; set; }
+        /// <summary>
+        /// 运输工具种类
+        /// </summary>
+        [MaxLength(200)]
+        public string inv_transport_type { get; set; }
+        /// <summary>
+        /// 运送工具牌号
+        /// </summary>
+        [MaxLength(200)]
+        public string inv_transport_no { get; set; }
+        /// <summary>
+        /// 起始地
+        /// </summary>
+        [MaxLength(200)]
+        public string inv_start_place { get; set; }
+        /// <summary>
+        /// 到达地
+        /// </summary>
+        [MaxLength(200)]
+        public string inv_end_place { get; set; }
+        /// <summary>
+        /// 货物名称
+        /// </summary>
+        [MaxLength(200)]
+        public string inv_goods_name { get; set; }
+        /// <summary>
+        /// 是否是运输发票
+        /// 1=是
+        /// </summary>
+        public int is_transport_inv { get; set; }
     }
 }

@@ -119,6 +119,11 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string ttl_gb_tax_branch { get; set; }
+        /// <summary>
+        /// AP tax_inv_no
+        /// </summary>
+        [MaxLength(200)]
+        public string ap_tax_invoice_number { get; set; }
 
         [MaxLength(200)]
         [Comment("临时账单号")]
@@ -141,7 +146,7 @@ namespace SjcEBooking.DomainService.Share.Po
         public decimal? ttl_invoice_exchange { get; set; }
 
         /// <summary>
-        /// 自动生成号码，如 AP26000001
+        /// 自动生成号码，如 RI2600000001430
         /// </summary>
         [MaxLength(200)]
         public string ttl_consolidated_invoice_ref { get; set; }

@@ -42,6 +42,10 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string branch_pk { get; set; }
+        [MaxLength(200)]
+        public string department_pk { get; set; }
+        [MaxLength(200)]
+        public string company_pk { get; set; }
 
         /// <summary>
         /// approve no, format can be defined by business, eg. RQ00000001
@@ -52,6 +56,10 @@ namespace SjcEBooking.DomainService.Share.Po
         public string request_unique_no { get; set; }
 
         /// <summary>
+        /// 申请人 user id
+        /// </summary>
+        public long request_user_id { get; set; }
+        /// <summary>
         /// short code
         /// </summary>
         [MaxLength(200)]
@@ -60,6 +68,10 @@ namespace SjcEBooking.DomainService.Share.Po
         /// Clock.Now
         /// </summary>
         public DateTime? request_date { get; set; }
+        /// <summary>
+        /// 审批人 user id
+        /// </summary>
+        public long? approve_user_id { get; set; }
         /// <summary>
         /// short code
         /// </summary>

@@ -317,7 +317,10 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string as_agent_detail { get; set; }
-
-
+        /// <summary>
+        /// Y = *Shipper load and count
+        /// </summary>
+        [MaxLength(200)]
+        public string shipper_load_and_count { get; set; }
     }
 }

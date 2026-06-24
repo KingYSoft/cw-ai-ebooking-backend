@@ -5,6 +5,7 @@ using Abp.Events.Bus.Handlers;
 using Abp.Runtime.Caching;
 using SjcEBooking.DomainService.Authorization;
 using SjcEBooking.DomainService.Repositories;
+using SjcEBooking.DomainService.Share;
 using SjcEBooking.DomainService.Share.App;
 using SjcEBooking.DomainService.Share.Po;
 using SjcEBooking.SqlServer.EntityFrameworkCore;
@@ -44,7 +45,7 @@ namespace InfinityPortal.DomainService.Authorization.User
 
         public void HandleEvent(EntityChangedEventData<SYS_USER> eventData)
         {
-            var cacheKey = eventData.Entity.Id + "@" + 0;
+            var cacheKey = eventData.Entity.Id + "@" + SjcEBookingConsts.TenantId;
             _cacheManager.GetUserPermissionCache().Remove(cacheKey);
         }
 
@@ -62,7 +63,7 @@ where 1= 1
 
             foreach (var userId in userIds)
             {
-                var cacheKey = userId + "@" + 0;
+                var cacheKey = userId + "@" + SjcEBookingConsts.TenantId;
                 _cacheManager.GetUserPermissionCache().Remove(cacheKey);
             }
         }
@@ -80,7 +81,7 @@ where 1= 1
 ", new { group_pk = eventData.Entity.group_pk }).GetAwaiter().GetResult();
             foreach (var userId in userIds)
             {
-                var cacheKey = userId + "@" + 0;
+                var cacheKey = userId + "@" + SjcEBookingConsts.TenantId;
                 _cacheManager.GetUserPermissionCache().Remove(cacheKey);
             }
         }
@@ -99,7 +100,7 @@ where 1= 1
 
             foreach (var userId in userIds)
             {
-                var cacheKey = userId + "@" + 0;
+                var cacheKey = userId + "@" + SjcEBookingConsts.TenantId;
                 _cacheManager.GetUserPermissionCache().Remove(cacheKey);
             }
 
@@ -123,7 +124,7 @@ where 1= 1
 
             foreach (var userId in userIds)
             {
-                var cacheKey = userId + "@" + 0;
+                var cacheKey = userId + "@" + SjcEBookingConsts.TenantId;
                 _cacheManager.GetUserPermissionCache().Remove(cacheKey);
             }
         }

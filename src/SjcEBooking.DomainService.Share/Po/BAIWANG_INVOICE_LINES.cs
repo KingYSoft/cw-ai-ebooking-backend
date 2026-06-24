@@ -34,8 +34,8 @@ namespace SjcEBooking.DomainService.Share.Po
         public string tth_pk { get; set; }
         /// <summary>
         /// 来源业务行
-        /// </summary>        
-        [MaxLength(200)]
+        /// </summary>   
+        [Column(TypeName = "ntext")]
         public string source_ttl_pk { get; set; }
         /// <summary>
         /// 合并组
@@ -52,9 +52,10 @@ namespace SjcEBooking.DomainService.Share.Po
         /// 1 = merged
         /// </summary> 
         public int is_merged { get; set; }
+        /// <summary>
         /// 行号
-        [MaxLength(200)]
-        public string line_no { get; set; }
+        /// </summary> 
+        public int line_no { get; set; }
         /// <summary>
         /// 项目名称
         /// </summary>
@@ -128,6 +129,8 @@ namespace SjcEBooking.DomainService.Share.Po
         public string branch_pk { get; set; }
         [MaxLength(200)]
         public string company_pk { get; set; }
+        [MaxLength(200)]
+        public string department_pk { get; set; }
 
 
         [MaxLength(200)]

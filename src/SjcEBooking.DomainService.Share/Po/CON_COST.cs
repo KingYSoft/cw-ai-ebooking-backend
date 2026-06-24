@@ -9,6 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
+    /// <summary>
+    /// 与 consol 关联下面的 shipment 1 对 1
+    /// </summary>
     public class CON_COST : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
         [Comment("GUID PK")]
@@ -63,7 +66,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string sys_company { get; set; }
         /// <summary>
-        /// related pk
+        /// related  shipment pk
         /// </summary>
         [MaxLength(200)]
         public string parent_id { get; set; }
@@ -76,6 +79,9 @@ namespace SjcEBooking.DomainService.Share.Po
         public string description { get; set; }
         [MaxLength(200)]
         public string tax_date { get; set; }
+        /// <summary>
+        /// jch_charge_line  pk
+        /// </summary>
         [MaxLength(200)]
         public string consol_cost_owner { get; set; }
         [MaxLength(200)]
@@ -91,8 +97,14 @@ namespace SjcEBooking.DomainService.Share.Po
         [DisableAuditing]
         public new long? LastModifierUserId { get; set; }
 
+        /// <summary>
+        /// shipment pk
+        /// </summary>
         [MaxLength(200)]
         public string job_pk { get; set; }
+        /// <summary>
+        /// consol pk
+        /// </summary>
         [MaxLength(200)]
         public string con_pk { get; set; }
         public int? container_count { get; set; }
@@ -116,6 +128,18 @@ namespace SjcEBooking.DomainService.Share.Po
         public string sys_branch { get; set; }
         [MaxLength(200)]
         public string sys_department { get; set; }
+
+        /// <summary>
+        /// 数量
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? qty { get; set; }
+
+        /// <summary>
+        /// 发票金额
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? invoice_amount { get; set; }
 
     }
 }

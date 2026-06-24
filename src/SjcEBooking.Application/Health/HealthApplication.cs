@@ -39,29 +39,30 @@ namespace SjcEBooking.Application.Health
 
         public async Task<object> EfCoreLinqJoinQuery()
         {
-            var query =
-                   from shipment in _repositoryService.ShpShipmentRepository.GetAllReadonly()
-                   join job in _repositoryService.JobJobRepository.GetAllReadonly()
-                       on shipment.pk equals job.job_parent_id
-                   join branchItem in _repositoryService.SysBranchRepository.GetAllReadonly()
-                       on job.job_branch equals branchItem.pk into branchJoin
-                   from branch in branchJoin.DefaultIfEmpty()
-                   where shipment.shp_is_cancelled == 0
-                       && job.job_is_active == 1
-                       && job.job_parent_table_code == "SHP"
-                   orderby job.Id descending
-                   select new
-                   {
-                       ShipmentPk = shipment.pk,
-                       ShipmentHouseBill = shipment.shp_house_bill,
-                       JobPk = job.pk,
-                       JobNo = job.job_job_num,
-                       BranchPk = branch == null ? null : branch.pk,
-                       BranchName = branch == null ? null : branch.branch_name
-                   };
+            // var query =
+            //        from shipment in _repositoryService.ShpShipmentRepository.GetAllReadonly()
+            //        join job in _repositoryService.JobJobRepository.GetAllReadonly()
+            //            on shipment.pk equals job.job_parent_id
+            //        join branchItem in _repositoryService.SysBranchRepository.GetAllReadonly()
+            //            on job.job_branch equals branchItem.pk into branchJoin
+            //        from branch in branchJoin.DefaultIfEmpty()
+            //        where shipment.shp_is_cancelled == 0
+            //            && job.job_is_active == 1
+            //            && job.job_parent_table_code == "SHP"
+            //        orderby job.Id descending
+            //        select new
+            //        {
+            //            ShipmentPk = shipment.pk,
+            //            ShipmentHouseBill = shipment.shp_house_bill,
+            //            JobPk = job.pk,
+            //            JobNo = job.job_job_num,
+            //            BranchPk = branch == null ? null : branch.pk,
+            //            BranchName = branch == null ? null : branch.branch_name
+            //        };
 
-            var items = await query.Take(10).ToListAsync();
-            return items;
+            // var items = await query.Take(10).ToListAsync();
+            // return items;
+            return null;
         }
     }
 }
