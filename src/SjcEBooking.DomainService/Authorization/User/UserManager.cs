@@ -91,6 +91,22 @@ namespace SjcEBooking.DomainService.Authorization.User
                     org_header_pk = user.org_header_pk
                 };
 
+                var groupPermissionNames = await (
+                    from groupUser in _repositoryService.EbookingSysGroupUserRepository.GetAllReadonly()
+                    join groupEntity in _repositoryService.EbookingSysGroupRepository.GetAllReadonly()
+                        on groupUser.group_pk equals groupEntity.pk
+                    join permissionName in _repositoryService.EbookingSysGroupPermissionNameRepository.GetAllReadonly()
+                        on groupEntity.pk equals permissionName.group_pk
+                    where groupUser.user_pk == user.pk
+                        && groupEntity.is_active == 1
+                        && !string.IsNullOrWhiteSpace(permissionName.permission_name)
+                    select permissionName.permission_name
+                ).Distinct().ToListAsync();
+                foreach (var permissionName in groupPermissionNames)
+                {
+                    newCacheItem.permission_names.Add(permissionName);
+                }
+
                 if (!string.IsNullOrWhiteSpace(newCacheItem.org_header_pk))
                 {
                     var d = await _repositoryService.OrgHeaderRepository.GetAllReadonly()

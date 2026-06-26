@@ -44,12 +44,8 @@ namespace SjcEBooking.DomainService.Authorization.Session
             }
 
             var claimsPrincipal = _principalAccessor.Principal;
-            var companyClaim = claimsPrincipal?.Claims?.FirstOrDefault(c => c.Type == SjcEBookingClaimTypes.CompanyPK);
-            var company_pk = companyClaim?.Value;
-            var branchClaim = claimsPrincipal?.Claims?.FirstOrDefault(c => c.Type == SjcEBookingClaimTypes.BranchPK);
-            var branch_pk = branchClaim?.Value;
-            var deptClaim = claimsPrincipal?.Claims?.FirstOrDefault(c => c.Type == SjcEBookingClaimTypes.DeptPK);
-            var dept_pk = deptClaim?.Value;
+            var org_header = claimsPrincipal?.Claims?.FirstOrDefault(c => c.Type == SjcEBookingClaimTypes.ORG_HEADER_PK);
+            var org_header_pk = org_header?.Value;
 
             var cacheKey = $"{user_id + "@" + SjcEBookingConsts.TenantId}";
             var output = await _cacheManager.GetUserSessionInfoCache().GetAsync(cacheKey, async () =>
@@ -57,21 +53,21 @@ namespace SjcEBooking.DomainService.Authorization.Session
                  var dp = new Dapper.DynamicParameters();
                  var sql = @"
 SELECT t.*
-FROM [dbo].[sys_user] t 
+FROM [dbo].[ebooking_sys_user] t 
 where 1 = 1
     AND t.id = @user_id;
 ";
                  dp.Add("user_id", user_id);
 
-                 if (!string.IsNullOrWhiteSpace(company_pk))
+                 if (!string.IsNullOrWhiteSpace(org_header_pk))
                  {
                      sql += @"
 SELECT t.*
-FROM [dbo].[sys_company] t 
+FROM [dbo].[org_header] t 
 where 1 = 1
-    AND t.pk = @company_pk;
+    AND t.pk = @org_header_pk;
 ";
-                     dp.Add("company_pk", company_pk);
+                     dp.Add("org_header_pk", org_header_pk);
                  }
                  else
                  {
@@ -80,48 +76,12 @@ SELECT 0 AS Id;
 ";
                  }
 
-                 if (!string.IsNullOrWhiteSpace(branch_pk))
-                 {
-                     sql += @"
-SELECT t.*
-FROM [dbo].[sys_branch] t 
-where 1 = 1
-    AND t.pk = @branch_pk;
-";
-                     dp.Add("branch_pk", branch_pk);
-                 }
-                 else
-                 {
-                     sql += @"
-SELECT 0 AS Id;
-";
-                 }
-                 if (!string.IsNullOrWhiteSpace(dept_pk))
-                 {
-                     sql += @"
-SELECT t.*
-FROM [dbo].[sys_dept] t 
-where 1 = 1
-    AND t.pk = @dept_pk;
-";
-                     dp.Add("dept_pk", dept_pk);
-                 }
-                 else
-                 {
-                     sql += @"
-SELECT 0 AS Id;
-";
-                 }
-                 var user = new SYS_USER();
-                 var company = new SYS_COMPANY();
-                 var branch = new SYS_BRANCH();
-                 var dept = new SYS_DEPT();
+                 var user = new EBOOKING_SYS_USER();
+                 var org = new ORG_HEADER();
                  using (var ggg = await _appSqlServerRepository.QueryMultipleAsync(sql, dp))
                  {
-                     user = ggg.ReadFirstOrDefault<SYS_USER>();
-                     company = ggg.ReadFirstOrDefault<SYS_COMPANY>();
-                     branch = ggg.ReadFirstOrDefault<SYS_BRANCH>();
-                     dept = ggg.ReadFirstOrDefault<SYS_DEPT>();
+                     user = ggg.ReadFirstOrDefault<EBOOKING_SYS_USER>();
+                     org = ggg.ReadFirstOrDefault<ORG_HEADER>();
                  }
                  var output = new UserSessionInfoDto();
                  if (user != null && user.Id > 0)
@@ -134,39 +94,14 @@ SELECT 0 AS Id;
                      output.mobile_phone = user.mobile_phone;
                      output.work_phone = user.work_phone;
                  }
-                 if (company != null && company.Id > 0)
+                 if (org != null && org.Id > 0)
                  {
-                     output.company_id = company.Id;
-                     output.company_pk = company.pk;
-                     output.company_code = company.code;
-                     output.company_name = company.name;
-                     output.home_currency = company.home_currency;
+                     output.org_header_pk = org_header_pk;
+                     output.org_header_code = org.org_code;
+                     output.org_header_name = org.org_full_name;
                  }
-                 if (branch != null && branch.Id > 0)
-                 {
-                     output.branch_id = branch.Id;
-                     output.branch_pk = branch.pk;
-                     output.branch_code = branch.code;
-                     output.branch_name = branch.branch_name;
-                     output.branch_country_code = branch.country_code;
-                     output.branch_internal_code = branch.internal_code;
-                     output.org_code = branch.org_code;
-                 }
-                 if (dept != null && dept.Id > 0)
-                 {
-                     output.dept_id = dept.Id;
-                     output.dept_pk = dept.pk;
-                     output.dept_code = dept.code;
-                     output.dept_desc = dept.desc;
-                 }
-
                  return output;
              });
-            var userInformation = await _userManager.UserInformation(user_id);
-            if (userInformation != null)
-            {
-                output.company_list = userInformation.company_list;
-            }
 
             return output;
         }
