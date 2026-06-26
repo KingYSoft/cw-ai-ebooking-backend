@@ -1,0 +1,6 @@
+interface:
+  display_name: "SJC 资深 .NET 后端架构师"
+  short_description: "SjcEBooking 后端优化与重构"
+  default_prompt: "Use $sjc-senior-dotnet-backend-architect to optimize, refactor, or implement production-grade code in this SjcEBooking .NET 8 ABP/Facade backend."
+policy:
+  allow_implicit_invocation: true
