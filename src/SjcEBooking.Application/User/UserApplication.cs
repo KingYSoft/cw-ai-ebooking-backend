@@ -23,6 +23,8 @@ using Abp.Runtime.Caching;
 using StackExchange.Profiling.Internal;
 using Abp.Extensions;
 using Abp.Configuration;
+using SjcEBooking.Application.Common;
+using Abp.Json;
 
 namespace SjcEBooking.Application.User
 {
@@ -103,23 +105,23 @@ select count(1) from org_header t
             };
             return user;
         }
-        //         public async Task<UserLoginDtoOutput> SwitchBranch(UserSwitchBranchInput input)
-        //         {
-        //             if (string.IsNullOrWhiteSpace(input.company_pk))
-        //             {
-        //                 throw new AppException("select a company");
-        //             }
-        //             if (string.IsNullOrWhiteSpace(input.branch_pk))
-        //             {
-        //                 throw new AppException("select a branch");
-        //             }
-        //             var userId = AbpSession.UserId ?? 0;
-        //             var u = await _repositoryService.EbookingSysUserRepository.GetAll()
-        //                .Where(a => a.Id == userId)
-        //                .FirstOrDefaultAsync();
-        //             var user = ObjectMapper.Map<UserLoginDtoOutput>(u);
+        // public async Task<UserLoginDtoOutput> SwitchBranch(UserSwitchBranchInput input)
+        // {
+        //     if (string.IsNullOrWhiteSpace(input.company_pk))
+        //     {
+        //         throw new AppException("select a company");
+        //     }
+        //     if (string.IsNullOrWhiteSpace(input.branch_pk))
+        //     {
+        //         throw new AppException("select a branch");
+        //     }
+        //     var userId = AbpSession.UserId ?? 0;
+        //     var u = await _repositoryService.EbookingSysUserRepository.GetAll()
+        //        .Where(a => a.Id == userId)
+        //        .FirstOrDefaultAsync();
+        //     var user = ObjectMapper.Map<UserLoginDtoOutput>(u);
 
-        //             var ss = await _appSqlServerRepository.QueryAsync<CompanyAndBranchRecord>(@"
+        //     var ss = await _appSqlServerRepository.QueryAsync<CompanyAndBranchRecord>(@"
         // SELECT
         //     c.pk AS company_pk,
         //     b.pk branch_pk
@@ -130,37 +132,37 @@ select count(1) from org_header t
         //     and b.is_active = 1
         //     AND b.pk in @pks                
         // ", new { pks = new[] { input.branch_pk } });
-        //             if (ss.Any())
-        //             {
-        //                 var b = ss.FirstOrDefault(a => a.company_pk == input.company_pk);
-        //                 if (b != default)
-        //                 {
-        //                     user.last_login_company_pk = b.company_pk;
-        //                 }
-        //                 else
-        //                 {
-        //                     throw new AppException("Company not found.");
-        //                 }
-        //             }
-        //             else
-        //             {
-        //                 throw new AppException(L("BranchNotFound"));
-        //             }
-
-
-        //             user.last_login_company_pk = input.company_pk;
-        //             user.last_logon_branch = input.branch_pk;
-        //             user.last_logon_department = input.dept_pk;
-
-        //             CurrentUnitOfWork.Completed += (sender, args) =>
-        //             {
-        //                 u.last_logon_branch = user.current_login_branch_pk;
-        //                 u.last_logon_department = user.current_login_dept_pk;
-        //                 u.last_logon_date = Clock.Now.ToString("yyyy-MM-dd HH:mm:ss");
-        //                 _sysUserRepository.UpdateAsync(u);
-        //             };
-        //             return user;
+        //     if (ss.Any())
+        //     {
+        //         var b = ss.FirstOrDefault(a => a.company_pk == input.company_pk);
+        //         if (b != default)
+        //         {
+        //             user.last_login_company_pk = b.company_pk;
         //         }
+        //         else
+        //         {
+        //             throw new AppException("Company not found.");
+        //         }
+        //     }
+        //     else
+        //     {
+        //         throw new AppException(L("BranchNotFound"));
+        //     }
+
+
+        //     user.last_login_company_pk = input.company_pk;
+        //     user.last_logon_branch = input.branch_pk;
+        //     user.last_logon_department = input.dept_pk;
+
+        //     CurrentUnitOfWork.Completed += (sender, args) =>
+        //     {
+        //         u.last_logon_branch = user.current_login_branch_pk;
+        //         u.last_logon_department = user.current_login_dept_pk;
+        //         u.last_logon_date = Clock.Now.ToString("yyyy-MM-dd HH:mm:ss");
+        //         _sysUserRepository.UpdateAsync(u);
+        //     };
+        //     return user;
+        // }
         public async Task<UserInformationDto> QuerySwitchTbl()
         {
             var user_id = AbpSession.UserId ?? 0;
@@ -169,6 +171,23 @@ select count(1) from org_header t
         public async Task<UserSessionInfoDto> Session()
         {
             return await _sessionManager.UserSession();
+        }
+
+        public async Task<PagedResultDto<EbookingSysUserDtoOutput>> QueryPage(UserQueryInput input)
+        {
+            input ??= new UserQueryInput();
+            var query = _repositoryService.EbookingSysUserRepository.GetAllReadonly();
+            query = EbookingSystemQuery.ApplyUsers(query, input);
+
+            var totalCount = await query.CountAsync();
+            query = !string.IsNullOrWhiteSpace(input.Sorting) &&
+                    input.Sorting.Contains("DESC", StringComparison.OrdinalIgnoreCase)
+                ? query.OrderByDescending(x => x.Id)
+                : query.OrderBy(x => x.Id);
+
+            var items = await query.Skip(input.SkipCount).Take(input.MaxResultCount).ToListAsync();
+            var dtos = ObjectMapper.Map<List<EbookingSysUserDtoOutput>>(items);
+            return new PagedResultDto<EbookingSysUserDtoOutput>(totalCount, dtos);
         }
 
         //         public async Task<string> GetHomeCurrency()
@@ -325,68 +344,124 @@ select count(1) from org_header t
         //             return ObjectMapper.Map<SysUserDtoOutput>(newEntity);
         //         }
 
-        //         public async Task Delete(long id)
-        //         {
-        //             var entity = await _sysUserRepository.FirstOrDefaultAsync(x => x.Id == id && x.is_active == 1);
-        //             if (entity == null)
-        //                 throw new AppException(L("RecordNotFound"));
+        public async Task<UserSaveOutput> Save(EbookingSysUserCreateUpdateDtoInput input)
+        {
 
-        //             entity.is_active = 0;
-        //             await _sysUserRepository.UpdateAsync(entity);
-        //         }
+            if (input.Id > 0)
+            {
+                // update entity
+                var entity = await _repositoryService.EbookingSysUserRepository.GetAllReadonly()
+                    .Where(x => x.Id == input.Id && x.is_active == 1)
+                    .FirstOrDefaultAsync();
+                if (entity == null)
+                    throw new AppException(L("RecordNotFound"));
 
-        //         public async Task<UserQueryAllOutput> QueryAll(UserQueryAllInput input)
-        //         {
-        //             var output = new UserQueryAllOutput();
-        //             var cache = _cacheManager.GetUserQueryAllCache();
-        //             var cacheKey = $"Query_{input.ToJson().ToMd5()}";
-        //             var list = await cache.GetAsync(cacheKey, async () =>
-        //             {
-        //                 var dp = new Dapper.DynamicParameters();
-        //                 var whereIf = string.Empty;
-        //                 if (!string.IsNullOrWhiteSpace(input.query))
-        //                 {
-        //                     whereIf += " AND (t.login_name LIKE @query OR t.full_name LIKE @query OR t.email_address LIKE @query OR t.pk = @pk) ";
-        //                     dp.Add("query", $"%{input.query}%");
-        //                     dp.Add("pk", $"{input.query}");
-        //                 }
-        //                 var list = await _appSqlServerRepository.QueryAsync<UserQueryAllDto>($@"
-        // SELECT t.*
-        // FROM [dbo].[sys_user] t
-        // WHERE t.is_active = 1
-        //     {whereIf}
-        // ORDER BY t.Id ASC
-        // ", dp);
-        //                 return list.AsList();
-        //             });
-        //             output.list = list;
-        //             return output;
-        //         }
+                entity.login_name = input.login_name;
+                entity.full_name = input.full_name;
+                entity.email_address = input.email_address;
+                entity.mobile_phone = input.mobile_phone;
+                entity.is_active = input.is_active;
+                entity.can_login = input.can_login;
 
-        //         public async Task<SysUserDtoOutput> Detail(long? id, string pk)
-        //         {
-        //             SYS_USER entity = null;
-        //             if (id.HasValue && id.Value > 0)
-        //             {
-        //                 entity = await _sysUserRepository.GetAllReadonly()
-        //                     .Where(x => x.Id == id.Value && x.is_active == 1)
-        //                     .FirstOrDefaultAsync();
-        //             }
-        //             else if (!string.IsNullOrWhiteSpace(pk))
-        //             {
-        //                 entity = await _sysUserRepository.GetAllReadonly()
-        //                     .Where(x => x.pk == pk && x.is_active == 1)
-        //                     .FirstOrDefaultAsync();
-        //             }
+                await _repositoryService.EbookingSysUserRepository.UpdateAsync(entity);
+                return new UserSaveOutput
+                {
+                    Id = entity.Id,
+                    login_name = entity.login_name,
+                    pk = entity.pk
+                };
+            }
 
-        //             if (entity == null)
-        //             {
-        //                 throw new AppException(L("RecordNotFound"));
-        //             }
+            input.Id = 0;
+            input.pk = Guid.NewGuid().ToString();
+            input.is_active = 1;
+            input.is_admin = 0;
+            var newEntity = ObjectMapper.Map<EBOOKING_SYS_USER>(input);
+            newEntity.Id = await _repositoryService.EbookingSysUserRepository.InsertAndGetIdAsync(newEntity);
+            return new UserSaveOutput
+            {
+                Id = newEntity.Id,
+                login_name = newEntity.login_name,
+                pk = newEntity.pk
+            };
+        }
 
-        //             return ObjectMapper.Map<SysUserDtoOutput>(entity);
-        //         }
+        public async Task<UserDetailOutput> Detail(string pk)
+        {
+            var query =
+                       from user in _repositoryService.EbookingSysUserRepository.GetAllReadonly()
+                       join orgItem in _repositoryService.OrgHeaderRepository.GetAllReadonly()
+                           on user.org_header_pk equals orgItem.pk into orgLeftJoin
+                       from org in orgLeftJoin.DefaultIfEmpty()
+                       where user.pk == pk
+                       select new UserDetailOutput
+                       {
+                           can_login = user.can_login,
+                           email_address = user.email_address,
+                           Id = user.Id,
+                           full_name = user.full_name,
+                           is_active = user.is_active,
+                           is_admin = user.is_admin,
+                           last_logon_date = user.last_logon_date,
+                           login_name = user.login_name,
+                           mobile_phone = user.mobile_phone,
+                           org_header_code = org.org_code,
+                           org_header_name = org.org_full_name,
+                           org_header_pk = user.org_header_pk,
+                           pk = user.pk,
+                           short_code = user.short_code,
+                           work_extension = user.work_extension,
+                           work_phone = user.work_phone
+                       };
+            var output = await query.FirstOrDefaultAsync();
+            if (output == null)
+            {
+                throw new AppException("User Not Found.");
+            }
+            return output;
+        }
+        public async Task<UserQueryOrgHeaderOutput> QueryOrgHeader(UserQueryOrgHeaderInput input)
+        {
 
+            var cacheKey = input.ToJsonString().ToMd5();
+            var cache = _cacheManager.GetCache<string, UserQueryOrgHeaderOutput>("QueryOrgHeader");
+            cache.DefaultSlidingExpireTime = TimeSpan.FromMinutes(1);
+            return await cache.GetAsync(cacheKey, async () =>
+            {
+                var output = new UserQueryOrgHeaderOutput();
+                var whereIf = string.Empty;
+                var dp = new Dapper.DynamicParameters();
+                if (!string.IsNullOrWhiteSpace(input.query))
+                {
+                    whereIf += " AND (t.org_code LIKE @query OR t.org_full_name LIKE @query) ";
+                    dp.Add("query", $"{input.query.Trim()}%");
+                }
+
+                var orderBy = "ORDER BY t.org_code ASC";
+                if (!string.IsNullOrWhiteSpace(input.query))
+                {
+                    orderBy = @"ORDER BY (CASE WHEN t.org_code = @queryCode THEN 1 ELSE 0 END) DESC, t.org_code ASC";
+                    dp.Add("queryCode", input.query);
+                }
+                var list = await _appSqlServerRepository.QueryAsync<UserQueryOrgHeaderDto>(@$"
+SELECT
+  TOP 50         
+  t.id,
+  t.pk,
+  t.org_full_name,
+  t.org_code
+FROM
+  org_header t
+WHERE
+  1 = 1
+  AND t.org_is_active = 1
+  {whereIf}
+{orderBy}          
+", dp);
+                output.list = list.AsList();
+                return output;
+            });
+        }
         public async Task ChangePassword(UserChangePasswordInput input)
         {
             if (string.IsNullOrWhiteSpace(input.pwd_old))

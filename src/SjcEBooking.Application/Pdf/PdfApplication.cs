@@ -82,16 +82,13 @@ namespace SjcEBooking.Application.Pdf
             input ??= new PdfGenerateInput();
 
             var userSession = await _sessionManager.UserSession();
-            if (string.IsNullOrWhiteSpace(userSession?.branch_pk))
-                throw new AppException(L("UserBranchNotFound"));
 
-            var userBranchPk = userSession.branch_pk;
             //var userBranchPk = "D1BA2834-B1CC-4493-BDC0-0758CAB7FD97";
 
             var normalizedInput = NormalizeInput(input);
             var provider = ResolveProvider(normalizedInput.template_code);
             var identity = await provider.ResolveIdentityAsync(normalizedInput.business_pk);
-            var resolved = _templateResolver.Resolve(normalizedInput.template_code, userBranchPk, normalizedInput.version_no);
+            var resolved = _templateResolver.Resolve(normalizedInput.template_code, null, normalizedInput.version_no);
             var idempotencyKey = BuildIdempotencyKey(provider.BusinessTable, identity.BusinessPk, resolved.Template.template_code, resolved.Version.pk);
 
             var lockHandle = RenderLocks.GetOrAdd(idempotencyKey, _ => new SemaphoreSlim(1, 1));

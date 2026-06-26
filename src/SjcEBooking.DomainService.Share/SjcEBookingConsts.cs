@@ -18,8 +18,6 @@ namespace SjcEBooking.DomainService.Share
 
     public static class SjcEBookingClaimTypes
     {
-        public static string CompanyPK = "https://www.sjc.com/identity/claims/companyPK";
-        public static string BranchPK = "https://www.sjc.com/identity/claims/branchPK";
-        public static string DeptPK = "https://www.sjc.com/identity/claims/deptPK";
+        public static string ORG_HEADER_PK = "https://www.sjc.com/identity/claims/org-header-pk";
     }
 }

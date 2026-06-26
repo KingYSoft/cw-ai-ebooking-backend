@@ -6,14 +6,14 @@ namespace SjcEBooking.DomainService.Sequence
     {
         Task<string> GenerateAsync(string businessType);
 
-        Task<string> GenerateARSeqAsync();
-        Task<string> GenerateAPSeqAsync();
+        // Task<string> GenerateARSeqAsync();
+        // Task<string> GenerateAPSeqAsync();
 
-        /// <summary>
-        /// 计算 IMP EXP
-        /// </summary>
-        /// <param name="origin"></param>
-        /// <returns></returns>
-        Task<string> ResolveImportExportType(string origin);
+        // /// <summary>
+        // /// 计算 IMP EXP
+        // /// </summary>
+        // /// <param name="origin"></param>
+        // /// <returns></returns>
+        // Task<string> ResolveImportExportType(string origin);
     }
 }

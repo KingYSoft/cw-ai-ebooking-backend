@@ -36,12 +36,9 @@ namespace SjcEBooking.DomainService.Sequence
             var normalizedBusinessType = businessType?.Trim().ToUpperInvariant();
             if (normalizedBusinessType == BusinessTypeBooking || normalizedBusinessType == BusinessTypeShipment)
             {
-                var userSession = await _sessionManager.UserSession();
-                var internalCode = userSession?.branch_internal_code;
-                var normalizedInternalCode = NormalizeInternalCode(internalCode);
-                var nextValue = await GetNextSequenceValueAsync($"s_seq_inter_{normalizedInternalCode.ToLowerInvariant()}");
+                var nextValue = await GetNextSequenceValueAsync($"seq_s");
                 // BKG/SHP 按当前分公司共享序列，最终编号保留分公司内部代码大写。
-                return $"S{Clock.Now:yy}{nextValue:D7}{normalizedInternalCode.ToUpperInvariant()}";
+                return $"S{Clock.Now:yy}{nextValue:D7}";
             }
             else if (normalizedBusinessType == BusinessTypeConsol)
             {
@@ -54,16 +51,16 @@ namespace SjcEBooking.DomainService.Sequence
                 throw new AppException("business type only supports BKG/SHP/CON.");
             }
         }
-        public async Task<string> GenerateARSeqAsync()
-        {
-            var sequence = await GetNextSequenceValueAsync("s_seq_ar");
-            return $"R{sequence:D14}";
-        }
-        public async Task<string> GenerateAPSeqAsync()
-        {
-            var sequence = await GetNextSequenceValueAsync("s_seq_ap");
-            return $"P{sequence:D14}";
-        }
+        // public async Task<string> GenerateARSeqAsync()
+        // {
+        //     var sequence = await GetNextSequenceValueAsync("s_seq_ar");
+        //     return $"R{sequence:D14}";
+        // }
+        // public async Task<string> GenerateAPSeqAsync()
+        // {
+        //     var sequence = await GetNextSequenceValueAsync("s_seq_ap");
+        //     return $"P{sequence:D14}";
+        // }
         private static string NormalizeInternalCode(string internalCode)
         {
             var normalizedInternalCode = internalCode?.Trim();
@@ -150,32 +147,32 @@ EXEC sp_releaseapplock
             return normalizedSequenceName;
         }
 
-        public async Task<string> ResolveImportExportType(string origin)
-        {
-            var userSession = await _sessionManager.UserSession();
-            var originCountry = string.Empty;
-            if (!string.IsNullOrWhiteSpace(origin) && origin.Length >= 2)
-            {
-                originCountry = origin.Substring(0, 2).ToUpperInvariant();
-            }
-            var branchCountry = userSession.branch_country_code?.ToUpperInvariant();
-            var direction = "EXP";
-            if (!string.IsNullOrWhiteSpace(originCountry) && !string.IsNullOrWhiteSpace(branchCountry))
-            {
-                // 香港 在中国 算出口
-                if (originCountry == "HK")
-                {
-                    originCountry = "CN";
-                }
-                if (branchCountry == "HK")
-                {
-                    branchCountry = "CN";
-                }
-                direction = originCountry == branchCountry ? "EXP" : "IMP";
-            }
+        // public async Task<string> ResolveImportExportType(string origin)
+        // {
+        //     var userSession = await _sessionManager.UserSession();
+        //     var originCountry = string.Empty;
+        //     if (!string.IsNullOrWhiteSpace(origin) && origin.Length >= 2)
+        //     {
+        //         originCountry = origin.Substring(0, 2).ToUpperInvariant();
+        //     }
+        //     var branchCountry = userSession.branch_country_code?.ToUpperInvariant();
+        //     var direction = "EXP";
+        //     if (!string.IsNullOrWhiteSpace(originCountry) && !string.IsNullOrWhiteSpace(branchCountry))
+        //     {
+        //         // 香港 在中国 算出口
+        //         if (originCountry == "HK")
+        //         {
+        //             originCountry = "CN";
+        //         }
+        //         if (branchCountry == "HK")
+        //         {
+        //             branchCountry = "CN";
+        //         }
+        //         direction = originCountry == branchCountry ? "EXP" : "IMP";
+        //     }
 
-            return direction;
-        }
+        //     return direction;
+        // }
 
     }
 }

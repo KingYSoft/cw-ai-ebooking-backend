@@ -17,12 +17,13 @@ namespace SjcEBooking.Application.User
         // Task<UserLoginDtoOutput> SwitchBranch(UserSwitchBranchInput input);
         Task<UserInformationDto> QuerySwitchTbl();
         Task<UserSessionInfoDto> Session();
-        // Task<string> GetHomeCurrency();
-        // Task<PagedResultDto<SysUserDtoOutput>> QueryPage(UserQueryInput input);
-        // Task<SysUserDtoOutput> Save(SysUserCreateUpdateDtoInput input);
+        Task<UserQueryOrgHeaderOutput> QueryOrgHeader(UserQueryOrgHeaderInput input);
+        Task<PagedResultDto<EbookingSysUserDtoOutput>> QueryPage(UserQueryInput input);
+        Task<UserSaveOutput> Save(EbookingSysUserCreateUpdateDtoInput input);
         // Task Delete(long id);
         // Task<UserQueryAllOutput> QueryAll(UserQueryAllInput input);
-        // Task<SysUserDtoOutput> Detail(long? id, string pk);
+
+        Task<UserDetailOutput> Detail(string pk);
         Task ChangePassword(UserChangePasswordInput input);
         Task ChangeSetting(UserChangeSettingInput input);
     }
