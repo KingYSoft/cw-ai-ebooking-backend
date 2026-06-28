@@ -258,3 +258,4 @@ paket-files/
 **/SjcEBooking.EntityGenerate/**
 **/App_Data/**
 **/*.csproj.lscache
+**/.DS_Store
