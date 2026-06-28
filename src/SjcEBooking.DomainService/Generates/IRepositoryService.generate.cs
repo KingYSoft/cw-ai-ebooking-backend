@@ -40,6 +40,9 @@ namespace SjcEBooking.DomainService.Repositories
         IPdfTemplateVersionRepository PdfTemplateVersionRepository { get; }
         /// <summary>
         /// </summary>
+        IEbookingBkgBookingRepository EbookingBkgBookingRepository { get; }
+        /// <summary>
+        /// </summary>
         IOrgAddressRepository OrgAddressRepository { get; }
         /// <summary>
         /// </summary>
