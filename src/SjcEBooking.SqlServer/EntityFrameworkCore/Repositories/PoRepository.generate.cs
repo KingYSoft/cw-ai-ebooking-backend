@@ -99,6 +99,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// ebooking booking
+    /// EbookingBkgBookingRepository
+    /// </summary>
+    public partial class EbookingBkgBookingRepository : SqlServerEfCoreRepositoryBase<EBOOKING_BKG_BOOKING, long>, IEbookingBkgBookingRepository
+    {
+        public EbookingBkgBookingRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// Org Address
     /// OrgAddressRepository
     /// </summary>

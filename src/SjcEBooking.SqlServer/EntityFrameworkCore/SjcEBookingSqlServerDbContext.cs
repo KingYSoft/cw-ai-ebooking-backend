@@ -105,6 +105,35 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
             });
+            builder.Entity<EBOOKING_BKG_BOOKING>(t =>
+            {
+                var t_table_name = nameof(EBOOKING_BKG_BOOKING).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("ebooking booking");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.bkg_is_cancelled });
+                t.HasIndex(a => new { a.bkg_is_cancelled, a.bkg_is_forward_registered });
+                t.HasIndex(a => new { a.CreationTime });
+                t.HasIndex(a => new { a.bkg_etd });
+                t.HasIndex(a => new { a.bkg_eta });
+                t.HasIndex(a => new { a.bkg_org_header_pk, a.bkg_is_cancelled })
+                    .HasDatabaseName("IX_ebooking_bkg_booking_org_header_pk_cancelled");
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+                t.Property(a => a.bkg_is_cancelled).HasDefaultValue(0);
+                t.Property(a => a.bkg_is_forward_registered).HasDefaultValue(0);
+                t.Property(a => a.bkg_is_split_shipment).HasDefaultValue(0);
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+
+            });
             #endregion
 
 

@@ -74,6 +74,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// ebooking booking
+    /// IEbookingBkgBookingRepository
+    /// </summary>
+    public partial interface IEbookingBkgBookingRepository : IRepository<EBOOKING_BKG_BOOKING, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// Org Address
     /// IOrgAddressRepository
     /// </summary>

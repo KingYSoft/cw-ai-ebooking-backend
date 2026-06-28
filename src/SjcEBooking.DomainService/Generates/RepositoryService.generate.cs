@@ -41,6 +41,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IPdfTemplateVersionRepository PdfTemplateVersionRepository => IocManager.Instance.Resolve<IPdfTemplateVersionRepository>();
         /// <summary>
         /// </summary>
+        public IEbookingBkgBookingRepository EbookingBkgBookingRepository => IocManager.Instance.Resolve<IEbookingBkgBookingRepository>();
+        /// <summary>
+        /// </summary>
         public IOrgAddressRepository OrgAddressRepository => IocManager.Instance.Resolve<IOrgAddressRepository>();
         /// <summary>
         /// </summary>

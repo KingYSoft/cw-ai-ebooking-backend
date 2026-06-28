@@ -108,6 +108,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// EbookingBkgBookingMapProfile
+    /// </summary>
+    public partial class EbookingBkgBookingMapProfile : Profile
+    {
+        public EbookingBkgBookingMapProfile()
+        {
+            CreateMap<EbookingBkgBookingCreateUpdateDtoInput, EBOOKING_BKG_BOOKING>();
+            CreateMap<EBOOKING_BKG_BOOKING, EbookingBkgBookingDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// OrgAddressMapProfile
     /// </summary>
     public partial class OrgAddressMapProfile : Profile
