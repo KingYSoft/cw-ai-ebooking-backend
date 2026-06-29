@@ -33,6 +33,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// whs market
+    /// WhsMarketRepository
+    /// </summary>
+    public partial class WhsMarketRepository : SqlServerEfCoreRepositoryBase<WHS_MARKET, long>, IWhsMarketRepository
+    {
+        public WhsMarketRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// ebooking group
     /// EbookingSysGroupRepository
     /// </summary>

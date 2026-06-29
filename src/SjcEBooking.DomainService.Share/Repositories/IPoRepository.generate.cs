@@ -26,6 +26,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// whs market
+    /// IWhsMarketRepository
+    /// </summary>
+    public partial interface IWhsMarketRepository : IRepository<WHS_MARKET, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// ebooking group
     /// IEbookingSysGroupRepository
     /// </summary>

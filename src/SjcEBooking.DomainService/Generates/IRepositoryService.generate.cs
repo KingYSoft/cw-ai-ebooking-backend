@@ -22,6 +22,9 @@ namespace SjcEBooking.DomainService.Repositories
         IAddJobAddressRepository AddJobAddressRepository { get; }
         /// <summary>
         /// </summary>
+        IWhsMarketRepository WhsMarketRepository { get; }
+        /// <summary>
+        /// </summary>
         IEbookingSysGroupRepository EbookingSysGroupRepository { get; }
         /// <summary>
         /// </summary>
