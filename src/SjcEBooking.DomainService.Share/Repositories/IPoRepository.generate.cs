@@ -18,6 +18,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// job address
+    /// IAddJobAddressRepository
+    /// </summary>
+    public partial interface IAddJobAddressRepository : IRepository<ADD_JOB_ADDRESS, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// ebooking group
     /// IEbookingSysGroupRepository
     /// </summary>

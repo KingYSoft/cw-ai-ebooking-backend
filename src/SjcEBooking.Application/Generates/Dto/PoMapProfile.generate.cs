@@ -24,6 +24,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// AddJobAddressMapProfile
+    /// </summary>
+    public partial class AddJobAddressMapProfile : Profile
+    {
+        public AddJobAddressMapProfile()
+        {
+            CreateMap<AddJobAddressCreateUpdateDtoInput, ADD_JOB_ADDRESS>();
+            CreateMap<ADD_JOB_ADDRESS, AddJobAddressDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// EbookingSysGroupMapProfile
     /// </summary>
     public partial class EbookingSysGroupMapProfile : Profile

@@ -51,6 +51,118 @@ namespace SjcEBooking.Application.Po.Dto
     }
 
     /// <summary>
+    /// AddJobAddressCreateUpdateDtoInput
+    /// </summary>
+    [Serializable]
+    public partial class AddJobAddressCreateUpdateDtoInput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 1=active, 0=inactive
+        /// </summary>
+        public int add_is_active { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_address { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_address_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_address_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_address_short_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_address_name { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_contact { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_address_override { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_address1 { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_address2 { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_address3 { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_city { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_postal_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_state { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_country_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_phone { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_mobile { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_fax { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_email { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_gov_reg_num { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_parent_id { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_parent_table_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_modify_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string add_port_code { get; set; }
+    }
+
+    /// <summary>
     /// EbookingSysGroupCreateUpdateDtoInput
     /// </summary>
     [Serializable]

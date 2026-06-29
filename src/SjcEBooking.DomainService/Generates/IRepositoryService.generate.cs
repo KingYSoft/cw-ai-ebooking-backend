@@ -19,6 +19,9 @@ namespace SjcEBooking.DomainService.Repositories
         ITBackgroundJobInfoRepository TBackgroundJobInfoRepository { get; }
         /// <summary>
         /// </summary>
+        IAddJobAddressRepository AddJobAddressRepository { get; }
+        /// <summary>
+        /// </summary>
         IEbookingSysGroupRepository EbookingSysGroupRepository { get; }
         /// <summary>
         /// </summary>
