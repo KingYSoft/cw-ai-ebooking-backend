@@ -119,5 +119,9 @@ namespace SjcEBooking.DomainService.Share.Po
         /// 1=SOC, 0=not SOC
         /// </summary>
         public int pac_is_soc { get; set; }
+
+
+        [MaxLength(500)]
+        public string pac_remark { get; set; }
     }
 }

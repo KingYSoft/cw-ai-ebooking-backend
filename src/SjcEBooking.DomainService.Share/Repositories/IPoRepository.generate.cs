@@ -90,10 +90,26 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// ebooking whs order
+    /// IEbookingWhsOrderRepository
+    /// </summary>
+    public partial interface IEbookingWhsOrderRepository : IRepository<EBOOKING_WHS_ORDER, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// Org Contact
     /// IOrgContactRepository
     /// </summary>
     public partial interface IOrgContactRepository : IRepository<ORG_CONTACT, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// ebooking whs order item
+    /// IEbookingWhsOrderItemRepository
+    /// </summary>
+    public partial interface IEbookingWhsOrderItemRepository : IRepository<EBOOKING_WHS_ORDER_ITEM, long>, Abp.Dependency.ITransientDependency
     {
     }
 

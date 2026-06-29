@@ -132,6 +132,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// EbookingWhsOrderMapProfile
+    /// </summary>
+    public partial class EbookingWhsOrderMapProfile : Profile
+    {
+        public EbookingWhsOrderMapProfile()
+        {
+            CreateMap<EbookingWhsOrderCreateUpdateDtoInput, EBOOKING_WHS_ORDER>();
+            CreateMap<EBOOKING_WHS_ORDER, EbookingWhsOrderDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// OrgContactMapProfile
     /// </summary>
     public partial class OrgContactMapProfile : Profile
@@ -140,6 +152,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<OrgContactCreateUpdateDtoInput, ORG_CONTACT>();
             CreateMap<ORG_CONTACT, OrgContactDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// EbookingWhsOrderItemMapProfile
+    /// </summary>
+    public partial class EbookingWhsOrderItemMapProfile : Profile
+    {
+        public EbookingWhsOrderItemMapProfile()
+        {
+            CreateMap<EbookingWhsOrderItemCreateUpdateDtoInput, EBOOKING_WHS_ORDER_ITEM>();
+            CreateMap<EBOOKING_WHS_ORDER_ITEM, EbookingWhsOrderItemDtoOutput>();
         }
     }
     /// <summary>

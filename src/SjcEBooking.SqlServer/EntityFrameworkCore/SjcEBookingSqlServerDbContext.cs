@@ -26,7 +26,6 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
             builder.HasSequence<long>("seq_shipment");
             builder.HasSequence<long>("seq_approve");
 
-
             #region  EBOOKING
             builder.Entity<EBOOKING_SYS_USER>(t =>
             {
@@ -38,6 +37,16 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                     a.HasComment("EBooking User");
                 });
                 t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.is_active, a.Id })
+                    .HasDatabaseName("IX_ebooking_sys_user_active_id");
+                t.HasIndex(a => new { a.login_name })
+                    .HasDatabaseName("IX_ebooking_sys_user_login_name");
+                t.HasIndex(a => new { a.email_address })
+                    .HasDatabaseName("IX_ebooking_sys_user_email_address");
+                t.HasIndex(a => new { a.is_active, a.login_name, a.Id })
+                    .HasDatabaseName("IX_ebooking_sys_user_active_login_name_id");
+                t.HasIndex(a => new { a.is_active, a.email_address, a.Id })
+                    .HasDatabaseName("IX_ebooking_sys_user_active_email_address_id");
                 t.HasIndex(a => new { a.pk, a.is_active, a.can_login })
                     .HasDatabaseName("IX_sys_user_pk_active_login")
                     .IncludeProperties(a => new { a.email_address, a.full_name });
@@ -65,6 +74,10 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                     a.HasComment("ebooking group");
                 });
                 t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.is_active, a.Id })
+                    .HasDatabaseName("IX_ebooking_sys_group_active_id");
+                t.HasIndex(a => new { a.is_active, a.code, a.Id })
+                    .HasDatabaseName("IX_ebooking_sys_group_active_code_id");
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.is_active).HasDefaultValue(1);
@@ -122,6 +135,7 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.bkg_eta });
                 t.HasIndex(a => new { a.bkg_org_header_pk, a.bkg_is_cancelled })
                     .HasDatabaseName("IX_ebooking_bkg_booking_org_header_pk_cancelled");
+                t.HasIndex(a => new { a.bkg_status });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.bkg_is_cancelled).HasDefaultValue(0);
@@ -134,8 +148,54 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
 
             });
-            #endregion
+            builder.Entity<EBOOKING_WHS_ORDER>(t =>
+            {
+                var t_table_name = nameof(EBOOKING_WHS_ORDER).ToLower();
 
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("ebooking whs order");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.wso_is_cancelled });
+                t.HasIndex(a => new { a.wso_is_cancelled, a.wso_org_header_pk });
+                t.HasIndex(a => new { a.wso_status });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+                t.Property(a => a.wso_is_cancelled).HasDefaultValue(0);
+                t.Property(a => a.wso_is_split).HasDefaultValue(0);
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+
+            });
+
+            builder.Entity<EBOOKING_WHS_ORDER_ITEM>(t =>
+            {
+                var t_table_name = nameof(EBOOKING_WHS_ORDER_ITEM).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("ebooking whs order item");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.woi_parent_id, a.woi_parent_table });
+                t.HasIndex(a => new { a.woi_org_header_pk });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+                t.Property(a => a.woi_is_palletization).HasDefaultValue(0);
+                t.Property(a => a.woi_is_battery_included).HasDefaultValue(0);
+                t.Property(a => a.woi_is_dg).HasDefaultValue(0);
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+            });
+
+            #endregion
 
             builder.Entity<CON_CONSOL>(t =>
             {
@@ -175,6 +235,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.pk });
                 t.HasIndex(a => new { a.csl_consol });
                 t.HasIndex(a => new { a.csl_shipment });
+                t.HasIndex(a => new { a.csl_shipment, a.csl_consol })
+                    .HasDatabaseName("IX_csl_con_ship_shipment_consol");
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
 
@@ -225,6 +287,11 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.job_company });
                 t.HasIndex(a => new { a.job_department });
                 t.HasIndex(a => new { a.job_is_active, a.job_parent_table_code, a.job_parent_id, a.job_branch });
+                t.HasIndex(a => new { a.job_branch, a.job_parent_table_code, a.job_is_active, a.job_parent_id })
+                    .HasDatabaseName("IX_job_job_home_branch_parent");
+                t.HasIndex(a => new { a.job_parent_table_code, a.job_parent_id, a.job_branch, a.job_is_active })
+                    .HasDatabaseName("IX_job_job_shp_branch_status")
+                    .IncludeProperties(a => new { a.job_status, a.job_direction, a.job_open_date });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.job_is_active).HasDefaultValue(1);
@@ -250,6 +317,12 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                     a.HasComment("shipment");
                 });
                 t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.shp_is_cancelled, a.shp_is_forward_registered });
+                t.HasIndex(a => new { a.CreationTime });
+                t.HasIndex(a => new { a.shp_etd });
+                t.HasIndex(a => new { a.shp_eta });
+                t.HasIndex(a => new { a.shp_is_cancelled, a.shp_is_forward_registered, a.Id })
+                    .HasDatabaseName("IX_shp_shipment_list_page");
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.shp_is_cancelled).HasDefaultValue(0);
@@ -314,6 +387,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.add_parent_id, a.add_parent_table_code });
                 t.HasIndex(a => new { a.add_address_type });
                 t.HasIndex(a => new { a.add_is_active, a.add_parent_id, a.add_parent_table_code });
+                t.HasIndex(a => new { a.add_parent_table_code, a.add_address_type, a.add_is_active, a.add_parent_id })
+                    .HasDatabaseName("IX_add_job_address_shp_name_filter")
+                    .IncludeProperties(a => new { a.add_address_name });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.add_is_active).HasDefaultValue(1).HasComment("1=active, 0=inactive");
@@ -342,6 +418,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.pac_is_active });
                 t.HasIndex(a => new { a.pac_bkg });
                 t.HasIndex(a => new { a.pac_shp });
+                t.HasIndex(a => new { a.pac_shp, a.pac_is_active })
+                    .HasDatabaseName("IX_pac_job_packing_shp_container")
+                    .IncludeProperties(a => new { a.pac_container_type, a.pac_container_count, a.pac_container_num });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.pac_is_active).HasDefaultValue(1);
@@ -367,6 +446,19 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                     a.HasComment("TransactionHeader");
                 });
                 t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new
+                {
+                    a.tth_branch,
+                    a.tth_type,
+                    a.tth_ledger,
+                    a.tth_fully_paid_date,
+                    a.tth_due_date
+                })
+                    .HasDatabaseName("IX_tth_transaction_header_home_pass_due")
+                    .IncludeProperties(a => new { a.tth_home_total, a.tth_is_cancelled });
+                t.HasIndex(a => new { a.tth_reference, a.tth_type, a.tth_is_cancelled, a.Id })
+                    .HasDatabaseName("IX_tth_transaction_header_void_result_crd")
+                    .IncludeProperties(a => new { a.tth_number, a.tth_ledger });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.tth_is_cancelled).HasDefaultValue(0);
@@ -417,6 +509,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                     a.HasComment("ttl temp lines");
                 });
                 t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.ttl_branch, a.ttl_is_cancelled, a.ttl_post_date, a.ttl_job })
+                    .HasDatabaseName("IX_ttl_temp_lines_home_draft_bill");
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.ttl_is_cancelled).HasDefaultValue(0);
@@ -522,6 +616,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                     a.HasComment("User");
                 });
                 t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.pk, a.is_active, a.can_login })
+                    .HasDatabaseName("IX_sys_user_pk_active_login")
+                    .IncludeProperties(a => new { a.email_address, a.full_name });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.is_active).HasDefaultValue(1);
@@ -556,6 +653,30 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.org_is_active });
                 t.HasIndex(a => new { a.org_is_consignee });
                 t.HasIndex(a => new { a.org_is_consignor });
+                t.HasIndex(a => new { a.org_is_active, a.org_code })
+                    .HasDatabaseName("IX_org_header_org_is_active_org_code")
+                    .IncludeProperties(a => new
+                    {
+                        a.pk,
+                        a.org_full_name,
+                        a.org_is_consignor,
+                        a.org_is_consignee,
+                        a.org_is_forwarder,
+                        a.org_is_shipping_line
+                    });
+                t.HasIndex(a => new { a.org_is_active, a.org_full_name })
+                    .HasDatabaseName("IX_org_header_active_full_name")
+                    .IncludeProperties(a => new
+                    {
+                        a.pk,
+                        a.org_code
+                    });
+                t.HasIndex(a => new { a.org_is_active, a.org_is_shipping_line, a.org_code })
+                    .HasDatabaseName("IX_org_header_active_shipping_line_code")
+                    .IncludeProperties(a => new
+                    {
+                        a.org_full_name
+                    });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.org_is_active).HasDefaultValue(1);
@@ -602,6 +723,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.pk });
                 t.HasIndex(a => new { a.is_active });
                 t.HasIndex(a => new { a.org_header });
+                t.HasIndex(a => new { a.org_header, a.is_active, a.address_type })
+                    .HasDatabaseName("IX_org_address_org_header_is_active_address_type");
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.is_active).HasDefaultValue(1);
@@ -629,6 +752,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.pk });
                 t.HasIndex(a => new { a.is_active });
                 t.HasIndex(a => new { a.org_header });
+                t.HasIndex(a => new { a.org_header, a.is_active })
+                    .HasDatabaseName("IX_org_detail_org_header_is_active");
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.is_active).HasDefaultValue(1);
@@ -683,6 +808,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.pk });
                 t.HasIndex(a => new { a.is_active });
                 t.HasIndex(a => new { a.org_header });
+                t.HasIndex(a => new { a.org_header, a.is_active })
+                    .HasDatabaseName("IX_org_contact_org_header_is_active");
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.is_active).HasDefaultValue(1);
@@ -1167,6 +1294,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                     a.HasComment("group user");
                 });
                 t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.group_pk, a.user_pk })
+                    .HasDatabaseName("IX_sys_group_user_group_user");
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
 
@@ -1186,6 +1315,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                     a.HasComment("group permission");
                 });
                 t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.dept_pk, a.is_allow, a.group_pk })
+                    .HasDatabaseName("IX_sys_group_permission_dept_allow_group");
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
 
@@ -1205,6 +1336,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                     a.HasComment("group permission name");
                 });
                 t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.group_permission_pk, a.permission_name })
+                    .HasDatabaseName("IX_sys_group_permission_name_permission");
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
 
@@ -1295,6 +1428,10 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 });
                 t.HasIndex(a => new { a.pk });
                 t.HasIndex(a => new { a.bkg_is_cancelled });
+                t.HasIndex(a => new { a.bkg_is_cancelled, a.bkg_is_forward_registered });
+                t.HasIndex(a => new { a.CreationTime });
+                t.HasIndex(a => new { a.bkg_etd });
+                t.HasIndex(a => new { a.bkg_eta });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.bkg_is_cancelled).HasDefaultValue(0);
@@ -1346,6 +1483,12 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                     a.HasComment("airlines");
                 });
                 t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.is_active, a.two_character_code })
+                    .HasDatabaseName("IX_airlines_active_two_character_code")
+                    .IncludeProperties(a => new
+                    {
+                        a.airline_name1
+                    });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.is_active).HasDefaultValue(1);
@@ -1571,6 +1714,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.routing_parent_type, a.routing_parent_pk });
                 t.HasIndex(a => new { a.routing_parent_type, });
                 t.HasIndex(a => new { a.routing_parent_pk });
+                t.HasIndex(a => new { a.routing_parent_type, a.routing_parent_pk, a.routing_is_active, a.routing_leg_order })
+                    .HasDatabaseName("IX_routing_con_order");
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.routing_is_active).HasDefaultValue(1);
@@ -1672,10 +1817,13 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.pk });
                 t.HasIndex(a => new { a.is_cancelled });
                 t.HasIndex(a => new { a.tth_pk });
+                t.HasIndex(a => new { a.is_red_invoice });
+                t.HasIndex(a => new { a.is_transport_inv });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.is_cancelled).HasDefaultValue(0);
                 t.Property(a => a.is_red_invoice).HasDefaultValue(0);
+                t.Property(a => a.is_transport_inv).HasDefaultValue(0);
 
                 t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
                 t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
@@ -1695,7 +1843,6 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.HasIndex(a => new { a.is_cancelled });
                 t.HasIndex(a => new { a.tth_pk });
                 t.HasIndex(a => new { a.baiwang_invoice_pk });
-                t.HasIndex(a => new { a.source_ttl_pk });
                 t.HasIndex(a => new { a.is_merged });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
@@ -1867,6 +2014,14 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                     a.HasComment("con temp lines");
                 });
                 t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.cost_pk });
+                t.HasIndex(a => new { a.job_charge_pk });
+                t.HasIndex(a => new { a.ttl_is_cancelled });
+                t.HasIndex(a => new { a.ttl_is_final_charge });
+                t.HasIndex(a => new { a.ttl_tth });
+                t.HasIndex(a => new { a.ttl_job });
+                t.HasIndex(a => new { a.ttl_branch });
+                t.HasIndex(a => new { a.ttl_company });
 
                 t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
                 t.Property(a => a.ttl_is_cancelled).HasDefaultValue(0);
@@ -1940,6 +2095,243 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
 
                 t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
                 t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+            });
+
+
+            builder.Entity<WHS_INBOUND>(t =>
+            {
+                var t_table_name = nameof(WHS_INBOUND).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("whs inbound");
+                });
+                t.HasIndex(a => new { a.pk });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+            });
+            builder.Entity<WHS_INBOUND_ITEM>(t =>
+            {
+                var t_table_name = nameof(WHS_INBOUND_ITEM).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("whs inbound item");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.parent_id, a.parent_table });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+            });
+
+            builder.Entity<SYS_USER_REFRESH_TOKEN>(t =>
+            {
+                // refresh token 表用于服务端撤销、轮换和登出失效控制。
+                var t_table_name = nameof(SYS_USER_REFRESH_TOKEN).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("user refresh token");
+                });
+                // token_hash 唯一，避免同一个 refresh token 被重复持久化。
+                t.HasIndex(a => a.token_hash).IsUnique();
+                // 按用户和过期时间建索引，方便后续查询或清理用户 token。
+                t.HasIndex(a => new { a.user_id, a.tenant_id, a.expires_time });
+                // 通过 jwt_id 绑定 access token，防止 refresh token 与其他 JWT 串用。
+                t.HasIndex(a => a.jwt_id);
+
+                t.Property(a => a.token_hash).IsRequired();
+                t.Property(a => a.created_time).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.row_version).IsRowVersion();
+            });
+
+            builder.Entity<SUN_PERIOD_MANAGE>(t =>
+            {
+                var t_table_name = nameof(SUN_PERIOD_MANAGE).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("sun period manage");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.close_period });
+                t.HasIndex(a => new { a.closing_date });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+            });
+
+            builder.Entity<GEN_EDI_JSON>(t =>
+            {
+                var t_table_name = nameof(GEN_EDI_JSON).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("gen edi json");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.parent_id, a.parent_table });
+                t.HasIndex(a => new { a.ref_no });
+                t.HasIndex(a => new { a.edi_number });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+            });
+
+
+            builder.Entity<WHS_OUTBOUND>(t =>
+            {
+                var t_table_name = nameof(WHS_OUTBOUND).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("whs outbound");
+                });
+                t.HasIndex(a => new { a.pk });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+            });
+            builder.Entity<WHS_OUTBOUND_ITEM>(t =>
+            {
+                var t_table_name = nameof(WHS_OUTBOUND_ITEM).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("whs outbound item");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.parent_id, a.parent_table });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+            });
+            builder.Entity<WHS_INVENTORY>(t =>
+            {
+                var t_table_name = nameof(WHS_INVENTORY).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("whs inventory");
+                });
+                t.HasIndex(a => new { a.pk });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+            });
+            builder.Entity<WHS_INVENTORY_TRANSACTION>(t =>
+            {
+                var t_table_name = nameof(WHS_INVENTORY_TRANSACTION).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("whs inventory transaction");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.inventory_pk });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+            });
+            builder.Entity<WHS_MARKET>(t =>
+            {
+                var t_table_name = nameof(WHS_MARKET).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("whs market");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.is_active });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+                t.Property(a => a.is_active).HasDefaultValue(1);
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+            });
+            builder.Entity<WHS_LOAD_PLAN>(t =>
+            {
+                var t_table_name = nameof(WHS_LOAD_PLAN).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("whs load plan");
+                });
+                t.HasIndex(a => new { a.pk });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+            });
+            builder.Entity<WHS_LOAD_PLAN_ITEM>(t =>
+            {
+                var t_table_name = nameof(WHS_LOAD_PLAN_ITEM).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("whs load plan item");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.load_plan_pk });
+                t.HasIndex(a => new { a.inbound_pk });
+                t.HasIndex(a => new { a.inbound_item_pk });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+                t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+                t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
             });
         }
     }

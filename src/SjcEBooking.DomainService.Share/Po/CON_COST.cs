@@ -80,7 +80,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string tax_date { get; set; }
         /// <summary>
-        /// jch_charge_line  pk
+        /// jch_con_charge  pk
         /// </summary>
         [MaxLength(200)]
         public string consol_cost_owner { get; set; }
