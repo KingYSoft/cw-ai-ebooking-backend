@@ -19,7 +19,7 @@ namespace SjcEBooking.Application.User
         Task<UserSessionInfoDto> Session();
         Task<UserQueryOrgHeaderOutput> QueryOrgHeader(UserQueryOrgHeaderInput input);
         Task<PagedResultDto<EbookingSysUserDtoOutput>> QueryPage(UserQueryInput input);
-        Task<UserSaveOutput> Save(EbookingSysUserCreateUpdateDtoInput input);
+        Task<UserSaveOutput> Save(UserSaveInput input);
         // Task Delete(long id);
         // Task<UserQueryAllOutput> QueryAll(UserQueryAllInput input);
 

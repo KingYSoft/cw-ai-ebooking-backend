@@ -344,7 +344,7 @@ select count(1) from org_header t
         //             return ObjectMapper.Map<SysUserDtoOutput>(newEntity);
         //         }
 
-        public async Task<UserSaveOutput> Save(EbookingSysUserCreateUpdateDtoInput input)
+        public async Task<UserSaveOutput> Save(UserSaveInput input)
         {
 
             if (input.Id > 0)

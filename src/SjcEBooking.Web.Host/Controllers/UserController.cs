@@ -181,7 +181,7 @@ namespace SjcEBooking.Web.Host.Controllers
         /// </summary>
         [HttpPost]
         [Route("save")]
-        public async Task<JsonResponse<UserSaveOutput>> Save([FromBody] EbookingSysUserCreateUpdateDtoInput input)
+        public async Task<JsonResponse<UserSaveOutput>> Save([FromBody] UserSaveInput input)
         {
             var data = await _userApplication.Save(input);
             return new JsonResponse<UserSaveOutput>
