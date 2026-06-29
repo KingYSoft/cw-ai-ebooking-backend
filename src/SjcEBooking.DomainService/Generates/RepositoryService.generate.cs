@@ -23,6 +23,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IAddJobAddressRepository AddJobAddressRepository => IocManager.Instance.Resolve<IAddJobAddressRepository>();
         /// <summary>
         /// </summary>
+        public IWhsMarketRepository WhsMarketRepository => IocManager.Instance.Resolve<IWhsMarketRepository>();
+        /// <summary>
+        /// </summary>
         public IEbookingSysGroupRepository EbookingSysGroupRepository => IocManager.Instance.Resolve<IEbookingSysGroupRepository>();
         /// <summary>
         /// </summary>

@@ -36,6 +36,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsMarketMapProfile
+    /// </summary>
+    public partial class WhsMarketMapProfile : Profile
+    {
+        public WhsMarketMapProfile()
+        {
+            CreateMap<WhsMarketCreateUpdateDtoInput, WHS_MARKET>();
+            CreateMap<WHS_MARKET, WhsMarketDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// EbookingSysGroupMapProfile
     /// </summary>
     public partial class EbookingSysGroupMapProfile : Profile

@@ -166,6 +166,59 @@ namespace SjcEBooking.Application.Po.Dto
 
     /// <summary>
     /// 实体输出（AutoMapper）
+    /// WhsMarketDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class WhsMarketDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int is_active { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string market { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string plant_id { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string shipping_mode { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string port_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string port_of_discharge { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string destination { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string remarks { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
     /// EbookingSysGroupDtoOutput
     /// </summary>
     [Serializable]
