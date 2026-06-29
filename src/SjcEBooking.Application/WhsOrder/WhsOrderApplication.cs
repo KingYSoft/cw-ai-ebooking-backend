@@ -246,6 +246,7 @@ where 1 = 1
                         .ForMember(d => d.wso_org_header_pk, opt => opt.Ignore())
                         .ForMember(d => d.wso_is_cancelled, opt => opt.Ignore())
                         .ForMember(d => d.wso_consign_no, opt => opt.Ignore())
+                        .ForMember(d => d.wso_status, opt => opt.Ignore())
                         .ForMember(d => d.create_user, opt => opt.Ignore())
                         .ForMember(d => d.CreatorUserId, opt => opt.Ignore())
                         .ForMember(d => d.CreationTime, opt => opt.Ignore())
@@ -261,6 +262,7 @@ where 1 = 1
                 entity.Id = 0;
                 entity.pk = Guid.NewGuid().ToString();
                 entity.wso_org_header_pk = orgHeaderPk;
+                entity.wso_status = "Draft";
                 entity.wso_is_cancelled = 0;
                 input.wso_consign_no = await _sequenceService.GenerateWarehouseSeqAsync();
                 entity.Id = await _repositoryService.EbookingWhsOrderRepository.InsertAndGetIdAsync(entity);
