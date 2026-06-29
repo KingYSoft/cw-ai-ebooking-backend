@@ -72,6 +72,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// RlPortCodeMapProfile
+    /// </summary>
+    public partial class RlPortCodeMapProfile : Profile
+    {
+        public RlPortCodeMapProfile()
+        {
+            CreateMap<RlPortCodeCreateUpdateDtoInput, RL_PORT_CODE>();
+            CreateMap<RL_PORT_CODE, RlPortCodeDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// EbookingSysUserMapProfile
     /// </summary>
     public partial class EbookingSysUserMapProfile : Profile
