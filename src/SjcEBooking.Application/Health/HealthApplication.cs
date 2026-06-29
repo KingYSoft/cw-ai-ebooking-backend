@@ -62,6 +62,7 @@ namespace SjcEBooking.Application.Health
 
             // var items = await query.Take(10).ToListAsync();
             // return items;
+            await Task.CompletedTask;
             return null;
         }
     }
