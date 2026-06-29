@@ -32,6 +32,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IEbookingSysGroupUserRepository EbookingSysGroupUserRepository => IocManager.Instance.Resolve<IEbookingSysGroupUserRepository>();
         /// <summary>
         /// </summary>
+        public IRlPortCodeRepository RlPortCodeRepository => IocManager.Instance.Resolve<IRlPortCodeRepository>();
+        /// <summary>
+        /// </summary>
         public IEbookingSysUserRepository EbookingSysUserRepository => IocManager.Instance.Resolve<IEbookingSysUserRepository>();
         /// <summary>
         /// </summary>

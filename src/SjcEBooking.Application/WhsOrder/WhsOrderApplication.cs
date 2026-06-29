@@ -264,7 +264,7 @@ where 1 = 1
                 entity.wso_org_header_pk = orgHeaderPk;
                 entity.wso_status = "Draft";
                 entity.wso_is_cancelled = 0;
-                input.wso_consign_no = await _sequenceService.GenerateWarehouseSeqAsync();
+                entity.wso_consign_no = await _sequenceService.GenerateWarehouseSeqAsync();
                 entity.Id = await _repositoryService.EbookingWhsOrderRepository.InsertAndGetIdAsync(entity);
             }
 
@@ -333,6 +333,7 @@ WHERE add_parent_id = @pk
             {
                 Id = entity.Id,
                 pk = entity.pk,
+                wso_consign_no = entity.wso_consign_no
             };
         }
 

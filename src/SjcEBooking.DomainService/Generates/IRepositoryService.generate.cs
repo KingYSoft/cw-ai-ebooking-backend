@@ -31,6 +31,9 @@ namespace SjcEBooking.DomainService.Repositories
         IEbookingSysGroupUserRepository EbookingSysGroupUserRepository { get; }
         /// <summary>
         /// </summary>
+        IRlPortCodeRepository RlPortCodeRepository { get; }
+        /// <summary>
+        /// </summary>
         IEbookingSysUserRepository EbookingSysUserRepository { get; }
         /// <summary>
         /// </summary>

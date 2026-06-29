@@ -50,6 +50,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// port code
+    /// IRlPortCodeRepository
+    /// </summary>
+    public partial interface IRlPortCodeRepository : IRepository<RL_PORT_CODE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// EBooking User
     /// IEbookingSysUserRepository
     /// </summary>

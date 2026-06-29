@@ -245,6 +245,55 @@ namespace SjcEBooking.Application.Po.Dto
 
     /// <summary>
     /// 实体输出（AutoMapper）
+    /// RlPortCodeDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class RlPortCodeDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int rl_is_active { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string rl_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string rl_port_name { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string rl_iata { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int rl_has_airport { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int rl_has_seaport { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int rl_has_rail { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int rl_has_terminal { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string rl_country_code { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
     /// EbookingSysUserDtoOutput
     /// </summary>
     [Serializable]

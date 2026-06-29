@@ -66,6 +66,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// port code
+    /// RlPortCodeRepository
+    /// </summary>
+    public partial class RlPortCodeRepository : SqlServerEfCoreRepositoryBase<RL_PORT_CODE, long>, IRlPortCodeRepository
+    {
+        public RlPortCodeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// EBooking User
     /// EbookingSysUserRepository
     /// </summary>
