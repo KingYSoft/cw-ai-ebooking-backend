@@ -17,9 +17,9 @@ namespace SjcEBooking.Web.Host.Controllers
             _bookingApplication = bookingApplication;
         }
 
-        [HttpGet]
+        [HttpPost]
         [Route("query-page")]
-        public async Task<JsonResponse<BookingQueryPageOutput>> QueryPage([FromQuery] BookingQueryPageInput input)
+        public async Task<JsonResponse<BookingQueryPageOutput>> QueryPage([FromBody] BookingQueryPageInput input)
         {
             return new JsonResponse<BookingQueryPageOutput>
             {
