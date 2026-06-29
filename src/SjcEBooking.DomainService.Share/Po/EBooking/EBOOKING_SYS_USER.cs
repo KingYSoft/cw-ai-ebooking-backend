@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class EBOOKING_SYS_USER : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
+    public class EBOOKING_SYS_USER : AuditedEntity<long>, IPk
     {
         [Comment("GUID PK")]
         [MaxLength(36)]
@@ -84,12 +84,5 @@ namespace SjcEBooking.DomainService.Share.Po
         public int is_robot { get; set; }
 
         public int is_two_factor_authentication_enabled { get; set; }
-
-
-        [MaxLength(200)]
-        public string create_user { get; set; }
-
-        [MaxLength(200)]
-        public string last_modify_user { get; set; }
     }
 }

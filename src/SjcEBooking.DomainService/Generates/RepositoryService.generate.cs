@@ -47,7 +47,13 @@ namespace SjcEBooking.DomainService.Repositories
         public IOrgAddressRepository OrgAddressRepository => IocManager.Instance.Resolve<IOrgAddressRepository>();
         /// <summary>
         /// </summary>
+        public IEbookingWhsOrderRepository EbookingWhsOrderRepository => IocManager.Instance.Resolve<IEbookingWhsOrderRepository>();
+        /// <summary>
+        /// </summary>
         public IOrgContactRepository OrgContactRepository => IocManager.Instance.Resolve<IOrgContactRepository>();
+        /// <summary>
+        /// </summary>
+        public IEbookingWhsOrderItemRepository EbookingWhsOrderItemRepository => IocManager.Instance.Resolve<IEbookingWhsOrderItemRepository>();
         /// <summary>
         /// </summary>
         public IOrgDetailRepository OrgDetailRepository => IocManager.Instance.Resolve<IOrgDetailRepository>();

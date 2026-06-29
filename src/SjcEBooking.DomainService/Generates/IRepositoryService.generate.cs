@@ -46,7 +46,13 @@ namespace SjcEBooking.DomainService.Repositories
         IOrgAddressRepository OrgAddressRepository { get; }
         /// <summary>
         /// </summary>
+        IEbookingWhsOrderRepository EbookingWhsOrderRepository { get; }
+        /// <summary>
+        /// </summary>
         IOrgContactRepository OrgContactRepository { get; }
+        /// <summary>
+        /// </summary>
+        IEbookingWhsOrderItemRepository EbookingWhsOrderItemRepository { get; }
         /// <summary>
         /// </summary>
         IOrgDetailRepository OrgDetailRepository { get; }

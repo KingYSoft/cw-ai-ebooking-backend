@@ -216,14 +216,6 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public int is_two_factor_authentication_enabled { get; set; }
-        /// <summary>
-        /// 
-        /// </summary>
-        public string create_user { get; set; }
-        /// <summary>
-        /// 
-        /// </summary>
-        public string last_modify_user { get; set; }
     }
 
     /// <summary>
@@ -772,6 +764,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string bkg_org_header_pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string bkg_status { get; set; }
     }
 
     /// <summary>
@@ -871,6 +867,290 @@ namespace SjcEBooking.Application.Po.Dto
     }
 
     /// <summary>
+    /// EbookingWhsOrderCreateUpdateDtoInput
+    /// </summary>
+    [Serializable]
+    public partial class EbookingWhsOrderCreateUpdateDtoInput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int wso_is_cancelled { get; set; }
+        /// <summary>
+        /// transport mode
+        /// </summary>
+        public string wso_transport_mode { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_shipment_status { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_consign_no { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_cargo_receipt { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_house_bill { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_shipment_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_booking_reference { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_goods_description { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_marks_nos { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? wso_goods_value { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_goods_value_currency { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? wso_insurance_value { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_insurance_currency { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_release_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_booking_party { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_etd { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_eta { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_cargo_ready { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_est_pickup { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_est_delivery { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_client_requested_eta { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_freight_terms { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_service_level { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_inco { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_additional_terms { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_packing_mode { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? wso_actual_volume { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_unit_of_volume { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? wso_actual_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_unit_of_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? wso_actual_chargeable { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_actual_chargeable_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? wso_volume_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_volume_weight_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_volume_factor { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int? wso_total_package_count { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int? wso_outer_packs { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_pack_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_pack_type_desc { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_delivery_mode { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_warehouse_location { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int wso_is_split { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_origin { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_origin_name { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_destination { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_destination_name { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_place_of_receipt { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_place_of_receipt_name { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_place_of_delivery { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_place_of_delivery_name { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_load_port { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_load_port_name { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_discharge_port { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_discharge_port_name { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_supplier_booking { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_commodity { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_delivery_due_date { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_doc_cut_off_date { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_port_cargo_cut_off_date { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_so_confirm_date { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_vgm_cut_off_date { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_so_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_modify_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_po_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_org_header_pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_status { get; set; }
+    }
+
+    /// <summary>
     /// OrgContactCreateUpdateDtoInput
     /// </summary>
     [Serializable]
@@ -944,6 +1224,134 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
+    /// EbookingWhsOrderItemCreateUpdateDtoInput
+    /// </summary>
+    [Serializable]
+    public partial class EbookingWhsOrderItemCreateUpdateDtoInput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_parent_id { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_parent_table { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_buyer { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_seller { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_po_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_item { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_desc { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_market { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_plant_id { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_packlist_no { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? woi_gross_wt { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_gw_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? woi_net_wt { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_nw_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? woi_volume { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_vol_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int? woi_outer_pack { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int? woi_inner_pack { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_outpack_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_innerpack_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int? woi_pieces { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int woi_is_palletization { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int woi_is_battery_included { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int woi_is_dg { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_dg_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_dg_desc { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_invoice_no { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_org_header_pk { get; set; }
     }
 
     /// <summary>
