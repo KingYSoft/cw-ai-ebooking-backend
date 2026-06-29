@@ -20,20 +20,5 @@ namespace SjcEBooking.Application.Organization.Dto
         public new string company_name { get { return org_full_name; } }
         public string address_code { get; set; }
         public string address_name { get; set; }
-
-        public string contact
-        {
-            get
-            {
-                if (contacts.Count > 0)
-                {
-                    return string.Join(", ", contacts.Select(c => c.contact_name));
-                }
-                else
-                {
-                    return string.Empty;
-                }
-            }
-        }
     }
 }
