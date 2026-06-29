@@ -1,170 +1,354 @@
-// using Abp.Application.Services.Dto;
-// using Abp.Domain.Entities;
-// using Abp.ObjectMapping;
-// using Facade;
-// using Facade.Core.Web;
-// using Microsoft.AspNetCore.Mvc;
-// using Microsoft.EntityFrameworkCore;
-// using SjcEBooking.Application.Branch.Dto;
-// using SjcEBooking.Application.Po.Dto;
-// using SjcEBooking.Application.PoManagement.Dto;
-// using SjcEBooking.Application.Shipment.Dto;
-// using SjcEBooking.Application.WhsOrder.Dto;
-// using SjcEBooking.Application.WhsOrderItem.Dto;
-// using SjcEBooking.DomainService.Share.Po;
-// using SjcEBooking.DomainService.Share.Repositories;
-// using SjcEBooking.SqlServer.EntityFrameworkCore.Repositories;
-// using System;
-// using System.Collections.Generic;
-// using System.ComponentModel.DataAnnotations;
-// using System.Linq;
-// using System.Text;
-// using System.Threading.Tasks;
+using Abp.Application.Services.Dto;
+using Dapper;
+using Facade;
+using Facade.AutoMapper;
+using Microsoft.EntityFrameworkCore;
+using SjcEBooking.Application.Common;
+using SjcEBooking.Application.Common.Dto;
+using SjcEBooking.Application.Po.Dto;
+using SjcEBooking.Application.WhsOrder.Dto;
+using SjcEBooking.DomainService.Authorization.Session;
+using SjcEBooking.DomainService.Repositories;
+using SjcEBooking.DomainService.Sequence;
+using SjcEBooking.DomainService.Share.App;
+using SjcEBooking.DomainService.Share.Po;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
-// namespace SjcEBooking.Application.WhsOrder
-// {
-//     public class WhsOrderApplication : SjcEBookingApplicationBase, IWhsOrderApplication
-//     {
-//         private readonly IWhsOrderRepository _iwhsOrderRepository;
-//         private readonly IWhsOrderItemRepository _iWhsOrderItemRepository;
-//         private readonly IObjectMapper _objectMapper;
-//         public WhsOrderApplication(
-//           IWhsOrderRepository whsOrderRepository, IWhsOrderItemRepository iWhsOrderItemRepository, IObjectMapper objectMapper)
-//         {
-//             _iwhsOrderRepository = whsOrderRepository;
-//             _iWhsOrderItemRepository = iWhsOrderItemRepository;
-//             _objectMapper = objectMapper;
-//         }
-//         /// <summary>
-//         /// 列表
-//         /// </summary>
-//         /// <param name="input"></param>
-//         /// <returns></returns>
-//         public async Task<PagedResultDto<WhsOrderDtoOutput>> PageWhsOrder(WhsOrderQueryInput input)
-//         {
-//             var query = _iwhsOrderRepository.GetAllReadonly()
-//          .Where(x => x.wso_is_cancelled == 0);
+namespace SjcEBooking.Application.WhsOrder
+{
+    public class WhsOrderApplication : SjcEBookingApplicationBase, IWhsOrderApplication
+    {
+        private const string WhsOrderParentTable = "WSO";
 
+        private static readonly HashSet<string> WhsOrderAllowedKeys = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "id",
+            "pk",
+            "wso_consign_no",
+            "wso_booking_reference",
+            "wso_transport_mode",
+            "wso_shipment_status",
+            "wso_origin",
+            "wso_destination",
+            "wso_etd",
+            "wso_eta",
+            "wso_po_number",
+            "wso_so_number",
+            "wso_status",
+        };
 
-//             var sortedQuery = query.OrderByDescending(x => x.CreationTime);
+        private readonly IRepositoryService _repositoryService;
+        private readonly ISessionManager _sessionManager;
+        private readonly IAppSqlServerRepository _appSqlServerRepository;
+        private readonly ISequenceService _sequenceService;
 
-//             var totalCount = await sortedQuery.CountAsync();
-//             var data = await sortedQuery
-//                 .Skip(input.SkipCount)
-//                 .Take(input.MaxResultCount)
-//                 .ToListAsync();
+        public WhsOrderApplication(
+            IRepositoryService repositoryService,
+            ISessionManager sessionManager,
+            IAppSqlServerRepository appSqlServerRepository,
+            ISequenceService sequenceService)
+        {
+            _repositoryService = repositoryService;
+            _sessionManager = sessionManager;
+            _appSqlServerRepository = appSqlServerRepository;
+            _sequenceService = sequenceService;
+        }
 
-//             var whsOrder = ObjectMapper.Map<List<WhsOrderDtoOutput>>(data);
-//             return new PagedResultDto<WhsOrderDtoOutput>
-//             {
-//                 TotalCount = totalCount,
-//                 Items = whsOrder
-//             };
-//         }
-//         //详情
-//         public async Task<WhsOrderByQueryOutput> GetByIdAsync(string pkid)
-//         {
+        public static IQueryable<EBOOKING_WHS_ORDER> ApplyWhsOrders(
+            IQueryable<EBOOKING_WHS_ORDER> query,
+            WhsOrderQueryPageInput input,
+            string orgHeaderPk)
+        {
+            if (string.IsNullOrWhiteSpace(orgHeaderPk))
+            {
+                return query.Where(x => false);
+            }
 
-//             // 查询主表
-//             var main = await _iwhsOrderRepository.GetAll()
-//                 .Where(x => x.pk == pkid && x.wso_is_cancelled==0)
-//                 .FirstOrDefaultAsync();
+            input ??= new WhsOrderQueryPageInput();
+            input.filters ??= new List<WhsOrderQueryPageInputDto>();
 
-//             if (main == null)
-//                 throw new AppException(L("NotFound"));
+            var filters = input.filters.Select(x => new QueryFilterDto
+            {
+                key = x.key,
+                op = x.op,
+                val = x.val,
+                start = x.start,
+                end = x.end,
+            }).ToList();
 
-//             // 查询子表
-//             var items = await _iWhsOrderItemRepository.GetAllReadonly()
-//                 .Where(x => x.woi_parent_id == pkid && x.woi_parent_table == "WSO")
-//                 .ToListAsync();
-//             var output = new WhsOrderByQueryOutput();
-//             _objectMapper.Map(main, output);
-//             output.whsOrderItems = ObjectMapper.Map<List<WhsOrderItemDtoOutput>>(items);
-//             return output;
+            return query
+                .Where(x => x.wso_org_header_pk == orgHeaderPk && x.wso_is_cancelled == 0)
+                .ApplyFilters(filters, WhsOrderAllowedKeys);
+        }
 
-//         }
+        public async Task<WhsOrderQueryPageOutput> QueryPage(WhsOrderQueryPageInput input)
+        {
+            input ??= new WhsOrderQueryPageInput();
+            var orgHeaderPk = await GetRequiredOrgHeaderPkForQueryPage();
+            if (string.IsNullOrWhiteSpace(orgHeaderPk))
+            {
+                return new WhsOrderQueryPageOutput(0, new List<WhsOrderQueryPageDto>());
+            }
 
-//         /// 新增修改
-//         /// </summary>
-//         /// <param name="input"></param>
-//         /// <returns></returns>
-//         /// <exception cref="AppException"></exception>
-//         public async Task<WhsOrderSaveOutput> Save(WhsOrderSaveInput input)
-//         {
-//             var output = new WhsOrderSaveOutput();
-//             input ??= new WhsOrderSaveInput();
-//             input.item_list ??= new List<WhsOrderItemCreateUpdateDtoInput>();
-//             #region 校验空
-//             #endregion
-//             if (input.Id > 0)
-//             {
-//                 // 查主表
-//                 var entity = await _iwhsOrderRepository.GetAsync(input.Id);
-//                 if (entity == null)
-//                     throw new AppException("数据不存在");
+            var query = _repositoryService.EbookingWhsOrderRepository.GetAllReadonly();
+            query = ApplyWhsOrders(query, input, orgHeaderPk);
 
-//                 // 更新主表
-//                 ObjectMapper.Map(input, entity);
-//                 await _iwhsOrderRepository.UpdateAsync(entity);
+            var totalCount = await query.CountAsync();
+            query = !string.IsNullOrWhiteSpace(input.Sorting) &&
+                    input.Sorting.Contains("ASC", StringComparison.OrdinalIgnoreCase)
+                ? query.OrderBy(x => x.Id)
+                : query.OrderByDescending(x => x.Id);
 
-//                 // 删除旧子表
-//                 await _iWhsOrderItemRepository.DeleteAsync(x => x.woi_parent_id == entity.pk && x.woi_parent_table == "WSO");
+            var items = await query.Skip(input.SkipCount).Take(input.MaxResultCount).ToListAsync();
+            var dtos = ObjectMapper.Map<List<WhsOrderQueryPageDto>>(items);
+            var pk_list = dtos.Select(a => a.pk).Distinct().ToArray();
+            var addrs = new List<AddJobAddressDtoOutput>();
 
-//                 // 新增子表
-//                 foreach (var item in input.item_list)
-//                 {
-//                     var orderItem = ObjectMapper.Map<WHS_ORDER_ITEM>(item);
-//                     orderItem.woi_parent_id = entity.pk;
-//                     await _iWhsOrderItemRepository.InsertAsync(orderItem);
-//                 }
-//                 output.Id = entity.Id;
-//                 output.pk = entity.pk;
-//             }
-//             else
-//             {
+            if (pk_list.Length > 0)
+            {
+                var mmSql = @"
+SELECT t.*
+FROM add_job_address t
+where 1 = 1
+    AND t.add_is_active = 1
+    AND t.add_parent_table_code ='EBOOKING_WHS'
+    AND t.add_parent_id in @pks;
+";
+                var dp2 = new Dapper.DynamicParameters();
+                dp2.Add("pks", pk_list);
+                using (var multi = await _appSqlServerRepository.QueryMultipleAsync(mmSql, dp2))
+                {
+                    var _list1 = await multi.ReadAsync<AddJobAddressDtoOutput>();
 
-//                 input.Id = 0;
-//                 input.pk = null;
+                    addrs = _list1.AsList();
+                }
+            }
+            foreach (var ll in dtos)
+            {
+                if (addrs.Any(a => a.add_address_type == "SHIPPER"))
+                {
+                    ll.shipper = addrs.FirstOrDefault(a => a.add_parent_id == ll.pk
+                        && a.add_parent_table_code == "EBOOKING_WHS"
+                        && a.add_address_type == "SHIPPER");
+                }
+                if (addrs.Any(a => a.add_address_type == "CONSIGNEE"))
+                {
+                    ll.consignee = addrs.FirstOrDefault(a => a.add_parent_id == ll.pk
+                        && a.add_parent_table_code == "EBOOKING_WHS"
+                        && a.add_address_type == "CONSIGNEE");
+                }
+                if (addrs.Any(a => a.add_address_type == "NOTIFY_PARTY"))
+                {
+                    ll.notify_party = addrs.FirstOrDefault(a => a.add_parent_id == ll.pk
+                        && a.add_parent_table_code == "EBOOKING_WHS"
+                        && a.add_address_type == "NOTIFY_PARTY");
+                }
+            }
+            return new WhsOrderQueryPageOutput(totalCount, dtos);
+        }
 
-//                 var newEntity = ObjectMapper.Map<WHS_ORDER>(input);
-//                 newEntity.Id = await _iwhsOrderRepository.InsertAndGetIdAsync(newEntity);
-//                 output.Id = newEntity.Id;
-//                 output.pk = newEntity.pk;
-//             }
-//             #region item list
-//             await _iWhsOrderItemRepository.DeleteAsync(a => a.woi_parent_id == output.pk && a.woi_parent_table == "WSO");
-//             foreach (var item in input.item_list)
-//             {
-//                 var childEntity = ObjectMapper.Map<WHS_ORDER_ITEM>(item);
-//                 childEntity.woi_parent_id = output.pk;    // 绑定主表主键
-//                 childEntity.woi_parent_table = "WSO";
-//                 await _iWhsOrderItemRepository.InsertAsync(childEntity);
-//             }
-//             #endregion
+        public async Task<WhsOrderDetailOutput> Detail(string pk)
+        {
+            if (string.IsNullOrWhiteSpace(pk))
+            {
+                throw new AppException(L("RecordNotFound"));
+            }
 
-//             return output;
-//         }
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            var entity = await _repositoryService.EbookingWhsOrderRepository.GetAllReadonly()
+                .FirstOrDefaultAsync(x =>
+                    x.pk == pk &&
+                    x.wso_org_header_pk == orgHeaderPk &&
+                    x.wso_is_cancelled == 0);
 
-//         /// <summary>
-//         /// 删除（根据 ID）
-//         /// </summary>
-//         public async Task Delete(string pk)
-//         {
-//             // 1. 查询主表
-//             var entity = await _iwhsOrderRepository.FirstOrDefaultAsync(x => x.pk == pk);
-//             if (entity == null)
-//                 throw new AppException(L("RecordNotFound"));
+            if (entity == null)
+            {
+                throw new AppException(L("RecordNotFound"));
+            }
 
-//             // 2. 主表软删除
-//             entity.wso_is_cancelled = 0;
-//             await _iwhsOrderRepository.UpdateAsync(entity);
+            var output = ObjectMapper.Map<WhsOrderDetailOutput>(entity);
 
-//             var childItems = await _iWhsOrderItemRepository.GetAll()
-//                 .Where(x => x.woi_parent_id == pk && x.woi_parent_table == "WSO")
-//                 .ToListAsync();
+            var items = await _repositoryService.EbookingWhsOrderItemRepository.GetAllReadonly()
+                .Where(x =>
+                    x.woi_parent_id == entity.pk &&
+                    x.woi_parent_table == WhsOrderParentTable &&
+                    x.woi_org_header_pk == orgHeaderPk)
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+            output.item_list = ObjectMapper.Map<List<EbookingWhsOrderItemDtoOutput>>(items);
 
-//             await _iWhsOrderItemRepository.DeleteAsync(x => x.woi_parent_id == pk && x.woi_parent_table == "WSO");
-//         }
-//     }
-// }
+            var addrs = new List<AddJobAddressDtoOutput>();
+            var mmSql = @"
+SELECT t.*
+FROM add_job_address t
+where 1 = 1
+    AND t.add_is_active = 1
+    AND t.add_parent_table_code ='EBOOKING_WHS'
+    AND t.add_parent_id = @pk;
+";
+            var dp2 = new Dapper.DynamicParameters();
+            dp2.Add("pk", entity.pk);
+            using (var multi = await _appSqlServerRepository.QueryMultipleAsync(mmSql, dp2))
+            {
+                var _list1 = await multi.ReadAsync<AddJobAddressDtoOutput>();
 
+                addrs = _list1.AsList();
+            }
+            if (addrs.Any(a => a.add_address_type == "SHIPPER"))
+            {
+                output.shipper = addrs.FirstOrDefault(a => a.add_parent_id == entity.pk
+                    && a.add_parent_table_code == "EBOOKING_WHS"
+                    && a.add_address_type == "SHIPPER");
+            }
+            if (addrs.Any(a => a.add_address_type == "CONSIGNEE"))
+            {
+                output.consignee = addrs.FirstOrDefault(a => a.add_parent_id == entity.pk
+                    && a.add_parent_table_code == "EBOOKING_WHS"
+                    && a.add_address_type == "CONSIGNEE");
+            }
+            if (addrs.Any(a => a.add_address_type == "NOTIFY_PARTY"))
+            {
+                output.notify_party = addrs.FirstOrDefault(a => a.add_parent_id == entity.pk
+                    && a.add_parent_table_code == "EBOOKING_WHS"
+                    && a.add_address_type == "NOTIFY_PARTY");
+            }
+            return output;
+        }
+
+        public async Task<WhsOrderSaveOutput> Save(WhsOrderSaveInput input)
+        {
+            input ??= new WhsOrderSaveInput();
+            input.item_list ??= new List<EbookingWhsOrderItemCreateUpdateDtoInput>();
+
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+
+            EBOOKING_WHS_ORDER entity;
+            if (input.Id > 0)
+            {
+                entity = await _repositoryService.EbookingWhsOrderRepository.GetAll()
+                    .FirstOrDefaultAsync(x =>
+                        x.Id == input.Id &&
+                        x.wso_org_header_pk == orgHeaderPk &&
+                        x.wso_is_cancelled == 0);
+
+                if (entity == null)
+                {
+                    throw new AppException(L("RecordNotFound"));
+                }
+
+                entity = ObjectMapper.Map(input, entity, opt =>
+                {
+                    opt.ForMember(d => d.Id, opt => opt.Ignore())
+                        .ForMember(d => d.pk, opt => opt.Ignore())
+                        .ForMember(d => d.wso_org_header_pk, opt => opt.Ignore())
+                        .ForMember(d => d.wso_is_cancelled, opt => opt.Ignore())
+                        .ForMember(d => d.wso_consign_no, opt => opt.Ignore())
+                        .ForMember(d => d.create_user, opt => opt.Ignore())
+                        .ForMember(d => d.CreatorUserId, opt => opt.Ignore())
+                        .ForMember(d => d.CreationTime, opt => opt.Ignore())
+                        .ForMember(d => d.LastModifierUserId, opt => opt.Ignore())
+                        .ForMember(d => d.LastModificationTime, opt => opt.Ignore());
+                });
+                await _repositoryService.EbookingWhsOrderRepository.UpdateAsync(entity);
+            }
+            else
+            {
+                input.Id = 0;
+                entity = ObjectMapper.Map<EBOOKING_WHS_ORDER>(input);
+                entity.Id = 0;
+                entity.pk = Guid.NewGuid().ToString();
+                entity.wso_org_header_pk = orgHeaderPk;
+                entity.wso_is_cancelled = 0;
+                input.wso_consign_no = await _sequenceService.GenerateWarehouseSeqAsync();
+                entity.Id = await _repositoryService.EbookingWhsOrderRepository.InsertAndGetIdAsync(entity);
+            }
+
+            await _repositoryService.EbookingWhsOrderItemRepository.DeleteAsync(x =>
+                x.woi_parent_id == entity.pk &&
+                x.woi_parent_table == WhsOrderParentTable &&
+                x.woi_org_header_pk == orgHeaderPk);
+
+            foreach (var item in input.item_list)
+            {
+                var childEntity = ObjectMapper.Map<EBOOKING_WHS_ORDER_ITEM>(item);
+                childEntity.Id = 0;
+                childEntity.pk = Guid.NewGuid().ToString();
+                childEntity.woi_parent_id = entity.pk;
+                childEntity.woi_parent_table = WhsOrderParentTable;
+                childEntity.woi_org_header_pk = orgHeaderPk;
+                await _repositoryService.EbookingWhsOrderItemRepository.InsertAsync(childEntity);
+            }
+            #region  JOB ADDRESS 
+            {
+                await _appSqlServerRepository.ExecuteAsync(@"
+DELETE FROM add_job_address
+WHERE add_parent_id = @pk
+  AND add_parent_table_code = 'EBOOKING_WHS'
+  AND add_address_type IN ('SHIPPER', 'CONSIGNEE', 'NOTIFY_PARTY')
+", new { pk = entity.pk });
+
+                async Task SaveAddressRecord(string parentId, AddJobAddressCreateUpdateDtoInput addJobInput, string addressType)
+                {
+                    if (string.IsNullOrWhiteSpace(addJobInput.add_address_name)
+                            && string.IsNullOrWhiteSpace(addJobInput.add_address1)
+                            && string.IsNullOrWhiteSpace(addJobInput.add_address2)
+                            && string.IsNullOrWhiteSpace(addJobInput.add_address3))
+                    {
+                        return;
+                    }
+
+                    addJobInput.Id = 0;
+                    var addressEntity = ObjectMapper.Map<ADD_JOB_ADDRESS>(addJobInput);
+                    addressEntity.add_address_type = addressType;
+                    addressEntity.add_is_active = 1;
+                    addressEntity.add_parent_id = parentId;
+                    addressEntity.add_parent_table_code = "EBOOKING_WHS";
+                    addressEntity.add_country_code = NormalizeInput(addJobInput.add_country_code)?.ToUpperInvariant();
+                    await _repositoryService.AddJobAddressRepository.InsertAndGetIdAsync(addressEntity);
+                }
+                // shipper  
+                if (!string.IsNullOrWhiteSpace(input.shipper.add_address_name))
+                {
+                    await SaveAddressRecord(entity.pk, input.shipper, "SHIPPER");
+                }
+                // consignee 
+                if (!string.IsNullOrWhiteSpace(input.consignee.add_address_name))
+                {
+                    await SaveAddressRecord(entity.pk, input.consignee, "CONSIGNEE");
+                }
+                // notify_party 
+                if (!string.IsNullOrWhiteSpace(input.notify_party.add_address_name))
+                {
+                    await SaveAddressRecord(entity.pk, input.notify_party, "NOTIFY_PARTY");
+                }
+            }
+            #endregion
+
+            return new WhsOrderSaveOutput
+            {
+                Id = entity.Id,
+                pk = entity.pk,
+            };
+        }
+
+        private async Task<string> GetRequiredOrgHeaderPkForQueryPage()
+        {
+            var session = await _sessionManager.UserSession();
+            return session?.org_header_pk;
+        }
+
+        private async Task<string> GetRequiredOrgHeaderPk()
+        {
+            var orgHeaderPk = await GetRequiredOrgHeaderPkForQueryPage();
+            if (string.IsNullOrWhiteSpace(orgHeaderPk))
+            {
+                throw new AppException("User organization not found.");
+            }
+
+            return orgHeaderPk;
+        }
+    }
+}
