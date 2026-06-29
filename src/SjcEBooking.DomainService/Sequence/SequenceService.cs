@@ -51,6 +51,11 @@ namespace SjcEBooking.DomainService.Sequence
                 throw new AppException("business type only supports BKG/SHP/CON.");
             }
         }
+        public async Task<string> GenerateWarehouseSeqAsync()
+        {
+            var sequence = await GetNextSequenceValueAsync("s_seq_warehouse");
+            return $"VNWO{Clock.Now:yy}{sequence:D6}";
+        }
         // public async Task<string> GenerateARSeqAsync()
         // {
         //     var sequence = await GetNextSequenceValueAsync("s_seq_ar");

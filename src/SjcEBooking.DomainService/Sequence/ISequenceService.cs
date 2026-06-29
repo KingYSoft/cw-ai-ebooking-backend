@@ -15,5 +15,7 @@ namespace SjcEBooking.DomainService.Sequence
         // /// <param name="origin"></param>
         // /// <returns></returns>
         // Task<string> ResolveImportExportType(string origin);
+
+        Task<string> GenerateWarehouseSeqAsync();
     }
 }

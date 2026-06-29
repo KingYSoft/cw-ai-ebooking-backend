@@ -423,40 +423,46 @@ in @pks;
                 address = addr
             };
 
-            if (orgHeaderEntity.org_is_temp_account == 1)
-            {
-                await _backgroundJobManager.EnqueueAsync<SendTempOrgAddressEmailJob, SendTempOrgAddressEmailJobArgs>(new SendTempOrgAddressEmailJobArgs
-                {
-                    org_pk = orgHeaderPk,
-                    org_code = code,
-                    company_name = NormalizeInput(input.company_name),
-                    address_type = normalizedAddressType,
-                    address1 = NormalizeInput(input.address1),
-                    address2 = NormalizeInput(input.address2),
-                    address3 = NormalizeInput(input.address3),
-                    city = NormalizeInput(input.city),
-                    state = NormalizeInput(input.state),
-                    postal_code = NormalizeInput(input.postal_code),
-                    country_code = NormalizeInput(input.country_code),
-                    contact = NormalizeInput(input.contact),
-                    phone = NormalizeInput(input.phone),
-                    fax = NormalizeInput(input.fax),
-                    mobile = NormalizeInput(input.mobile),
-                    email = NormalizeInput(input.email),
-                    port_code = NormalizeInput(input.port_code)
-                });
-            }
+            // if (orgHeaderEntity.org_is_temp_account == 1)
+            // {
+            //     await _backgroundJobManager.EnqueueAsync<SendTempOrgAddressEmailJob, SendTempOrgAddressEmailJobArgs>(new SendTempOrgAddressEmailJobArgs
+            //     {
+            //         org_pk = orgHeaderPk,
+            //         org_code = code,
+            //         company_name = NormalizeInput(input.company_name),
+            //         address_type = normalizedAddressType,
+            //         address1 = NormalizeInput(input.address1),
+            //         address2 = NormalizeInput(input.address2),
+            //         address3 = NormalizeInput(input.address3),
+            //         city = NormalizeInput(input.city),
+            //         state = NormalizeInput(input.state),
+            //         postal_code = NormalizeInput(input.postal_code),
+            //         country_code = NormalizeInput(input.country_code),
+            //         contact = NormalizeInput(input.contact),
+            //         phone = NormalizeInput(input.phone),
+            //         fax = NormalizeInput(input.fax),
+            //         mobile = NormalizeInput(input.mobile),
+            //         email = NormalizeInput(input.email),
+            //         port_code = NormalizeInput(input.port_code)
+            //     });
+            // }
 
             return output;
         }
         public async Task<OrganizationQueryOrgAddressOutput> QueryOrgAddress(OrganizationQueryOrgAddressInput input)
         {
             input ??= new OrganizationQueryOrgAddressInput();
+            var skipCount = Math.Max(input.SkipCount, 0);
+            var maxResultCount = input.MaxResultCount <= 0
+                ? 10
+                : Math.Min(input.MaxResultCount, 100);
             var cache = _cacheManager.GetOrganizationQueryOrgAddressCache();
             var cacheKey = input.ToJsonString().ToMd5();
             var output = await cache.GetAsync(cacheKey, async () =>
             {
                 var dp = new Dapper.DynamicParameters();
+                dp.Add("skipCount", skipCount);
+                dp.Add("maxResultCount", maxResultCount);
                 var whereIf = string.Empty;
                 if (!string.IsNullOrWhiteSpace(input.query))
                 {
@@ -493,11 +499,11 @@ in @pks;
                 }
                 else if (input.address_type == "DEBTOR")
                 {
-                    whereIf += " AND EXISTS(SELECT 1 FROM org_detail d where d.org_header = t.pk and d.is_active = 0 AND d.is_debtor = 1) ";
+                    whereIf += " AND EXISTS(SELECT 1 FROM org_detail d where d.org_header = t.pk and d.is_active = 1 AND d.is_debtor = 1) ";
                 }
                 else if (input.address_type == "CREDITOR")
                 {
-                    whereIf += " AND EXISTS(SELECT 1 FROM org_detail d where d.org_header = t.pk and d.is_active = 0 AND d.is_debtor = 1) ";
+                    whereIf += " AND EXISTS(SELECT 1 FROM org_detail d where d.org_header = t.pk and d.is_active = 1 AND d.is_creditor = 1) ";
                 }
                 else
                 {
@@ -535,7 +541,7 @@ WHERE 1 = 1
                 var pageSql = @$"
 {sql}
 {orderBy}
-OFFSET {input.SkipCount} ROWS FETCH NEXT {input.MaxResultCount} ROWS ONLY
+OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
 ";
                 var total = 0;
                 var list = new List<OrganizationQueryOrgAddressDto>();
@@ -551,9 +557,11 @@ OFFSET {input.SkipCount} ROWS FETCH NEXT {input.MaxResultCount} ROWS ONLY
                     list = _list.AsList();
                 }
                 var headerPks = list.Where(x => !string.IsNullOrWhiteSpace(x.org_header))
-                    .Select(x => x.org_header).Distinct();
+                    .Select(x => x.org_header)
+                    .Distinct()
+                    .ToArray();
                 var contacts = new List<OrgContactDtoOutput>();
-                if (headerPks.Any())
+                if (headerPks.Length > 0)
                 {
                     using (var multi = await _appSqlServerRepository.QueryMultipleAsync($@"
 SELECT c.*
@@ -569,11 +577,15 @@ WHERE 1=1
                     }
                 }
 
+                var contactGroup = contacts
+                    .GroupBy(x => x.org_header)
+                    .ToDictionary(g => g.Key, g => g.ToList());
                 foreach (var ll in list)
                 {
-                    if (contacts.Count > 0)
+                    if (!string.IsNullOrWhiteSpace(ll.org_header)
+                        && contactGroup.TryGetValue(ll.org_header, out var orgContacts))
                     {
-                        ll.contacts = contacts.Where(x => x.org_header == ll.org_header).ToList();
+                        ll.contacts = orgContacts;
                     }
                 }
 

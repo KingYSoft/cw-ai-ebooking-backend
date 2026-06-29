@@ -22,6 +22,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// job address
+    /// AddJobAddressRepository
+    /// </summary>
+    public partial class AddJobAddressRepository : SqlServerEfCoreRepositoryBase<ADD_JOB_ADDRESS, long>, IAddJobAddressRepository
+    {
+        public AddJobAddressRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// ebooking group
     /// EbookingSysGroupRepository
     /// </summary>

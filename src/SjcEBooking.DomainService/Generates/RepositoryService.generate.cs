@@ -20,6 +20,9 @@ namespace SjcEBooking.DomainService.Repositories
         public ITBackgroundJobInfoRepository TBackgroundJobInfoRepository => IocManager.Instance.Resolve<ITBackgroundJobInfoRepository>();
         /// <summary>
         /// </summary>
+        public IAddJobAddressRepository AddJobAddressRepository => IocManager.Instance.Resolve<IAddJobAddressRepository>();
+        /// <summary>
+        /// </summary>
         public IEbookingSysGroupRepository EbookingSysGroupRepository => IocManager.Instance.Resolve<IEbookingSysGroupRepository>();
         /// <summary>
         /// </summary>
