@@ -3,7 +3,7 @@
   "editor.defaultFormatter": "ms-dotnettools.csharp",
   "terminal.integrated.scrollback": 100,
   "terminal.integrated.shellIntegration.history": 0,
-  "editor.fontSize": 17,
+  "editor.fontSize": 14,
   "[sql]": {
     "editor.defaultFormatter": "ms-mssql.mssql"
   },
