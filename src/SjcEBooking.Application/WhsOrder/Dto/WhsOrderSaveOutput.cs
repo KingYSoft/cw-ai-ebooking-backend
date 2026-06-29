@@ -14,8 +14,10 @@ namespace SjcEBooking.Application.WhsOrder.Dto
     public class WhsOrderSaveOutput : EntityDto<long>
     {
         public string pk { get; set; }
-
-
+        /// <summary>
+        /// order no
+        /// </summary>
+        public string wso_consign_no { get; set; }
 
     }
 }
