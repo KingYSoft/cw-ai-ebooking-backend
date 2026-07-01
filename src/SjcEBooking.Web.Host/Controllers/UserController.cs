@@ -225,16 +225,6 @@ namespace SjcEBooking.Web.Host.Controllers
             };
         }
 
-        [Route("query-org-header")]
-        [HttpGet]
-        public async Task<JsonResponse<UserQueryOrgHeaderOutput>> QueryOrgHeader([FromQuery] UserQueryOrgHeaderInput input)
-        {
-            return new JsonResponse<UserQueryOrgHeaderOutput>
-            {
-                Data = await _userApplication.QueryOrgHeader(input)
-            };
-        }
-
         [HttpPost]
         [Route("change-setting")]
         [Debounce]

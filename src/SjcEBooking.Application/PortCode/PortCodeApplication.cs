@@ -35,16 +35,12 @@ namespace SjcEBooking.Application.PortCode
     {
       var output = new PortCodeQueryOptionsOutput();
       input ??= new PortCodeQueryOptionsInput();
-      if (string.IsNullOrWhiteSpace(input.query))
-      {
-        return output;
-      }
+
       var cache = _cacheManager.GetCache<string, List<RlPortCodeDtoOutput>>("PortCodeApplication:QueryOptions");
       var cacheKey = input.ToJsonString().ToMd5();
       cache.DefaultSlidingExpireTime = TimeSpan.FromMinutes(10);
       var list = await cache.GetAsync(cacheKey, async () =>
       {
-        input.query = input.query.Trim().ToUpper();
         var whereIf = string.Empty;
         var dp = new Dapper.DynamicParameters();
         var orderBy = "ORDER BY t.rl_code ASC";
