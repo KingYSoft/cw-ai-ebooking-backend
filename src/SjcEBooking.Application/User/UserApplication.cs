@@ -362,6 +362,7 @@ select count(1) from org_header t
                 entity.mobile_phone = input.mobile_phone;
                 entity.is_active = input.is_active;
                 entity.can_login = input.can_login;
+                entity.org_header_pk = input.org_header_pk;
 
                 await _repositoryService.EbookingSysUserRepository.UpdateAsync(entity);
                 return new UserSaveOutput
@@ -420,48 +421,7 @@ select count(1) from org_header t
             }
             return output;
         }
-        public async Task<UserQueryOrgHeaderOutput> QueryOrgHeader(UserQueryOrgHeaderInput input)
-        {
 
-            var cacheKey = input.ToJsonString().ToMd5();
-            var cache = _cacheManager.GetCache<string, UserQueryOrgHeaderOutput>("QueryOrgHeader");
-            cache.DefaultSlidingExpireTime = TimeSpan.FromMinutes(1);
-            return await cache.GetAsync(cacheKey, async () =>
-            {
-                var output = new UserQueryOrgHeaderOutput();
-                var whereIf = string.Empty;
-                var dp = new Dapper.DynamicParameters();
-                if (!string.IsNullOrWhiteSpace(input.query))
-                {
-                    whereIf += " AND (t.org_code LIKE @query OR t.org_full_name LIKE @query) ";
-                    dp.Add("query", $"{input.query.Trim()}%");
-                }
-
-                var orderBy = "ORDER BY t.org_code ASC";
-                if (!string.IsNullOrWhiteSpace(input.query))
-                {
-                    orderBy = @"ORDER BY (CASE WHEN t.org_code = @queryCode THEN 1 ELSE 0 END) DESC, t.org_code ASC";
-                    dp.Add("queryCode", input.query);
-                }
-                var list = await _appSqlServerRepository.QueryAsync<UserQueryOrgHeaderDto>(@$"
-SELECT
-  TOP 50         
-  t.id,
-  t.pk,
-  t.org_full_name,
-  t.org_code
-FROM
-  org_header t
-WHERE
-  1 = 1
-  AND t.org_is_active = 1
-  {whereIf}
-{orderBy}          
-", dp);
-                output.list = list.AsList();
-                return output;
-            });
-        }
         public async Task ChangePassword(UserChangePasswordInput input)
         {
             if (string.IsNullOrWhiteSpace(input.pwd_old))
