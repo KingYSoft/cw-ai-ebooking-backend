@@ -3,11 +3,12 @@
   "editor.defaultFormatter": "ms-dotnettools.csharp",
   "terminal.integrated.scrollback": 100,
   "terminal.integrated.shellIntegration.history": 0,
-  "editor.fontSize": 14,
+  "editor.fontSize": 12,
   "[sql]": {
     "editor.defaultFormatter": "ms-mssql.mssql"
   },
   "[json]": {
     "editor.defaultFormatter": "vscode.json-language-features"
-  }
+  },
+  "csharp.debug.logging.moduleLoad": false
 }
