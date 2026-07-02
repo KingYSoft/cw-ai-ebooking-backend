@@ -46,5 +46,15 @@ namespace SjcEBooking.Web.Host.Controllers
                 Data = await _whsOrderApplication.Save(input),
             };
         }
+
+        [HttpPost]
+        [Route("submit")]
+        public async Task<JsonResponse<WhsOrderSaveOutput>> Submit([FromBody] WhsOrderSubmitInput input)
+        {
+            return new JsonResponse<WhsOrderSaveOutput>
+            {
+                Data = await _whsOrderApplication.Submit(input),
+            };
+        }
     }
 }

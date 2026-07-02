@@ -44,12 +44,34 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// whs order
+    /// WhsOrderRepository
+    /// </summary>
+    public partial class WhsOrderRepository : SqlServerEfCoreRepositoryBase<WHS_ORDER, long>, IWhsOrderRepository
+    {
+        public WhsOrderRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// ebooking group
     /// EbookingSysGroupRepository
     /// </summary>
     public partial class EbookingSysGroupRepository : SqlServerEfCoreRepositoryBase<EBOOKING_SYS_GROUP, long>, IEbookingSysGroupRepository
     {
         public EbookingSysGroupRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs order item
+    /// WhsOrderItemRepository
+    /// </summary>
+    public partial class WhsOrderItemRepository : SqlServerEfCoreRepositoryBase<WHS_ORDER_ITEM, long>, IWhsOrderItemRepository
+    {
+        public WhsOrderItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }

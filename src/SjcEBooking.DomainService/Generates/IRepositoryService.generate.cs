@@ -25,7 +25,13 @@ namespace SjcEBooking.DomainService.Repositories
         IWhsMarketRepository WhsMarketRepository { get; }
         /// <summary>
         /// </summary>
+        IWhsOrderRepository WhsOrderRepository { get; }
+        /// <summary>
+        /// </summary>
         IEbookingSysGroupRepository EbookingSysGroupRepository { get; }
+        /// <summary>
+        /// </summary>
+        IWhsOrderItemRepository WhsOrderItemRepository { get; }
         /// <summary>
         /// </summary>
         IEbookingSysGroupPermissionNameRepository EbookingSysGroupPermissionNameRepository { get; }

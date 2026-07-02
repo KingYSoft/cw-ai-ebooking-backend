@@ -26,7 +26,13 @@ namespace SjcEBooking.DomainService.Repositories
         public IWhsMarketRepository WhsMarketRepository => IocManager.Instance.Resolve<IWhsMarketRepository>();
         /// <summary>
         /// </summary>
+        public IWhsOrderRepository WhsOrderRepository => IocManager.Instance.Resolve<IWhsOrderRepository>();
+        /// <summary>
+        /// </summary>
         public IEbookingSysGroupRepository EbookingSysGroupRepository => IocManager.Instance.Resolve<IEbookingSysGroupRepository>();
+        /// <summary>
+        /// </summary>
+        public IWhsOrderItemRepository WhsOrderItemRepository => IocManager.Instance.Resolve<IWhsOrderItemRepository>();
         /// <summary>
         /// </summary>
         public IEbookingSysGroupPermissionNameRepository EbookingSysGroupPermissionNameRepository => IocManager.Instance.Resolve<IEbookingSysGroupPermissionNameRepository>();
