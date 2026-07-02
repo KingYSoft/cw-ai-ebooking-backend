@@ -19,6 +19,9 @@ namespace SjcEBooking.DomainService.Repositories
         ITBackgroundJobInfoRepository TBackgroundJobInfoRepository { get; }
         /// <summary>
         /// </summary>
+        IContainerTypeRepository ContainerTypeRepository { get; }
+        /// <summary>
+        /// </summary>
         IAddJobAddressRepository AddJobAddressRepository { get; }
         /// <summary>
         /// </summary>
@@ -26,6 +29,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         IWhsOrderRepository WhsOrderRepository { get; }
+        /// <summary>
+        /// </summary>
+        IPackageTypeRepository PackageTypeRepository { get; }
         /// <summary>
         /// </summary>
         IEbookingSysGroupRepository EbookingSysGroupRepository { get; }
@@ -77,6 +83,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         IAuditLogRepository AuditLogRepository { get; }
+        /// <summary>
+        /// </summary>
+        IPacJobPackingRepository PacJobPackingRepository { get; }
         /// <summary>
         /// </summary>
         ISysSettingRepository SysSettingRepository { get; }

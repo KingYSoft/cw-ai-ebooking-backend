@@ -13,6 +13,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using SjcEBooking.DomainService.Sequence;
+using SjcEBooking.DomainService.Share.App;
+using Dapper;
 
 namespace SjcEBooking.Application.Booking
 {
@@ -37,14 +40,20 @@ namespace SjcEBooking.Application.Booking
         };
 
         private readonly IRepositoryService _repositoryService;
+        private readonly IAppSqlServerRepository _appSqlServerRepository;
         private readonly ISessionManager _sessionManager;
+        private readonly ISequenceService _sequenceService;
 
         public BookingApplication(
             IRepositoryService repositoryService,
-            ISessionManager sessionManager)
+            ISessionManager sessionManager,
+            ISequenceService sequenceService,
+            IAppSqlServerRepository appSqlServerRepository)
         {
             _repositoryService = repositoryService;
             _sessionManager = sessionManager;
+            _sequenceService = sequenceService;
+            _appSqlServerRepository = appSqlServerRepository;
         }
 
         public static IQueryable<EBOOKING_BKG_BOOKING> ApplyBookings(
@@ -115,13 +124,66 @@ namespace SjcEBooking.Application.Booking
             {
                 throw new AppException(L("RecordNotFound"));
             }
+            var output = ObjectMapper.Map<BookingDetailOutput>(entity);
+            var items = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+               .Where(x => x.pac_bkg == entity.pk)
+               .OrderBy(x => x.Id)
+               .ToListAsync();
+            output.pac_list = ObjectMapper.Map<List<PacJobPackingDtoOutput>>(items);
 
-            return ObjectMapper.Map<BookingDetailOutput>(entity);
+            var addrs = new List<AddJobAddressDtoOutput>();
+            var mmSql = @"
+SELECT t.*
+FROM add_job_address t
+where 1 = 1
+    AND t.add_is_active = 1
+    AND t.add_parent_table_code ='EBOOKING_BKG'
+    AND t.add_parent_id = @pk;
+";
+            var dp2 = new Dapper.DynamicParameters();
+            dp2.Add("pk", entity.pk);
+            using (var multi = await _appSqlServerRepository.QueryMultipleAsync(mmSql, dp2))
+            {
+                var _list1 = await multi.ReadAsync<AddJobAddressDtoOutput>();
+
+                addrs = _list1.AsList();
+            }
+            if (addrs.Any(a => a.add_address_type == "SHIPPER"))
+            {
+                output.shipper = addrs.FirstOrDefault(a => a.add_parent_id == entity.pk
+                    && a.add_parent_table_code == "EBOOKING_BKG"
+                    && a.add_address_type == "SHIPPER");
+            }
+            if (addrs.Any(a => a.add_address_type == "CONSIGNEE"))
+            {
+                output.consignee = addrs.FirstOrDefault(a => a.add_parent_id == entity.pk
+                    && a.add_parent_table_code == "EBOOKING_BKG"
+                    && a.add_address_type == "CONSIGNEE");
+            }
+            if (addrs.Any(a => a.add_address_type == "NOTIFY_PARTY"))
+            {
+                output.notify_party = addrs.FirstOrDefault(a => a.add_parent_id == entity.pk
+                    && a.add_parent_table_code == "EBOOKING_BKG"
+                    && a.add_address_type == "NOTIFY_PARTY");
+            }
+            if (addrs.Any(a => a.add_address_type == "PICKUP"))
+            {
+                output.pickup = addrs.FirstOrDefault(a => a.add_parent_id == entity.pk
+                    && a.add_parent_table_code == "EBOOKING_BKG"
+                    && a.add_address_type == "PICKUP");
+            }
+
+            return output;
         }
 
         public async Task<BookingSaveOutput> Save(BookingSaveInput input)
         {
             input ??= new BookingSaveInput();
+            input.pac_list ??= new List<PacJobPackingCreateUpdateDtoInput>();
+            input.shipper ??= new AddJobAddressCreateUpdateDtoInput();
+            input.consignee ??= new AddJobAddressCreateUpdateDtoInput();
+            input.pickup ??= new AddJobAddressCreateUpdateDtoInput();
+
             var orgHeaderPk = await GetRequiredOrgHeaderPk();
 
             EBOOKING_BKG_BOOKING entity;
@@ -145,6 +207,7 @@ namespace SjcEBooking.Application.Booking
                         .ForMember(d => d.pk, opt => opt.Ignore())
                         .ForMember(d => d.bkg_org_header_pk, opt => opt.Ignore())
                         .ForMember(d => d.bkg_is_cancelled, opt => opt.Ignore())
+                        .ForMember(d => d.bkg_status, opt => opt.Ignore())
                         .ForMember(d => d.create_user, opt => opt.Ignore())
                         .ForMember(d => d.CreatorUserId, opt => opt.Ignore())
                         .ForMember(d => d.CreationTime, opt => opt.Ignore())
@@ -161,8 +224,72 @@ namespace SjcEBooking.Application.Booking
                 entity.pk = Guid.NewGuid().ToString();
                 entity.bkg_org_header_pk = orgHeaderPk;
                 entity.bkg_is_cancelled = 0;
+                entity.bkg_consign_no = await _sequenceService.GenerateAsync("BKG");
+                entity.bkg_status = "Draft";
                 entity.Id = await _repositoryService.EbookingBkgBookingRepository.InsertAndGetIdAsync(entity);
             }
+
+            await _repositoryService.PacJobPackingRepository.DeleteAsync(x =>
+                           x.pac_bkg == entity.pk);
+
+            foreach (var item in input.pac_list)
+            {
+                var childEntity = ObjectMapper.Map<PAC_JOB_PACKING>(item);
+                childEntity.Id = 0;
+                childEntity.pk = Guid.NewGuid().ToString();
+                childEntity.pac_bkg = entity.pk;
+                await _repositoryService.PacJobPackingRepository.InsertAsync(childEntity);
+            }
+            #region  JOB ADDRESS 
+            {
+                await _appSqlServerRepository.ExecuteAsync(@"
+DELETE FROM add_job_address
+WHERE add_parent_id = @pk
+  AND add_parent_table_code = 'EBOOKING_BKG'
+  AND add_address_type IN ('SHIPPER', 'CONSIGNEE', 'PICKUP', 'NOTIFY_PARTY')
+", new { pk = entity.pk });
+
+                async Task SaveAddressRecord(string parentId, AddJobAddressCreateUpdateDtoInput addJobInput, string addressType)
+                {
+                    if (string.IsNullOrWhiteSpace(addJobInput.add_address_name)
+                            && string.IsNullOrWhiteSpace(addJobInput.add_address1)
+                            && string.IsNullOrWhiteSpace(addJobInput.add_address2)
+                            && string.IsNullOrWhiteSpace(addJobInput.add_address3))
+                    {
+                        return;
+                    }
+
+                    addJobInput.Id = 0;
+                    var addressEntity = ObjectMapper.Map<ADD_JOB_ADDRESS>(addJobInput);
+                    addressEntity.add_address_type = addressType;
+                    addressEntity.add_is_active = 1;
+                    addressEntity.add_parent_id = parentId;
+                    addressEntity.add_parent_table_code = "EBOOKING_BKG";
+                    addressEntity.add_country_code = NormalizeInput(addJobInput.add_country_code)?.ToUpperInvariant();
+                    await _repositoryService.AddJobAddressRepository.InsertAndGetIdAsync(addressEntity);
+                }
+                // shipper  
+                if (!string.IsNullOrWhiteSpace(input.shipper.add_address_name))
+                {
+                    await SaveAddressRecord(entity.pk, input.shipper, "SHIPPER");
+                }
+                // consignee 
+                if (!string.IsNullOrWhiteSpace(input.consignee.add_address_name))
+                {
+                    await SaveAddressRecord(entity.pk, input.consignee, "CONSIGNEE");
+                }
+                // notify_party 
+                if (!string.IsNullOrWhiteSpace(input.notify_party.add_address_name))
+                {
+                    await SaveAddressRecord(entity.pk, input.notify_party, "NOTIFY_PARTY");
+                }
+                // pickup 
+                if (!string.IsNullOrWhiteSpace(input.pickup.add_address_name))
+                {
+                    await SaveAddressRecord(entity.pk, input.pickup, "PICKUP");
+                }
+            }
+            #endregion
 
             return new BookingSaveOutput
             {

@@ -20,6 +20,9 @@ namespace SjcEBooking.DomainService.Repositories
         public ITBackgroundJobInfoRepository TBackgroundJobInfoRepository => IocManager.Instance.Resolve<ITBackgroundJobInfoRepository>();
         /// <summary>
         /// </summary>
+        public IContainerTypeRepository ContainerTypeRepository => IocManager.Instance.Resolve<IContainerTypeRepository>();
+        /// <summary>
+        /// </summary>
         public IAddJobAddressRepository AddJobAddressRepository => IocManager.Instance.Resolve<IAddJobAddressRepository>();
         /// <summary>
         /// </summary>
@@ -27,6 +30,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         public IWhsOrderRepository WhsOrderRepository => IocManager.Instance.Resolve<IWhsOrderRepository>();
+        /// <summary>
+        /// </summary>
+        public IPackageTypeRepository PackageTypeRepository => IocManager.Instance.Resolve<IPackageTypeRepository>();
         /// <summary>
         /// </summary>
         public IEbookingSysGroupRepository EbookingSysGroupRepository => IocManager.Instance.Resolve<IEbookingSysGroupRepository>();
@@ -78,6 +84,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         public IAuditLogRepository AuditLogRepository => IocManager.Instance.Resolve<IAuditLogRepository>();
+        /// <summary>
+        /// </summary>
+        public IPacJobPackingRepository PacJobPackingRepository => IocManager.Instance.Resolve<IPacJobPackingRepository>();
         /// <summary>
         /// </summary>
         public ISysSettingRepository SysSettingRepository => IocManager.Instance.Resolve<ISysSettingRepository>();
