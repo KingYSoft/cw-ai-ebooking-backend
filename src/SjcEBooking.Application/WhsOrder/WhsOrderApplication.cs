@@ -22,6 +22,8 @@ namespace SjcEBooking.Application.WhsOrder
     public class WhsOrderApplication : SjcEBookingApplicationBase, IWhsOrderApplication
     {
         private const string WhsOrderParentTable = "WSO";
+        private const string EbookingWhsAddressTable = "EBOOKING_WHS";
+        private const string SubmittedStatus = "Submited";
 
         private static readonly HashSet<string> WhsOrderAllowedKeys = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -334,6 +336,98 @@ WHERE add_parent_id = @pk
                 Id = entity.Id,
                 pk = entity.pk,
                 wso_consign_no = entity.wso_consign_no
+            };
+        }
+
+        public async Task<WhsOrderSaveOutput> Submit(WhsOrderSubmitInput input)
+        {
+            if (input == null || string.IsNullOrWhiteSpace(input.pk))
+            {
+                throw new AppException(L("RecordNotFound"));
+            }
+
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            var ebookingOrder = await _repositoryService.EbookingWhsOrderRepository.GetAll()
+                .FirstOrDefaultAsync(x =>
+                    x.pk == input.pk &&
+                    x.wso_org_header_pk == orgHeaderPk &&
+                    x.wso_is_cancelled == 0);
+
+            if (ebookingOrder == null)
+            {
+                throw new AppException(L("RecordNotFound"));
+            }
+
+            var whsOrder = await _repositoryService.WhsOrderRepository.GetAll()
+                .FirstOrDefaultAsync(x => x.pk == ebookingOrder.pk);
+
+            if (whsOrder == null)
+            {
+                whsOrder = new WHS_ORDER();
+                WhsOrderSubmitMapper.CopyOrder(ebookingOrder, whsOrder);
+                whsOrder.Id = await _repositoryService.WhsOrderRepository.InsertAndGetIdAsync(whsOrder);
+            }
+            else
+            {
+                WhsOrderSubmitMapper.CopyOrder(ebookingOrder, whsOrder);
+                await _repositoryService.WhsOrderRepository.UpdateAsync(whsOrder);
+            }
+
+            await _repositoryService.WhsOrderItemRepository.DeleteAsync(x =>
+                x.woi_parent_id == ebookingOrder.pk &&
+                x.woi_parent_table == WhsOrderParentTable);
+
+            var ebookingItems = await _repositoryService.EbookingWhsOrderItemRepository.GetAllReadonly()
+                .Where(x =>
+                    x.woi_parent_id == ebookingOrder.pk &&
+                    x.woi_parent_table == WhsOrderParentTable &&
+                    x.woi_org_header_pk == orgHeaderPk)
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+
+            foreach (var item in ebookingItems)
+            {
+                await _repositoryService.WhsOrderItemRepository.InsertAsync(
+                    WhsOrderSubmitMapper.CopyItem(item, ebookingOrder.pk));
+            }
+
+            await _appSqlServerRepository.ExecuteAsync(@"
+DELETE FROM add_job_address
+WHERE add_parent_id = @pk
+  AND add_parent_table_code = 'WSO'
+  AND add_address_type IN ('SHIPPER', 'CONSIGNEE', 'NOTIFY_PARTY')
+", new { pk = ebookingOrder.pk });
+
+            var sql = @"
+SELECT t.*
+FROM add_job_address t
+WHERE t.add_is_active = 1
+    AND t.add_parent_table_code = @parentTable
+    AND t.add_parent_id = @pk
+    AND t.add_address_type IN ('SHIPPER', 'CONSIGNEE', 'NOTIFY_PARTY');
+";
+            var parameters = new Dapper.DynamicParameters();
+            parameters.Add("pk", ebookingOrder.pk);
+            parameters.Add("parentTable", EbookingWhsAddressTable);
+
+            using (var multi = await _appSqlServerRepository.QueryMultipleAsync(sql, parameters))
+            {
+                var sourceAddresses = (await multi.ReadAsync<ADD_JOB_ADDRESS>()).AsList();
+                foreach (var sourceAddress in sourceAddresses)
+                {
+                    await _repositoryService.AddJobAddressRepository.InsertAndGetIdAsync(
+                        WhsOrderSubmitMapper.CopyAddress(sourceAddress, ebookingOrder.pk));
+                }
+            }
+
+            ebookingOrder.wso_status = SubmittedStatus;
+            await _repositoryService.EbookingWhsOrderRepository.UpdateAsync(ebookingOrder);
+
+            return new WhsOrderSaveOutput
+            {
+                Id = whsOrder.Id,
+                pk = whsOrder.pk,
+                wso_consign_no = whsOrder.wso_consign_no
             };
         }
 

@@ -218,7 +218,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string wso_org_header_pk { get; set; }
         /// <summary>
-        /// DRAFT / COMFIRMED / OPEN
+        /// DRAFT / SUBMITED / CONFIRMED / OPEN
         /// </summary>
         [MaxLength(200)]
         public string wso_status { get; set; }

@@ -10,5 +10,7 @@ namespace SjcEBooking.Application.WhsOrder
         Task<WhsOrderDetailOutput> Detail(string pk);
 
         Task<WhsOrderSaveOutput> Save(WhsOrderSaveInput input);
+
+        Task<WhsOrderSaveOutput> Submit(WhsOrderSubmitInput input);
     }
 }
