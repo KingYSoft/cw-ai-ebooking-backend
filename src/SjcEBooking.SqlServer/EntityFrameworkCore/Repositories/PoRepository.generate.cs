@@ -22,6 +22,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// container type
+    /// ContainerTypeRepository
+    /// </summary>
+    public partial class ContainerTypeRepository : SqlServerEfCoreRepositoryBase<CONTAINER_TYPE, long>, IContainerTypeRepository
+    {
+        public ContainerTypeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// job address
     /// AddJobAddressRepository
     /// </summary>
@@ -50,6 +61,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class WhsOrderRepository : SqlServerEfCoreRepositoryBase<WHS_ORDER, long>, IWhsOrderRepository
     {
         public WhsOrderRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// package type
+    /// PackageTypeRepository
+    /// </summary>
+    public partial class PackageTypeRepository : SqlServerEfCoreRepositoryBase<PACKAGE_TYPE, long>, IPackageTypeRepository
+    {
+        public PackageTypeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -237,6 +259,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class AuditLogRepository : SqlServerEfCoreRepositoryBase<AUDIT_LOG, long>, IAuditLogRepository
     {
         public AuditLogRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// job address
+    /// PacJobPackingRepository
+    /// </summary>
+    public partial class PacJobPackingRepository : SqlServerEfCoreRepositoryBase<PAC_JOB_PACKING, long>, IPacJobPackingRepository
+    {
+        public PacJobPackingRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }

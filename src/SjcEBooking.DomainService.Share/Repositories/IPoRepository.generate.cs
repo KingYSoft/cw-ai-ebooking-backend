@@ -18,6 +18,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// container type
+    /// IContainerTypeRepository
+    /// </summary>
+    public partial interface IContainerTypeRepository : IRepository<CONTAINER_TYPE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// job address
     /// IAddJobAddressRepository
     /// </summary>
@@ -38,6 +46,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IWhsOrderRepository
     /// </summary>
     public partial interface IWhsOrderRepository : IRepository<WHS_ORDER, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// package type
+    /// IPackageTypeRepository
+    /// </summary>
+    public partial interface IPackageTypeRepository : IRepository<PACKAGE_TYPE, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -174,6 +190,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IAuditLogRepository
     /// </summary>
     public partial interface IAuditLogRepository : IRepository<AUDIT_LOG, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// job address
+    /// IPacJobPackingRepository
+    /// </summary>
+    public partial interface IPacJobPackingRepository : IRepository<PAC_JOB_PACKING, long>, Abp.Dependency.ITransientDependency
     {
     }
 

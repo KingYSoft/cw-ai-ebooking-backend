@@ -24,6 +24,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// ContainerTypeMapProfile
+    /// </summary>
+    public partial class ContainerTypeMapProfile : Profile
+    {
+        public ContainerTypeMapProfile()
+        {
+            CreateMap<ContainerTypeCreateUpdateDtoInput, CONTAINER_TYPE>();
+            CreateMap<CONTAINER_TYPE, ContainerTypeDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// AddJobAddressMapProfile
     /// </summary>
     public partial class AddJobAddressMapProfile : Profile
@@ -56,6 +68,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<WhsOrderCreateUpdateDtoInput, WHS_ORDER>();
             CreateMap<WHS_ORDER, WhsOrderDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// PackageTypeMapProfile
+    /// </summary>
+    public partial class PackageTypeMapProfile : Profile
+    {
+        public PackageTypeMapProfile()
+        {
+            CreateMap<PackageTypeCreateUpdateDtoInput, PACKAGE_TYPE>();
+            CreateMap<PACKAGE_TYPE, PackageTypeDtoOutput>();
         }
     }
     /// <summary>
@@ -260,6 +284,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<AuditLogCreateUpdateDtoInput, AUDIT_LOG>();
             CreateMap<AUDIT_LOG, AuditLogDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// PacJobPackingMapProfile
+    /// </summary>
+    public partial class PacJobPackingMapProfile : Profile
+    {
+        public PacJobPackingMapProfile()
+        {
+            CreateMap<PacJobPackingCreateUpdateDtoInput, PAC_JOB_PACKING>();
+            CreateMap<PAC_JOB_PACKING, PacJobPackingDtoOutput>();
         }
     }
     /// <summary>

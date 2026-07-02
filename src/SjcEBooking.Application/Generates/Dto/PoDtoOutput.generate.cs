@@ -53,6 +53,95 @@ namespace SjcEBooking.Application.Po.Dto
 
     /// <summary>
     /// 实体输出（AutoMapper）
+    /// ContainerTypeDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class ContainerTypeDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 1 = active
+        /// </summary>
+        public int is_active { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string description { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string mode { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string container_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string iata_class { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? teu { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? height { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? length { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? width { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? gross_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? tare_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? capacity_m3 { get; set; }
+        /// <summary>
+        /// 1 = ISO
+        /// </summary>
+        public int iso { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string iso_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string iso_size { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string iso_description { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
     /// AddJobAddressDtoOutput
     /// </summary>
     [Serializable]
@@ -492,6 +581,39 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string wso_po_number { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
+    /// PackageTypeDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class PackageTypeDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int is_active { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string desc { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_modify_user { get; set; }
     }
 
     /// <summary>
@@ -2421,6 +2543,147 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string create_user { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
+    /// PacJobPackingDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class PacJobPackingDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int pac_is_active { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int? pac_package_count { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_pack_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int? pac_container_packing_order { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? pac_gross_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_weight_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? pac_chargeable_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? pac_volume_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? pac_length { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? pac_height { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? pac_width { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_uom { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? pac_actual_volume { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_actual_volume_uom { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_description { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_harmonised_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_commodity { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_marks_and_numbers { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_shp { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_ref_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_bkg { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_modify_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_chargeable_weight_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_volume_weight_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int? pac_container_count { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_container_num { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_container_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_seal_num { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int pac_is_soc { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_pack_type_desc { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string pac_remark { get; set; }
     }
 
     /// <summary>
