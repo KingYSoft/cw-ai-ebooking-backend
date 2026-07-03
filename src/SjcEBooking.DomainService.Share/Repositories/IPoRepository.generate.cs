@@ -66,6 +66,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// service level
+    /// IServiceLevelRepository
+    /// </summary>
+    public partial interface IServiceLevelRepository : IRepository<SERVICE_LEVEL, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// whs order item
     /// IWhsOrderItemRepository
     /// </summary>

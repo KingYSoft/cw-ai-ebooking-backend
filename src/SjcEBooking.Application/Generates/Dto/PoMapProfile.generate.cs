@@ -96,6 +96,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// ServiceLevelMapProfile
+    /// </summary>
+    public partial class ServiceLevelMapProfile : Profile
+    {
+        public ServiceLevelMapProfile()
+        {
+            CreateMap<ServiceLevelCreateUpdateDtoInput, SERVICE_LEVEL>();
+            CreateMap<SERVICE_LEVEL, ServiceLevelDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// WhsOrderItemMapProfile
     /// </summary>
     public partial class WhsOrderItemMapProfile : Profile

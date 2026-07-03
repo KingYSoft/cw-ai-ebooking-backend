@@ -647,6 +647,38 @@ namespace SjcEBooking.Application.Po.Dto
     }
 
     /// <summary>
+    /// ServiceLevelCreateUpdateDtoInput
+    /// </summary>
+    [Serializable]
+    public partial class ServiceLevelCreateUpdateDtoInput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int is_active { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string desc { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
     /// WhsOrderItemCreateUpdateDtoInput
     /// </summary>
     [Serializable]

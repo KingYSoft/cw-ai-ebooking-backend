@@ -88,6 +88,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// service level
+    /// ServiceLevelRepository
+    /// </summary>
+    public partial class ServiceLevelRepository : SqlServerEfCoreRepositoryBase<SERVICE_LEVEL, long>, IServiceLevelRepository
+    {
+        public ServiceLevelRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// whs order item
     /// WhsOrderItemRepository
     /// </summary>

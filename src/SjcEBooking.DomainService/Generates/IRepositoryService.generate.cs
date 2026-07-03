@@ -37,6 +37,9 @@ namespace SjcEBooking.DomainService.Repositories
         IEbookingSysGroupRepository EbookingSysGroupRepository { get; }
         /// <summary>
         /// </summary>
+        IServiceLevelRepository ServiceLevelRepository { get; }
+        /// <summary>
+        /// </summary>
         IWhsOrderItemRepository WhsOrderItemRepository { get; }
         /// <summary>
         /// </summary>
