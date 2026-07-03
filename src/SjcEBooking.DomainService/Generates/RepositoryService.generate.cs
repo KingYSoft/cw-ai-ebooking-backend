@@ -38,6 +38,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IEbookingSysGroupRepository EbookingSysGroupRepository => IocManager.Instance.Resolve<IEbookingSysGroupRepository>();
         /// <summary>
         /// </summary>
+        public IServiceLevelRepository ServiceLevelRepository => IocManager.Instance.Resolve<IServiceLevelRepository>();
+        /// <summary>
+        /// </summary>
         public IWhsOrderItemRepository WhsOrderItemRepository => IocManager.Instance.Resolve<IWhsOrderItemRepository>();
         /// <summary>
         /// </summary>
