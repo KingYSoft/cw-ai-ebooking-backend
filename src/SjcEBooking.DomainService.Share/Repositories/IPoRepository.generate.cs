@@ -202,6 +202,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// ebooking user related warehouse
+    /// IEbookingSysUserWarehouseRepository
+    /// </summary>
+    public partial interface IEbookingSysUserWarehouseRepository : IRepository<EBOOKING_SYS_USER_WAREHOUSE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// job address
     /// IPacJobPackingRepository
     /// </summary>
@@ -214,6 +222,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// ISysSettingRepository
     /// </summary>
     public partial interface ISysSettingRepository : IRepository<SYS_SETTING, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// Dept
+    /// ISysDeptRepository
+    /// </summary>
+    public partial interface ISysDeptRepository : IRepository<SYS_DEPT, long>, Abp.Dependency.ITransientDependency
     {
     }
 

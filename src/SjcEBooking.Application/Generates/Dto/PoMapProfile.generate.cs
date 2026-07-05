@@ -300,6 +300,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// EbookingSysUserWarehouseMapProfile
+    /// </summary>
+    public partial class EbookingSysUserWarehouseMapProfile : Profile
+    {
+        public EbookingSysUserWarehouseMapProfile()
+        {
+            CreateMap<EbookingSysUserWarehouseCreateUpdateDtoInput, EBOOKING_SYS_USER_WAREHOUSE>();
+            CreateMap<EBOOKING_SYS_USER_WAREHOUSE, EbookingSysUserWarehouseDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// PacJobPackingMapProfile
     /// </summary>
     public partial class PacJobPackingMapProfile : Profile
@@ -320,6 +332,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<SysSettingCreateUpdateDtoInput, SYS_SETTING>();
             CreateMap<SYS_SETTING, SysSettingDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// SysDeptMapProfile
+    /// </summary>
+    public partial class SysDeptMapProfile : Profile
+    {
+        public SysDeptMapProfile()
+        {
+            CreateMap<SysDeptCreateUpdateDtoInput, SYS_DEPT>();
+            CreateMap<SYS_DEPT, SysDeptDtoOutput>();
         }
     }
 }

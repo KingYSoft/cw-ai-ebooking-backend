@@ -581,6 +581,18 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string wso_po_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_market_pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_warehouse_pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_market { get; set; }
     }
 
     /// <summary>
@@ -809,6 +821,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string woi_invoice_no { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_market_pk { get; set; }
     }
 
     /// <summary>
@@ -1931,6 +1947,18 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string wso_status { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_market_pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_warehouse_pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_market { get; set; }
     }
 
     /// <summary>
@@ -2137,6 +2165,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string woi_org_header_pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string woi_market_pk { get; set; }
     }
 
     /// <summary>
@@ -2580,6 +2612,27 @@ namespace SjcEBooking.Application.Po.Dto
 
     /// <summary>
     /// 实体输出（AutoMapper）
+    /// EbookingSysUserWarehouseDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class EbookingSysUserWarehouseDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string user_pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string warehouse_pk { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
     /// PacJobPackingDtoOutput
     /// </summary>
     [Serializable]
@@ -2750,6 +2803,55 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string value { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
+    /// SysDeptDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class SysDeptDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int is_active { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string desc { get; set; }
+        /// <summary>
+        /// LastModifier User
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_modify_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string name { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string sys_branch { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string sys_company { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int is_warehouse { get; set; }
     }
 
 }

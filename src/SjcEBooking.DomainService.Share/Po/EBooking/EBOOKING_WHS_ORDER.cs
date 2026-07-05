@@ -222,5 +222,21 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string wso_status { get; set; }
+
+        /// <summary>
+        /// market pk
+        /// </summary>
+        [MaxLength(200)]
+        public string wso_market_pk { get; set; }
+        /// <summary>
+        /// market code
+        /// </summary>
+        [MaxLength(200)]
+        public string wso_market { get; set; }
+        /// <summary>
+        /// warehouse pk = dept pk
+        /// </summary>
+        [MaxLength(200)]
+        public string wso_warehouse_pk { get; set; }
     }
 }

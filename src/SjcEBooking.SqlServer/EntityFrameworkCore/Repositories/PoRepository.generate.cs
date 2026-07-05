@@ -275,6 +275,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// ebooking user related warehouse
+    /// EbookingSysUserWarehouseRepository
+    /// </summary>
+    public partial class EbookingSysUserWarehouseRepository : SqlServerEfCoreRepositoryBase<EBOOKING_SYS_USER_WAREHOUSE, long>, IEbookingSysUserWarehouseRepository
+    {
+        public EbookingSysUserWarehouseRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// job address
     /// PacJobPackingRepository
     /// </summary>
@@ -292,6 +303,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class SysSettingRepository : SqlServerEfCoreRepositoryBase<SYS_SETTING, long>, ISysSettingRepository
     {
         public SysSettingRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// Dept
+    /// SysDeptRepository
+    /// </summary>
+    public partial class SysDeptRepository : SqlServerEfCoreRepositoryBase<SYS_DEPT, long>, ISysDeptRepository
+    {
+        public SysDeptRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }

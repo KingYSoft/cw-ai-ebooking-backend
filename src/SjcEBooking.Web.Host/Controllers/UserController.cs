@@ -177,6 +177,19 @@ namespace SjcEBooking.Web.Host.Controllers
         }
 
         /// <summary>
+        /// 查询仓库部门列表
+        /// </summary>
+        [HttpGet]
+        [Route("query-warehouse-list")]
+        public async Task<JsonResponse<List<SysDeptDtoOutput>>> QueryWarehouseList()
+        {
+            return new JsonResponse<List<SysDeptDtoOutput>>
+            {
+                Data = await _userApplication.QueryWarehouseList()
+            };
+        }
+
+        /// <summary>
         /// 创建或更新
         /// </summary>
         [HttpPost]
