@@ -88,9 +88,15 @@ namespace SjcEBooking.DomainService.Repositories
         IAuditLogRepository AuditLogRepository { get; }
         /// <summary>
         /// </summary>
+        IEbookingSysUserWarehouseRepository EbookingSysUserWarehouseRepository { get; }
+        /// <summary>
+        /// </summary>
         IPacJobPackingRepository PacJobPackingRepository { get; }
         /// <summary>
         /// </summary>
         ISysSettingRepository SysSettingRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISysDeptRepository SysDeptRepository { get; }
     }
 }

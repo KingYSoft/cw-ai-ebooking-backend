@@ -37,6 +37,14 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [Column(TypeName = "ntext")]
         public string woi_desc { get; set; }
+        /// <summary>
+        /// market pk
+        /// </summary>
+        [MaxLength(200)]
+        public string woi_market_pk { get; set; }
+        /// <summary>
+        /// market code
+        /// </summary>
         [MaxLength(200)]
         public string woi_market { get; set; }
         [MaxLength(200)]

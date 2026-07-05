@@ -30,6 +30,12 @@ namespace SjcEBooking.DomainService.Share.Po
         public string create_user { get; set; }
         [MaxLength(200)]
         public string last_modify_user { get; set; }
+
+        /// <summary>
+        /// is warehouse
+        /// </summary>
+        [Comment("is warehouse")]
+        public int is_warehouse { get; set; }
     }
 }
 

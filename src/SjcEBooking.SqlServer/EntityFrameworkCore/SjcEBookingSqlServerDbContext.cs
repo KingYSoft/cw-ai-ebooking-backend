@@ -195,6 +195,25 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
             });
 
+            builder.Entity<EBOOKING_SYS_USER_WAREHOUSE>(t =>
+            {
+                var t_table_name = nameof(EBOOKING_SYS_USER_WAREHOUSE).ToLower();
+
+                t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+                t.ToTable(t_table_name, a =>
+                {
+                    a.HasComment("ebooking user related warehouse");
+                });
+                t.HasIndex(a => new { a.pk });
+                t.HasIndex(a => new { a.user_pk });
+                t.HasIndex(a => new { a.warehouse_pk });
+
+                t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+                t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+                t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+            });
+
             #endregion
 
             builder.Entity<CON_CONSOL>(t =>

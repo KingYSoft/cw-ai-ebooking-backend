@@ -89,9 +89,15 @@ namespace SjcEBooking.DomainService.Repositories
         public IAuditLogRepository AuditLogRepository => IocManager.Instance.Resolve<IAuditLogRepository>();
         /// <summary>
         /// </summary>
+        public IEbookingSysUserWarehouseRepository EbookingSysUserWarehouseRepository => IocManager.Instance.Resolve<IEbookingSysUserWarehouseRepository>();
+        /// <summary>
+        /// </summary>
         public IPacJobPackingRepository PacJobPackingRepository => IocManager.Instance.Resolve<IPacJobPackingRepository>();
         /// <summary>
         /// </summary>
         public ISysSettingRepository SysSettingRepository => IocManager.Instance.Resolve<ISysSettingRepository>();
+        /// <summary>
+        /// </summary>
+        public ISysDeptRepository SysDeptRepository => IocManager.Instance.Resolve<ISysDeptRepository>();
     }
 }
