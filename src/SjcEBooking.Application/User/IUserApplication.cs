@@ -18,6 +18,7 @@ namespace SjcEBooking.Application.User
         Task<UserInformationDto> QuerySwitchTbl();
         Task<UserSessionInfoDto> Session();
         Task<PagedResultDto<EbookingSysUserDtoOutput>> QueryPage(UserQueryInput input);
+        Task<List<SysDeptDtoOutput>> QueryWarehouseList();
         Task<UserSaveOutput> Save(UserSaveInput input);
         // Task Delete(long id);
         // Task<UserQueryAllOutput> QueryAll(UserQueryAllInput input);

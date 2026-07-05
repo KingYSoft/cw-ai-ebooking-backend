@@ -61,6 +61,7 @@ namespace SjcEBooking.Application.User.Dto
         public string org_header_pk { get; set; }
         public string org_header_code { get; set; }
         public string org_header_name { get; set; }
+        public List<string> warehouse_list { get; set; } = new List<string>();
         /// <summary>
         /// 
         /// </summary>

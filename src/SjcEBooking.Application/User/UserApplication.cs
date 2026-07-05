@@ -190,6 +190,17 @@ select count(1) from org_header t
             return new PagedResultDto<EbookingSysUserDtoOutput>(totalCount, dtos);
         }
 
+        public async Task<List<SysDeptDtoOutput>> QueryWarehouseList()
+        {
+            var items = await _repositoryService.SysDeptRepository.GetAllReadonly()
+                .Where(x => x.is_warehouse == 1)
+                .OrderBy(x => x.code)
+                .ThenBy(x => x.name)
+                .ToListAsync();
+
+            return ObjectMapper.Map<List<SysDeptDtoOutput>>(items);
+        }
+
         //         public async Task<string> GetHomeCurrency()
         //         {
         //             var userSession = await _sessionManager.UserSession();
@@ -347,6 +358,7 @@ select count(1) from org_header t
         public async Task<UserSaveOutput> Save(UserSaveInput input)
         {
 
+            EBOOKING_SYS_USER user;
             if (input.Id > 0)
             {
                 // update entity
@@ -365,26 +377,59 @@ select count(1) from org_header t
                 entity.org_header_pk = input.org_header_pk;
 
                 await _repositoryService.EbookingSysUserRepository.UpdateAsync(entity);
-                return new UserSaveOutput
-                {
-                    Id = entity.Id,
-                    login_name = entity.login_name,
-                    pk = entity.pk
-                };
+                user = entity;
+            }
+            else
+            {
+                input.Id = 0;
+                input.pk = Guid.NewGuid().ToString();
+                input.is_active = 1;
+                input.is_admin = 0;
+                var newEntity = ObjectMapper.Map<EBOOKING_SYS_USER>(input);
+                newEntity.Id = await _repositoryService.EbookingSysUserRepository.InsertAndGetIdAsync(newEntity);
+                user = newEntity;
             }
 
-            input.Id = 0;
-            input.pk = Guid.NewGuid().ToString();
-            input.is_active = 1;
-            input.is_admin = 0;
-            var newEntity = ObjectMapper.Map<EBOOKING_SYS_USER>(input);
-            newEntity.Id = await _repositoryService.EbookingSysUserRepository.InsertAndGetIdAsync(newEntity);
+            await SaveWarehouseBindingsAsync();
+
             return new UserSaveOutput
             {
-                Id = newEntity.Id,
-                login_name = newEntity.login_name,
-                pk = newEntity.pk
+                Id = user.Id,
+                login_name = user.login_name,
+                pk = user.pk
             };
+
+            async Task SaveWarehouseBindingsAsync()
+            {
+                await _repositoryService.EbookingSysUserWarehouseRepository.DeleteAsync(x => x.user_pk == user.pk);
+
+                var distinctWarehousePks = (input.warehouse_list ?? Enumerable.Empty<string>())
+                    .Where(x => !string.IsNullOrWhiteSpace(x))
+                    .Select(x => x.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                if (distinctWarehousePks.Count == 0)
+                {
+                    return;
+                }
+
+                var validWarehousePks = await _repositoryService.SysDeptRepository.GetAllReadonly()
+                    .Where(x => distinctWarehousePks.Contains(x.pk) && x.is_warehouse == 1)
+                    .Select(x => x.pk)
+                    .ToListAsync();
+                var validWarehousePkSet = validWarehousePks.ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                foreach (var warehousePk in distinctWarehousePks.Where(validWarehousePkSet.Contains))
+                {
+                    await _repositoryService.EbookingSysUserWarehouseRepository.InsertAsync(
+                        new EBOOKING_SYS_USER_WAREHOUSE
+                        {
+                            pk = Guid.NewGuid().ToString(),
+                            user_pk = user.pk,
+                            warehouse_pk = warehousePk,
+                        });
+                }
+            }
         }
 
         public async Task<UserDetailOutput> Detail(string pk)
@@ -419,6 +464,13 @@ select count(1) from org_header t
             {
                 throw new AppException("User Not Found.");
             }
+            output.warehouse_list = await (
+                from userWarehouse in _repositoryService.EbookingSysUserWarehouseRepository.GetAllReadonly()
+                join warehouse in _repositoryService.SysDeptRepository.GetAllReadonly()
+                    on userWarehouse.warehouse_pk equals warehouse.pk
+                where userWarehouse.user_pk == output.pk && warehouse.is_warehouse == 1
+                select userWarehouse.warehouse_pk
+            ).Distinct().ToListAsync();
             return output;
         }
 
