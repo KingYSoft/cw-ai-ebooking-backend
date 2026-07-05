@@ -11,6 +11,7 @@ namespace SjcEBooking.Application.App.Dto
     {
         public List<AppComboboxConfigDetailDto> packageTypes { get; set; } = new List<AppComboboxConfigDetailDto>();
         public List<AppComboboxConfigDetailDto> currency { get; set; } = new List<AppComboboxConfigDetailDto>();
+        public List<AppComboboxConfigUserWarehouseDto> userWarehouse { get; set; } = new List<AppComboboxConfigUserWarehouseDto>();
 
         public List<AppComboboxConfigDetailDto> transportMode { get; set; } = new List<AppComboboxConfigDetailDto>();
         public List<AppComboboxConfigDetailDto> containerMode { get; set; } = new List<AppComboboxConfigDetailDto>();
@@ -26,5 +27,11 @@ namespace SjcEBooking.Application.App.Dto
     {
         public string code { get; set; }
         public string desc { get; set; }
+    }
+    public class AppComboboxConfigUserWarehouseDto : EntityDto<long>
+    {
+        public string pk { get; set; }
+        public string code { get; set; }
+        public string name { get; set; }
     }
 }
