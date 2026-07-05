@@ -373,9 +373,9 @@ WHERE add_parent_id = @pk
                 await _repositoryService.WhsOrderRepository.UpdateAsync(whsOrder);
             }
 
-            await _repositoryService.WhsOrderItemRepository.DeleteAsync(x =>
-                x.woi_parent_id == ebookingOrder.pk &&
-                x.woi_parent_table == WhsOrderParentTable);
+            #region  WHS_ORDER_ITEM
+            await _repositoryService.WhsOrderItemRepository.DeleteAsync(x => x.woi_parent_id == ebookingOrder.pk
+                && x.woi_parent_table == "WHS");
 
             var ebookingItems = await _repositoryService.EbookingWhsOrderItemRepository.GetAllReadonly()
                 .Where(x =>
@@ -390,11 +390,12 @@ WHERE add_parent_id = @pk
                 await _repositoryService.WhsOrderItemRepository.InsertAsync(
                     WhsOrderSubmitMapper.CopyItem(item, ebookingOrder.pk));
             }
-
+            #endregion
+            #region  add_job_address
             await _appSqlServerRepository.ExecuteAsync(@"
 DELETE FROM add_job_address
 WHERE add_parent_id = @pk
-  AND add_parent_table_code = 'WSO'
+  AND add_parent_table_code = 'WHS'
   AND add_address_type IN ('SHIPPER', 'CONSIGNEE', 'NOTIFY_PARTY')
 ", new { pk = ebookingOrder.pk });
 
@@ -419,6 +420,7 @@ WHERE t.add_is_active = 1
                         WhsOrderSubmitMapper.CopyAddress(sourceAddress, ebookingOrder.pk));
                 }
             }
+            #endregion
 
             ebookingOrder.wso_status = SubmittedStatus;
             await _repositoryService.EbookingWhsOrderRepository.UpdateAsync(ebookingOrder);
