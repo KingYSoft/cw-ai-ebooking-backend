@@ -14,5 +14,10 @@ namespace SjcEBooking.Application.WhsOrder.Dto
 
         public AddJobAddressDtoOutput notify_party { get; set; } = new AddJobAddressDtoOutput();
         public string notify_party_name { get { return notify_party?.add_address_name; } }
+
+        /// <summary>
+        /// 根据 market 关联
+        /// </summary>
+        public string wso_plant_id { get; set; }
     }
 }
