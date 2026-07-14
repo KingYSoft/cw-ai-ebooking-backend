@@ -183,6 +183,7 @@ where 1 = 1
             output.item_list = ObjectMapper.Map<List<EbookingWhsOrderItemDtoOutput>>(items);
 
             var addrs = new List<AddJobAddressDtoOutput>();
+            var market = new WhsMarketDtoOutput();
             var mmSql = @"
 SELECT t.*
 FROM add_job_address t
@@ -190,14 +191,29 @@ where 1 = 1
     AND t.add_is_active = 1
     AND t.add_parent_table_code ='EBOOKING_WHS'
     AND t.add_parent_id = @pk;
+
+SELECT
+  TOP 1 t.*
+FROM
+  WHS_MARKET t
+WHERE
+  1 = 1
+  AND t.is_active = 1
+  AND t.pk = @market_pk;
 ";
             var dp2 = new Dapper.DynamicParameters();
             dp2.Add("pk", entity.pk);
+            dp2.Add("market_pk", entity.wso_market_pk);
             using (var multi = await _appSqlServerRepository.QueryMultipleAsync(mmSql, dp2))
             {
                 var _list1 = await multi.ReadAsync<AddJobAddressDtoOutput>();
+                var _list2 = await multi.ReadFirstOrDefaultAsync<WhsMarketDtoOutput>();
 
                 addrs = _list1.AsList();
+                if (_list2 != null)
+                {
+                    market = _list2;
+                }
             }
             if (addrs.Any(a => a.add_address_type == "SHIPPER"))
             {
@@ -217,15 +233,27 @@ where 1 = 1
                     && a.add_parent_table_code == "EBOOKING_WHS"
                     && a.add_address_type == "NOTIFY_PARTY");
             }
+            output.wso_plant_id = market.plant_id;
+
             return output;
         }
 
         public async Task<WhsOrderSaveOutput> Save(WhsOrderSaveInput input)
         {
             input ??= new WhsOrderSaveInput();
+            input.consignee ??= new AddJobAddressCreateUpdateDtoInput();
+            input.shipper ??= new AddJobAddressCreateUpdateDtoInput();
+            input.notify_party ??= new AddJobAddressCreateUpdateDtoInput();
             input.item_list ??= new List<EbookingWhsOrderItemCreateUpdateDtoInput>();
 
             var orgHeaderPk = await GetRequiredOrgHeaderPk();
+
+            #region 参数校验
+            if (string.IsNullOrWhiteSpace(input.wso_market) || string.IsNullOrWhiteSpace(input.wso_market_pk))
+            {
+                throw new AppException("Market is cannout null.");
+            }
+            #endregion
 
             EBOOKING_WHS_ORDER entity;
             if (input.Id > 0)
@@ -241,6 +269,8 @@ where 1 = 1
                     throw new AppException(L("RecordNotFound"));
                 }
 
+                var needRegenerateSoNumber = IsSoNumberMarketChanged(entity.wso_consign_no, input.wso_market, input.shipper.add_address_code);
+
                 entity = ObjectMapper.Map(input, entity, opt =>
                 {
                     opt.ForMember(d => d.Id, opt => opt.Ignore())
@@ -255,6 +285,10 @@ where 1 = 1
                         .ForMember(d => d.LastModifierUserId, opt => opt.Ignore())
                         .ForMember(d => d.LastModificationTime, opt => opt.Ignore());
                 });
+                if (needRegenerateSoNumber)
+                {
+                    entity.wso_consign_no = await GenerateWhsSoNumberAsync(input.wso_market, input.shipper.add_address_code, entity.pk);
+                }
                 await _repositoryService.EbookingWhsOrderRepository.UpdateAsync(entity);
             }
             else
@@ -266,7 +300,8 @@ where 1 = 1
                 entity.wso_org_header_pk = orgHeaderPk;
                 entity.wso_status = "Draft";
                 entity.wso_is_cancelled = 0;
-                entity.wso_consign_no = await _sequenceService.GenerateWarehouseSeqAsync();
+                // entity.wso_consign_no = await _sequenceService.GenerateWarehouseSeqAsync();
+                entity.wso_consign_no = await GenerateWhsSoNumberAsync(input.wso_market, input.shipper.add_address_code);
                 entity.Id = await _repositoryService.EbookingWhsOrderRepository.InsertAndGetIdAsync(entity);
             }
 
@@ -296,7 +331,8 @@ WHERE add_parent_id = @pk
 
                 async Task SaveAddressRecord(string parentId, AddJobAddressCreateUpdateDtoInput addJobInput, string addressType)
                 {
-                    if (string.IsNullOrWhiteSpace(addJobInput.add_address_name)
+                    if (string.IsNullOrWhiteSpace(addJobInput.add_address_code)
+                            && string.IsNullOrWhiteSpace(addJobInput.add_address_name)
                             && string.IsNullOrWhiteSpace(addJobInput.add_address1)
                             && string.IsNullOrWhiteSpace(addJobInput.add_address2)
                             && string.IsNullOrWhiteSpace(addJobInput.add_address3))
@@ -338,6 +374,191 @@ WHERE add_parent_id = @pk
                 wso_consign_no = entity.wso_consign_no
             };
         }
+        #region Factory-》shipper mapping
+
+        private static readonly Dictionary<string, string> ShipperVendorCodeMapping = new(StringComparer.OrdinalIgnoreCase)
+        {
+            { "FIRANIHPH", "FU" },
+            { "FANINTSGN", "MHG" },
+            { "GFTUNIHPH", "GFT" },
+            { "BRAOFJHYN", "JC" },
+            { "QPENTEPLY", "QP" },
+            { "SKYDRAHPH", "SDV" }
+        };
+
+        private static string GetVendorCodeByShipperCode(string shipperCode)
+        {
+            if (string.IsNullOrWhiteSpace(shipperCode))
+            {
+                return string.Empty;
+            }
+
+            return ShipperVendorCodeMapping.TryGetValue(shipperCode.Trim(), out var vendorCode)
+                ? vendorCode
+                : string.Empty;
+        }
+
+        #endregion
+
+        #region SO Number Generate
+
+        /// <summary>
+        /// 目前 SOVCC 固定；后续如果 VCC 要从 Warehouse Code 获取，这里改成 $"SO{warehouseCode}"
+        /// </summary>
+        private const string WhsSoNumberPrefix = "SOVCC";
+
+        /// <summary>
+        /// TRADE/DI 目前默认 T
+        /// </summary>
+        private const string DefaultTradeDi = "T";
+
+        /// <summary>
+        /// 生成 WHS SO Number
+        /// 格式：SOVCC-QPT2605TURK-01
+        /// </summary>
+        private async Task<string> GenerateWhsSoNumberAsync(string market_code, string shipper_code, string excludePk = null)
+        {
+            var shipperCode = shipper_code;
+
+            var vendorCode = GetVendorCodeByShipperCode(shipperCode);
+            if (string.IsNullOrWhiteSpace(vendorCode))
+            {
+                throw new AppException($"Shipper Code [{shipperCode}] 未配置 Vendor Code 映射，无法生成 SO Number.");
+            }
+
+            var market = NormalizeSoNumberSegment(market_code);
+            if (string.IsNullOrWhiteSpace(market))
+            {
+                throw new AppException("Market can not be empty when generate SO Number.");
+            }
+
+            var yyMM = DateTime.Now.ToString("yyMM");
+
+            var soNumberBody = $"{vendorCode}{DefaultTradeDi}{yyMM}{market}";
+
+            var sequence = await GetNextWhsSoNumberSequenceAsync(
+                WhsSoNumberPrefix,
+                soNumberBody,
+                excludePk
+            );
+
+            return $"{WhsSoNumberPrefix}-{soNumberBody}-{sequence:00}";
+        }
+
+        /// <summary>
+        /// 获取当前前缀下一个序号
+        /// 例如：SOVCC-FUT2607TURK-01、SOVCC-FUT2607TURK-02
+        /// </summary>
+        private async Task<int> GetNextWhsSoNumberSequenceAsync(string prefix, string soNumberBody, string excludePk = null)
+        {
+            var searchPrefix = $"{prefix}-{soNumberBody}-";
+
+            var query = _repositoryService.WhsOrderRepository.GetAllReadonly()
+                .Where(x => x.wso_consign_no != null
+                            && x.wso_consign_no != ""
+                            && x.wso_consign_no.StartsWith(searchPrefix));
+
+            if (!string.IsNullOrWhiteSpace(excludePk))
+            {
+                query = query.Where(x => x.pk != excludePk);
+            }
+
+            var existsNumbers = await query
+                .Select(x => x.wso_consign_no)
+                .ToListAsync();
+
+            var maxSequence = 0;
+
+            foreach (var number in existsNumbers)
+            {
+                if (string.IsNullOrWhiteSpace(number) || number.Length <= searchPrefix.Length)
+                {
+                    continue;
+                }
+
+                var sequenceText = number.Substring(searchPrefix.Length);
+
+                if (int.TryParse(sequenceText, out var sequence))
+                {
+                    maxSequence = Math.Max(maxSequence, sequence);
+                }
+            }
+
+            return maxSequence + 1;
+        }
+
+        private static string NormalizeSoNumberSegment(string value)
+        {
+            return string.IsNullOrWhiteSpace(value)
+                ? string.Empty
+                : value.Trim().Replace(" ", "").ToUpperInvariant();
+        }
+
+        private static bool IsSoNumberMarketChanged(string oldSoNumber, string market_code, string shipper_code)
+        {
+            var newMarket = NormalizeSoNumberSegment(market_code);
+
+            if (string.IsNullOrWhiteSpace(newMarket))
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(oldSoNumber))
+            {
+                return true;
+            }
+
+            var shipperCode = shipper_code;
+            var vendorCode = GetVendorCodeByShipperCode(shipperCode);
+
+            if (string.IsNullOrWhiteSpace(vendorCode))
+            {
+                return true;
+            }
+
+            var oldMarket = TryGetMarketFromSoNumber(oldSoNumber, vendorCode);
+
+            if (string.IsNullOrWhiteSpace(oldMarket))
+            {
+                return true;
+            }
+
+            return !string.Equals(oldMarket, newMarket, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string TryGetMarketFromSoNumber(string soNumber, string vendorCode)
+        {
+            if (string.IsNullOrWhiteSpace(soNumber) || string.IsNullOrWhiteSpace(vendorCode))
+            {
+                return string.Empty;
+            }
+
+            var parts = soNumber.Split('-', StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length < 3)
+            {
+                return string.Empty;
+            }
+
+            var body = parts[1];
+
+            if (!body.StartsWith(vendorCode, StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Empty;
+            }
+
+            var marketStartIndex = vendorCode.Length + DefaultTradeDi.Length + 4;
+
+            if (body.Length <= marketStartIndex)
+            {
+                return string.Empty;
+            }
+
+            var oldMarket = body.Substring(marketStartIndex);
+
+            return NormalizeSoNumberSegment(oldMarket);
+        }
+        #endregion
 
         public async Task<WhsOrderSaveOutput> Submit(WhsOrderSubmitInput input)
         {
