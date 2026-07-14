@@ -22,7 +22,7 @@ namespace SjcEBooking.Application.User
         Task<UserSaveOutput> Save(UserSaveInput input);
         // Task Delete(long id);
         // Task<UserQueryAllOutput> QueryAll(UserQueryAllInput input);
-
+        Task<UserQueryOrgHeaderOutput> QueryOrgHeader(UserQueryOrgHeaderInput input);
         Task<UserDetailOutput> Detail(string pk);
         Task ChangePassword(UserChangePasswordInput input);
         Task ChangeSetting(UserChangeSettingInput input);

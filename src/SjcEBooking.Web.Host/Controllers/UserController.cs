@@ -215,15 +215,15 @@ namespace SjcEBooking.Web.Host.Controllers
         // }
 
 
-        // [HttpGet]
-        // [Route("query-all")]
-        // public async Task<JsonResponse<UserQueryAllOutput>> QueryAll([FromQuery] UserQueryAllInput input)
-        // {
-        //     return new JsonResponse<UserQueryAllOutput>
-        //     {
-        //         Data = await _userApplication.QueryAll(input)
-        //     };
-        // }
+        [HttpGet]
+        [Route("query-org-header")]
+        public async Task<JsonResponse<UserQueryOrgHeaderOutput>> QueryOrgHeader([FromQuery] UserQueryOrgHeaderInput input)
+        {
+            return new JsonResponse<UserQueryOrgHeaderOutput>
+            {
+                Data = await _userApplication.QueryOrgHeader(input)
+            };
+        }
 
         /// <summary>
         /// 根据PK获取用户详情
