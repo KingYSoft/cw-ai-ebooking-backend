@@ -4,6 +4,7 @@ using Abp.Events.Bus.Entities;
 using Abp.Events.Bus.Handlers;
 using Abp.Runtime.Caching;
 using SjcEBooking.Application.Organization.Dto;
+using SjcEBooking.Application.User.Dto;
 using SjcEBooking.DomainService.Share.Po;
 
 namespace SjcEBooking.Application.Organization.Cache
@@ -12,11 +13,15 @@ namespace SjcEBooking.Application.Organization.Cache
     {
         public const string OrganizationQueryOrgAddress = "Organization___OrganizationQueryOrgAddress";
         public const string OrganizationQueryCarrier = "Organization___QueryCarrier";
+        public const string UserQueryOrgHeader = "User__UserQueryOrgHeader";
         public static ITypedCache<string, OrganizationQueryOrgAddressOutput> GetOrganizationQueryOrgAddressCache(this ICacheManager cacheManager)
         {
             return cacheManager.GetCache<string, OrganizationQueryOrgAddressOutput>(OrganizationQueryOrgAddress);
         }
-
+        public static ITypedCache<string, UserQueryOrgHeaderOutput> GetUserQueryOrgHeaderOutputCache(this ICacheManager cacheManager)
+        {
+            return cacheManager.GetCache<string, UserQueryOrgHeaderOutput>(UserQueryOrgHeader);
+        }
         public static ITypedCache<string, OrganizationQueryCarrierOutput> GetQueryCarrierCache(this ICacheManager cacheManager)
         {
             return cacheManager.GetCache<string, OrganizationQueryCarrierOutput>(OrganizationQueryCarrier);
@@ -41,6 +46,9 @@ namespace SjcEBooking.Application.Organization.Cache
 
             var cache2 = _cacheManager.GetQueryCarrierCache();
             cache2.Clear();
+
+            var cache3 = _cacheManager.GetUserQueryOrgHeaderOutputCache();
+            cache3.Clear();
         }
         public void HandleEvent(EntityChangedEventData<ORG_ADDRESS> eventData)
         {

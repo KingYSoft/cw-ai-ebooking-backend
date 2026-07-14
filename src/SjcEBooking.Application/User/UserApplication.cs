@@ -25,6 +25,7 @@ using Abp.Extensions;
 using Abp.Configuration;
 using SjcEBooking.Application.Common;
 using Abp.Json;
+using SjcEBooking.Application.Organization.Cache;
 
 namespace SjcEBooking.Application.User
 {
@@ -200,7 +201,87 @@ select count(1) from org_header t
 
             return ObjectMapper.Map<List<SysDeptDtoOutput>>(items);
         }
+        public async Task<UserQueryOrgHeaderOutput> QueryOrgHeader(UserQueryOrgHeaderInput input)
+        {
+            input ??= new UserQueryOrgHeaderInput();
+            var skipCount = Math.Max(input.SkipCount, 0);
+            var maxResultCount = input.MaxResultCount <= 0
+                ? 10
+                : Math.Min(input.MaxResultCount, 100);
+            var cache = _cacheManager.GetUserQueryOrgHeaderOutputCache();
+            var cacheKey = input.ToJsonString().ToMd5();
+            var output = await cache.GetAsync(cacheKey, async () =>
+            {
+                var dp = new Dapper.DynamicParameters();
+                dp.Add("skipCount", skipCount);
+                dp.Add("maxResultCount", maxResultCount);
+                var whereIf = string.Empty;
+                if (!string.IsNullOrWhiteSpace(input.query))
+                {
+                    whereIf += " AND (t.org_code LIKE @query OR t.org_full_name LIKE @query) ";
+                    dp.Add("query", $"{input.query.Trim()}%");
+                }
 
+                var sql = @$"
+SELECT
+    t.pk,
+    t.org_full_name,
+    t.org_code
+FROM org_header t 
+WHERE 1 = 1
+    AND t.org_is_active = 1 
+    AND t.org_is_temp_account = 0
+    and t.org_is_temp_account_trucking = 0 
+    and t.org_is_temp_account_warehouse = 0
+    {whereIf}
+";
+                var orderBy = "ORDER BY t.org_code ASC";
+                if (!string.IsNullOrWhiteSpace(input.query))
+                {
+                    orderBy = @"ORDER BY (CASE WHEN t.org_code = @queryCode THEN 1 ELSE 0 END) DESC, t.org_code ASC";
+                    dp.Add("queryCode", input.query);
+                }
+                var totalSql = @$"
+SELECT COUNT(1)
+FROM org_header t 
+WHERE 1 = 1
+    AND t.org_is_active = 1 
+    AND t.org_is_temp_account = 0
+    and t.org_is_temp_account_trucking = 0 
+    and t.org_is_temp_account_warehouse = 0
+    {whereIf}
+";
+                var pageSql = @$"
+{sql}
+{orderBy}
+OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
+";
+                var total = 0;
+                var list = new List<UserQueryOrgHeaderDto>();
+                using (var multi = await _appSqlServerRepository.QueryMultipleAsync($@"
+{totalSql};
+{pageSql}             
+", dp))
+                {
+                    var _total = await multi.ReadFirstAsync<int>();
+                    var _list = await multi.ReadAsync<UserQueryOrgHeaderDto>();
+
+                    total = _total;
+                    list = _list.AsList();
+                }
+
+                return new UserQueryOrgHeaderOutput()
+                {
+                    Items = list,
+                    TotalCount = total
+                };
+            });
+            if (output.Items.Count == 0)
+            {
+                cache.Remove(cacheKey);
+            }
+            return output;
+        }
         //         public async Task<string> GetHomeCurrency()
         //         {
         //             var userSession = await _sessionManager.UserSession();

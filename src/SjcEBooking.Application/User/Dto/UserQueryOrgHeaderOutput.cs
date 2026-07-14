@@ -7,9 +7,8 @@ using SjcEBooking.Application.Po.Dto;
 
 namespace SjcEBooking.Application.User.Dto
 {
-    public class UserQueryOrgHeaderOutput
+    public class UserQueryOrgHeaderOutput : PagedResultDto<UserQueryOrgHeaderDto>
     {
-        public List<UserQueryOrgHeaderDto> list { get; set; } = new List<UserQueryOrgHeaderDto>();
     }
 
     public class UserQueryOrgHeaderDto : EntityDto<long>
