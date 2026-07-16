@@ -593,6 +593,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string wso_market { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_intended_vessel { get; set; }
     }
 
     /// <summary>
@@ -1959,6 +1963,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string wso_market { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_intended_vessel { get; set; }
     }
 
     /// <summary>

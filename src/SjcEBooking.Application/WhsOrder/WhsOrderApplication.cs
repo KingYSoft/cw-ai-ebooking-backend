@@ -6,15 +6,19 @@ using Microsoft.EntityFrameworkCore;
 using SjcEBooking.Application.Common;
 using SjcEBooking.Application.Common.Dto;
 using SjcEBooking.Application.Po.Dto;
+using SjcEBooking.Application.ThirdPartyClient;
 using SjcEBooking.Application.WhsOrder.Dto;
 using SjcEBooking.DomainService.Authorization.Session;
 using SjcEBooking.DomainService.Repositories;
-using SjcEBooking.DomainService.Sequence;
+using SjcEBooking.DomainService.Share;
 using SjcEBooking.DomainService.Share.App;
 using SjcEBooking.DomainService.Share.Po;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace SjcEBooking.Application.WhsOrder
@@ -45,18 +49,30 @@ namespace SjcEBooking.Application.WhsOrder
         private readonly IRepositoryService _repositoryService;
         private readonly ISessionManager _sessionManager;
         private readonly IAppSqlServerRepository _appSqlServerRepository;
-        private readonly ISequenceService _sequenceService;
+        private readonly IFacadeConfiguration _facadeConfiguration;
+        private readonly ThirdPartyOCRApiClient _thirdPartyOCRApiClient;
+        private readonly WhsBookingRecognitionResponseHelper _bookingRecognitionResponseHelper;
+        private readonly WhsBookingImportNormalizeHelper _bookingImportNormalizeHelper;
+        private readonly WhsSoNumberGenerateHelper _whsSoNumberGenerateHelper;
 
         public WhsOrderApplication(
             IRepositoryService repositoryService,
             ISessionManager sessionManager,
             IAppSqlServerRepository appSqlServerRepository,
-            ISequenceService sequenceService)
+            IFacadeConfiguration facadeConfiguration,
+            ThirdPartyOCRApiClient thirdPartyOCRApiClient,
+            WhsBookingRecognitionResponseHelper bookingRecognitionResponseHelper,
+            WhsBookingImportNormalizeHelper bookingImportNormalizeHelper,
+            WhsSoNumberGenerateHelper whsSoNumberGenerateHelper)
         {
             _repositoryService = repositoryService;
             _sessionManager = sessionManager;
             _appSqlServerRepository = appSqlServerRepository;
-            _sequenceService = sequenceService;
+            _facadeConfiguration = facadeConfiguration;
+            _thirdPartyOCRApiClient = thirdPartyOCRApiClient;
+            _bookingRecognitionResponseHelper = bookingRecognitionResponseHelper;
+            _bookingImportNormalizeHelper = bookingImportNormalizeHelper;
+            _whsSoNumberGenerateHelper = whsSoNumberGenerateHelper;
         }
 
         public static IQueryable<EBOOKING_WHS_ORDER> ApplyWhsOrders(
@@ -269,8 +285,6 @@ WHERE
                     throw new AppException(L("RecordNotFound"));
                 }
 
-                var needRegenerateSoNumber = IsSoNumberMarketChanged(entity.wso_consign_no, input.wso_market, input.shipper.add_address_code);
-
                 entity = ObjectMapper.Map(input, entity, opt =>
                 {
                     opt.ForMember(d => d.Id, opt => opt.Ignore())
@@ -279,16 +293,18 @@ WHERE
                         .ForMember(d => d.wso_is_cancelled, opt => opt.Ignore())
                         .ForMember(d => d.wso_consign_no, opt => opt.Ignore())
                         .ForMember(d => d.wso_status, opt => opt.Ignore())
+                        .ForMember(d => d.wso_shipment_status, opt => opt.Ignore())
                         .ForMember(d => d.create_user, opt => opt.Ignore())
                         .ForMember(d => d.CreatorUserId, opt => opt.Ignore())
                         .ForMember(d => d.CreationTime, opt => opt.Ignore())
                         .ForMember(d => d.LastModifierUserId, opt => opt.Ignore())
                         .ForMember(d => d.LastModificationTime, opt => opt.Ignore());
                 });
-                if (needRegenerateSoNumber)
-                {
-                    entity.wso_consign_no = await GenerateWhsSoNumberAsync(input.wso_market, input.shipper.add_address_code, entity.pk);
-                }
+                entity.wso_consign_no = await _whsSoNumberGenerateHelper.RegenerateIfRequiredAsync(
+                    entity.wso_consign_no,
+                    input.wso_market,
+                    input.shipper.add_address_code,
+                    entity.pk);
                 await _repositoryService.EbookingWhsOrderRepository.UpdateAsync(entity);
             }
             else
@@ -299,9 +315,9 @@ WHERE
                 entity.pk = Guid.NewGuid().ToString();
                 entity.wso_org_header_pk = orgHeaderPk;
                 entity.wso_status = "Draft";
+                entity.wso_shipment_status = WhsOrderStatus.Ordered;
                 entity.wso_is_cancelled = 0;
-                // entity.wso_consign_no = await _sequenceService.GenerateWarehouseSeqAsync();
-                entity.wso_consign_no = await GenerateWhsSoNumberAsync(input.wso_market, input.shipper.add_address_code);
+                entity.wso_consign_no = await _whsSoNumberGenerateHelper.GenerateTemporaryAsync();
                 entity.Id = await _repositoryService.EbookingWhsOrderRepository.InsertAndGetIdAsync(entity);
             }
 
@@ -374,192 +390,6 @@ WHERE add_parent_id = @pk
                 wso_consign_no = entity.wso_consign_no
             };
         }
-        #region Factory-》shipper mapping
-
-        private static readonly Dictionary<string, string> ShipperVendorCodeMapping = new(StringComparer.OrdinalIgnoreCase)
-        {
-            { "FIRANIHPH", "FU" },
-            { "FANINTSGN", "MHG" },
-            { "GFTUNIHPH", "GFT" },
-            { "BRAOFJHYN", "JC" },
-            { "QPENTEPLY", "QP" },
-            { "SKYDRAHPH", "SDV" }
-        };
-
-        private static string GetVendorCodeByShipperCode(string shipperCode)
-        {
-            if (string.IsNullOrWhiteSpace(shipperCode))
-            {
-                return string.Empty;
-            }
-
-            return ShipperVendorCodeMapping.TryGetValue(shipperCode.Trim(), out var vendorCode)
-                ? vendorCode
-                : string.Empty;
-        }
-
-        #endregion
-
-        #region SO Number Generate
-
-        /// <summary>
-        /// 目前 SOVCC 固定；后续如果 VCC 要从 Warehouse Code 获取，这里改成 $"SO{warehouseCode}"
-        /// </summary>
-        private const string WhsSoNumberPrefix = "SOVCC";
-
-        /// <summary>
-        /// TRADE/DI 目前默认 T
-        /// </summary>
-        private const string DefaultTradeDi = "T";
-
-        /// <summary>
-        /// 生成 WHS SO Number
-        /// 格式：SOVCC-QPT2605TURK-01
-        /// </summary>
-        private async Task<string> GenerateWhsSoNumberAsync(string market_code, string shipper_code, string excludePk = null)
-        {
-            var shipperCode = shipper_code;
-
-            var vendorCode = GetVendorCodeByShipperCode(shipperCode);
-            if (string.IsNullOrWhiteSpace(vendorCode))
-            {
-                throw new AppException($"Shipper Code [{shipperCode}] 未配置 Vendor Code 映射，无法生成 SO Number.");
-            }
-
-            var market = NormalizeSoNumberSegment(market_code);
-            if (string.IsNullOrWhiteSpace(market))
-            {
-                throw new AppException("Market can not be empty when generate SO Number.");
-            }
-
-            var yyMM = DateTime.Now.ToString("yyMM");
-
-            var soNumberBody = $"{vendorCode}{DefaultTradeDi}{yyMM}{market}";
-
-            var sequence = await GetNextWhsSoNumberSequenceAsync(
-                WhsSoNumberPrefix,
-                soNumberBody,
-                excludePk
-            );
-
-            return $"{WhsSoNumberPrefix}-{soNumberBody}-{sequence:00}";
-        }
-
-        /// <summary>
-        /// 获取当前前缀下一个序号
-        /// 例如：SOVCC-FUT2607TURK-01、SOVCC-FUT2607TURK-02
-        /// </summary>
-        private async Task<int> GetNextWhsSoNumberSequenceAsync(string prefix, string soNumberBody, string excludePk = null)
-        {
-            var searchPrefix = $"{prefix}-{soNumberBody}-";
-
-            var query = _repositoryService.WhsOrderRepository.GetAllReadonly()
-                .Where(x => x.wso_consign_no != null
-                            && x.wso_consign_no != ""
-                            && x.wso_consign_no.StartsWith(searchPrefix));
-
-            if (!string.IsNullOrWhiteSpace(excludePk))
-            {
-                query = query.Where(x => x.pk != excludePk);
-            }
-
-            var existsNumbers = await query
-                .Select(x => x.wso_consign_no)
-                .ToListAsync();
-
-            var maxSequence = 0;
-
-            foreach (var number in existsNumbers)
-            {
-                if (string.IsNullOrWhiteSpace(number) || number.Length <= searchPrefix.Length)
-                {
-                    continue;
-                }
-
-                var sequenceText = number.Substring(searchPrefix.Length);
-
-                if (int.TryParse(sequenceText, out var sequence))
-                {
-                    maxSequence = Math.Max(maxSequence, sequence);
-                }
-            }
-
-            return maxSequence + 1;
-        }
-
-        private static string NormalizeSoNumberSegment(string value)
-        {
-            return string.IsNullOrWhiteSpace(value)
-                ? string.Empty
-                : value.Trim().Replace(" ", "").ToUpperInvariant();
-        }
-
-        private static bool IsSoNumberMarketChanged(string oldSoNumber, string market_code, string shipper_code)
-        {
-            var newMarket = NormalizeSoNumberSegment(market_code);
-
-            if (string.IsNullOrWhiteSpace(newMarket))
-            {
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(oldSoNumber))
-            {
-                return true;
-            }
-
-            var shipperCode = shipper_code;
-            var vendorCode = GetVendorCodeByShipperCode(shipperCode);
-
-            if (string.IsNullOrWhiteSpace(vendorCode))
-            {
-                return true;
-            }
-
-            var oldMarket = TryGetMarketFromSoNumber(oldSoNumber, vendorCode);
-
-            if (string.IsNullOrWhiteSpace(oldMarket))
-            {
-                return true;
-            }
-
-            return !string.Equals(oldMarket, newMarket, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static string TryGetMarketFromSoNumber(string soNumber, string vendorCode)
-        {
-            if (string.IsNullOrWhiteSpace(soNumber) || string.IsNullOrWhiteSpace(vendorCode))
-            {
-                return string.Empty;
-            }
-
-            var parts = soNumber.Split('-', StringSplitOptions.RemoveEmptyEntries);
-
-            if (parts.Length < 3)
-            {
-                return string.Empty;
-            }
-
-            var body = parts[1];
-
-            if (!body.StartsWith(vendorCode, StringComparison.OrdinalIgnoreCase))
-            {
-                return string.Empty;
-            }
-
-            var marketStartIndex = vendorCode.Length + DefaultTradeDi.Length + 4;
-
-            if (body.Length <= marketStartIndex)
-            {
-                return string.Empty;
-            }
-
-            var oldMarket = body.Substring(marketStartIndex);
-
-            return NormalizeSoNumberSegment(oldMarket);
-        }
-        #endregion
-
         public async Task<WhsOrderSaveOutput> Submit(WhsOrderSubmitInput input)
         {
             if (input == null || string.IsNullOrWhiteSpace(input.pk))
@@ -654,6 +484,165 @@ WHERE t.add_is_active = 1
             };
         }
 
+        public async Task<WhsOrderImportJsonOutput> ImportWhsBookingJsonAsync(WhsOrderImportJsonInput input)
+        {
+
+            var output = new WhsOrderImportJsonOutput();
+
+            if (input == null || input.orders == null || !input.orders.Any())
+            {
+                throw new AppException("Import orders can not be empty.");
+            }
+
+            output.totalCount = input.orders.Count;
+
+            for (var i = 0; i < input.orders.Count; i++)
+            {
+                var order = input.orders[i];
+
+                var rowResult = new WhsOrderImportJsonRowOutput
+                {
+                    rowNumber = i + 1,
+                    wso_so_number = order?.wso_so_number
+                };
+
+                try
+                {
+                    await _bookingImportNormalizeHelper.NormalizeAsync(order);
+
+                    var saveResult = await Save(order);
+
+                    rowResult.success = true;
+                    rowResult.pk = saveResult.pk;
+                    rowResult.wso_consign_no = saveResult.wso_consign_no;
+
+                    output.successCount++;
+                }
+                catch (Exception ex)
+                {
+                    rowResult.success = false;
+                    rowResult.reason = ex.Message;
+
+                    output.failedCount++;
+                }
+
+                output.results.Add(rowResult);
+            }
+
+            return output;
+        }
+        public async Task<WhsBookingFileRecognizeOutput> RecognizeWhsBookingFileAsync(string fileName, byte[] fileBytes, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(fileName))
+            {
+                throw new AppException("File name can not be empty.");
+            }
+
+            if (fileBytes == null || fileBytes.Length == 0)
+            {
+                throw new AppException("Upload file can not be empty.");
+            }
+
+            if (string.IsNullOrWhiteSpace(_facadeConfiguration.WarehouseOCRUrl))
+            {
+                throw new AppException("WhsBookingRecognition:WarehouseOCRUrl is not configured.");
+            }
+
+            var maxFileSizeMb = 30L;
+            var maxFileSizeBytes = maxFileSizeMb * 1024L * 1024L;
+
+            if (fileBytes.LongLength > maxFileSizeBytes)
+            {
+                throw new AppException($"The uploaded file can not exceed {maxFileSizeMb} MB.");
+            }
+
+            var extension = Path.GetExtension(fileName)?.ToLowerInvariant();
+
+            if (extension != ".pdf" && extension != ".xlsx")
+            {
+                throw new AppException("Only PDF and XLSX files are supported.");
+            }
+
+            // 避免客户端上传的文件名带目录信息。
+            var uploadFileName = Path.GetFileName(fileName);
+
+            if (string.IsNullOrWhiteSpace(uploadFileName))
+            {
+                uploadFileName = extension == ".pdf"
+                    ? $"booking_{Guid.NewGuid():N}.pdf"
+                    : $"booking_{Guid.NewGuid():N}.xlsx";
+            }
+
+            var contentType = extension switch
+            {
+                ".pdf" => "application/pdf",
+                ".xlsx" =>
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+
+                _ => "application/octet-stream"
+            };
+
+            using (var timeoutCancellationTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
+            {
+                timeoutCancellationTokenSource.CancelAfter(TimeSpan.FromSeconds(180));
+                try
+                {
+
+                    var responseJson = await _thirdPartyOCRApiClient.OCRAsync(_facadeConfiguration.WarehouseOCRUrl, fileBytes, fileName,
+                            contentType: contentType, cancellationTokenSource: timeoutCancellationTokenSource);
+
+                    // if (!response.IsSuccessStatusCode)
+                    // {
+                    //     throw new AppException(
+                    //         "Booking recognition service request failed. " +
+                    //         $"HTTP Status: [{(int)response.StatusCode} " +
+                    //         $"{response.StatusCode}], " +
+                    //         $"Response: [{LimitText(responseJson, 2000)}]"
+                    //     );
+                    // }
+
+                    if (string.IsNullOrWhiteSpace(responseJson))
+                    {
+                        throw new AppException("Booking recognition service returned an empty response.");
+                    }
+
+                    // WhsBookingFileRecognizeOutput result;
+                    // try
+                    // {
+                    return await _bookingRecognitionResponseHelper.MapBookingRecognitionResponseAsync(
+                        responseJson,
+                        cancellationToken
+                    );
+                    // }
+                    // catch (JsonException ex)
+                    // {
+                    //     throw new AppException(
+                    //         "Booking recognition service returned invalid JSON. " +
+                    //         $"Response: [{LimitText(responseJson, 2000)}]. " +
+                    //         $"Error: [{ex.Message}]"
+                    //     );
+                    // }
+
+                    // if (result == null)
+                    // {
+                    //     throw new AppException("Booking recognition service response can not be parsed.");
+                    // }
+
+                    // result.orders ??= new List<WhsOrderSaveInput>();
+
+                    // return result;
+                }
+                catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+                {
+                    throw new AppException($"Booking recognition service timed out after " + $"{180} seconds.");
+                }
+                catch (HttpRequestException ex)
+                {
+                    throw new AppException("Unable to connect to Booking recognition service. " + $"Error: [{ex.Message}]");
+                }
+            }
+
+        }
         private async Task<string> GetRequiredOrgHeaderPkForQueryPage()
         {
             var session = await _sessionManager.UserSession();
