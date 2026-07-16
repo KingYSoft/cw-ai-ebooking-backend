@@ -142,7 +142,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string wso_delivery_mode { get; set; }
 
-        [MaxLength(200)]
+        [Column(TypeName = "ntext")]
         public string wso_warehouse_location { get; set; }
 
         /// <summary>
@@ -238,5 +238,8 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string wso_warehouse_pk { get; set; }
+
+        [MaxLength(200)]
+        public string wso_intended_vessel { get; set; }
     }
 }

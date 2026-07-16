@@ -1,0 +1,293 @@
+using Abp.Dependency;
+using Facade;
+using Microsoft.EntityFrameworkCore;
+using SjcEBooking.DomainService.Repositories;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace SjcEBooking.Application.WhsOrder
+{
+    /// <summary>
+    /// WHS SO Number 生成辅助类。
+    /// 负责 Shipper 与 Vendor 映射、编号格式、旧编号解析和序号计算，不负责保存订单。
+    /// </summary>
+    public class WhsSoNumberGenerateHelper : ITransientDependency
+    {
+        /// <summary>
+        /// 当前 WHS SO Number 固定使用 SOVCC 前缀。
+        /// </summary>
+        private const string WhsSoNumberPrefix = "SOVCC";
+
+        /// <summary>
+        /// TRADE/DI 当前固定使用 T。
+        /// </summary>
+        private const string DefaultTradeDi = "T";
+
+        /// <summary>
+        /// 临时 SO Number 固定使用 WBVCC 前缀，每天最多生成 9999 个编号。
+        /// </summary>
+        private const string TemporarySoNumberPrefix = "WBVCC";
+
+        private const int TemporarySoNumberMaxSequence = 9999;
+
+        private static readonly Dictionary<string, string> ShipperVendorCodeMapping = new(StringComparer.OrdinalIgnoreCase)
+        {
+            { "FIRANIHPH", "FU" },
+            { "FANINTSGN", "MHF" },
+            { "GFTUNIHPH", "GFT" },
+            { "BRAOFJHYN", "JC" },
+            { "QPENTEPLY", "QP" },
+            { "SKYDRAHPH", "SDV" },
+            { "VIEBAOSGN", "PLT" },
+            { "GYUANTDAD", "YT" },
+            { "DAICATHPH", "ET" },
+            { "FOOYINSGN", "FY" },
+            { "FANTECHYN", "MHG" },
+            { "BILMAXDAD", "BM" },
+            { "GREHONXNG", "GH" },
+        };
+
+        private readonly IRepositoryService _repositoryService;
+
+        public WhsSoNumberGenerateHelper(IRepositoryService repositoryService)
+        {
+            _repositoryService = repositoryService;
+        }
+
+        /// <summary>
+        /// 生成新的 WHS SO Number，格式为 SOVCC-{Vendor}T{yyMM}{Market}-{Sequence}。
+        /// </summary>
+        public async Task<string> GenerateAsync(
+            string marketCode,
+            string shipperCode,
+            string excludePk = null)
+        {
+            var vendorCode = GetVendorCodeByShipperCode(shipperCode);
+            if (string.IsNullOrWhiteSpace(vendorCode))
+            {
+                throw new AppException($"Shipper Code [{shipperCode}] 未配置 Vendor Code 映射，无法生成 SO Number.");
+            }
+
+            var market = NormalizeSoNumberSegment(marketCode);
+            if (string.IsNullOrWhiteSpace(market))
+            {
+                throw new AppException("Market can not be empty when generate SO Number.");
+            }
+
+            var yyMM = DateTime.Now.ToString("yyMM");
+            var soNumberBody = $"{vendorCode}{DefaultTradeDi}{yyMM}{market}";
+            var sequence = await GetNextSequenceAsync(WhsSoNumberPrefix, soNumberBody, excludePk);
+
+            return $"{WhsSoNumberPrefix}-{soNumberBody}-{sequence:00}";
+        }
+
+        /// <summary>
+        /// 生成当天的临时 SO Number，格式为 WBVCC-yyMMdd0001，后四位序号每天重新开始。
+        /// </summary>
+        public async Task<string> GenerateTemporaryAsync(string excludePk = null)
+        {
+            var generationDate = DateTime.Now;
+            var searchPrefix = $"{TemporarySoNumberPrefix}-{generationDate:yyMMdd}";
+
+            var query = _repositoryService.EbookingWhsOrderRepository.GetAllReadonly()
+                .Where(x => x.wso_so_number != null
+                            && x.wso_so_number != ""
+                            && x.wso_so_number.StartsWith(searchPrefix));
+
+            if (!string.IsNullOrWhiteSpace(excludePk))
+            {
+                query = query.Where(x => x.pk != excludePk);
+            }
+
+            var existingNumbers = await query
+                .Select(x => x.wso_so_number)
+                .ToListAsync();
+
+            return BuildTemporarySoNumber(generationDate, existingNumbers);
+        }
+
+        /// <summary>
+        /// 根据指定日期及已有编号计算下一个临时 SO Number；非当天或格式无效的编号不参与序号计算。
+        /// </summary>
+        internal static string BuildTemporarySoNumber(
+            DateTime generationDate,
+            IEnumerable<string> existingNumbers)
+        {
+            var prefix = $"{TemporarySoNumberPrefix}-{generationDate:yyMMdd}";
+            var expectedLength = prefix.Length + 4;
+            var maxSequence = 0;
+
+            foreach (var number in existingNumbers ?? Enumerable.Empty<string>())
+            {
+                if (string.IsNullOrWhiteSpace(number)
+                    || number.Length != expectedLength
+                    || !number.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var sequenceText = number.Substring(prefix.Length, 4);
+
+                if (int.TryParse(sequenceText, out var sequence)
+                    && sequence > maxSequence
+                    && sequence <= TemporarySoNumberMaxSequence)
+                {
+                    maxSequence = sequence;
+                }
+            }
+
+            if (maxSequence >= TemporarySoNumberMaxSequence)
+            {
+                throw new AppException("当天临时 SO Number 序号已达到上限 9999.");
+            }
+
+            return $"{prefix}{maxSequence + 1:0000}";
+        }
+
+        /// <summary>
+        /// Market 或对应 Vendor 发生变化时重新生成编号，否则保留当前编号。
+        /// </summary>
+        public async Task<string> RegenerateIfRequiredAsync(
+            string currentSoNumber,
+            string marketCode,
+            string shipperCode,
+            string excludePk = null)
+        {
+            if (!IsMarketOrVendorChanged(currentSoNumber, marketCode, shipperCode))
+            {
+                return currentSoNumber;
+            }
+
+            return await GenerateAsync(marketCode, shipperCode, excludePk);
+        }
+
+        private static string GetVendorCodeByShipperCode(string shipperCode)
+        {
+            if (string.IsNullOrWhiteSpace(shipperCode))
+            {
+                return string.Empty;
+            }
+
+            return ShipperVendorCodeMapping.TryGetValue(shipperCode.Trim(), out var vendorCode)
+                ? vendorCode
+                : string.Empty;
+        }
+
+        /// <summary>
+        /// 查询相同编号主体的现有记录；更新订单时排除当前订单，避免自身占用序号。
+        /// </summary>
+        private async Task<int> GetNextSequenceAsync(string prefix, string soNumberBody, string excludePk)
+        {
+            var searchPrefix = $"{prefix}-{soNumberBody}-";
+
+            var query = _repositoryService.WhsOrderRepository.GetAllReadonly()
+                .Where(x => x.wso_consign_no != null
+                            && x.wso_consign_no != ""
+                            && x.wso_consign_no.StartsWith(searchPrefix));
+
+            if (!string.IsNullOrWhiteSpace(excludePk))
+            {
+                query = query.Where(x => x.pk != excludePk);
+            }
+
+            var existingNumbers = await query
+                .Select(x => x.wso_consign_no)
+                .ToListAsync();
+
+            var maxSequence = 0;
+
+            foreach (var number in existingNumbers)
+            {
+                if (string.IsNullOrWhiteSpace(number) || number.Length <= searchPrefix.Length)
+                {
+                    continue;
+                }
+
+                var sequenceText = number.Substring(searchPrefix.Length);
+
+                if (int.TryParse(sequenceText, out var sequence))
+                {
+                    maxSequence = Math.Max(maxSequence, sequence);
+                }
+            }
+
+            return maxSequence + 1;
+        }
+
+        private static string NormalizeSoNumberSegment(string value)
+        {
+            return string.IsNullOrWhiteSpace(value)
+                ? string.Empty
+                : value.Trim().Replace(" ", "").ToUpperInvariant();
+        }
+
+        private static bool IsMarketOrVendorChanged(
+            string currentSoNumber,
+            string marketCode,
+            string shipperCode)
+        {
+            var newMarket = NormalizeSoNumberSegment(marketCode);
+
+            if (string.IsNullOrWhiteSpace(newMarket))
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(currentSoNumber))
+            {
+                return true;
+            }
+
+            var vendorCode = GetVendorCodeByShipperCode(shipperCode);
+
+            if (string.IsNullOrWhiteSpace(vendorCode))
+            {
+                return true;
+            }
+
+            var oldMarket = TryGetMarketFromSoNumber(currentSoNumber, vendorCode);
+
+            if (string.IsNullOrWhiteSpace(oldMarket))
+            {
+                return true;
+            }
+
+            return !string.Equals(oldMarket, newMarket, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static string TryGetMarketFromSoNumber(string soNumber, string vendorCode)
+        {
+            if (string.IsNullOrWhiteSpace(soNumber) || string.IsNullOrWhiteSpace(vendorCode))
+            {
+                return string.Empty;
+            }
+
+            var parts = soNumber.Split('-', StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length < 3)
+            {
+                return string.Empty;
+            }
+
+            var body = parts[1];
+
+            if (!body.StartsWith(vendorCode, StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Empty;
+            }
+
+            var marketStartIndex = vendorCode.Length + DefaultTradeDi.Length + 4;
+
+            if (body.Length <= marketStartIndex)
+            {
+                return string.Empty;
+            }
+
+            var oldMarket = body.Substring(marketStartIndex);
+
+            return NormalizeSoNumberSegment(oldMarket);
+        }
+    }
+}

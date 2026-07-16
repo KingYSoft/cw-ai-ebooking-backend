@@ -76,5 +76,9 @@ namespace SjcEBooking.DomainService.Share.Po
         public string commodity { get; set; }
         [MaxLength(200)]
         public string booking_reference { get; set; }
+        /// <summary>
+        /// 1 = match
+        /// </summary>
+        public int is_match { get; set; }
     }
 }
