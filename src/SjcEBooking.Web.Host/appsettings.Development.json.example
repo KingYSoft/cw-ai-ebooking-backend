@@ -38,6 +38,7 @@
     "SmtpHost": "",
     "SmtpPort": "",
     "SmtpUserName": "",
-    "SmtpPassword": ""
+    "SmtpPassword": "",
+    "WarehouseOCRUrl": ""
   }
 }
