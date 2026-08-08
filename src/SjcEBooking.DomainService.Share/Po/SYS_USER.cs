@@ -8,7 +8,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class SYS_USER : AuditedEntity<long>, IPk
+    public class SYS_USER : SYS_USER_BASE
+    {
+
+    }
+    public abstract class SYS_USER_BASE : AuditedEntity<long>, IPk
     {
         [Comment("GUID PK")]
         [MaxLength(36)]
@@ -125,5 +129,13 @@ namespace SjcEBooking.DomainService.Share.Po
         public string commission_basis { get; set; }
 
         public int is_two_factor_authentication_enabled { get; set; }
+
+        /// <summary>
+        /// 百望数电账号，用于电子开发票
+        /// </summary>
+        [Comment("百望数电账号，用于电子开发票")]
+        [MaxLength(200)]
+        public string baiwang_digital_account { get; set; }
+
     }
 }

@@ -281,11 +281,11 @@ namespace SjcEBooking.Application.Po.Dto
         /// </summary>
         public string port_code { get; set; }
         /// <summary>
-        /// 
+        /// port of discharge code
         /// </summary>
         public string port_of_discharge { get; set; }
         /// <summary>
-        /// 
+        /// destination code
         /// </summary>
         public string destination { get; set; }
         /// <summary>
@@ -300,6 +300,42 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string last_modify_user { get; set; }
+        /// <summary>
+        /// consignee code
+        /// </summary>
+        public string consignee_code { get; set; }
+        /// <summary>
+        /// consignee pk
+        /// </summary>
+        public string consignee_pk { get; set; }
+        /// <summary>
+        /// destination name
+        /// </summary>
+        public string destination_name { get; set; }
+        /// <summary>
+        /// market type
+        /// </summary>
+        public string market_type { get; set; }
+        /// <summary>
+        /// notify party code
+        /// </summary>
+        public string notify_party_code { get; set; }
+        /// <summary>
+        /// notify party pk
+        /// </summary>
+        public string notify_party_pk { get; set; }
+        /// <summary>
+        /// port of discharge name
+        /// </summary>
+        public string port_of_discharge_name { get; set; }
+        /// <summary>
+        /// so market
+        /// </summary>
+        public string so_market { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string warehouse_pk { get; set; }
     }
 
     /// <summary>
@@ -592,6 +628,18 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string wso_intended_vessel { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_trade_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_si_cut_off { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_cfs_cut_off { get; set; }
     }
 
     /// <summary>
@@ -820,6 +868,14 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string woi_market_pk { get; set; }
+        /// <summary>
+        /// hs code
+        /// </summary>
+        public string woi_hs_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_doc_pk { get; set; }
     }
 
     /// <summary>
@@ -1000,6 +1056,58 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public int is_two_factor_authentication_enabled { get; set; }
+        /// <summary>
+        /// Last Modification Time
+        /// </summary>
+        public string baiwang_digital_account { get; set; }
+        /// <summary>
+        /// LastModifier User
+        /// </summary>
+        public string broker_id { get; set; }
+        /// <summary>
+        /// 百望数电账号，用于电子开发票
+        /// </summary>
+        public string commission_basis { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string country_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string departure_date { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string employment_date { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string home_branch { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string home_department { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int is_sales_rep { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_logon_branch { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_logon_department { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string profile_photo { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string user_signature { get; set; }
     }
 
     /// <summary>
@@ -1948,6 +2056,18 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string wso_intended_vessel { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_cfs_cut_off { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_si_cut_off { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_trade_type { get; set; }
     }
 
     /// <summary>
@@ -2016,6 +2136,126 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string org_header { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
+    /// EbookingWhsOrderAddressCreateUpdateDtoInput
+    /// </summary>
+    [Serializable]
+    public partial class EbookingWhsOrderAddressCreateUpdateDtoInput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_order_pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int wso_is_active { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_sequence { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_address_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_source_address_pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_source_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_address_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_name { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_contact { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_attn { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_address_desc { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_address1 { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_address2 { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_address3 { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_state { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_postal_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_country_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_tel { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_mobile { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_fax { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_email { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_ein_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_vat_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_usci { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_gov_reg_num { get; set; }
         /// <summary>
         /// 
         /// </summary>
@@ -2156,6 +2396,14 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string woi_market_pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_doc_pk { get; set; }
+        /// <summary>
+        /// hs code
+        /// </summary>
+        public string woi_hs_code { get; set; }
     }
 
     /// <summary>
@@ -2832,6 +3080,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public int is_warehouse { get; set; }
+        /// <summary>
+        /// is warehouse
+        /// </summary>
+        public string logo_base64 { get; set; }
     }
 
 }

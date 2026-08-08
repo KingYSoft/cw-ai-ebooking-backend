@@ -39,8 +39,15 @@ namespace SjcEBooking.DomainService.Share.Po
         public string currency { get; set; }
         [Precision(18, 5)]
         public decimal? ts_cost_amount { get; set; }
+        /// <summary>
+        /// cost gst amt
+        /// cost 税金
+        /// </summary>
         [Precision(18, 5)]
         public decimal? ts_gst_amount { get; set; }
+        /// <summary>
+        /// 税率名称
+        /// </summary>
         [MaxLength(200)]
         public string vat_class { get; set; }
         [Precision(18, 5)]

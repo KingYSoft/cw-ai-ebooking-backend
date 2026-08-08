@@ -50,5 +50,9 @@ namespace SjcEBooking.DomainService.Share.Po
         public string create_user { get; set; }
         [MaxLength(200)]
         public string last_modify_user { get; set; }
+        [MaxLength(200)]
+        public string file_type_code { get; set; }
+        [MaxLength(200)]
+        public string file_type_name { get; set; }
     }
 }

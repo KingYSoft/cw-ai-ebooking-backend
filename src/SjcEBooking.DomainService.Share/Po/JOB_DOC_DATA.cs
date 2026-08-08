@@ -322,5 +322,20 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string shipper_load_and_count { get; set; }
+        /// <summary>
+        /// SHIPPED_ON_BOARD / CARGO_RECEIVED
+        /// </summary>
+        [MaxLength(200)]
+        public string fcr_date_type { get; set; }
+        /// <summary>
+        /// fcr_date_type 对应的日期
+        /// </summary>
+        [MaxLength(200)]
+        public string fcr_date { get; set; }
+
+        [Column(TypeName = "ntext")]
+        public string charge_line_desc { get; set; }
+        [MaxLength(200)]
+        public string default_template_code { get; set; }
     }
 }

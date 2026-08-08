@@ -116,8 +116,8 @@ namespace SjcEBooking.DomainService.Share.Po
         /// <summary>
         /// 变化后 CBM
         /// </summary>
-        [MaxLength(200)]
-        public string after_cbm { get; set; }
+        [Precision(18, 5)]
+        public decimal? after_cbm { get; set; }
         /// <summary>
         /// 本次变化重量
         /// </summary>
@@ -131,8 +131,8 @@ namespace SjcEBooking.DomainService.Share.Po
         /// <summary>
         /// 变化后重量
         /// </summary>
-        [MaxLength(200)]
-        public string after_weight { get; set; }
+        [Precision(18, 5)]
+        public decimal? after_weight { get; set; }
         /// <summary>
         /// 业务发生日期，入库日期、出库日期或调整日期
         /// </summary>
@@ -153,5 +153,30 @@ namespace SjcEBooking.DomainService.Share.Po
         public new DateTime? LastModificationTime { get; set; }
         [DisableAuditing]
         public new long? LastModifierUserId { get; set; }
+        /// <summary>
+        /// market pk
+        /// </summary>
+        [MaxLength(200)]
+        public string whs_market_pk { get; set; }
+        /// <summary>
+        /// market code
+        /// </summary>
+        [MaxLength(200)]
+        public string whs_market { get; set; }
+
+        [MaxLength(200)]
+        public string warehouse_pk { get; set; }
+
+        [MaxLength(200)]
+        public string load_plan_pk { get; set; }
+
+        [MaxLength(200)]
+        public string load_plan_item_pk { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? package_quantity { get; set; }
     }
 }

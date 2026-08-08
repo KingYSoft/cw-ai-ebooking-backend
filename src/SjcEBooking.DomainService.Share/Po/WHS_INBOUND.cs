@@ -49,5 +49,15 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string status { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        [MaxLength(200)]
+        public string sys_receipt_number { get; set; }
+        /// <summary>
+        /// 仓库 pk 对应 sys_dept pk
+        /// </summary>
+        [MaxLength(200)]
+        public string warehouse_pk { get; set; }
     }
 }

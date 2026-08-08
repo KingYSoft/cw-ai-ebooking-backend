@@ -8,7 +8,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class WHS_ORDER : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
+    public class WHS_ORDER : WHS_ORDER_BASE
+    {
+
+    }
+    public abstract class WHS_ORDER_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
         [Comment("GUID PK")]
         [MaxLength(36)]
@@ -231,5 +235,13 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string wso_intended_vessel { get; set; }
 
+
+        [MaxLength(200)]
+        public string wso_trade_type { get; set; }
+
+        [MaxLength(200)]
+        public string wso_si_cut_off { get; set; }
+        [MaxLength(200)]
+        public string wso_cfs_cut_off { get; set; }
     }
 }

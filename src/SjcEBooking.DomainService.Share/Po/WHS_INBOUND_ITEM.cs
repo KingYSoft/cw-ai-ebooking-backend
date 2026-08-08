@@ -76,9 +76,23 @@ namespace SjcEBooking.DomainService.Share.Po
         public string commodity { get; set; }
         [MaxLength(200)]
         public string booking_reference { get; set; }
+        [MaxLength(200)]
+        public string whs_order_pk { get; set; }
+        [MaxLength(200)]
+        public string whs_order_item_pk { get; set; }
+
         /// <summary>
         /// 1 = match
         /// </summary>
         public int is_match { get; set; }
+        [MaxLength(200)]
+        public string whs_market_pk { get; set; }
+        [MaxLength(200)]
+        public string whs_market { get; set; }
+        [Precision(18, 5)]
+        public decimal? whs_no_of_pieces { get; set; }
+
+        [MaxLength(200)]
+        public string warehouse_pk { get; set; }
     }
 }
