@@ -8,7 +8,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class WHS_ORDER_ITEM : CreationAuditedEntity<long>, IPk, ICreateUser
+    public class WHS_ORDER_ITEM : WHS_ORDER_ITEM_BASE
+    {
+
+    }
+    public abstract class WHS_ORDER_ITEM_BASE : CreationAuditedEntity<long>, IPk, ICreateUser
     {
         [Comment("GUID PK")]
         [MaxLength(36)]
@@ -104,6 +108,17 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string woi_invoice_no { get; set; }
+        /// <summary>
+        /// hs_code
+        /// </summary>
+        [MaxLength(200)]
+        [Comment("hs code")]
+        public string woi_hs_code { get; set; }
 
+        /// <summary>
+        /// 多个 doc pk
+        /// </summary>
+        [Column(TypeName = "ntext")]
+        public string whs_doc_pk { get; set; }
     }
 }

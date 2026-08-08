@@ -32,6 +32,13 @@ namespace SjcEBooking.DomainService.Share.Po
         public string parent_table_code { get; set; }
 
         /// <summary>
+        /// INV_SHP 对应 shipmnet tth
+        /// INV_CON 对应 consol tth
+        /// </summary>
+        [MaxLength(200)]
+        public string parent_type { get; set; }
+
+        /// <summary>
         /// 1 = active, 0 = inactive
         /// </summary>
         [Comment("1 = active, 0 = inactive")]
@@ -98,6 +105,7 @@ namespace SjcEBooking.DomainService.Share.Po
 
         /// <summary>
         /// 1 = reopen, 2 = voidInvoice, 3 = exchangeRate
+        /// 22 = voidInvoiceFinance
         /// </summary>
         [Comment("1 = reopen, 2 = voidInvoice, 3 = exchangeRate")]
         public int approve_type { get; set; }

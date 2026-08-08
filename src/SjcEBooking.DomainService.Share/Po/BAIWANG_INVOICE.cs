@@ -266,5 +266,10 @@ namespace SjcEBooking.DomainService.Share.Po
         /// 1=是
         /// </summary>
         public int is_transport_inv { get; set; }
+        /// <summary>
+        /// source type
+        /// </summary>
+        [MaxLength(200)]
+        public string source_type { get; set; }
     }
 }

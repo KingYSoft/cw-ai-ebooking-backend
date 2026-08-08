@@ -48,5 +48,9 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string create_user { get; set; }
+        /// <summary>
+        /// 1= auto gen edi
+        /// </summary>
+        public int is_auto { get; set; }
     }
 }

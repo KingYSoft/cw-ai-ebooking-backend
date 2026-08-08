@@ -103,5 +103,28 @@ namespace SjcEBooking.DomainService.Share.Po
         public new DateTime? LastModificationTime { get; set; }
         [DisableAuditing]
         public new long? LastModifierUserId { get; set; }
+
+
+
+        [MaxLength(200)]
+        public string inventory_pk { get; set; }
+
+        [MaxLength(200)]
+        public string load_plan_item_pk { get; set; }
+
+        [MaxLength(200)]
+        public string whs_order_pk { get; set; }
+        [MaxLength(200)]
+        public string whs_order_item_pk { get; set; }
+
+        [MaxLength(200)]
+        public string whs_market_pk { get; set; }
+        [MaxLength(200)]
+        public string whs_market { get; set; }
+        public DateTime? outbound_date { get; set; }
+        [MaxLength(200)]
+        public string factory_name { get; set; }
+        [MaxLength(200)]
+        public string container_number { get; set; }
     }
 }

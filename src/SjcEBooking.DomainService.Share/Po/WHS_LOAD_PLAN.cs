@@ -121,7 +121,8 @@ namespace SjcEBooking.DomainService.Share.Po
         /// <summary>
         /// 预计开船日期 / ETD
         /// </summary>
-        public DateTime? etd { get; set; }
+        [MaxLength(200)]
+        public string etd { get; set; }
         /// <summary>
         /// 卸货港 / Port of Discharge
         /// </summary>
@@ -135,15 +136,23 @@ namespace SjcEBooking.DomainService.Share.Po
         /// <summary>
         /// 预计到港日期 / ETA
         /// </summary>
-        public DateTime? eta { get; set; }
+        [MaxLength(200)]
+        public string eta { get; set; }
         /// <summary>
-        /// SI/VGM截止时间
+        /// SI截止时间
         /// </summary>
-        public DateTime? si_vgm_cut_off { get; set; }
+        [MaxLength(200)]
+        public string si_cut_off { get; set; }
+        /// <summary>
+        /// VGM截止时间
+        /// </summary>
+        [MaxLength(200)]
+        public string vgm_cut_off { get; set; }
         /// <summary>
         /// CY截止时间
         /// </summary>
-        public DateTime? cy_cut_off { get; set; }
+        [MaxLength(200)]
+        public string cy_cut_off { get; set; }
         /// <summary>
         /// 交货港 / Delivery Port
         /// </summary>
@@ -194,6 +203,22 @@ namespace SjcEBooking.DomainService.Share.Po
         public string sys_load_plan_no { get; set; }
         [Precision(18, 5)]
         public decimal? tare_weight { get; set; }
+        [MaxLength(200)]
+        public string whs_market_pk { get; set; }
+        [MaxLength(200)]
+        public string whs_market { get; set; }
 
+        [Column(TypeName = "ntext")]
+        public string special_instruction { get; set; }
+        /// <summary>
+        /// mattel to number
+        /// </summary>
+        [MaxLength(200)]
+        public string mattel_to_number { get; set; }
+        [MaxLength(200)]
+        public string carrier_so_number { get; set; }
+
+        [MaxLength(200)]
+        public string warehouse_pk { get; set; }
     }
 }

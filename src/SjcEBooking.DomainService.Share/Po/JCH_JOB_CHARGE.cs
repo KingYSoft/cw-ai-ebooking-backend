@@ -12,6 +12,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [Comment("GUID PK")]
         [MaxLength(36)]
         public string pk { get; set; }
+        /// <summary>
+        /// job_job pk
+        /// </summary>
         [MaxLength(200)]
         public string jch_job { get; set; }
 
@@ -306,6 +309,12 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [Precision(18, 5)]
         public decimal? jch_cost_invoice_exchange { get; set; }
+
+        /// <summary>
+        /// NON-SHP / NON-SHP-FIN
+        /// </summary>
+        [MaxLength(200)]
+        public string non_shipment_type { get; set; }
     }
 }
 

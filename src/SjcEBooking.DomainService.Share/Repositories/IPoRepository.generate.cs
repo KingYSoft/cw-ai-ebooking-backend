@@ -170,6 +170,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// whs order address
+    /// IEbookingWhsOrderAddressRepository
+    /// </summary>
+    public partial interface IEbookingWhsOrderAddressRepository : IRepository<EBOOKING_WHS_ORDER_ADDRESS, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// ebooking whs order item
     /// IEbookingWhsOrderItemRepository
     /// </summary>

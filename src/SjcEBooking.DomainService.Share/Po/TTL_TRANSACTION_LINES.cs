@@ -179,6 +179,10 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [Precision(18, 5)]
         public decimal? ttl_vat_tax_amount { get; set; }
+        /// <summary>
+        /// con_temp_lines 或者 ttl_temp_lines 的 pk
+        /// </summary>
+        public string temp_line_pk { get; set; }
     }
 }
 

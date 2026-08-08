@@ -8,7 +8,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class SYS_GROUP_USER : Entity<long>, IPk
+    public class SYS_GROUP_USER : SYS_GROUP_USER_BASE
+    {
+
+    }
+    public abstract class SYS_GROUP_USER_BASE : Entity<long>, IPk
     {
         [Comment("GUID PK")]
         [MaxLength(36)]

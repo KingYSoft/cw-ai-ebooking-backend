@@ -53,5 +53,23 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string load_plan_pk { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        [MaxLength(200)]
+        public string sys_outbound_number { get; set; }
+
+        [MaxLength(200)]
+        public string whs_market_pk { get; set; }
+        [MaxLength(200)]
+        public string whs_market { get; set; }
+
+        public DateTime? outbound_date { get; set; }
+        [MaxLength(200)]
+        public string container_number { get; set; }
+
+        [MaxLength(200)]
+        public string warehouse_pk { get; set; }
     }
 }

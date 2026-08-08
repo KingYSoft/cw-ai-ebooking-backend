@@ -231,6 +231,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// whs order address
+    /// EbookingWhsOrderAddressRepository
+    /// </summary>
+    public partial class EbookingWhsOrderAddressRepository : SqlServerEfCoreRepositoryBase<EBOOKING_WHS_ORDER_ADDRESS, long>, IEbookingWhsOrderAddressRepository
+    {
+        public EbookingWhsOrderAddressRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// ebooking whs order item
     /// EbookingWhsOrderItemRepository
     /// </summary>

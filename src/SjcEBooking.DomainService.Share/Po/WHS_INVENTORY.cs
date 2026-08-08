@@ -112,5 +112,37 @@ namespace SjcEBooking.DomainService.Share.Po
         public new DateTime? LastModificationTime { get; set; }
         [DisableAuditing]
         public new long? LastModifierUserId { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? hold_qty { get; set; }
+
+        /// <summary>
+        /// market pk
+        /// </summary>
+        [MaxLength(200)]
+        public string whs_market_pk { get; set; }
+        /// <summary>
+        /// market code
+        /// </summary>
+        [MaxLength(200)]
+        public string whs_market { get; set; }
+
+
+        [MaxLength(200)]
+        public string warehouse_pk { get; set; }
+
+        [MaxLength(200)]
+        public string whs_order_pk { get; set; }
+        [MaxLength(200)]
+        public string whs_order_item_pk { get; set; }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? package_quantity { get; set; }
     }
 }

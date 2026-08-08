@@ -161,6 +161,8 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string con_coload_agent { get; set; }
+        [MaxLength(200)]
+        public string con_coload_agent_name { get; set; }
 
         [MaxLength(200)]
         public string con_coload_ref { get; set; }
@@ -216,6 +218,12 @@ namespace SjcEBooking.DomainService.Share.Po
         public new DateTime? LastModificationTime { get; set; }
         [DisableAuditing]
         public new long? LastModifierUserId { get; set; }
+
+        [MaxLength(200)]
+        public string con_atd { get; set; }
+
+        [MaxLength(200)]
+        public string con_ata { get; set; }
     }
 }
 

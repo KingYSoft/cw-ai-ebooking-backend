@@ -22,6 +22,8 @@ namespace SjcEBooking.DomainService.Share.Po
         public string sys_branch { get; set; }
         [MaxLength(200)]
         public string sys_company { get; set; }
+        [MaxLength(200)]
+        public string sys_dept { get; set; }
         /// <summary>
         /// 商品映射名称
         /// </summary>

@@ -61,6 +61,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [Precision(18, 5)]
         public decimal? tth_invoice_amount { get; set; }
 
+        /// <summary>
+        /// 税金
+        /// </summary>
         [Precision(18, 5)]
         public decimal? tth_gst_amount { get; set; }
 
@@ -69,6 +72,9 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [Precision(18, 5)]
         public decimal? tth_ts_total { get; set; }
+        /// <summary>
+        /// 本地货币总金额
+        /// </summary>
 
         [Precision(18, 5)]
         public decimal? tth_home_total { get; set; }
@@ -135,6 +141,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string tth_invoice_contact { get; set; }
 
+        /// <summary>
+        /// job_job pk
+        /// </summary>
         [MaxLength(200)]
         public string tth_job { get; set; }
 
@@ -201,10 +210,20 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string tth_matching_date { get; set; }
 
+        /// <summary>
+        /// 账单金额，由 tth_invoice_currency 汇率，tth_home_total。转换
+        /// 去除税金后
+        /// </summary>
         [Precision(18, 5)]
         public decimal? tth_home_invoice_amount { get; set; }
+        /// <summary>
+        /// 账单货币
+        /// </summary>
         [MaxLength(200)]
         public string tth_invoice_currency { get; set; }
+        /// <summary>
+        /// 汇率，账单汇率
+        /// </summary>
         [Precision(18, 5)]
         public decimal? tth_invoice_exchange { get; set; }
         [MaxLength(200)]
@@ -232,18 +251,33 @@ namespace SjcEBooking.DomainService.Share.Po
 
         /// <summary>
         /// 是否 做过 ap allocated
+        /// GeneratedFromAR = 这条 来自 ar allocate
+        /// Allocated = 这条 AR 已经做了 allocate
+        /// Unallocate = 这条 AR 等待分配
+        /// 空 = 这条 AR 等待分配
         /// </summary>
         [MaxLength(200)]
         public string tth_allocated_status { get; set; }
         /// <summary>
-        /// ap tth pk
+        /// ap = source ar tth pk
+        /// ar = target ap tth pk
         /// </summary>
         [MaxLength(200)]
         public string tth_allocated_ap_tth { get; set; }
 
         public DateTime? tth_allocated_time { get; set; }
 
+        /// <summary>
+        /// non-shipment remarks
+        /// </summary>
+        [Column(TypeName = "ntext")]
+        public string tth_remarks { get; set; }
 
+        /// <summary>
+        /// NON-SHP / NON-SHP-FIN
+        /// </summary>
+        [MaxLength(200)]
+        public string non_shipment_type { get; set; }
     }
 }
 
