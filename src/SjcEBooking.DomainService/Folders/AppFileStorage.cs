@@ -6,7 +6,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Sjc.DomainService.Folders
+namespace SjcEBooking.DomainService.Folders
 {
     /// <summary>
     /// 使用 ABP 默认 Blob Container 实现永久业务文件存储。
