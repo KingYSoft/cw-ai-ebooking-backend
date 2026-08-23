@@ -2,6 +2,7 @@ using Abp.Dependency;
 using Abp.ObjectMapping;
 using Facade;
 using Microsoft.EntityFrameworkCore;
+using Sjc.Application.WhsOrder.Dto;
 using SjcEBooking.Application.Po.Dto;
 using SjcEBooking.Application.WhsOrder.Dto;
 using SjcEBooking.DomainService.Repositories;
@@ -517,6 +518,17 @@ namespace SjcEBooking.Application.WhsOrder
             public string shipping_mode { get; set; }
 
             public string port_code { get; set; }
+        }
+
+        public class WhsBookingFileRecognizeParsedOrder : EbookingWhsOrderDtoOutput
+        {
+            public List<EbookingWhsOrderItemDtoOutput> item_list { get; set; } = new List<EbookingWhsOrderItemDtoOutput>();
+            public AddJobAddressDtoOutput shipper { get; set; } = new AddJobAddressDtoOutput();
+            public AddJobAddressDtoOutput consignee { get; set; } = new AddJobAddressDtoOutput();
+            public AddJobAddressDtoOutput notify_party { get; set; } = new AddJobAddressDtoOutput();
+            public WhsMarketDtoOutput market { get; set; } = new WhsMarketDtoOutput();
+
+            public string wso_plant_id { get; set; }
         }
     }
 }

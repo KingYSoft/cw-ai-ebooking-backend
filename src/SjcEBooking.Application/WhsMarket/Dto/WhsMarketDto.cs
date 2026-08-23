@@ -1,13 +1,10 @@
 ﻿using Abp.Application.Services.Dto;
 using Abp.AutoMapper;
-using Sjc.Application.Common.Dto;
-using Sjc.Application.Po.Dto;
-using Sjc.DomainService.Share.Po;
+using SjcEBooking.Application.Common.Dto;
+using SjcEBooking.Application.Po.Dto;
+using SjcEBooking.DomainService.Share.Po;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Sjc.Application.WhsMarket.Dto
 {

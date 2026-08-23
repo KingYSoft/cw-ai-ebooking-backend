@@ -31,10 +31,10 @@ namespace Sjc.Application.WhsOrder.Dto
         ///// notify party
         ///// </summary>
         //[JsonPropertyName("notify")]
-        public WhsOrderAddressInput others { get; set; } = new WhsOrderAddressInput();
+        public WhsOrderAddressInput notify_party { get; set; } = new WhsOrderAddressInput();
         public WhsMarkeDtoInput market { get; set; } = new WhsMarkeDtoInput();
         public List<WhsOrderItemCreateUpdateInput> item_list { get; set; } = new List<WhsOrderItemCreateUpdateInput>();
-        //public List<WhsOrderContainerDtoOutput> so_container { get; set; } = new List<WhsOrderContainerDtoOutput>();
+        public List<WhsOrderContainerDtoOutput> so_container { get; set; } = new List<WhsOrderContainerDtoOutput>();
     }
 
     public class WhsBookingRecognizeAddressDto
@@ -55,7 +55,7 @@ namespace Sjc.Application.WhsOrder.Dto
     }
 
     [AutoMapFrom(typeof(WHS_ORDER_ITEM))]
-    public class WhsOrderItemCreateUpdateInput : WhsOrderItemCreateUpdateDtoInput
+    public class WhsOrderItemCreateUpdateInput : EbookingWhsOrderItemCreateUpdateDtoInput
     {
         public string woi_item_code { get; set; }
 

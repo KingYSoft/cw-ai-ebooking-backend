@@ -1,6 +1,7 @@
 using Abp.Dependency;
 using Facade;
 using Microsoft.EntityFrameworkCore;
+using Sjc.Application.WhsOrder.Dto;
 using SjcEBooking.Application.Po.Dto;
 using SjcEBooking.Application.WhsOrder.Dto;
 using SjcEBooking.DomainService.Repositories;
@@ -35,12 +36,12 @@ namespace SjcEBooking.Application.WhsOrder
                 throw new AppException("Order can not be null.");
             }
 
-            input.item_list ??= new List<EbookingWhsOrderItemCreateUpdateDtoInput>();
-            input.shipper ??= new AddJobAddressCreateUpdateDtoInput();
-            input.consignee ??= new AddJobAddressCreateUpdateDtoInput();
-            input.notify_party ??= new AddJobAddressCreateUpdateDtoInput();
+            input.item_list ??= new List<WhsOrderItemCreateUpdateInput>();
+            input.shipper ??= new WhsOrderAddressInput();
+            input.consignee ??= new WhsOrderAddressInput();
+            input.notify_party ??= new WhsOrderAddressInput();
 
-            // 导入 Booking 永远按新的 eBooking WHS 订单处理。
+            // 导入 Booking 永远按新的 eBooking WHS 订单处理。s
             input.Id = 0;
             input.pk = null;
             input.wso_consign_no = null;

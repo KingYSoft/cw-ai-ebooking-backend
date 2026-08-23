@@ -1,6 +1,8 @@
 using AutoMapper;
+using Sjc.Application.WhsOrder.Dto;
 using SjcEBooking.Application.WhsOrder.Dto;
 using SjcEBooking.DomainService.Share.Po;
+using static SjcEBooking.Application.WhsOrder.WhsBookingRecognitionResponseHelper;
 
 namespace SjcEBooking.Application.WhsOrder
 {
