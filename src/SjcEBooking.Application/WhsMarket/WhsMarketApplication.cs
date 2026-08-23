@@ -18,8 +18,10 @@ namespace SjcEBooking.Application.WhsMarket
   public class WhsMarketApplication : SjcEBookingApplicationBase, IWhsMarketApplication
   {
     private readonly IWhsMarketRepository _whsMarketRepository;
+    //private readonly IWhsMarketPartyRepository _whsMarketRepository;
+    //private readonly IWhsMarketPartyIdentifierRepository _whsMarketPartyIdentifierRepository;
 
-    public WhsMarketApplication(IWhsMarketRepository whsMarketRepository)
+        public WhsMarketApplication(IWhsMarketRepository whsMarketRepository)
     {
       _whsMarketRepository = whsMarketRepository;
     }
