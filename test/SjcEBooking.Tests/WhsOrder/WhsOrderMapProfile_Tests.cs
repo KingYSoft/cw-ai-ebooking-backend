@@ -1,8 +1,9 @@
 using AutoMapper;
+using Shouldly;
+using Sjc.Application.WhsOrder.Dto;
 using SjcEBooking.Application.WhsOrder;
 using SjcEBooking.Application.WhsOrder.Dto;
 using SjcEBooking.DomainService.Share.Po;
-using Shouldly;
 using Xunit;
 
 namespace SjcEBooking.Tests.WhsOrder

@@ -2,10 +2,14 @@ using Facade;
 using Facade.Core.Web;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Sjc.Application.WhsOrder.Dto;
 using SjcEBooking.Application.WhsOrder;
 using SjcEBooking.Application.WhsOrder.Dto;
 using SjcEBooking.Web.Core.Controllers;
+using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -101,6 +105,76 @@ namespace SjcEBooking.Web.Host.Controllers
             {
                 Data = result
             };
+        }
+
+
+        /// <summary>
+        /// 保存 WHS Order，并上传明细附件
+        /// </summary>
+        [HttpPost("save-with-item-files")]
+        [RequestSizeLimit(100 * 1024 * 1024)]
+        public async Task<WhsOrderSaveOutput> SaveWithItemFiles()
+        {
+            if (!Request.HasFormContentType)
+            {
+                throw new AppException("Content-Type must be multipart/form-data.");
+            }
+
+            var form = await Request.ReadFormAsync();
+
+            var data = form["data"].FirstOrDefault();
+
+            if (string.IsNullOrWhiteSpace(data))
+            {
+                throw new AppException("Order data can not be empty.");
+            }
+
+            var uploadFiles = new List<WhsOrderUploadFileInput>();
+
+            const string fileFieldPrefix = "itemFiles__";
+
+            foreach (var formFile in form.Files)
+            {
+                if (!formFile.Name.StartsWith(fileFieldPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var uploadKey = formFile.Name
+                    .Substring(fileFieldPrefix.Length)
+                    .Trim();
+
+                if (string.IsNullOrWhiteSpace(uploadKey))
+                {
+                    throw new AppException($"Item upload key can not be empty. " + $"File: {formFile.FileName}");
+                }
+
+                if (formFile.Length <= 0)
+                {
+                    continue;
+                }
+
+                var maxFileSize = 30L * 1024L * 1024L;
+
+                if (formFile.Length > maxFileSize)
+                {
+                    throw new AppException($"File size can not exceed 30MB. " + $"File: {formFile.FileName}");
+                }
+
+                using var stream = new MemoryStream();
+
+                await formFile.CopyToAsync(stream);
+
+                uploadFiles.Add(new WhsOrderUploadFileInput
+                {
+                    item_file_key = uploadKey,
+                    file_name = Path.GetFileName(formFile.FileName),
+                    content_type = formFile.ContentType,
+                    file_bytes = stream.ToArray()
+                });
+            }
+
+            return await _whsOrderApplication.SaveItemWithFiles(data, uploadFiles);
         }
     }
 }

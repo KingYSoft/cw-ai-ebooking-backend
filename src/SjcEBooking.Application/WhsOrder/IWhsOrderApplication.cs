@@ -1,19 +1,22 @@
+using Sjc.Application.WhsOrder.Dto;
 using SjcEBooking.Application.WhsOrder.Dto;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace SjcEBooking.Application.WhsOrder
 {
-  public interface IWhsOrderApplication : ISjcEBookingApplicationBase
-  {
-    Task<WhsOrderQueryPageOutput> QueryPage(WhsOrderQueryPageInput input);
+    public interface IWhsOrderApplication : ISjcEBookingApplicationBase
+    {
+        Task<WhsOrderQueryPageOutput> QueryPage(WhsOrderQueryPageInput input);
 
-    Task<WhsOrderDetailOutput> Detail(string pk);
+        Task<WhsOrderDetailOutput> Detail(string pk);
 
-    Task<WhsOrderSaveOutput> Save(WhsOrderSaveInput input);
+        Task<WhsOrderSaveOutput> Save(WhsOrderSaveInput input);
 
-    Task<WhsOrderSaveOutput> Submit(WhsOrderSubmitInput input);
-    Task<WhsOrderImportJsonOutput> ImportWhsBookingJsonAsync(WhsOrderImportJsonInput input);
-    Task<WhsBookingFileRecognizeOutput> RecognizeWhsBookingFileAsync(string fileName, byte[] bytes, CancellationToken cancellationToken);
-  }
+        Task<WhsOrderSaveOutput> Submit(WhsOrderSubmitInput input);
+        Task<WhsOrderImportJsonOutput> ImportWhsBookingJsonAsync(WhsOrderImportJsonInput input);
+        Task<WhsBookingFileRecognizeOutput> RecognizeWhsBookingFileAsync(string fileName, byte[] bytes, CancellationToken cancellationToken);
+        Task<WhsOrderSaveOutput> SaveItemWithFiles(string data, List<WhsOrderUploadFileInput> files);
+    }
 }
