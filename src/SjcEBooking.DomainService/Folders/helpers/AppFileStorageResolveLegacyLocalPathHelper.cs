@@ -3,7 +3,7 @@ using SjcEBooking.DomainService.Folders;
 using System;
 using System.IO;
 
-namespace Sjc.DomainService.Folders
+namespace SjcEBooking.DomainService.Folders
 {
     /// <summary>
     /// 解析数据库中历史遗留的 PDF 和 EDOC 静态文件路径，并确保物理路径不能逃逸 Web 根目录。

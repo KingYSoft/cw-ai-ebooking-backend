@@ -6,7 +6,7 @@ using Facade.AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Sjc.Application.WhsMarket.Dto;
 using Sjc.Application.WhsOrder.Dto;
-using Sjc.DomainService.Folders;
+using SjcEBooking.DomainService.Folders;
 using SjcEBooking.Application.Common;
 using SjcEBooking.Application.Common.Dto;
 using SjcEBooking.Application.Organization;

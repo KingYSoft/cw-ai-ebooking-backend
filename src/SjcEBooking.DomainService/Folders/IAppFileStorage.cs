@@ -2,7 +2,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Sjc.DomainService.Folders
+namespace SjcEBooking.DomainService.Folders
 {
     /// <summary>
     /// 提供永久业务文件的统一 Blob 存储操作。

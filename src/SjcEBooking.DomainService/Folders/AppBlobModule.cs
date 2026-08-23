@@ -1,4 +1,4 @@
-namespace Sjc.DomainService.Folders
+namespace SjcEBooking.DomainService.Folders
 {
     /// <summary>
     /// Blob 文件所属的业务模块。
