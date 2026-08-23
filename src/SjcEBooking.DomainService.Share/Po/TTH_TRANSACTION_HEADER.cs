@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
 
@@ -204,8 +205,14 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string create_user { get; set; }
+
+        [DisableAuditing]
         [MaxLength(200)]
         public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
 
         [MaxLength(200)]
         public string tth_matching_date { get; set; }
@@ -278,6 +285,11 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string non_shipment_type { get; set; }
+        /// <summary>
+        /// PERIODIC
+        /// </summary>
+        [MaxLength(200)]
+        public string tth_periodic_type { get; set; }
     }
 }
 

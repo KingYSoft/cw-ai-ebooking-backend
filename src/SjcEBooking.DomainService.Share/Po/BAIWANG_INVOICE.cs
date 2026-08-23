@@ -271,5 +271,10 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string source_type { get; set; }
+        /// <summary>
+        /// 内部流水号
+        /// </summary>
+        [MaxLength(200)]
+        public string baiwang_consolidated_invoice_ref { get; set; }
     }
 }

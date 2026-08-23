@@ -97,6 +97,8 @@ namespace SjcEBooking.DomainService.Share.Po
     [DisableAuditing]
     public new long? LastModifierUserId { get; set; }
 
+    [Column(TypeName = "ntext")]
+    public string detail_address2 { get; set; }
 
   }
 }

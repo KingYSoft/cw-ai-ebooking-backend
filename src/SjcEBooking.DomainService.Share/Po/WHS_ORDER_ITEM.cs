@@ -120,5 +120,12 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [Column(TypeName = "ntext")]
         public string whs_doc_pk { get; set; }
+
+        [MaxLength(200)]
+        public string sync_status { get; set; }
+        /// <summary>
+        /// 同步时间
+        /// </summary>
+        public DateTime? sync_time { get; set; }
     }
 }

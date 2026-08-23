@@ -1886,6 +1886,7 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                   .HasDatabaseName("IX_baiwang_invoice_tth_cancelled");
         t.HasIndex(a => new { a.is_red_invoice });
         t.HasIndex(a => new { a.is_transport_inv });
+        t.HasIndex(a => new { a.baiwang_consolidated_invoice_ref });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.is_cancelled).HasDefaultValue(0);
@@ -2673,7 +2674,50 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
         t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
       });
-    }
 
+      builder.Entity<JCH_CHARGE_TEMPLATE>(t =>
+      {
+        var t_table_name = nameof(JCH_CHARGE_TEMPLATE).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("jch charge template");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.is_cancelled });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(a => a.is_cancelled).HasDefaultValue(0);
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+      builder.Entity<JCH_CHARGE_TEMPLATE_LINE>(t =>
+      {
+        var t_table_name = nameof(JCH_CHARGE_TEMPLATE_LINE).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("jch charge template line");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.charge_template_pk });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+
+
+    }
   }
 }
