@@ -79,7 +79,8 @@ namespace SjcEBooking.Application.WhsOrder
             WhsBookingRecognitionResponseHelper bookingRecognitionResponseHelper,
             WhsBookingImportNormalizeHelper bookingImportNormalizeHelper,
             WhsSoNumberGenerateHelper whsSoNumberGenerateHelper,
-            IOrganizationApplication organizationApplication)
+            IOrganizationApplication organizationApplication,
+            IAppFileStorage appFileStorage)
         {
             _repositoryService = repositoryService;
             _sessionManager = sessionManager;
@@ -90,6 +91,7 @@ namespace SjcEBooking.Application.WhsOrder
             _bookingImportNormalizeHelper = bookingImportNormalizeHelper;
             _whsSoNumberGenerateHelper = whsSoNumberGenerateHelper;
             _organizationApplication = organizationApplication;
+            _appFileStorage = appFileStorage;
         }
 
         private static class WhsTableCode

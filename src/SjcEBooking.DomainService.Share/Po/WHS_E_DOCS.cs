@@ -9,68 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class WHS_E_DOCS : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
+    public class WHS_E_DOCS : E_DOCS_BASE
     {
-        [Comment("GUID PK")]
-        [MaxLength(36)]
-        public string pk { get; set; }
 
-        /// <summary>
-        /// related table ,eg. shipment => SHP
-        /// </summary>
-
-        [MaxLength(200)]
-        public string parent_table { get; set; }
-        /// <summary>
-        /// related table pk ,eg. shipment.pk
-        /// </summary>
-
-        [MaxLength(200)]
-        public string related_key { get; set; }
-        [MaxLength(200)]
-        public string file_name { get; set; }
-        [MaxLength(200)]
-        public string file_type { get; set; }
-        [MaxLength(200)]
-        public string file_path { get; set; }
-        [MaxLength(200)]
-        public string ref_no { get; set; }
-        [Column(TypeName = "ntext")]
-        public string remarks { get; set; }
-        public DateTime? received_time { get; set; }
-
-        [MaxLength(200)]
-        public string company_pk { get; set; }
-        [MaxLength(200)]
-        public string department_pk { get; set; }
-        [MaxLength(200)]
-        public string branch_pk { get; set; }
-
-
-        [MaxLength(200)]
-        public string create_user { get; set; }
-        [DisableAuditing]
-        [MaxLength(200)]
-        public string last_modify_user { get; set; }
-        [DisableAuditing]
-        public new DateTime? LastModificationTime { get; set; }
-        [DisableAuditing]
-        public new long? LastModifierUserId { get; set; }
-
-        /// <summary>
-        /// 1 = ebooking visible
-        /// </summary>
-        public int is_ebooking_visible { get; set; }
-        [MaxLength(200)]
-        public string file_type_code { get; set; }
-        [MaxLength(200)]
-        public string file_type_name { get; set; }
-        [MaxLength(200)]
-        public string warehouse_pk { get; set; }
-
-        /// <summary>
-        /// 0 = whs, 1 = ebooking
-        /// </summary>
-        public int is_forward { get; set; }
     }
 }

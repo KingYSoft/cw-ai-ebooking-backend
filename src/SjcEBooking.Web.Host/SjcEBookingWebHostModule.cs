@@ -16,6 +16,10 @@ using Quartz;
 using Abp.Timing;
 using System;
 using Microsoft.Extensions.Hosting;
+using Abp.BlobStoring;
+using System.Configuration;
+using Abp.BlobStoring.FileSystem;
+using Abp.BlobStoring.Azure;
 
 namespace SjcEBooking.Web.Host
 {
@@ -59,6 +63,46 @@ namespace SjcEBooking.Web.Host
                 Configuration.Notifications.Notifiers.Remove(typeof(SignalRRealTimeNotifier));
             }
             Configuration.Notifications.Notifiers.Add<NewSignalRRealTimeNotifier>();
+
+            // 永久业务文件统一使用默认 Blob Container；SIT 即使运行在 Production Host 环境也必须落本地目录。
+            Configuration.Modules.AbpBlobStoring().Containers.ConfigureDefault(options =>
+            {
+                options.IsMultiTenant = SjcEBookingConsts.MultiTenancyEnabled;
+                var appName = _appConfiguration["FacadeConfiguration:AppName"];
+                AppBlobProvider provider;
+                try
+                {
+                    provider = AppBlobProviderSelector.Select(_env.EnvironmentName, appName);
+                }
+                catch (InvalidOperationException exception)
+                {
+                    throw new ConfigurationErrorsException(exception.Message, exception);
+                }
+
+                if (provider == AppBlobProvider.FileSystem)
+                {
+                    options.UseFileSystem(fileSystem =>
+                    {
+                        fileSystem.BasePath = Path.Combine(_env.WebRootPath, "blob-files");
+                        fileSystem.AppendContainerNameToBasePath = false;
+                    });
+                }
+                else if (provider == AppBlobProvider.Azure)
+                {
+                    var connectionString = _appConfiguration["FacadeConfiguration:AzureBlobString"];
+                    if (string.IsNullOrWhiteSpace(connectionString))
+                    {
+                        throw new ConfigurationErrorsException("FacadeConfiguration:AzureBlobString is required for UAT and PRD.");
+                    }
+
+                    options.UseAzure(azure =>
+                    {
+                        azure.ConnectionString = connectionString;
+                        azure.CreateContainerIfNotExists = true;
+                        azure.ContainerName = appName.ToLower();
+                    });
+                }
+            });
         }
         public override void PostInitialize()
         {
