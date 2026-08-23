@@ -15,6 +15,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
+
 namespace SjcEBooking.Application.WhsMarket
 {
     public class WhsMarketApplication : SjcEBookingApplicationBase, IWhsMarketApplication
