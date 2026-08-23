@@ -9,9 +9,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class JOB_E_DOCS : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
+    public class JOB_E_DOCS : E_DOCS_BASE
+    {
+    }
+
+
+    public abstract class E_DOCS_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
         [Comment("GUID PK")]
+
         [MaxLength(36)]
         public string pk { get; set; }
 
@@ -59,9 +65,30 @@ namespace SjcEBooking.DomainService.Share.Po
         [DisableAuditing]
         public new long? LastModifierUserId { get; set; }
 
+        /// <summary>
+        /// 1 = ebooking visible
+        /// </summary>
+        [Comment("1 = ebooking visible")]
+        public int is_ebooking_visible { get; set; }
         [MaxLength(200)]
         public string file_type_code { get; set; }
         [MaxLength(200)]
         public string file_type_name { get; set; }
+
+        /// <summary>
+        /// warehouse order pk
+        /// </summary>
+        [Comment("warehouse order pk")]
+        [MaxLength(200)]
+        public string warehouse_pk { get; set; }
+
+        /// <summary>
+        /// 0 = whs, 1 = ebooking
+        /// </summary>
+        public int is_forward { get; set; }
+        /// <summary>
+        /// ttl_template_lines pk / con_template_lines pk
+        /// </summary>
+        public string ttl_pk { get; set; }
     }
 }

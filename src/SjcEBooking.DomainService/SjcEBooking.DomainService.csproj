@@ -27,7 +27,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Abp.BlobStoring" Version="9.4.2" />
     <PackageReference Include="Abp.BlobStoring.Azure" Version="9.4.2" />
     <PackageReference Include="Abp.BlobStoring.FileSystem" Version="9.4.2" />
     <PackageReference Include="Facade.AutoMapper" Version="6.0.9" />

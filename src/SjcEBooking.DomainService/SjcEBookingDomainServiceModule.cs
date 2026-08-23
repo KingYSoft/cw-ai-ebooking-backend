@@ -3,6 +3,8 @@ using Abp.AutoMapper;
 using Abp.Configuration.Startup;
 using Abp.Dependency;
 using Abp.Domain.Uow;
+using Abp.BlobStoring.Azure;
+using Abp.BlobStoring.FileSystem;
 using Abp.MailKit;
 using Abp.Modules;
 using Abp.Reflection.Extensions;
@@ -23,7 +25,9 @@ namespace SjcEBooking.DomainService
     [DependsOn(
         typeof(SjcEBookingSqlServerModule),
         typeof(FacadeQuartzModule),
-        typeof(FacadeAutoMapperModule)
+        typeof(FacadeAutoMapperModule),
+        typeof(AbpBlobStoringAzureModule),
+        typeof(AbpBlobStoringFileSystemModule)
            )]
     public class SjcEBookingDomainServiceModule : AbpModule
     {
