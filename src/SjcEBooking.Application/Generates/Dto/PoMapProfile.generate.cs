@@ -12,6 +12,18 @@ namespace SjcEBooking.Application.Po.Dto
 {
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsOutboundItemMapProfile
+    /// </summary>
+    public partial class WhsOutboundItemMapProfile : Profile
+    {
+        public WhsOutboundItemMapProfile()
+        {
+            CreateMap<WhsOutboundItemCreateUpdateDtoInput, WHS_OUTBOUND_ITEM>();
+            CreateMap<WHS_OUTBOUND_ITEM, WhsOutboundItemDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// TBackgroundJobInfoMapProfile
     /// </summary>
     public partial class TBackgroundJobInfoMapProfile : Profile
@@ -24,6 +36,42 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsCarrierSoItemMapProfile
+    /// </summary>
+    public partial class WhsCarrierSoItemMapProfile : Profile
+    {
+        public WhsCarrierSoItemMapProfile()
+        {
+            CreateMap<WhsCarrierSoItemCreateUpdateDtoInput, WHS_CARRIER_SO_ITEM>();
+            CreateMap<WHS_CARRIER_SO_ITEM, WhsCarrierSoItemDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsCarrierSoMappingMapProfile
+    /// </summary>
+    public partial class WhsCarrierSoMappingMapProfile : Profile
+    {
+        public WhsCarrierSoMappingMapProfile()
+        {
+            CreateMap<WhsCarrierSoMappingCreateUpdateDtoInput, WHS_CARRIER_SO_MAPPING>();
+            CreateMap<WHS_CARRIER_SO_MAPPING, WhsCarrierSoMappingDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsLoadPlanMapProfile
+    /// </summary>
+    public partial class WhsLoadPlanMapProfile : Profile
+    {
+        public WhsLoadPlanMapProfile()
+        {
+            CreateMap<WhsLoadPlanCreateUpdateDtoInput, WHS_LOAD_PLAN>();
+            CreateMap<WHS_LOAD_PLAN, WhsLoadPlanDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// ContainerTypeMapProfile
     /// </summary>
     public partial class ContainerTypeMapProfile : Profile
@@ -32,6 +80,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<ContainerTypeCreateUpdateDtoInput, CONTAINER_TYPE>();
             CreateMap<CONTAINER_TYPE, ContainerTypeDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsLoadPlanItemMapProfile
+    /// </summary>
+    public partial class WhsLoadPlanItemMapProfile : Profile
+    {
+        public WhsLoadPlanItemMapProfile()
+        {
+            CreateMap<WhsLoadPlanItemCreateUpdateDtoInput, WHS_LOAD_PLAN_ITEM>();
+            CreateMap<WHS_LOAD_PLAN_ITEM, WhsLoadPlanItemDtoOutput>();
         }
     }
     /// <summary>
@@ -56,6 +116,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<WhsMarketCreateUpdateDtoInput, WHS_MARKET>();
             CreateMap<WHS_MARKET, WhsMarketDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsEDocsMapProfile
+    /// </summary>
+    public partial class WhsEDocsMapProfile : Profile
+    {
+        public WhsEDocsMapProfile()
+        {
+            CreateMap<WhsEDocsCreateUpdateDtoInput, WHS_E_DOCS>();
+            CreateMap<WHS_E_DOCS, WhsEDocsDtoOutput>();
         }
     }
     /// <summary>
@@ -168,6 +240,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsPoMapProfile
+    /// </summary>
+    public partial class WhsPoMapProfile : Profile
+    {
+        public WhsPoMapProfile()
+        {
+            CreateMap<WhsPoCreateUpdateDtoInput, WHS_PO>();
+            CreateMap<WHS_PO, WhsPoDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// PdfRenderTaskMapProfile
     /// </summary>
     public partial class PdfRenderTaskMapProfile : Profile
@@ -180,6 +264,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsPoLineMapProfile
+    /// </summary>
+    public partial class WhsPoLineMapProfile : Profile
+    {
+        public WhsPoLineMapProfile()
+        {
+            CreateMap<WhsPoLineCreateUpdateDtoInput, WHS_PO_LINE>();
+            CreateMap<WHS_PO_LINE, WhsPoLineDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// PdfTemplateMapProfile
     /// </summary>
     public partial class PdfTemplateMapProfile : Profile
@@ -188,6 +284,30 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<PdfTemplateCreateUpdateDtoInput, PDF_TEMPLATE>();
             CreateMap<PDF_TEMPLATE, PdfTemplateDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsWarehouseMapProfile
+    /// </summary>
+    public partial class WhsWarehouseMapProfile : Profile
+    {
+        public WhsWarehouseMapProfile()
+        {
+            CreateMap<WhsWarehouseCreateUpdateDtoInput, WHS_WAREHOUSE>();
+            CreateMap<WHS_WAREHOUSE, WhsWarehouseDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsWarehouseDeptMapProfile
+    /// </summary>
+    public partial class WhsWarehouseDeptMapProfile : Profile
+    {
+        public WhsWarehouseDeptMapProfile()
+        {
+            CreateMap<WhsWarehouseDeptCreateUpdateDtoInput, WHS_WAREHOUSE_DEPT>();
+            CreateMap<WHS_WAREHOUSE_DEPT, WhsWarehouseDeptDtoOutput>();
         }
     }
     /// <summary>
@@ -224,6 +344,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<OrgAddressCreateUpdateDtoInput, ORG_ADDRESS>();
             CreateMap<ORG_ADDRESS, OrgAddressDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsOrderAddressMapProfile
+    /// </summary>
+    public partial class WhsOrderAddressMapProfile : Profile
+    {
+        public WhsOrderAddressMapProfile()
+        {
+            CreateMap<WhsOrderAddressCreateUpdateDtoInput, WHS_ORDER_ADDRESS>();
+            CreateMap<WHS_ORDER_ADDRESS, WhsOrderAddressDtoOutput>();
         }
     }
     /// <summary>
@@ -336,6 +468,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsInboundMapProfile
+    /// </summary>
+    public partial class WhsInboundMapProfile : Profile
+    {
+        public WhsInboundMapProfile()
+        {
+            CreateMap<WhsInboundCreateUpdateDtoInput, WHS_INBOUND>();
+            CreateMap<WHS_INBOUND, WhsInboundDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// SysSettingMapProfile
     /// </summary>
     public partial class SysSettingMapProfile : Profile
@@ -348,6 +492,42 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsInboundItemMapProfile
+    /// </summary>
+    public partial class WhsInboundItemMapProfile : Profile
+    {
+        public WhsInboundItemMapProfile()
+        {
+            CreateMap<WhsInboundItemCreateUpdateDtoInput, WHS_INBOUND_ITEM>();
+            CreateMap<WHS_INBOUND_ITEM, WhsInboundItemDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsOrderContainerMapProfile
+    /// </summary>
+    public partial class WhsOrderContainerMapProfile : Profile
+    {
+        public WhsOrderContainerMapProfile()
+        {
+            CreateMap<WhsOrderContainerCreateUpdateDtoInput, WHS_ORDER_CONTAINER>();
+            CreateMap<WHS_ORDER_CONTAINER, WhsOrderContainerDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsMarketPartyMapProfile
+    /// </summary>
+    public partial class WhsMarketPartyMapProfile : Profile
+    {
+        public WhsMarketPartyMapProfile()
+        {
+            CreateMap<WhsMarketPartyCreateUpdateDtoInput, WHS_MARKET_PARTY>();
+            CreateMap<WHS_MARKET_PARTY, WhsMarketPartyDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// SysDeptMapProfile
     /// </summary>
     public partial class SysDeptMapProfile : Profile
@@ -356,6 +536,66 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<SysDeptCreateUpdateDtoInput, SYS_DEPT>();
             CreateMap<SYS_DEPT, SysDeptDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsInventoryMapProfile
+    /// </summary>
+    public partial class WhsInventoryMapProfile : Profile
+    {
+        public WhsInventoryMapProfile()
+        {
+            CreateMap<WhsInventoryCreateUpdateDtoInput, WHS_INVENTORY>();
+            CreateMap<WHS_INVENTORY, WhsInventoryDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsMarketPartyIdentifierMapProfile
+    /// </summary>
+    public partial class WhsMarketPartyIdentifierMapProfile : Profile
+    {
+        public WhsMarketPartyIdentifierMapProfile()
+        {
+            CreateMap<WhsMarketPartyIdentifierCreateUpdateDtoInput, WHS_MARKET_PARTY_IDENTIFIER>();
+            CreateMap<WHS_MARKET_PARTY_IDENTIFIER, WhsMarketPartyIdentifierDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsInventoryTransactionMapProfile
+    /// </summary>
+    public partial class WhsInventoryTransactionMapProfile : Profile
+    {
+        public WhsInventoryTransactionMapProfile()
+        {
+            CreateMap<WhsInventoryTransactionCreateUpdateDtoInput, WHS_INVENTORY_TRANSACTION>();
+            CreateMap<WHS_INVENTORY_TRANSACTION, WhsInventoryTransactionDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsOutboundMapProfile
+    /// </summary>
+    public partial class WhsOutboundMapProfile : Profile
+    {
+        public WhsOutboundMapProfile()
+        {
+            CreateMap<WhsOutboundCreateUpdateDtoInput, WHS_OUTBOUND>();
+            CreateMap<WHS_OUTBOUND, WhsOutboundDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsCarrierSoMapProfile
+    /// </summary>
+    public partial class WhsCarrierSoMapProfile : Profile
+    {
+        public WhsCarrierSoMapProfile()
+        {
+            CreateMap<WhsCarrierSoCreateUpdateDtoInput, WHS_CARRIER_SO>();
+            CreateMap<WHS_CARRIER_SO, WhsCarrierSoDtoOutput>();
         }
     }
 }

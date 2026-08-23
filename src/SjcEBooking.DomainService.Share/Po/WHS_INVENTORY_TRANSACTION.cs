@@ -178,5 +178,20 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [Precision(18, 5)]
         public decimal? package_quantity { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? change_package_quantity { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? before_package_quantity { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? after_package_quantity { get; set; }
     }
 }

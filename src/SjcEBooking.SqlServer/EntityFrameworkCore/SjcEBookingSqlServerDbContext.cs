@@ -1,5 +1,3 @@
-using Abp.EntityFrameworkCore;
-using Facade.Dapper.SqlServer;
 using Microsoft.EntityFrameworkCore;
 using SjcEBooking.DomainService.Share.Po;
 

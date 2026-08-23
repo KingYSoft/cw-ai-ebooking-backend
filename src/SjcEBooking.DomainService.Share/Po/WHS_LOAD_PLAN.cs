@@ -199,6 +199,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [DisableAuditing]
         public new long? LastModifierUserId { get; set; }
 
+
         [MaxLength(200)]
         public string sys_load_plan_no { get; set; }
         [Precision(18, 5)]

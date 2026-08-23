@@ -71,5 +71,15 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string warehouse_pk { get; set; }
+        [MaxLength(200)]
+        public string seal_number { get; set; }
+        [MaxLength(200)]
+        public string container_type { get; set; }
+        [Precision(18, 5)]
+        public decimal? tare_weight { get; set; }
+
+
+        [Column(TypeName = "ntext")]
+        public string remark { get; set; }
     }
 }

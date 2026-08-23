@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
@@ -48,8 +49,14 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string create_user { get; set; }
+        [DisableAuditing]
         [MaxLength(200)]
         public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
+
         /// <summary>
         /// 1 = ebooking visible
         /// </summary>
@@ -60,5 +67,10 @@ namespace SjcEBooking.DomainService.Share.Po
         public string file_type_name { get; set; }
         [MaxLength(200)]
         public string warehouse_pk { get; set; }
+
+        /// <summary>
+        /// 0 = whs, 1 = ebooking
+        /// </summary>
+        public int is_forward { get; set; }
     }
 }

@@ -10,6 +10,14 @@ using SjcEBooking.DomainService.Share.Po;
 namespace SjcEBooking.DomainService.Share.Repositories
 {
     /// <summary>
+    /// whs outbound item
+    /// IWhsOutboundItemRepository
+    /// </summary>
+    public partial interface IWhsOutboundItemRepository : IRepository<WHS_OUTBOUND_ITEM, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// background job
     /// ITBackgroundJobInfoRepository
     /// </summary>
@@ -18,10 +26,42 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// carrier so item
+    /// IWhsCarrierSoItemRepository
+    /// </summary>
+    public partial interface IWhsCarrierSoItemRepository : IRepository<WHS_CARRIER_SO_ITEM, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// carrier so mapping
+    /// IWhsCarrierSoMappingRepository
+    /// </summary>
+    public partial interface IWhsCarrierSoMappingRepository : IRepository<WHS_CARRIER_SO_MAPPING, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// whs load plan
+    /// IWhsLoadPlanRepository
+    /// </summary>
+    public partial interface IWhsLoadPlanRepository : IRepository<WHS_LOAD_PLAN, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// container type
     /// IContainerTypeRepository
     /// </summary>
     public partial interface IContainerTypeRepository : IRepository<CONTAINER_TYPE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// whs load plan item
+    /// IWhsLoadPlanItemRepository
+    /// </summary>
+    public partial interface IWhsLoadPlanItemRepository : IRepository<WHS_LOAD_PLAN_ITEM, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -38,6 +78,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IWhsMarketRepository
     /// </summary>
     public partial interface IWhsMarketRepository : IRepository<WHS_MARKET, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// whs docs
+    /// IWhsEDocsRepository
+    /// </summary>
+    public partial interface IWhsEDocsRepository : IRepository<WHS_E_DOCS, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -114,6 +162,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// whs po
+    /// IWhsPoRepository
+    /// </summary>
+    public partial interface IWhsPoRepository : IRepository<WHS_PO, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// pdf render task
     /// IPdfRenderTaskRepository
     /// </summary>
@@ -122,10 +178,34 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// whs po line
+    /// IWhsPoLineRepository
+    /// </summary>
+    public partial interface IWhsPoLineRepository : IRepository<WHS_PO_LINE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// pdf template
     /// IPdfTemplateRepository
     /// </summary>
     public partial interface IPdfTemplateRepository : IRepository<PDF_TEMPLATE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// whs warehouse
+    /// IWhsWarehouseRepository
+    /// </summary>
+    public partial interface IWhsWarehouseRepository : IRepository<WHS_WAREHOUSE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// whs warehouse dept
+    /// IWhsWarehouseDeptRepository
+    /// </summary>
+    public partial interface IWhsWarehouseDeptRepository : IRepository<WHS_WAREHOUSE_DEPT, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -150,6 +230,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IOrgAddressRepository
     /// </summary>
     public partial interface IOrgAddressRepository : IRepository<ORG_ADDRESS, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// whs order address
+    /// IWhsOrderAddressRepository
+    /// </summary>
+    public partial interface IWhsOrderAddressRepository : IRepository<WHS_ORDER_ADDRESS, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -226,6 +314,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// whs inbound
+    /// IWhsInboundRepository
+    /// </summary>
+    public partial interface IWhsInboundRepository : IRepository<WHS_INBOUND, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// user setting
     /// ISysSettingRepository
     /// </summary>
@@ -234,10 +330,74 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// whs inbound item
+    /// IWhsInboundItemRepository
+    /// </summary>
+    public partial interface IWhsInboundItemRepository : IRepository<WHS_INBOUND_ITEM, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// order container
+    /// IWhsOrderContainerRepository
+    /// </summary>
+    public partial interface IWhsOrderContainerRepository : IRepository<WHS_ORDER_CONTAINER, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// order market party
+    /// IWhsMarketPartyRepository
+    /// </summary>
+    public partial interface IWhsMarketPartyRepository : IRepository<WHS_MARKET_PARTY, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// Dept
     /// ISysDeptRepository
     /// </summary>
     public partial interface ISysDeptRepository : IRepository<SYS_DEPT, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// whs inventory
+    /// IWhsInventoryRepository
+    /// </summary>
+    public partial interface IWhsInventoryRepository : IRepository<WHS_INVENTORY, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// market party identifier
+    /// IWhsMarketPartyIdentifierRepository
+    /// </summary>
+    public partial interface IWhsMarketPartyIdentifierRepository : IRepository<WHS_MARKET_PARTY_IDENTIFIER, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// whs inventory transaction
+    /// IWhsInventoryTransactionRepository
+    /// </summary>
+    public partial interface IWhsInventoryTransactionRepository : IRepository<WHS_INVENTORY_TRANSACTION, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// whs outbound
+    /// IWhsOutboundRepository
+    /// </summary>
+    public partial interface IWhsOutboundRepository : IRepository<WHS_OUTBOUND, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// carrier so
+    /// IWhsCarrierSoRepository
+    /// </summary>
+    public partial interface IWhsCarrierSoRepository : IRepository<WHS_CARRIER_SO, long>, Abp.Dependency.ITransientDependency
     {
     }
 
