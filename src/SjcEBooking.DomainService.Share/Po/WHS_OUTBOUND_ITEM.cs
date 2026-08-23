@@ -126,5 +126,8 @@ namespace SjcEBooking.DomainService.Share.Po
         public string factory_name { get; set; }
         [MaxLength(200)]
         public string container_number { get; set; }
+
+        [Precision(18, 5)]
+        public decimal? package_quantity { get; set; }
     }
 }

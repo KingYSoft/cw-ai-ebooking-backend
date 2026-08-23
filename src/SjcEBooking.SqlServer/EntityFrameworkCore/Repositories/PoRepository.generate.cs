@@ -11,6 +11,17 @@ using SjcEBooking.DomainService.Share.Repositories;
 namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
 {
     /// <summary>
+    /// whs outbound item
+    /// WhsOutboundItemRepository
+    /// </summary>
+    public partial class WhsOutboundItemRepository : SqlServerEfCoreRepositoryBase<WHS_OUTBOUND_ITEM, long>, IWhsOutboundItemRepository
+    {
+        public WhsOutboundItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// background job
     /// TBackgroundJobInfoRepository
     /// </summary>
@@ -22,12 +33,56 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// carrier so item
+    /// WhsCarrierSoItemRepository
+    /// </summary>
+    public partial class WhsCarrierSoItemRepository : SqlServerEfCoreRepositoryBase<WHS_CARRIER_SO_ITEM, long>, IWhsCarrierSoItemRepository
+    {
+        public WhsCarrierSoItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// carrier so mapping
+    /// WhsCarrierSoMappingRepository
+    /// </summary>
+    public partial class WhsCarrierSoMappingRepository : SqlServerEfCoreRepositoryBase<WHS_CARRIER_SO_MAPPING, long>, IWhsCarrierSoMappingRepository
+    {
+        public WhsCarrierSoMappingRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs load plan
+    /// WhsLoadPlanRepository
+    /// </summary>
+    public partial class WhsLoadPlanRepository : SqlServerEfCoreRepositoryBase<WHS_LOAD_PLAN, long>, IWhsLoadPlanRepository
+    {
+        public WhsLoadPlanRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// container type
     /// ContainerTypeRepository
     /// </summary>
     public partial class ContainerTypeRepository : SqlServerEfCoreRepositoryBase<CONTAINER_TYPE, long>, IContainerTypeRepository
     {
         public ContainerTypeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs load plan item
+    /// WhsLoadPlanItemRepository
+    /// </summary>
+    public partial class WhsLoadPlanItemRepository : SqlServerEfCoreRepositoryBase<WHS_LOAD_PLAN_ITEM, long>, IWhsLoadPlanItemRepository
+    {
+        public WhsLoadPlanItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -50,6 +105,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class WhsMarketRepository : SqlServerEfCoreRepositoryBase<WHS_MARKET, long>, IWhsMarketRepository
     {
         public WhsMarketRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs docs
+    /// WhsEDocsRepository
+    /// </summary>
+    public partial class WhsEDocsRepository : SqlServerEfCoreRepositoryBase<WHS_E_DOCS, long>, IWhsEDocsRepository
+    {
+        public WhsEDocsRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -154,6 +220,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// whs po
+    /// WhsPoRepository
+    /// </summary>
+    public partial class WhsPoRepository : SqlServerEfCoreRepositoryBase<WHS_PO, long>, IWhsPoRepository
+    {
+        public WhsPoRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// pdf render task
     /// PdfRenderTaskRepository
     /// </summary>
@@ -165,12 +242,45 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// whs po line
+    /// WhsPoLineRepository
+    /// </summary>
+    public partial class WhsPoLineRepository : SqlServerEfCoreRepositoryBase<WHS_PO_LINE, long>, IWhsPoLineRepository
+    {
+        public WhsPoLineRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// pdf template
     /// PdfTemplateRepository
     /// </summary>
     public partial class PdfTemplateRepository : SqlServerEfCoreRepositoryBase<PDF_TEMPLATE, long>, IPdfTemplateRepository
     {
         public PdfTemplateRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs warehouse
+    /// WhsWarehouseRepository
+    /// </summary>
+    public partial class WhsWarehouseRepository : SqlServerEfCoreRepositoryBase<WHS_WAREHOUSE, long>, IWhsWarehouseRepository
+    {
+        public WhsWarehouseRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs warehouse dept
+    /// WhsWarehouseDeptRepository
+    /// </summary>
+    public partial class WhsWarehouseDeptRepository : SqlServerEfCoreRepositoryBase<WHS_WAREHOUSE_DEPT, long>, IWhsWarehouseDeptRepository
+    {
+        public WhsWarehouseDeptRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -204,6 +314,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class OrgAddressRepository : SqlServerEfCoreRepositoryBase<ORG_ADDRESS, long>, IOrgAddressRepository
     {
         public OrgAddressRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs order address
+    /// WhsOrderAddressRepository
+    /// </summary>
+    public partial class WhsOrderAddressRepository : SqlServerEfCoreRepositoryBase<WHS_ORDER_ADDRESS, long>, IWhsOrderAddressRepository
+    {
+        public WhsOrderAddressRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -308,6 +429,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// whs inbound
+    /// WhsInboundRepository
+    /// </summary>
+    public partial class WhsInboundRepository : SqlServerEfCoreRepositoryBase<WHS_INBOUND, long>, IWhsInboundRepository
+    {
+        public WhsInboundRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// user setting
     /// SysSettingRepository
     /// </summary>
@@ -319,12 +451,100 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// whs inbound item
+    /// WhsInboundItemRepository
+    /// </summary>
+    public partial class WhsInboundItemRepository : SqlServerEfCoreRepositoryBase<WHS_INBOUND_ITEM, long>, IWhsInboundItemRepository
+    {
+        public WhsInboundItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// order container
+    /// WhsOrderContainerRepository
+    /// </summary>
+    public partial class WhsOrderContainerRepository : SqlServerEfCoreRepositoryBase<WHS_ORDER_CONTAINER, long>, IWhsOrderContainerRepository
+    {
+        public WhsOrderContainerRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// order market party
+    /// WhsMarketPartyRepository
+    /// </summary>
+    public partial class WhsMarketPartyRepository : SqlServerEfCoreRepositoryBase<WHS_MARKET_PARTY, long>, IWhsMarketPartyRepository
+    {
+        public WhsMarketPartyRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// Dept
     /// SysDeptRepository
     /// </summary>
     public partial class SysDeptRepository : SqlServerEfCoreRepositoryBase<SYS_DEPT, long>, ISysDeptRepository
     {
         public SysDeptRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs inventory
+    /// WhsInventoryRepository
+    /// </summary>
+    public partial class WhsInventoryRepository : SqlServerEfCoreRepositoryBase<WHS_INVENTORY, long>, IWhsInventoryRepository
+    {
+        public WhsInventoryRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// market party identifier
+    /// WhsMarketPartyIdentifierRepository
+    /// </summary>
+    public partial class WhsMarketPartyIdentifierRepository : SqlServerEfCoreRepositoryBase<WHS_MARKET_PARTY_IDENTIFIER, long>, IWhsMarketPartyIdentifierRepository
+    {
+        public WhsMarketPartyIdentifierRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs inventory transaction
+    /// WhsInventoryTransactionRepository
+    /// </summary>
+    public partial class WhsInventoryTransactionRepository : SqlServerEfCoreRepositoryBase<WHS_INVENTORY_TRANSACTION, long>, IWhsInventoryTransactionRepository
+    {
+        public WhsInventoryTransactionRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs outbound
+    /// WhsOutboundRepository
+    /// </summary>
+    public partial class WhsOutboundRepository : SqlServerEfCoreRepositoryBase<WHS_OUTBOUND, long>, IWhsOutboundRepository
+    {
+        public WhsOutboundRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// carrier so
+    /// WhsCarrierSoRepository
+    /// </summary>
+    public partial class WhsCarrierSoRepository : SqlServerEfCoreRepositoryBase<WHS_CARRIER_SO, long>, IWhsCarrierSoRepository
+    {
+        public WhsCarrierSoRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }

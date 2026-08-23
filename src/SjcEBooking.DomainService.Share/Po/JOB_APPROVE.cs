@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,11 +13,6 @@ namespace SjcEBooking.DomainService.Share.Po
         [Comment("GUID PK")]
         [MaxLength(36)]
         public string pk { get; set; }
-
-        [MaxLength(200)]
-        public string create_user { get; set; }
-        [MaxLength(200)]
-        public string last_modify_user { get; set; }
 
         /// <summary>
         /// table pk
@@ -109,5 +105,17 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [Comment("1 = reopen, 2 = voidInvoice, 3 = exchangeRate")]
         public int approve_type { get; set; }
+
+
+        [MaxLength(200)]
+        public string create_user { get; set; }
+
+        [DisableAuditing]
+        [MaxLength(200)]
+        public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
     }
 }

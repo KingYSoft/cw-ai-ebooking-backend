@@ -144,5 +144,10 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [Precision(18, 5)]
         public decimal? package_quantity { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? hold_package { get; set; }
     }
 }
