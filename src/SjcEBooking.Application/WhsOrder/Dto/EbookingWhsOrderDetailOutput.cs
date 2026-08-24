@@ -1,11 +1,14 @@
+using Abp.AutoMapper;
 using Sjc.Application.WhsMarket.Dto;
 using Sjc.Application.WhsOrder.Dto;
 using SjcEBooking.Application.Po.Dto;
+using SjcEBooking.DomainService.Share.Po;
 using System.Collections.Generic;
 
 namespace SjcEBooking.Application.WhsOrder.Dto
 {
-    public class WhsOrderDetailOutput : EbookingWhsOrderDtoOutput
+    [AutoMapFrom(typeof(EBOOKING_WHS_ORDER))]
+    public class EbookingWhsOrderDetailOutput : EbookingWhsOrderDtoOutput
     {
         public List<EbookingWhsOrderItemOutput> item_list { get; set; } = new List<EbookingWhsOrderItemOutput>();
 

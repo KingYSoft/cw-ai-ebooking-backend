@@ -1,4 +1,3 @@
-using Abp.Application.Services.Dto;
 using Abp.Timing;
 using Dapper;
 using Facade;
@@ -15,7 +14,6 @@ using SjcEBooking.Application.Po.Dto;
 using SjcEBooking.Application.ThirdPartyClient;
 using SjcEBooking.Application.WhsOrder.Dto;
 using SjcEBooking.DomainService.Authorization.Session;
-using SjcEBooking.DomainService.Folders;
 using SjcEBooking.DomainService.Repositories;
 using SjcEBooking.DomainService.Share;
 using SjcEBooking.DomainService.Share.App;
@@ -137,7 +135,7 @@ namespace SjcEBooking.Application.WhsOrder
             var orgHeaderPk = await GetRequiredOrgHeaderPkForQueryPage();
             if (string.IsNullOrWhiteSpace(orgHeaderPk))
             {
-                return new WhsOrderQueryPageOutput(0, new List<WhsOrderQueryPageDto>());
+                return new WhsOrderQueryPageOutput();
             }
 
             var query = _repositoryService.EbookingWhsOrderRepository.GetAllReadonly();
@@ -150,7 +148,7 @@ namespace SjcEBooking.Application.WhsOrder
                 : query.OrderByDescending(x => x.Id);
 
             var items = await query.Skip(input.SkipCount).Take(input.MaxResultCount).ToListAsync();
-            var dtos = ObjectMapper.Map<List<WhsOrderQueryPageDto>>(items);
+            var dtos = ObjectMapper.Map<List<EbookingWhsOrderQueryPageDto>>(items);
             var pk_list = dtos.Select(a => a.pk).Distinct().ToArray();
             var addrs = new List<AddJobAddressDtoOutput>();
 
@@ -194,12 +192,16 @@ where 1 = 1
                         && a.add_address_type == "NOTIFY_PARTY");
                 }
             }
-            return new WhsOrderQueryPageOutput(totalCount, dtos);
+            return new WhsOrderQueryPageOutput()
+            {
+                TotalCount = totalCount,
+                Items = dtos,
+            };
         }
         #endregion
 
         #region
-        public async Task<WhsOrderDetailOutput> Detail(string pk)
+        public async Task<EbookingWhsOrderDetailOutput> Detail(string pk)
         {
             if (string.IsNullOrWhiteSpace(pk))
             {
@@ -218,7 +220,7 @@ where 1 = 1
                 throw new AppException(L("RecordNotFound"));
             }
 
-            var output = ObjectMapper.Map<WhsOrderDetailOutput>(entity);
+            var output = ObjectMapper.Map<EbookingWhsOrderDetailOutput>(entity);
 
             var items = await _repositoryService.EbookingWhsOrderItemRepository.GetAllReadonly()
                 .Where(x =>
@@ -755,7 +757,7 @@ WHERE t.add_is_active = 1
         /// </summary>
         private sealed class ParsedBookingOrder
         {
-            public WhsOrderDetailOutput Order { get; set; }
+            public EbookingWhsOrderDetailOutput Order { get; set; }
 
             public ThirdPartyBookingAddressDto Shipper { get; set; }
 
@@ -897,10 +899,10 @@ WHERE t.add_is_active = 1
 
                     recognizeResult ??= new WhsBookingFileRecognizeOutput
                     {
-                        orders = new List<WhsOrderDetailOutput>()
+                        orders = new List<EbookingWhsOrderDetailOutput>()
                     };
 
-                    recognizeResult.orders ??= new List<WhsOrderDetailOutput>();
+                    recognizeResult.orders ??= new List<EbookingWhsOrderDetailOutput>();
 
                     #endregion
 
@@ -1078,7 +1080,7 @@ WHERE t.add_is_active = 1
             {
                 return recognizeResult ?? new WhsBookingFileRecognizeOutput
                 {
-                    orders = new List<WhsOrderDetailOutput>()
+                    orders = new List<EbookingWhsOrderDetailOutput>()
                 };
             }
 
@@ -1232,7 +1234,7 @@ WHERE t.add_is_active = 1
             {
                 return new WhsBookingFileRecognizeOutput
                 {
-                    orders = new List<WhsOrderDetailOutput>()
+                    orders = new List<EbookingWhsOrderDetailOutput>()
                 };
             }
 
@@ -1245,7 +1247,7 @@ WHERE t.add_is_active = 1
                 normalizedOrderJson = NormalizeBookingNumberPrecision(normalizedOrderJson);
 
                 // 必须使用格式化后的 normalizedOrderJson。
-                var order = JsonSerializer.Deserialize<WhsOrderDetailOutput>(normalizedOrderJson, jsonOptions);
+                var order = JsonSerializer.Deserialize<EbookingWhsOrderDetailOutput>(normalizedOrderJson, jsonOptions);
 
                 if (order == null)
                     continue;
@@ -1308,7 +1310,7 @@ WHERE t.add_is_active = 1
             {
                 return new WhsBookingFileRecognizeOutput
                 {
-                    orders = new List<WhsOrderDetailOutput>()
+                    orders = new List<EbookingWhsOrderDetailOutput>()
                 };
             }
 
@@ -2211,7 +2213,7 @@ WHERE t.add_is_active = 1
         /// 保留第三方识别的数据，pk 保持为空。
         /// 不用了
         /// </summary>
-        private static WhsMarkeDtoInput ResolveBookingMarket(ThirdPartyBookingMarketDto source, WhsOrderDetailOutput order, IReadOnlyDictionary<string, WHS_MARKET> whsMarketDictionary)
+        private static WhsMarkeDtoInput ResolveBookingMarket(ThirdPartyBookingMarketDto source, EbookingWhsOrderDetailOutput order, IReadOnlyDictionary<string, WHS_MARKET> whsMarketDictionary)
         {
             var marketCode = GetBookingMarketCode(source, order);
 
@@ -2840,7 +2842,7 @@ WHERE t.add_is_active = 1
                 add_country_code = orgAddress?.country_code?.Trim()
             };
         }
-        private static string GetBookingMarketCode(ThirdPartyBookingMarketDto source, WhsOrderDetailOutput order)
+        private static string GetBookingMarketCode(ThirdPartyBookingMarketDto source, EbookingWhsOrderDetailOutput order)
         {
             // 1. 优先使用第三方外层 market.market
             if (!string.IsNullOrWhiteSpace(source?.market))
@@ -3081,7 +3083,7 @@ WHERE t.add_is_active = 1
             return result;
         }
 
-        private static WHS_MARKET ResolveBookingMarketEntity(ThirdPartyBookingMarketDto source, WhsOrderDetailOutput order, IReadOnlyCollection<WHS_MARKET> whsMarketList)
+        private static WHS_MARKET ResolveBookingMarketEntity(ThirdPartyBookingMarketDto source, EbookingWhsOrderDetailOutput order, IReadOnlyCollection<WHS_MARKET> whsMarketList)
         {
             var recognizedMarket = GetBookingMarketCode(
                 source,

@@ -32,7 +32,7 @@ namespace SjcEBooking.Tests.WhsOrder
         {
             var mapper = new MapperConfiguration(cfg => cfg.AddProfile<WhsOrderMapProfile>()).CreateMapper();
 
-            var output = mapper.Map<WhsOrderDetailOutput>(new EBOOKING_WHS_ORDER
+            var output = mapper.Map<EbookingWhsOrderDetailOutput>(new EBOOKING_WHS_ORDER
             {
                 Id = 10,
                 pk = "whs-pk",

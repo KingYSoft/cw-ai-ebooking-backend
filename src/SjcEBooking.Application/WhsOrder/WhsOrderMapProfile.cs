@@ -11,13 +11,10 @@ namespace SjcEBooking.Application.WhsOrder
         public WhsOrderMapProfile()
         {
             CreateMap<WhsOrderSaveInput, EBOOKING_WHS_ORDER>();
-            CreateMap<EBOOKING_WHS_ORDER, WhsOrderDetailOutput>();
+            CreateMap<EBOOKING_WHS_ORDER, EbookingWhsOrderDetailOutput>();
 
-            CreateMap<EBOOKING_WHS_ORDER, WhsOrderQueryPageDto>();
-
-
-
-            CreateMap<WhsBookingFileRecognizeParsedOrder, WhsOrderDetailOutput>();
+            CreateMap<EBOOKING_WHS_ORDER, WhsBookingFileRecognizeParsedOrder>();
+            CreateMap<WhsBookingFileRecognizeParsedOrder, EbookingWhsOrderDetailOutput>();
         }
     }
 }

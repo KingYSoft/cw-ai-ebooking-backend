@@ -58,7 +58,7 @@ namespace SjcEBooking.Application.WhsOrder
             {
                 return new WhsBookingFileRecognizeOutput
                 {
-                    orders = new List<WhsOrderDetailOutput>()
+                    orders = new List<EbookingWhsOrderDetailOutput>()
                 };
             }
 
@@ -131,7 +131,7 @@ namespace SjcEBooking.Application.WhsOrder
             return new WhsBookingFileRecognizeOutput
             {
                 orders = parsedOrders
-                    .Select(x => _objectMapper.Map<WhsOrderDetailOutput>(x.Order))
+                    .Select(x => _objectMapper.Map<EbookingWhsOrderDetailOutput>(x.Order))
                     .ToList()
             };
         }
