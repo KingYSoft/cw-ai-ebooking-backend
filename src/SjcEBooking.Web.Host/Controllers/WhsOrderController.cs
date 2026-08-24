@@ -37,9 +37,9 @@ namespace SjcEBooking.Web.Host.Controllers
 
         [HttpGet]
         [Route("detail")]
-        public async Task<JsonResponse<WhsOrderDetailOutput>> Detail([FromQuery] string pk)
+        public async Task<JsonResponse<EbookingWhsOrderDetailOutput>> Detail([FromQuery] string pk)
         {
-            return new JsonResponse<WhsOrderDetailOutput>
+            return new JsonResponse<EbookingWhsOrderDetailOutput>
             {
                 Data = await _whsOrderApplication.Detail(pk),
             };

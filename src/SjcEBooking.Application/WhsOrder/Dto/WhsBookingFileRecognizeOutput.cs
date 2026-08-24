@@ -110,7 +110,7 @@ namespace Sjc.Application.WhsOrder.Dto
     /// </summary>
     public class WhsBookingFileRecognizeOutput
     {
-        public List<WhsOrderDetailOutput> orders { get; set; } = new List<WhsOrderDetailOutput>();
+        public List<EbookingWhsOrderDetailOutput> orders { get; set; } = new List<EbookingWhsOrderDetailOutput>();
         /// <summary>
         /// WHS_E_DOCS.pk
         /// 后续保存 WHS Order 时，建议使用该字段绑定 Order。

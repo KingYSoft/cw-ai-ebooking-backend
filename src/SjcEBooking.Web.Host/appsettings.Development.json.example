@@ -23,7 +23,7 @@
     }
   },
   "FacadeConfiguration": {
-    "AppName": "SjcEBooking_Dev",
+    "AppName": "SIT",
     "WebIndexPath": "",
     "ProtCodeExcelPath": "",
     "OCRUrl": "",
@@ -39,6 +39,7 @@
     "SmtpPort": "",
     "SmtpUserName": "",
     "SmtpPassword": "",
-    "WarehouseOCRUrl": ""
+    "WarehouseOCRUrl": "",
+    "AzureBlobString": ""
   }
 }

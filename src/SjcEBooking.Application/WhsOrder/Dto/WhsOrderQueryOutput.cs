@@ -7,19 +7,12 @@ using System.Collections.Generic;
 
 namespace SjcEBooking.Application.WhsOrder.Dto
 {
-    public class WhsOrderQueryPageOutput : PagedResultDto<EbookingWhsOrderDtoOutput>
+    public class WhsOrderQueryPageOutput : PagedResultDto<EbookingWhsOrderQueryPageDto>
     {
-        public WhsOrderQueryPageOutput()
-        {
-        }
-
-        public WhsOrderQueryPageOutput(int totalCount, IReadOnlyList<EbookingWhsOrderDtoOutput> items)
-            : base(totalCount, items)
-        {
-        }
     }
 
-    public class WhsOrderQueryPageDto : EbookingWhsOrderDtoOutput
+    [AutoMapFrom(typeof(EBOOKING_WHS_ORDER))]
+    public class EbookingWhsOrderQueryPageDto : EbookingWhsOrderDtoOutput
     {
         public AddJobAddressDtoOutput shipper { get; set; } = new AddJobAddressDtoOutput();
         public string shipper_name { get { return shipper?.add_address_name; } }
@@ -30,24 +23,7 @@ namespace SjcEBooking.Application.WhsOrder.Dto
         public string notify_party_name { get { return notify_party?.add_address_name; } }
     }
 
-    public class WhsOrderQueryOutput
-    {
-    }
-
-    public class PageReceivedWhsOrderForLoadPlanOutput : PagedResultDto<WhsOrderForLoadPlanDto>
-    {
-    }
-
-    [AutoMapFrom(typeof(WHS_ORDER))]
-    public class WhsOrderForLoadPlanDto : WhsOrderDtoOutput
-    {
-        /// <summary>
-        /// Warehouse Order Item 明细
-        /// </summary>
-        public List<EbookingWhsOrderItemOutput> item_list { get; set; } = new List<EbookingWhsOrderItemOutput>();
-    }
-
-    [AutoMapFrom(typeof(WHS_ORDER_ITEM))]
+    [AutoMapFrom(typeof(EBOOKING_WHS_ORDER_ITEM))]
     public class EbookingWhsOrderItemOutput : EbookingWhsOrderItemDtoOutput
     {
         public decimal? plan_quantity { get; set; }

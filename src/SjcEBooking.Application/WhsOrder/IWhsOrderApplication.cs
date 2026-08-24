@@ -10,7 +10,7 @@ namespace SjcEBooking.Application.WhsOrder
     {
         Task<WhsOrderQueryPageOutput> QueryPage(WhsOrderQueryPageInput input);
 
-        Task<WhsOrderDetailOutput> Detail(string pk);
+        Task<EbookingWhsOrderDetailOutput> Detail(string pk);
 
         Task<WhsOrderSaveOutput> Save(WhsOrderSaveInput input);
 
