@@ -3,9 +3,9 @@ using Dapper;
 using Facade;
 using Facade.AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml.FormulaParsing.Excel.Functions.Math;
 using Sjc.Application.WhsMarket.Dto;
 using Sjc.Application.WhsOrder.Dto;
-using SjcEBooking.DomainService.Folders;
 using SjcEBooking.Application.Common;
 using SjcEBooking.Application.Common.Dto;
 using SjcEBooking.Application.Organization;
@@ -14,6 +14,7 @@ using SjcEBooking.Application.Po.Dto;
 using SjcEBooking.Application.ThirdPartyClient;
 using SjcEBooking.Application.WhsOrder.Dto;
 using SjcEBooking.DomainService.Authorization.Session;
+using SjcEBooking.DomainService.Folders;
 using SjcEBooking.DomainService.Repositories;
 using SjcEBooking.DomainService.Share;
 using SjcEBooking.DomainService.Share.App;
@@ -283,6 +284,19 @@ WHERE
                     && a.add_address_type == "NOTIFY_PARTY");
             }
             output.wso_plant_id = market.plant_id;
+
+            #region 查询 Warehouse
+
+            WHS_WAREHOUSE warehouseEntity = null;
+
+            if (!string.IsNullOrWhiteSpace(entity.wso_warehouse_pk))
+            {
+                warehouseEntity = await _repositoryService.WhsWarehouseRepository
+                    .GetAllReadonly()
+                    .FirstOrDefaultAsync(x => x.pk == entity.wso_warehouse_pk);
+            }
+            output.wso_warehouse_code = warehouseEntity.warehouse_code;
+            #endregion
 
             return output;
         }
