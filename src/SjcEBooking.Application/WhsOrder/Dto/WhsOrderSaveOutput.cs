@@ -1,16 +1,7 @@
 using Abp.Application.Services.Dto;
-using Abp.Auditing;
 using Abp.AutoMapper;
-using Microsoft.EntityFrameworkCore;
-using SjcEBooking.Application.WhsOrderItem.Dto;
 using SjcEBooking.DomainService.Share.Po;
-using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SjcEBooking.Application.WhsOrder.Dto
 {
@@ -28,6 +19,5 @@ namespace SjcEBooking.Application.WhsOrder.Dto
     [AutoMap(typeof(WHS_ORDER_ITEM))]
     public class WhsOrderItemSaveOutput : EbookingWhsOrderItemOutput
     {
-
     }
 }

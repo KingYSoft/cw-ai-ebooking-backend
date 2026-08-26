@@ -102,11 +102,7 @@ namespace SjcEBooking.Application.WhsOrder
         #endregion
 
         #region Page
-
-        public static IQueryable<EBOOKING_WHS_ORDER> ApplyWhsOrders(
-            IQueryable<EBOOKING_WHS_ORDER> query,
-            WhsOrderQueryPageInput input,
-            string orgHeaderPk)
+        public static IQueryable<EBOOKING_WHS_ORDER> ApplyWhsOrders(IQueryable<EBOOKING_WHS_ORDER> query, WhsOrderQueryPageInput input, string orgHeaderPk)
         {
             if (string.IsNullOrWhiteSpace(orgHeaderPk))
             {
@@ -129,7 +125,6 @@ namespace SjcEBooking.Application.WhsOrder
                 .Where(x => x.wso_org_header_pk == orgHeaderPk && x.wso_is_cancelled == 0)
                 .ApplyFilters(filters, WhsOrderAllowedKeys);
         }
-
         public async Task<WhsOrderQueryPageOutput> QueryPage(WhsOrderQueryPageInput input)
         {
             input ??= new WhsOrderQueryPageInput();
@@ -223,14 +218,81 @@ where 1 = 1
 
             var output = ObjectMapper.Map<EbookingWhsOrderDetailOutput>(entity);
 
-            var items = await _repositoryService.EbookingWhsOrderItemRepository.GetAllReadonly()
+            #region 查询 Item + Item 附件
+
+            var items = await _repositoryService
+                .EbookingWhsOrderItemRepository
+                .GetAllReadonly()
                 .Where(x =>
                     x.woi_parent_id == entity.pk &&
                     x.woi_parent_table == WhsOrderParentTable &&
                     x.woi_org_header_pk == orgHeaderPk)
                 .OrderBy(x => x.Id)
                 .ToListAsync();
-            output.item_list = ObjectMapper.Map<List<EbookingWhsOrderItemOutput>>(items);
+
+            output.item_list = ObjectMapper.Map<List<EbookingWhsOrderItemOutput>>(items) ?? new List<EbookingWhsOrderItemOutput>();
+
+            // 收集当前 Order 所有 Item 的附件 PK。
+            var allDocPks = output.item_list
+                .SelectMany(x => ParseDocPks(x.whs_doc_pk))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (allDocPks.Any())
+            {
+                // 一次性查询所有附件，避免每个 Item 单独查询数据库。
+                var docs = await _repositoryService
+                    .WhsEDocsRepository
+                    .GetAllReadonly()
+                    .Where(x =>
+                        x.related_key == entity.pk &&
+                        x.parent_table == WhsOrderParentTable &&
+                        x.file_type == "BATTERY_DOC" &&
+                        allDocPks.Contains(x.pk))
+                    .Select(x => new
+                    {
+                        x.pk,
+                        x.file_name,
+                        x.file_type,
+                        x.file_path,
+                        x.received_time
+                    })
+                    .ToListAsync();
+
+                var docMap = docs
+                    .Where(x => !string.IsNullOrWhiteSpace(x.pk))
+                    .ToDictionary(
+                        x => x.pk,
+                        x => x,
+                        StringComparer.OrdinalIgnoreCase);
+
+                foreach (var item in output.item_list)
+                {
+                    item.file_list ??= new List<WhsOrderItemFileOutput>();
+
+                    var itemDocPks = ParseDocPks(item.whs_doc_pk);
+
+                    foreach (var docPk in itemDocPks)
+                    {
+                        if (!docMap.TryGetValue(docPk, out var doc))
+                        {
+                            continue;
+                        }
+
+                        item.file_list.Add(new WhsOrderItemFileOutput
+                        {
+                            pk = doc.pk,
+                            file_name = doc.file_name,
+                            file_type = doc.file_type,
+                            received_time = doc.received_time
+                        });
+                    }
+
+                    item.whs_doc_file_names = string.Join(", ", item.file_list.Where(x => !string.IsNullOrWhiteSpace(x.file_name)).Select(x => x.file_name));
+                }
+            }
+
+            #endregion
 
             var addrs = new List<WhsOrderAddressInput>();
             var market = new WhsMarketDtoOutput();
@@ -2946,7 +3008,7 @@ WHERE t.add_is_active = 1
                 var entity = new WHS_E_DOCS
                 {
                     pk = documentPk,
-                    parent_table = WhsTableCode.Whs,
+                    parent_table = WhsOrderParentTable,
                     related_key = string.IsNullOrWhiteSpace(orderPk)
                             ? documentPk
                             : orderPk.Trim(),
@@ -3027,7 +3089,7 @@ WHERE t.add_is_active = 1
                 throw new AppException($"Booking upload document does not exist. " + $"Document PK: {documentPk}.");
             }
 
-            document.parent_table = WhsTableCode.Whs;
+            document.parent_table = WhsOrderParentTable;
             document.related_key = orderPk.Trim();
             document.ref_no = soNumber;
             document.warehouse_pk = warehousePk;
@@ -3860,7 +3922,7 @@ WHERE t.add_is_active = 1
                         .Where(x =>
                             allHistoryDocPks.Contains(x.pk)
                             && x.related_key == oldOrder.pk
-                            && x.parent_table == WhsTableCode.Whs
+                            && x.parent_table == WhsOrderParentTable
                             && x.file_type == "BATTERY_DOC")
                         .Select(x => new
                         {
@@ -3989,7 +4051,7 @@ WHERE t.add_is_active = 1
                     var affectedItems = await _repositoryService.EbookingWhsOrderItemRepository
                             .GetAll()
                             .Where(x => x.woi_parent_id == output.pk
-                                //&& x.woi_parent_table == WhsTableCode.Whs
+                                && x.woi_parent_table == WhsOrderParentTable
                                 && affectedItemPks.Contains(x.pk))
                             .ToListAsync();
 
@@ -4006,7 +4068,7 @@ WHERE t.add_is_active = 1
                             $"Saved order item does not exist. " +
                             $"OrderPK={output.pk}, " +
                             $"ItemPK={missingItemPk}, " +
-                            $"ParentTable={WhsTableCode.Whs}");
+                            $"ParentTable={WhsOrderParentTable}");
                     }
 
                     foreach (var itemEntity in affectedItems)
@@ -4140,7 +4202,7 @@ WHERE t.add_is_active = 1
             var entity = new WHS_E_DOCS
             {
                 pk = Guid.NewGuid().ToString(),
-                parent_table = WhsTableCode.Whs,
+                parent_table = WhsOrderParentTable,
                 related_key = orderPk,
                 file_name = originalFileName,
                 file_type = "BATTERY_DOC",
@@ -4187,7 +4249,7 @@ WHERE t.add_is_active = 1
             var itemEntities =
                 await _repositoryService.EbookingWhsOrderItemRepository
                     .GetAllReadonly()
-                    .Where(x => x.woi_parent_id == orderPk && x.woi_parent_table == "WSO")
+                    .Where(x => x.woi_parent_id == orderPk && x.woi_parent_table == WhsOrderParentTable)
                     .OrderBy(x => x.Id)
                     .ToListAsync();
 
@@ -4208,8 +4270,7 @@ WHERE t.add_is_active = 1
                 .GetAllReadonly()
                 .Where(x =>
                     x.related_key == orderPk
-                    && x.parent_table ==
-                        WhsTableCode.Whs
+                    && x.parent_table == WhsOrderParentTable
                     && allDocPks.Contains(x.pk))
                 .Select(x => new
                 {
@@ -4547,9 +4608,7 @@ WHERE t.add_is_active = 1
             var wmsItems = await _repositoryService
                 .WhsOrderItemRepository
                 .GetAll()
-                .Where(x =>
-                    x.woi_parent_id == orderPk
-                    && x.woi_parent_table == WhsTableCode.Whs)
+                .Where(x => x.woi_parent_id == orderPk && x.woi_parent_table == WhsOrderParentTable)
                 .OrderBy(x => x.Id)
                 .ToListAsync();
 
