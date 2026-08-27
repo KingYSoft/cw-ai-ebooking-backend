@@ -1,6 +1,7 @@
 using Abp.Dependency;
 using Facade;
 using Microsoft.EntityFrameworkCore;
+using Sjc.Application.WhsOrder.Dto;
 using SjcEBooking.DomainService.Repositories;
 using System;
 using System.Collections.Generic;
@@ -19,7 +20,7 @@ namespace SjcEBooking.Application.WhsOrder
         /// 当前 WHS SO Number 固定使用 SOVCC 前缀。
         /// </summary>
         private const string WhsSoNumberPrefix = "SOVCC";
-
+        private const string WhsSoNumberTypePrefix = "SO";
         /// <summary>
         /// TRADE/DI 当前固定使用 T。
         /// </summary>
@@ -29,7 +30,7 @@ namespace SjcEBooking.Application.WhsOrder
         /// 临时 SO Number 固定使用 WBVCC 前缀，每天最多生成 9999 个编号。
         /// </summary>
         private const string TemporarySoNumberPrefix = "WBVCC";
-
+        private const string TemporarySoNumberTypePrefix = "WB";
         private const int TemporarySoNumberMaxSequence = 9999;
 
         private static readonly Dictionary<string, string> ShipperVendorCodeMapping = new(StringComparer.OrdinalIgnoreCase)
@@ -57,44 +58,64 @@ namespace SjcEBooking.Application.WhsOrder
         }
 
         /// <summary>
-        /// 生成新的 WHS SO Number，格式为 SOVCC-{Vendor}T{yyMM}{Market}-{Sequence}。
+        /// 生成新的 WHS SO Number。
+        /// 格式：
+        /// SO{WarehouseCode}-{Vendor}T{yyMM}{Market}-{Sequence}
         /// </summary>
-        public async Task<string> GenerateAsync(
-            string marketCode,
-            string shipperCode,
-            string excludePk = null)
+        public async Task<string> GenerateAsync(string marketCode, string shipperCode, string warehouseCode, string excludePk = null)
         {
+            #region Warehouse Prefix
+
+            var prefix = GetWhsSoNumberPrefix(warehouseCode);
+
+            #endregion
+
+            #region Vendor
+
             var vendorCode = GetVendorCodeByShipperCode(shipperCode);
+
             if (string.IsNullOrWhiteSpace(vendorCode))
             {
                 throw new AppException($"Shipper Code [{shipperCode}] 未配置 Vendor Code 映射，无法生成 SO Number.");
             }
 
-            var market = await GetMarketSoPrefixAsync(marketCode);
+            #endregion
+
+            #region Market
+
+            var market =
+                await GetMarketSoPrefixAsync(marketCode);
+
             if (string.IsNullOrWhiteSpace(market))
             {
                 throw new AppException("Market can not be empty when generate SO Number.");
             }
 
+            #endregion
+
             var yyMM = DateTime.Now.ToString("yyMM");
+
             var soNumberBody = $"{vendorCode}{DefaultTradeDi}{yyMM}{market}";
-            var sequence = await GetNextSequenceAsync(WhsSoNumberPrefix, soNumberBody, excludePk);
 
-            return $"{WhsSoNumberPrefix}-{soNumberBody}-{sequence:00}";
+            var sequence = await GetNextSequenceAsync(prefix, soNumberBody, excludePk);
+
+            return $"{prefix}-{soNumberBody}-{sequence:00}";
         }
-
         /// <summary>
         /// 生成当天的临时 SO Number，格式为 WBVCC-yyMMdd0001，后四位序号每天重新开始。
         /// </summary>
-        public async Task<string> GenerateTemporaryAsync(string excludePk = null)
+        public async Task<string> GenerateTemporaryAsync(string warehouseCode, string excludePk = null)
         {
-            var generationDate = DateTime.Now;
-            var searchPrefix = $"{TemporarySoNumberPrefix}-{generationDate:yyMMdd}";
+            var prefix = GetTemporarySoNumberPrefix(warehouseCode);
 
-            var query = _repositoryService.EbookingWhsOrderRepository.GetAllReadonly()
-                .Where(x => x.wso_so_number != null
-                            && x.wso_so_number != ""
-                            && x.wso_so_number.StartsWith(searchPrefix));
+            var generationDate = DateTime.Now;
+
+            var searchPrefix = $"{prefix}-{generationDate:yyMMdd}";
+
+            var query = _repositoryService
+                .EbookingWhsOrderRepository
+                .GetAllReadonly()
+                .Where(x => x.wso_so_number != null && x.wso_so_number != "" && x.wso_so_number.StartsWith(searchPrefix));
 
             if (!string.IsNullOrWhiteSpace(excludePk))
             {
@@ -105,34 +126,38 @@ namespace SjcEBooking.Application.WhsOrder
                 .Select(x => x.wso_so_number)
                 .ToListAsync();
 
-            return BuildTemporarySoNumber(generationDate, existingNumbers);
+            return BuildTemporarySoNumber(
+                prefix,
+                generationDate,
+                existingNumbers);
         }
 
         /// <summary>
         /// 根据指定日期及已有编号计算下一个临时 SO Number；非当天或格式无效的编号不参与序号计算。
         /// </summary>
-        internal static string BuildTemporarySoNumber(
-            DateTime generationDate,
-            IEnumerable<string> existingNumbers)
+        internal static string BuildTemporarySoNumber(string temporaryPrefix, DateTime generationDate, IEnumerable<string> existingNumbers)
         {
-            var prefix = $"{TemporarySoNumberPrefix}-{generationDate:yyMMdd}";
+            if (string.IsNullOrWhiteSpace(temporaryPrefix))
+            {
+                throw new AppException("Temporary SO Number prefix can not be empty.");
+            }
+
+            var prefix = $"{temporaryPrefix}-{generationDate:yyMMdd}";
+
             var expectedLength = prefix.Length + 4;
+
             var maxSequence = 0;
 
             foreach (var number in existingNumbers ?? Enumerable.Empty<string>())
             {
-                if (string.IsNullOrWhiteSpace(number)
-                    || number.Length != expectedLength
-                    || !number.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                if (string.IsNullOrWhiteSpace(number) || number.Length != expectedLength || !number.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }
 
                 var sequenceText = number.Substring(prefix.Length, 4);
 
-                if (int.TryParse(sequenceText, out var sequence)
-                    && sequence > maxSequence
-                    && sequence <= TemporarySoNumberMaxSequence)
+                if (int.TryParse(sequenceText, out var sequence) && sequence > maxSequence && sequence <= TemporarySoNumberMaxSequence)
                 {
                     maxSequence = sequence;
                 }
@@ -140,7 +165,7 @@ namespace SjcEBooking.Application.WhsOrder
 
             if (maxSequence >= TemporarySoNumberMaxSequence)
             {
-                throw new AppException("当天临时 SO Number 序号已达到上限 9999.");
+                throw new AppException("The temporary SO Number sequence has reached its limit for the day： 9999.");
             }
 
             return $"{prefix}{maxSequence + 1:0000}";
@@ -149,7 +174,7 @@ namespace SjcEBooking.Application.WhsOrder
         /// <summary>
         /// Market 或对应 Vendor 发生变化时重新生成编号，否则保留当前编号。
         /// </summary>
-        public async Task<string> RegenerateIfRequiredAsync(string currentSoNumber, string marketCode, string shipperCode, string excludePk = null)
+        public async Task<string> RegenerateIfRequiredAsync(string currentSoNumber, string marketCode, string shipperCode, string warehouseCode, string excludePk = null)
         {
             var isChanged = await IsMarketOrVendorChangedAsync(currentSoNumber, marketCode, shipperCode);
 
@@ -158,7 +183,7 @@ namespace SjcEBooking.Application.WhsOrder
                 return currentSoNumber;
             }
 
-            return await GenerateAsync(marketCode, shipperCode, excludePk);
+            return await GenerateAsync(marketCode, shipperCode, warehouseCode, excludePk);
         }
 
         private static string GetVendorCodeByShipperCode(string shipperCode)
@@ -375,6 +400,33 @@ namespace SjcEBooking.Application.WhsOrder
             var oldMarket = body.Substring(marketStartIndex);
 
             return NormalizeSoNumberSegment(oldMarket);
+        }
+
+        private static string GetWhsSoNumberPrefix(string warehouseCode)
+        {
+            warehouseCode =
+                NormalizeSoNumberSegment(warehouseCode);
+
+            if (string.IsNullOrWhiteSpace(warehouseCode))
+            {
+                throw new AppException(
+                    "Warehouse Code can not be empty when generate SO Number.");
+            }
+
+            return $"{WhsSoNumberTypePrefix}{warehouseCode}";
+        }
+
+
+        private static string GetTemporarySoNumberPrefix(string warehouseCode)
+        {
+            warehouseCode = NormalizeSoNumberSegment(warehouseCode);
+
+            if (string.IsNullOrWhiteSpace(warehouseCode))
+            {
+                throw new AppException("Warehouse Code can not be empty when generate temporary SO Number.");
+            }
+
+            return $"{TemporarySoNumberTypePrefix}{warehouseCode}";
         }
     }
 }
