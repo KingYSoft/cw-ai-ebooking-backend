@@ -1591,6 +1591,26 @@ WHERE t.add_is_active = 1
 
                 var thirdPartyMarket = ReadThirdPartyMarket(orderElement, jsonOptions);
 
+                #region 过滤 OCR 返回的空 Order
+
+                // OCR 有时会在 orders 数组中返回完全空的占位对象。
+                // 空 Order 不应该参与后续 Market / Address / Party Master 解析。
+                var hasBookingData = (order.item_list != null && order.item_list.Any(x => x != null))
+                    || !string.IsNullOrWhiteSpace(order.wso_market)
+                    || !string.IsNullOrWhiteSpace(order.wso_booking_reference)
+                    || !string.IsNullOrWhiteSpace(order.wso_delivery_due_date)
+                    || !string.IsNullOrWhiteSpace(thirdPartyMarket?.market)
+                    || !string.IsNullOrWhiteSpace(shipper?.add_name)
+                    || !string.IsNullOrWhiteSpace(consignee?.add_name)
+                    || !string.IsNullOrWhiteSpace(others?.add_name);
+
+                if (!hasBookingData)
+                {
+                    continue;
+                }
+
+                #endregion
+
                 parsedOrders.Add(new ParsedBookingOrder
                 {
                     Order = order,
@@ -1702,17 +1722,15 @@ WHERE t.add_is_active = 1
 
                 var marketEntity = parsedOrder.ResolvedMarket;
 
-                var resolvedMarket =
-                    MapWhsMarketToInput(
-                        marketEntity,
-                        parsedOrder.Market);
+                var resolvedMarket = MapWhsMarketToInput(marketEntity, parsedOrder.Market);
 
                 order.market = resolvedMarket;
 
-                order.wso_market_pk =
-                    marketEntity.pk;
+                order.wso_market_pk = marketEntity.pk;
 
-                order.wso_market = FirstNotEmpty(GetBookingMarketCode(parsedOrder.Market, order), marketEntity.so_market, marketEntity.market);
+                // 主表 Market 使用 Market Master 的 so_market。
+                // Group Market 完整名称仍保留在 order.market.market。
+                order.wso_market = FirstNotEmpty(marketEntity.so_market, marketEntity.market);
 
                 if (string.IsNullOrWhiteSpace(order.wso_plant_id))
                 {
@@ -3096,6 +3114,105 @@ WHERE t.add_is_active = 1
 
             await CurrentUnitOfWork.SaveChangesAsync();
         }
+
+
+        /// <summary>
+        /// 获取 Booking 中所有用于匹配 WHS_MARKET 的 Market Code。
+        ///
+        /// 优先级：
+        /// 1. OCR market.market
+        /// 2. order.wso_market
+        /// 3. order.market.market
+        /// 4. item_list 中所有 distinct woi_market
+        ///
+        /// 当主表 Market 没有识别到时， 取当前 Order 所有 Item Market。
+        /// </summary>
+        private static HashSet<string> GetBookingMarketCodes(ThirdPartyBookingMarketDto source, EbookingWhsOrderDetailOutput order)
+        {
+            var result = new HashSet<string>(
+                StringComparer.OrdinalIgnoreCase);
+
+            void AddMarket(string value)
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    return;
+                }
+
+                // OCR 或数据库本身都可能返回：
+                // EUXP / NORD / EXEU
+                var parts = value.Split(
+                    '/',
+                    StringSplitOptions.RemoveEmptyEntries);
+
+                foreach (var part in parts)
+                {
+                    var normalized =
+                        NormalizeBookingMarketCode(part);
+
+                    if (!string.IsNullOrWhiteSpace(normalized))
+                    {
+                        result.Add(normalized);
+                    }
+                }
+            }
+
+            #region 1. OCR market.market
+
+            if (!string.IsNullOrWhiteSpace(source?.market))
+            {
+                AddMarket(source.market);
+
+                return result;
+            }
+
+            #endregion
+
+            #region 2. wso_market
+
+            if (!string.IsNullOrWhiteSpace(order?.wso_market))
+            {
+                AddMarket(order.wso_market);
+
+                return result;
+            }
+
+            #endregion
+
+            #region 3. order.market.market
+
+            if (!string.IsNullOrWhiteSpace(
+                    order?.market?.market))
+            {
+                AddMarket(order.market.market);
+
+                return result;
+            }
+
+            #endregion
+
+            #region 4. Item Market
+
+            if (order?.item_list != null)
+            {
+                foreach (var item in order.item_list)
+                {
+                    if (item == null ||
+                        string.IsNullOrWhiteSpace(
+                            item.woi_market))
+                    {
+                        continue;
+                    }
+
+                    AddMarket(item.woi_market);
+                }
+            }
+
+            #endregion
+
+            return result;
+        }
+
         #endregion
 
         private async Task<WhsOrderAddressInput> MapOrganizationToAddress(ORG_HEADER organization)
@@ -3378,86 +3495,119 @@ WHERE t.add_is_active = 1
             return result;
         }
 
+        /// <summary>
+        /// 根据 Booking OCR Market 匹配 WHS_MARKET。
+        /// 支持：
+        /// 1. 单 Market：EUXP
+        /// 2. OCR Group：EUXP / NORD
+        /// 3. Item 多 Market：EUXP + NORD
+        /// 4. WHS_MARKET Group：EUXP / NORD / EXEU
+        ///
+        /// 主表没有识别到 Market 时，
+        /// 使用全部 Item Market 判断它们是否属于同一个 Market Group。
+        /// </summary>
         private static WHS_MARKET ResolveBookingMarketEntity(ThirdPartyBookingMarketDto source, EbookingWhsOrderDetailOutput order, IReadOnlyCollection<WHS_MARKET> whsMarketList)
         {
-            var recognizedMarket = GetBookingMarketCode(
-                source,
-                order);
+            #region 1. 获取 OCR / Order / Item Market Codes
 
-            var normalizedMarket =
-                NormalizeBookingMarketCode(recognizedMarket);
+            var recognizedMarketCodes = GetBookingMarketCodes(source, order);
 
-            if (string.IsNullOrWhiteSpace(normalizedMarket))
+            if (recognizedMarketCodes == null || recognizedMarketCodes.Count == 0)
             {
                 throw new AppException(
-                    "Market can not be empty.");
+                    "Market can not be empty. " +
+                    "No Market was recognized from " +
+                    "market.market, wso_market, " +
+                    "order.market or item woi_market.");
             }
 
-            // OCR 自己也可能返回：
-            // BENE / FRAN
-            // 所以 OCR Market 本身也拆一下
-            var recognizedMarketCodes =
-                SplitBookingMarketCodes(recognizedMarket);
+            #endregion
+
+            #region 2. 匹配 WHS_MARKET
 
             var candidates = whsMarketList
                 .Where(x => x != null && x.is_active == 1)
                 .Where(x =>
                 {
-                    var marketCodes =
-                        SplitBookingMarketCodes(x.market);
+                    var marketCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-                    // WHS_MARKET.so_market 也作为别名参与匹配
-                    if (!string.IsNullOrWhiteSpace(x.so_market))
+                    #region WHS_MARKET.market
+
+                    if (!string.IsNullOrWhiteSpace(x.market))
                     {
-                        marketCodes.Add(
-                            NormalizeBookingMarketCode(
-                                x.so_market));
+                        var parts = x.market.Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+                        foreach (var part in parts)
+                        {
+                            var normalized = NormalizeBookingMarketCode(part);
+
+                            if (!string.IsNullOrWhiteSpace(normalized))
+                            {
+                                marketCodes.Add(normalized);
+                            }
+                        }
                     }
 
-                    return marketCodes.Overlaps(
-                        recognizedMarketCodes);
+                    #endregion
+
+                    #region WHS_MARKET.so_market
+
+                    // so_market 也作为别名参与匹配。
+                    if (!string.IsNullOrWhiteSpace(x.so_market))
+                    {
+                        var normalizedSoMarket = NormalizeBookingMarketCode(x.so_market);
+
+                        if (!string.IsNullOrWhiteSpace(normalizedSoMarket))
+                        {
+                            marketCodes.Add(normalizedSoMarket);
+                        }
+                    }
+
+                    #endregion
+
+                    // 关键：
+                    // OCR / Item 中识别出的所有 Market 必须全部属于这一条 WHS_MARKET。
+
+                    return recognizedMarketCodes.IsSubsetOf(marketCodes);
                 })
                 .ToList();
+
+            #endregion
+
+            #region 3. 没有找到 Market
 
             if (!candidates.Any())
             {
                 throw new AppException(
-                    $"Market Master Data not found: {recognizedMarket}");
+                    $"Market Master Data not found. " +
+                    $"Recognized Markets: " +
+                    $"[{string.Join(", ", recognizedMarketCodes)}]");
             }
 
-            // 只有一个候选，直接使用
+            #endregion
+
+            #region 4. 唯一 Market
 
             if (candidates.Count == 1)
             {
                 return candidates[0];
             }
 
-            // 多条 Market 时使用 Plant ID 做第二层定位
+            #endregion
 
-            var recognizedPlantId = FirstNotEmpty(
-                source?.plant_id,
-                order?.wso_plant_id,
-                order?.market?.plant_id,
-                order?.item_list?
-                    .Where(x =>
-                        x != null &&
-                        !string.IsNullOrWhiteSpace(
-                            x.woi_plant_id))
-                    .Select(x => x.woi_plant_id)
-                    .FirstOrDefault()
-            );
+            #region 5. 多条 Market 使用 Plant ID 二次定位
+
+            var recognizedPlantId = FirstNotEmpty(source?.plant_id, order?.wso_plant_id, order?.market?.plant_id, order?.item_list?.Where(x => x != null && !string.IsNullOrWhiteSpace(x.woi_plant_id))
+                        .Select(x => x.woi_plant_id)
+                        .FirstOrDefault()
+                );
 
             if (!string.IsNullOrWhiteSpace(
                     recognizedPlantId))
             {
                 var plantMatches = candidates
-                    .Where(x =>
-                        !string.IsNullOrWhiteSpace(
-                            x.plant_id) &&
-                        string.Equals(
-                            x.plant_id.Trim(),
-                            recognizedPlantId.Trim(),
-                            StringComparison.OrdinalIgnoreCase))
+                    .Where(x => !string.IsNullOrWhiteSpace(x.plant_id)
+                        && string.Equals(x.plant_id.Trim(), recognizedPlantId.Trim(), StringComparison.OrdinalIgnoreCase))
                     .ToList();
 
                 if (plantMatches.Count == 1)
@@ -3471,20 +3621,28 @@ WHERE t.add_is_active = 1
                 }
             }
 
-            // 到这里仍然多条，禁止 First()
+            #endregion
 
-            var candidateDescriptions = candidates
-                .Select(x =>
-                    $"{x.market} / Plant:{x.plant_id} / PK:{x.pk}")
-                .ToList();
+            #region 6. 仍然存在多条 Market
+
+            var candidateDescriptions =
+                candidates
+                    .Select(x =>
+                        $"{x.market} / " +
+                        $"Plant:{x.plant_id} / " +
+                        $"PK:{x.pk}")
+                    .ToList();
 
             throw new AppException(
                 $"Multiple Market Master Data records matched " +
-                $"Market [{recognizedMarket}]. " +
+                $"Markets " +
+                $"[{string.Join(", ", recognizedMarketCodes)}]. " +
                 $"Please check Plant ID. " +
-                $"Candidates: {string.Join("; ", candidateDescriptions)}");
-        }
+                $"Candidates: " +
+                $"{string.Join("; ", candidateDescriptions)}");
 
+            #endregion
+        }
         private static WHS_MARKET_PARTY ResolveMarketParty(WHS_MARKET market, IReadOnlyCollection<WHS_MARKET_PARTY> parties, string partyType)
         {
             if (market == null || parties == null)
