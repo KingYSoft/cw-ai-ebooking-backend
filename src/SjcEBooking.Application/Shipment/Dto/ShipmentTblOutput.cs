@@ -29,6 +29,7 @@
 //         public List<JobPoDtoOutput> po_lines_list { get; set; } = new List<JobPoDtoOutput>();
 //         public List<JobNotesDtoOutput> notes_list { get; set; } = new List<JobNotesDtoOutput>();
 //         public JobDocDataDtoOutput doc_data { get; set; } = new JobDocDataDtoOutput();
+//         public List<JobDocDataDtoOutput> doc_data_list { get; set; } = new List<JobDocDataDtoOutput>();
 //         public ShipmentTblConConsolDto consol { get; set; } = new ShipmentTblConConsolDto();
 
 //         public JobJobDtoOutput job { get; set; } = new JobJobDtoOutput();

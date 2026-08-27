@@ -250,7 +250,12 @@
 // FROM job_doc_data t
 // where 1 = 1
 //     AND t.parent_table ='SHP'
-//     AND t.related_key in @pks;
+//     AND t.related_key in @pks
+// ORDER BY
+//     t.related_key,
+//     CASE WHEN t.bill_type = 'SBL' THEN 1 ELSE 0 END,
+//     t.CreationTime DESC,
+//     t.Id DESC;
 
 // SELECT c.*,
 //        s.csl_shipment shipment_pk
@@ -407,8 +412,10 @@
 //                 ll.notes_list = notes.Where(a => a.parent_table == "SHP"
 //                     && a.related_key == ll.pk).ToList();
 
-//                 var doc_data = docDatas.FirstOrDefault(a => a.parent_table == "SHP"
-//                     && a.related_key == ll.pk);
+//                 ll.doc_data_list = docDatas.Where(a => a.parent_table == "SHP"
+//                     && a.related_key == ll.pk).ToList();
+//
+//                 var doc_data = ll.doc_data_list.FirstOrDefault(a => a.bill_type != "SBL");
 //                 if (doc_data != null)
 //                 {
 //                     ll.doc_data = doc_data;
