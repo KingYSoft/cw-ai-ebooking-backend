@@ -39,35 +39,5 @@ namespace SjcEBooking.Web.Host.Controllers
                 Data = await _shipmentSwitchBillApplication.SwitchBill(input),
             };
         }
-
-        /// <summary>
-        /// 删除单条 Switch Bill 单证数据。原单单证数据不允许删除。
-        /// </summary>
-        /// <param name="input">单证数据主键。</param>
-        /// <returns>删除结果。</returns>
-        [Route("delete-doc-data")]
-        [HttpPost]
-        public async Task<JsonResponse<ShipmentDeleteDocDataOutput>> DeleteDocData([Required][FromBody] ShipmentDeleteDocDataInput input)
-        {
-            return new JsonResponse<ShipmentDeleteDocDataOutput>
-            {
-                Data = await _shipmentSwitchBillApplication.DeleteDocData(input),
-            };
-        }
-
-        /// <summary>
-        /// 单独保存 Shipment 单证数据。
-        /// </summary>
-        /// <param name="input">单证数据。</param>
-        /// <returns>保存结果。</returns>
-        [Route("save-doc-data")]
-        [HttpPost]
-        public async Task<JsonResponse<ShipmentSaveDocDataOutput>> SaveDocData([Required][FromBody] ShipmentSaveDocDataInput input)
-        {
-            return new JsonResponse<ShipmentSaveDocDataOutput>
-            {
-                Data = await _shipmentSwitchBillApplication.SaveDocData(input),
-            };
-        }
     }
 }
