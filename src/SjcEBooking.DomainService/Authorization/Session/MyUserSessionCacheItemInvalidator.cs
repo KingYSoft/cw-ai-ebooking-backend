@@ -22,10 +22,8 @@ namespace InfinityPortal.DomainService.Authorization.Session
     /// T_USER 实体 缓存清理 事件注册处理 
     /// </summary>
     public class MyUserSessionCacheItemInvalidator :
-        IEventHandler<EntityChangedEventData<SYS_DEPT>>,
-        IEventHandler<EntityChangedEventData<SYS_BRANCH>>,
-        IEventHandler<EntityChangedEventData<SYS_COMPANY>>,
-        IEventHandler<EntityChangedEventData<SYS_USER>>,
+        IEventHandler<EntityChangedEventData<ORG_HEADER>>,
+        IEventHandler<EntityChangedEventData<EBOOKING_SYS_USER>>,
         ITransientDependency
     {
 
@@ -42,24 +40,15 @@ namespace InfinityPortal.DomainService.Authorization.Session
             _appSqlServerRepository = appSqlServerRepository;
         }
 
-        public void HandleEvent(EntityChangedEventData<SYS_USER> eventData)
+        public void HandleEvent(EntityChangedEventData<EBOOKING_SYS_USER> eventData)
         {
             _cacheManager.GetUserSessionInfoCache().Clear();
         }
 
-        public void HandleEvent(EntityChangedEventData<SYS_DEPT> eventData)
+        public void HandleEvent(EntityChangedEventData<ORG_HEADER> eventData)
         {
             _cacheManager.GetUserSessionInfoCache().Clear();
         }
 
-        public void HandleEvent(EntityChangedEventData<SYS_BRANCH> eventData)
-        {
-            _cacheManager.GetUserSessionInfoCache().Clear();
-        }
-
-        public void HandleEvent(EntityChangedEventData<SYS_COMPANY> eventData)
-        {
-            _cacheManager.GetUserSessionInfoCache().Clear();
-        }
     }
 }

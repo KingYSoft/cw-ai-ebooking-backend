@@ -48,46 +48,29 @@ namespace SjcEBooking.Web.Host.Controllers
         [DisableAuditing]
         public async Task<JsonResponse<UserLoginOutput>> Login([Required][FromBody] UserLoginInput input)
         {
-
-            // if ((input.email == "admin" && input.password == "123456")
-            // || (input.email == "sjcadmin" && input.password == "Project@2026!"))
-            // var u = await _userApplication.Login(input);
-            // var identity = CreateClaimsIdentity($"{u.Id}", u.full_name, string.Empty,
-            //     u.current_login_company_pk, u.current_login_branch_pk, u.current_login_dept_pk);
-            if ((input.email == "admin" && input.password == "123456"))
+            var u = await _userApplication.Login(input);
+            var identity = CreateClaimsIdentity($"{u.Id}", u.full_name, $"{SjcEBookingConsts.TenantId}", u.org_header_pk);
+            var accessToken = GetEncrpyedAccessToken(CreateAccessToken(CreateJwtClaims(identity)));
+            return new JsonResponse<UserLoginOutput>
             {
-                var identity = CreateClaimsIdentity($"1", "Admin", "2", "company_pk", "branch_pk", "dept_pk");
-                var accessToken = GetEncrpyedAccessToken(CreateAccessToken(CreateJwtClaims(identity)));
-                return new JsonResponse<UserLoginOutput>
+                Data = new UserLoginOutput
                 {
-                    Data = new UserLoginOutput
-                    {
-                        access_token = accessToken,
-                        // email_address = u.email_address,
-                        // full_name = u.full_name,
-                        // login_name = u.login_name
-                        email_address = "admin",
-                        full_name = "admin",
-                        login_name = "admin"
-                    }
-                };
-            }
-            else
-            {
-                throw new AppException("User or Password error.");
-            }
+                    access_token = accessToken,
+                    email_address = u.email_address,
+                    full_name = u.full_name,
+                    login_name = u.login_name
+                }
+            };
         }
         private ClaimsIdentity CreateClaimsIdentity(string userId, string userName,
-            string tenantId, string cPK, string bPK, string dPK)
+            string tenantId, string org_header_pk)
         {
             var claims = new List<Claim>
             {
                 new Claim(AbpClaimTypes.UserId, userId),
                 new Claim(AbpClaimTypes.UserName, string.IsNullOrWhiteSpace(userName) ? string.Empty : userName),
                 new Claim(AbpClaimTypes.TenantId, tenantId),
-                new Claim(SjcEBookingClaimTypes.CompanyPK, string.IsNullOrWhiteSpace(cPK) ? string.Empty : cPK),
-                new Claim(SjcEBookingClaimTypes.BranchPK, string.IsNullOrWhiteSpace(bPK) ? string.Empty : bPK),
-                new Claim(SjcEBookingClaimTypes.DeptPK, string.IsNullOrWhiteSpace(dPK) ? string.Empty : dPK),
+                new Claim(SjcEBookingClaimTypes.ORG_HEADER_PK, org_header_pk),
             };
             var claimsIdentity = new ClaimsIdentity(claims);
             var principal = new ClaimsPrincipal(claimsIdentity);
@@ -133,32 +116,32 @@ namespace SjcEBooking.Web.Host.Controllers
             return SimpleStringCipher.Instance.Encrypt(accessToken, AppConsts.DefaultPassPhrase);
         }
 
-        [HttpPost]
-        [Route("switch-branch")]
-        public async Task<JsonResponse<UserSwitchBranchOutput>> SwitchBranch([FromBody] UserSwitchBranchInput input)
-        {
-            var u = await _userApplication.SwitchBranch(input);
-            var identity = CreateClaimsIdentity($"{u.Id}", u.full_name, "0",
-                u.current_login_company_pk, u.current_login_branch_pk, u.current_login_dept_pk);
-            var accessToken = GetEncrpyedAccessToken(CreateAccessToken(CreateJwtClaims(identity)));
+        // [HttpPost]
+        // [Route("switch-branch")]
+        // public async Task<JsonResponse<UserSwitchBranchOutput>> SwitchBranch([FromBody] UserSwitchBranchInput input)
+        // {
+        //     var u = await _userApplication.SwitchBranch(input);
+        //     var identity = CreateClaimsIdentity($"{u.Id}", u.full_name, "0",
+        //         u.current_login_company_pk, u.current_login_branch_pk, u.current_login_dept_pk);
+        //     var accessToken = GetEncrpyedAccessToken(CreateAccessToken(CreateJwtClaims(identity)));
 
-            return new JsonResponse<UserSwitchBranchOutput>
-            {
-                Data = new UserSwitchBranchOutput
-                {
-                    access_token = accessToken,
-                }
-            };
-        }
-        [Route("query-switch-tbl")]
-        [HttpGet]
-        public async Task<JsonResponse<UserInformationDto>> QuerySwitchTbl()
-        {
-            return new JsonResponse<UserInformationDto>
-            {
-                Data = await _userApplication.QuerySwitchTbl()
-            };
-        }
+        //     return new JsonResponse<UserSwitchBranchOutput>
+        //     {
+        //         Data = new UserSwitchBranchOutput
+        //         {
+        //             access_token = accessToken,
+        //         }
+        //     };
+        // }
+        // [Route("query-switch-tbl")]
+        // [HttpGet]
+        // public async Task<JsonResponse<UserInformationDto>> QuerySwitchTbl()
+        // {
+        //     return new JsonResponse<UserInformationDto>
+        //     {
+        //         Data = await _userApplication.QuerySwitchTbl()
+        //     };
+        // }
         #endregion
 
         [Route("session")]
@@ -179,33 +162,46 @@ namespace SjcEBooking.Web.Host.Controllers
         // }
 
 
-        // /// <summary>
-        // /// 分页查询用户列表
-        // /// </summary>
-        // [HttpGet]
-        // [Route("query-page")]
-        // public async Task<JsonResponse<PagedResultDto<SysUserDtoOutput>>> QueryPage([FromQuery] UserQueryInput input)
-        // {
-        //     var data = await _userApplication.QueryPage(input);
-        //     return new JsonResponse<PagedResultDto<SysUserDtoOutput>>
-        //     {
-        //         Data = data
-        //     };
-        // }
+        /// <summary>
+        /// 分页查询 ebooking 用户列表
+        /// </summary>
+        [HttpGet]
+        [Route("query-page")]
+        public async Task<JsonResponse<PagedResultDto<EbookingSysUserDtoOutput>>> QueryPage([FromQuery] UserQueryInput input)
+        {
+            var data = await _userApplication.QueryPage(input);
+            return new JsonResponse<PagedResultDto<EbookingSysUserDtoOutput>>
+            {
+                Data = data
+            };
+        }
 
-        // /// <summary>
-        // /// 创建或更新
-        // /// </summary>
-        // [HttpPost]
-        // [Route("save")]
-        // public async Task<JsonResponse<SysUserDtoOutput>> Save([FromBody] SysUserCreateUpdateDtoInput input)
-        // {
-        //     var data = await _userApplication.Save(input);
-        //     return new JsonResponse<SysUserDtoOutput>
-        //     {
-        //         Data = data
-        //     };
-        // }
+        /// <summary>
+        /// 查询仓库部门列表
+        /// </summary>
+        [HttpGet]
+        [Route("query-warehouse-list")]
+        public async Task<JsonResponse<List<SysDeptDtoOutput>>> QueryWarehouseList()
+        {
+            return new JsonResponse<List<SysDeptDtoOutput>>
+            {
+                Data = await _userApplication.QueryWarehouseList()
+            };
+        }
+
+        /// <summary>
+        /// 创建或更新
+        /// </summary>
+        [HttpPost]
+        [Route("save")]
+        public async Task<JsonResponse<UserSaveOutput>> Save([FromBody] UserSaveInput input)
+        {
+            var data = await _userApplication.Save(input);
+            return new JsonResponse<UserSaveOutput>
+            {
+                Data = data
+            };
+        }
 
         // /// <summary>
         // /// 删除用户（根据 ID）        
@@ -220,35 +216,25 @@ namespace SjcEBooking.Web.Host.Controllers
 
 
         [HttpGet]
-        [Route("query-all")]
-        public async Task<JsonResponse<UserQueryAllOutput>> QueryAll([FromQuery] UserQueryAllInput input)
+        [Route("query-org-header")]
+        public async Task<JsonResponse<UserQueryOrgHeaderOutput>> QueryOrgHeader([FromQuery] UserQueryOrgHeaderInput input)
         {
-            return new JsonResponse<UserQueryAllOutput>
+            return new JsonResponse<UserQueryOrgHeaderOutput>
             {
-                Data = await _userApplication.QueryAll(input)
+                Data = await _userApplication.QueryOrgHeader(input)
             };
         }
 
         /// <summary>
-        /// 根据ID或PK获取用户详情
+        /// 根据PK获取用户详情
         /// </summary>
         [HttpGet]
         [Route("detail")]
-        public async Task<JsonResponse<SysUserDtoOutput>> Detail([FromQuery] long? id, [FromQuery] string pk)
+        public async Task<JsonResponse<UserDetailOutput>> Detail([FromQuery] string pk)
         {
-            return new JsonResponse<SysUserDtoOutput>
+            return new JsonResponse<UserDetailOutput>
             {
-                Data = await _userApplication.Detail(id, pk)
-            };
-        }
-
-        [HttpGet]
-        [Route("home-currency")]
-        public async Task<JsonResponse<string>> GetHomeCurrency()
-        {
-            return new JsonResponse<string>
-            {
-                Data = await _userApplication.GetHomeCurrency()
+                Data = await _userApplication.Detail(pk)
             };
         }
 

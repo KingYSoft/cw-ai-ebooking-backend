@@ -36,24 +36,32 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
             {
                 return null;
             }
-            using (var aa = IocManager.Instance.ResolveAsDisposable<IDbContextProvider<SjcEBookingSqlServerDbContext>>())
+            try
             {
-                var dd = aa.Object.GetDbContext().SysUser
-                    .AsNoTracking()
-                    .FirstOrDefault(u => u.Id == AbpSession.UserId.Value);
+                using (var aa = IocManager.Instance.ResolveAsDisposable<IDbContextProvider<SjcEBookingSqlServerDbContext>>())
+                {
+                    var dd = aa.Object.GetDbContext().EBookingSysUser
+                        .AsNoTracking()
+                        .FirstOrDefault(u => u.Id == AbpSession.UserId.Value);
 
-                if (dd != null)
-                {
-                    return !string.IsNullOrWhiteSpace(dd.short_code)
-                        ? dd.short_code
-                        : (!string.IsNullOrWhiteSpace(dd.full_name)
-                            ? dd.full_name : dd.login_name);
-                }
-                else
-                {
-                    return null;
+                    if (dd != null)
+                    {
+                        return !string.IsNullOrWhiteSpace(dd.full_name)
+                            ? dd.full_name
+                            : (!string.IsNullOrWhiteSpace(dd.short_code)
+                                ? dd.short_code : dd.login_name);
+                    }
+                    else
+                    {
+                        return null;
+                    }
                 }
             }
+            catch
+            {
+
+            }
+            return null;
         }
 
         // Add your common methods for all repositories

@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,21 +14,36 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(36)]
         public string pk { get; set; }
 
+        /// <summary>
+        /// AP invoice ref
+        /// </summary>
         [MaxLength(200)]
         public string tth_consolidated_invoice_ref { get; set; }
 
+        /// <summary>
+        /// related 业务中的编号
+        /// </summary>
         [MaxLength(200)]
         public string tth_job_number { get; set; }
 
+        /// <summary>
+        /// AR / AP
+        /// </summary>
         [MaxLength(200)]
         public string tth_ledger { get; set; }
 
+        /// <summary>
+        /// INV
+        /// </summary>
         [MaxLength(200)]
         public string tth_type { get; set; }
 
         [MaxLength(200)]
         public string tth_sub_type { get; set; }
 
+        /// <summary>
+        /// invoice Number
+        /// </summary>
         [MaxLength(200)]
         public string tth_number { get; set; }
 
@@ -46,6 +62,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [Precision(18, 5)]
         public decimal? tth_invoice_amount { get; set; }
 
+        /// <summary>
+        /// 税金
+        /// </summary>
         [Precision(18, 5)]
         public decimal? tth_gst_amount { get; set; }
 
@@ -54,6 +73,9 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [Precision(18, 5)]
         public decimal? tth_ts_total { get; set; }
+        /// <summary>
+        /// 本地货币总金额
+        /// </summary>
 
         [Precision(18, 5)]
         public decimal? tth_home_total { get; set; }
@@ -120,6 +142,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string tth_invoice_contact { get; set; }
 
+        /// <summary>
+        /// job_job pk
+        /// </summary>
         [MaxLength(200)]
         public string tth_job { get; set; }
 
@@ -180,16 +205,32 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string create_user { get; set; }
+
+        [DisableAuditing]
         [MaxLength(200)]
         public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
 
         [MaxLength(200)]
         public string tth_matching_date { get; set; }
 
+        /// <summary>
+        /// 账单金额，由 tth_invoice_currency 汇率，tth_home_total。转换
+        /// 去除税金后
+        /// </summary>
         [Precision(18, 5)]
         public decimal? tth_home_invoice_amount { get; set; }
+        /// <summary>
+        /// 账单货币
+        /// </summary>
         [MaxLength(200)]
         public string tth_invoice_currency { get; set; }
+        /// <summary>
+        /// 汇率，账单汇率
+        /// </summary>
         [Precision(18, 5)]
         public decimal? tth_invoice_exchange { get; set; }
         [MaxLength(200)]
@@ -214,6 +255,41 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string tth_baiwang_red_serial_no { get; set; }
+
+        /// <summary>
+        /// 是否 做过 ap allocated
+        /// GeneratedFromAR = 这条 来自 ar allocate
+        /// Allocated = 这条 AR 已经做了 allocate
+        /// Unallocate = 这条 AR 等待分配
+        /// 空 = 这条 AR 等待分配
+        /// </summary>
+        [MaxLength(200)]
+        public string tth_allocated_status { get; set; }
+        /// <summary>
+        /// ap = source ar tth pk
+        /// ar = target ap tth pk
+        /// </summary>
+        [MaxLength(200)]
+        public string tth_allocated_ap_tth { get; set; }
+
+        public DateTime? tth_allocated_time { get; set; }
+
+        /// <summary>
+        /// non-shipment remarks
+        /// </summary>
+        [Column(TypeName = "ntext")]
+        public string tth_remarks { get; set; }
+
+        /// <summary>
+        /// NON-SHP / NON-SHP-FIN
+        /// </summary>
+        [MaxLength(200)]
+        public string non_shipment_type { get; set; }
+        /// <summary>
+        /// PERIODIC
+        /// </summary>
+        [MaxLength(200)]
+        public string tth_periodic_type { get; set; }
     }
 }
 

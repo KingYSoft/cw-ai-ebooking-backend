@@ -1,0 +1,22 @@
+using System.Collections.Generic;
+using SjcEBooking.Application.Po.Dto;
+
+namespace SjcEBooking.Application.Booking.Dto
+{
+    public class BookingDetailOutput : EbookingBkgBookingDtoOutput
+    {
+        public List<PacJobPackingDtoOutput> pac_list { get; set; } = new List<PacJobPackingDtoOutput>();
+
+        public AddJobAddressDtoOutput shipper { get; set; } = new AddJobAddressDtoOutput();
+        public string shipper_name { get { return shipper?.add_address_name; } }
+        public AddJobAddressDtoOutput consignee { get; set; } = new AddJobAddressDtoOutput();
+        public string consignee_name { get { return consignee?.add_address_name; } }
+
+        public AddJobAddressDtoOutput notify_party { get; set; } = new AddJobAddressDtoOutput();
+        public string notify_party_name { get { return notify_party?.add_address_name; } }
+
+        public AddJobAddressDtoOutput pickup { get; set; } = new AddJobAddressDtoOutput();
+        public string pickup_name { get { return pickup?.add_address_name; } }
+
+    }
+}

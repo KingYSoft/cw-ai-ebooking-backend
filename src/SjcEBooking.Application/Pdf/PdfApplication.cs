@@ -3,11 +3,11 @@ using Abp.IO;
 using Abp.Timing;
 using Facade;
 using Microsoft.AspNetCore.Hosting;
-using SjcEBooking.Application.Pdf.Billing;
-using SjcEBooking.Application.Pdf.Consol;
+// using SjcEBooking.Application.Pdf.Billing;
+// using SjcEBooking.Application.Pdf.Consol;
 using SjcEBooking.Application.Pdf.Dto;
 using SjcEBooking.Application.Pdf.Internal;
-using SjcEBooking.Application.Pdf.Shipment;
+// using SjcEBooking.Application.Pdf.Shipment;
 using SjcEBooking.DomainService.Authorization.Session;
 using SjcEBooking.DomainService.Repositories;
 using SjcEBooking.DomainService.Share;
@@ -60,17 +60,17 @@ namespace SjcEBooking.Application.Pdf
             _pdfGenerator = pdfGenerator;
             _providers = new Dictionary<string, IPdfBusinessDataProvider>(StringComparer.OrdinalIgnoreCase)
             {
-                ["PDF_SHP_000001"] = new BillOfLadingPdfDataProvider(repositoryService),
-                ["PDF_SHP_000002"] = new ArrivalNoticePdfDataProvider(repositoryService, webHostEnvironment),
-                ["PDF_SHP_000003"] = new LetterOfGuaranteePdfDataProvider(repositoryService, webHostEnvironment),
-                ["PDF_SHP_000004"] = new OceanManifestPdfDataProvider(repositoryService, webHostEnvironment),
-                ["PDF_SHP_000005"] = new AstroLineBillOfLadingPdfDataProvider(repositoryService),
-                ["PDF_SHP_000006"] = new AirWaybillPdfDataProvider(repositoryService),
-                ["PDF_INV_000001"] = new InvoicePdfDataProvider(repositoryService, webHostEnvironment),
-                ["PDF_CON_000001"] = new AirManifestPdfDataProvider(repositoryService, webHostEnvironment),
-                ["PDF_CON_000002"] = new CoverSheetPdfDataProvider(repositoryService, webHostEnvironment),
-                ["PDF_CON_000003"] = new CoverNotePdfDataProvider(repositoryService, webHostEnvironment),
-                ["PDF_INV_000002"] = new ConsolInvoicePdfDataProvider(repositoryService, webHostEnvironment),
+                // ["PDF_SHP_000001"] = new BillOfLadingPdfDataProvider(repositoryService),
+                // ["PDF_SHP_000002"] = new ArrivalNoticePdfDataProvider(repositoryService, webHostEnvironment),
+                // ["PDF_SHP_000003"] = new LetterOfGuaranteePdfDataProvider(repositoryService, webHostEnvironment),
+                // ["PDF_SHP_000004"] = new OceanManifestPdfDataProvider(repositoryService, webHostEnvironment),
+                // ["PDF_SHP_000005"] = new AstroLineBillOfLadingPdfDataProvider(repositoryService),
+                // ["PDF_SHP_000006"] = new AirWaybillPdfDataProvider(repositoryService),
+                // ["PDF_INV_000001"] = new InvoicePdfDataProvider(repositoryService, webHostEnvironment),
+                // ["PDF_CON_000001"] = new AirManifestPdfDataProvider(repositoryService, webHostEnvironment),
+                // ["PDF_CON_000002"] = new CoverSheetPdfDataProvider(repositoryService, webHostEnvironment),
+                // ["PDF_CON_000003"] = new CoverNotePdfDataProvider(repositoryService, webHostEnvironment),
+                // ["PDF_INV_000002"] = new ConsolInvoicePdfDataProvider(repositoryService, webHostEnvironment),
             };
         }
 
@@ -82,16 +82,13 @@ namespace SjcEBooking.Application.Pdf
             input ??= new PdfGenerateInput();
 
             var userSession = await _sessionManager.UserSession();
-            if (string.IsNullOrWhiteSpace(userSession?.branch_pk))
-                throw new AppException(L("UserBranchNotFound"));
 
-            var userBranchPk = userSession.branch_pk;
             //var userBranchPk = "D1BA2834-B1CC-4493-BDC0-0758CAB7FD97";
 
             var normalizedInput = NormalizeInput(input);
             var provider = ResolveProvider(normalizedInput.template_code);
             var identity = await provider.ResolveIdentityAsync(normalizedInput.business_pk);
-            var resolved = _templateResolver.Resolve(normalizedInput.template_code, userBranchPk, normalizedInput.version_no);
+            var resolved = _templateResolver.Resolve(normalizedInput.template_code, null, normalizedInput.version_no);
             var idempotencyKey = BuildIdempotencyKey(provider.BusinessTable, identity.BusinessPk, resolved.Template.template_code, resolved.Version.pk);
 
             var lockHandle = RenderLocks.GetOrAdd(idempotencyKey, _ => new SemaphoreSlim(1, 1));

@@ -8,15 +8,26 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class SYS_USER : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
+    public class SYS_USER : SYS_USER_BASE
+    {
+
+    }
+    public abstract class SYS_USER_BASE : AuditedEntity<long>, IPk
     {
         [Comment("GUID PK")]
         [MaxLength(36)]
         public string pk { get; set; }
+        /// <summary>
+        /// 1 = active
+        /// </summary>
         public int is_active { get; set; }
-
+        /// <summary>
+        /// 1 = can login
+        /// </summary>
         public int can_login { get; set; }
-
+        /// <summary>
+        ///  1= admin
+        /// </summary>
         public int is_admin { get; set; }
 
         [MaxLength(200)]
@@ -82,15 +93,27 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string country_code { get; set; }
+        /// <summary>
+        /// 固定所在分公司
+        /// </summary>
 
         [MaxLength(200)]
         public string home_branch { get; set; }
+        /// <summary>
+        /// 固定所在分公司部门
+        /// </summary>
 
         [MaxLength(200)]
         public string home_department { get; set; }
+        /// <summary>
+        /// 最后登入的分公司
+        /// </summary>
 
         [MaxLength(200)]
         public string last_logon_branch { get; set; }
+        /// <summary>
+        /// 最后登入的分公司
+        /// </summary>
 
         [MaxLength(200)]
         public string last_logon_department { get; set; }
@@ -107,12 +130,12 @@ namespace SjcEBooking.DomainService.Share.Po
 
         public int is_two_factor_authentication_enabled { get; set; }
 
-
+        /// <summary>
+        /// 百望数电账号，用于电子开发票
+        /// </summary>
+        [Comment("百望数电账号，用于电子开发票")]
         [MaxLength(200)]
-        public string create_user { get; set; }
+        public string baiwang_digital_account { get; set; }
 
-        [MaxLength(200)]
-        public string last_modify_user { get; set; }
     }
 }
-

@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
 
@@ -96,8 +97,13 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string create_user { get; set; }
+        [DisableAuditing]
         [MaxLength(200)]
         public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
 
         /// <summary>
         /// 箱数
@@ -119,5 +125,9 @@ namespace SjcEBooking.DomainService.Share.Po
         /// 1=SOC, 0=not SOC
         /// </summary>
         public int pac_is_soc { get; set; }
+
+
+        [MaxLength(500)]
+        public string pac_remark { get; set; }
     }
 }

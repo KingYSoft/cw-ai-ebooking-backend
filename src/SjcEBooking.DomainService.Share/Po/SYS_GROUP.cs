@@ -2,12 +2,17 @@ using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class SYS_GROUP : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
+    public class SYS_GROUP : SYS_GROUP_BASE
+    {
+
+    }
+    public abstract class SYS_GROUP_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
         [Comment("GUID PK")]
         [MaxLength(36)]
@@ -15,7 +20,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string code { get; set; }
         /// <summary>
-        /// Y = active
+        /// 1 = active
         /// </summary> 
         public int is_active { get; set; }
 
@@ -29,10 +34,17 @@ namespace SjcEBooking.DomainService.Share.Po
         public string is_admin { get; set; }
 
 
+
+
         [MaxLength(200)]
         public string create_user { get; set; }
+        [DisableAuditing]
         [MaxLength(200)]
         public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
     }
 }
 

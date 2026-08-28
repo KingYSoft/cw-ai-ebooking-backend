@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,11 +13,6 @@ namespace SjcEBooking.DomainService.Share.Po
         [Comment("GUID PK")]
         [MaxLength(36)]
         public string pk { get; set; }
-
-        [MaxLength(200)]
-        public string create_user { get; set; }
-        [MaxLength(200)]
-        public string last_modify_user { get; set; }
 
         /// <summary>
         /// table pk
@@ -32,6 +28,13 @@ namespace SjcEBooking.DomainService.Share.Po
         public string parent_table_code { get; set; }
 
         /// <summary>
+        /// INV_SHP 对应 shipmnet tth
+        /// INV_CON 对应 consol tth
+        /// </summary>
+        [MaxLength(200)]
+        public string parent_type { get; set; }
+
+        /// <summary>
         /// 1 = active, 0 = inactive
         /// </summary>
         [Comment("1 = active, 0 = inactive")]
@@ -42,6 +45,10 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string branch_pk { get; set; }
+        [MaxLength(200)]
+        public string department_pk { get; set; }
+        [MaxLength(200)]
+        public string company_pk { get; set; }
 
         /// <summary>
         /// approve no, format can be defined by business, eg. RQ00000001
@@ -52,6 +59,10 @@ namespace SjcEBooking.DomainService.Share.Po
         public string request_unique_no { get; set; }
 
         /// <summary>
+        /// 申请人 user id
+        /// </summary>
+        public long request_user_id { get; set; }
+        /// <summary>
         /// short code
         /// </summary>
         [MaxLength(200)]
@@ -60,6 +71,10 @@ namespace SjcEBooking.DomainService.Share.Po
         /// Clock.Now
         /// </summary>
         public DateTime? request_date { get; set; }
+        /// <summary>
+        /// 审批人 user id
+        /// </summary>
+        public long? approve_user_id { get; set; }
         /// <summary>
         /// short code
         /// </summary>
@@ -86,8 +101,21 @@ namespace SjcEBooking.DomainService.Share.Po
 
         /// <summary>
         /// 1 = reopen, 2 = voidInvoice, 3 = exchangeRate
+        /// 22 = voidInvoiceFinance
         /// </summary>
         [Comment("1 = reopen, 2 = voidInvoice, 3 = exchangeRate")]
         public int approve_type { get; set; }
+
+
+        [MaxLength(200)]
+        public string create_user { get; set; }
+
+        [DisableAuditing]
+        [MaxLength(200)]
+        public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
     }
 }

@@ -28,7 +28,8 @@ namespace SjcEBooking.Application.App
         public async Task<AppComboboxConfigDto> ComboboxConfig()
         {
             var cache = _cacheManager.GetAppComboboxConfigCache();
-            var cacheKey = $"Query";
+            cache.DefaultSlidingExpireTime = TimeSpan.FromMinutes(5);
+            var cacheKey = $"QueryComboboxConfig_{AbpSession.UserId ?? 0}@2";
             var output = await cache.GetAsync(cacheKey, async () =>
             {
                 var output = new AppComboboxConfigDto();
@@ -37,17 +38,33 @@ SELECT t.*
 FROM PACKAGE_TYPE t
 WHERE t.is_active = 1
 ORDER BY t.Id ASC;
+
 SELECT t.*
 FROM currency t
 WHERE t.is_active = 1
-ORDER BY t.Id ASC
-"))
+ORDER BY t.Id ASC;
+
+SELECT
+  t.Id,
+  t.pk,
+  t.code,
+  t.name
+FROM
+  sys_dept t
+  INNER JOIN ebooking_sys_user_warehouse s ON s.warehouse_pk = t.pk
+  INNER JOIN ebooking_sys_user u ON u.pk = s.user_pk
+WHERE
+  1 = 1
+  AND u.id = @user_id
+", new { user_id = AbpSession.UserId ?? 0 }))
                 {
                     var _list1 = await multi.ReadAsync<AppComboboxConfigDetailDto>();
                     var _list2 = await multi.ReadAsync<AppComboboxConfigDetailDto>();
+                    var _list3 = await multi.ReadAsync<AppComboboxConfigUserWarehouseDto>();
 
                     output.packageTypes = _list1.AsList();
                     output.currency = _list2.AsList();
+                    output.userWarehouse = _list3.AsList();
                 }
                 var sss = new string[] { "AIR", "SEA", "ROA", "COU", "RAI" };
                 for (var i = 0; i < sss.Length; i++)

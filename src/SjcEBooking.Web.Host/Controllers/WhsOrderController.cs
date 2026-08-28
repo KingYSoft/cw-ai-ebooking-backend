@@ -1,71 +1,180 @@
-// using Abp.Application.Services.Dto;
-// using Abp.IO.Extensions;
-// using Facade;
-// using Facade.AspNetCore.Mvc.Authorization;
-// using Facade.Core.Web;
-// using Microsoft.AspNetCore.Http;
-// using Microsoft.AspNetCore.Mvc;
-// using SjcEBooking.Application.Consol;
-// using SjcEBooking.Application.EditLock;
-// using SjcEBooking.Application.Po.Dto;
-// using SjcEBooking.Application.Shipment;
-// using SjcEBooking.Application.Shipment.Dto;
-// using SjcEBooking.Application.WhsOrder;
-// using SjcEBooking.Application.WhsOrder.Dto;
-// using SjcEBooking.SqlServer.EntityFrameworkCore;
-// using SjcEBooking.Web.Core.Controllers;
-// using System;
-// using System.ComponentModel.DataAnnotations;
-// using System.Threading.Tasks;
+using Facade;
+using Facade.Core.Web;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Sjc.Application.WhsOrder.Dto;
+using SjcEBooking.Application.WhsOrder;
+using SjcEBooking.Application.WhsOrder.Dto;
+using SjcEBooking.Web.Core.Controllers;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
-// namespace SjcEBooking.Web.Host.Controllers
-// {
-//     [Route("whs-order")]
-//     public class WhsOrderController : SjcEBookingControllerBase
-//     {
-//         private readonly IWhsOrderApplication _iWhsOrderApplication;
+namespace SjcEBooking.Web.Host.Controllers
+{
+    [Route("whs-order")]
+    public class WhsOrderController : SjcEBookingControllerBase
+    {
+        private readonly IWhsOrderApplication _whsOrderApplication;
+
+        public WhsOrderController(IWhsOrderApplication whsOrderApplication)
+        {
+            _whsOrderApplication = whsOrderApplication;
+        }
+
+        [HttpPost]
+        [Route("query-page")]
+        public async Task<JsonResponse<WhsOrderQueryPageOutput>> QueryPage([FromBody] WhsOrderQueryPageInput input)
+        {
+            return new JsonResponse<WhsOrderQueryPageOutput>
+            {
+                Data = await _whsOrderApplication.QueryPage(input),
+            };
+        }
+
+        [HttpGet]
+        [Route("detail")]
+        public async Task<JsonResponse<EbookingWhsOrderDetailOutput>> Detail([FromQuery] string pk)
+        {
+            return new JsonResponse<EbookingWhsOrderDetailOutput>
+            {
+                Data = await _whsOrderApplication.Detail(pk),
+            };
+        }
+
+        [HttpPost]
+        [Route("save")]
+        public async Task<JsonResponse<WhsOrderSaveOutput>> Save([FromBody] WhsOrderSaveInput input)
+        {
+            return new JsonResponse<WhsOrderSaveOutput>
+            {
+                Data = await _whsOrderApplication.Save(input),
+            };
+        }
+
+        [HttpPost]
+        [Route("submit")]
+        public async Task<JsonResponse<WhsOrderSaveOutput>> Submit([FromBody] WhsOrderSubmitInput input)
+        {
+            return new JsonResponse<WhsOrderSaveOutput>
+            {
+                Data = await _whsOrderApplication.Submit(input),
+            };
+        }
+
+        /// <summary>
+        /// Import WHS Booking by JSON
+        /// </summary>
+        [Route("import-whs-booking-json")]
+        [HttpPost]
+        public async Task<JsonResponse<WhsOrderImportJsonOutput>> ImportWhsBookingJson(
+            [FromBody] WhsOrderImportJsonInput input)
+        {
+            var result = await _whsOrderApplication.ImportWhsBookingJsonAsync(input);
+
+            return new JsonResponse<WhsOrderImportJsonOutput>
+            {
+                Data = result
+            };
+        }
+
+        /// <summary>
+        /// 上传 PDF/XLSX Booking 文件进行识别
+        /// </summary>
+        [Route("recognize-whs-booking-file")]
+        [HttpPost]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(30 * 1024 * 1024)]
+        public async Task<JsonResponse<WhsBookingFileRecognizeOutput>> RecognizeWhsBookingFile(IFormFile file, CancellationToken cancellationToken)
+        {
+            if (file == null || file.Length == 0)
+            {
+                throw new AppException("Upload file can not be empty.");
+            }
+
+            await using var memoryStream = new MemoryStream();
+
+            await file.CopyToAsync(memoryStream, cancellationToken);
+
+            var result = await _whsOrderApplication.RecognizeWhsBookingFileAsync(file.FileName, memoryStream.ToArray(), cancellationToken);
+
+            return new JsonResponse<WhsBookingFileRecognizeOutput>
+            {
+                Data = result
+            };
+        }
 
 
-//         public WhsOrderController(IWhsOrderApplication iWhsOrderApplication)
-//         {
-//             _iWhsOrderApplication = iWhsOrderApplication;
-//         }
+        /// <summary>
+        /// 保存 WHS Order，并上传明细附件
+        /// </summary>
+        [HttpPost("save-with-item-files")]
+        [RequestSizeLimit(100 * 1024 * 1024)]
+        public async Task<WhsOrderSaveOutput> SaveWithItemFiles()
+        {
+            if (!Request.HasFormContentType)
+            {
+                throw new AppException("Content-Type must be multipart/form-data.");
+            }
 
-//         [HttpGet]
-//         [Route("page-whs-order")]
-//         public async Task<JsonResponse<PagedResultDto<WhsOrderDtoOutput>>> PageWhsOrder([FromQuery] WhsOrderQueryInput input)
-//         {
-//             var whsOrderList = await _iWhsOrderApplication.PageWhsOrder(input);
-//             return new JsonResponse<PagedResultDto<WhsOrderDtoOutput>>
-//             {
-//                 Data = whsOrderList
-//             };
-//         }
-//         [HttpGet]
-//         [Route("whs-order-getbyid")]
-//         public async Task<JsonResponse<WhsOrderByQueryOutput>> GetById([Required] string pkid)
-//         {
+            var form = await Request.ReadFormAsync();
 
-//             var data = await _iWhsOrderApplication.GetByIdAsync(pkid);
-//             return new JsonResponse<WhsOrderByQueryOutput>
-//             {
-//                 Data = data
-//             };
-//         }
+            var data = form["data"].FirstOrDefault();
 
-//         [HttpPost]
-//         [Route("save")]
-//         public async Task<JsonResponse<WhsOrderSaveOutput>> Save([Required][FromBody] WhsOrderSaveInput input)
-//         {
-//             var data = await _iWhsOrderApplication.Save(input);
-//             return new JsonResponse<WhsOrderSaveOutput>
-//             {
-//                 Data = data
-//             };
-//         }
+            if (string.IsNullOrWhiteSpace(data))
+            {
+                throw new AppException("Order data can not be empty.");
+            }
 
+            var uploadFiles = new List<WhsOrderUploadFileInput>();
 
+            const string fileFieldPrefix = "itemFiles__";
 
+            foreach (var formFile in form.Files)
+            {
+                if (!formFile.Name.StartsWith(fileFieldPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
 
-//     }
-// }
+                var uploadKey = formFile.Name
+                    .Substring(fileFieldPrefix.Length)
+                    .Trim();
+
+                if (string.IsNullOrWhiteSpace(uploadKey))
+                {
+                    throw new AppException($"Item upload key can not be empty. " + $"File: {formFile.FileName}");
+                }
+
+                if (formFile.Length <= 0)
+                {
+                    continue;
+                }
+
+                var maxFileSize = 30L * 1024L * 1024L;
+
+                if (formFile.Length > maxFileSize)
+                {
+                    throw new AppException($"File size can not exceed 30MB. " + $"File: {formFile.FileName}");
+                }
+
+                using var stream = new MemoryStream();
+
+                await formFile.CopyToAsync(stream);
+
+                uploadFiles.Add(new WhsOrderUploadFileInput
+                {
+                    item_file_key = uploadKey,
+                    file_name = Path.GetFileName(formFile.FileName),
+                    content_type = formFile.ContentType,
+                    file_bytes = stream.ToArray()
+                });
+            }
+
+            return await _whsOrderApplication.SaveItemWithFiles(data, uploadFiles);
+        }
+    }
+}

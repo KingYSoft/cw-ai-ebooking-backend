@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace SjcEBooking.Application.ThirdPartyClient
@@ -13,15 +14,15 @@ namespace SjcEBooking.Application.ThirdPartyClient
         public ThirdPartyOCRApiClient(HttpClient httpClient)
         {
             _httpClient = httpClient;
-            // 设置超时时间
-            _httpClient.Timeout = TimeSpan.FromMinutes(5);
         }
 
         public async Task<string> OCRAsync(
             string apiUrl,
             byte[] bytes,
             string fileName,
-            string paramName = "file")
+            string paramName = "file",
+            string contentType = "application/pdf",
+            CancellationTokenSource cancellationTokenSource = default)
         {
             bytes ??= new byte[] { };
             if (bytes.Length <= 0)
@@ -37,7 +38,7 @@ namespace SjcEBooking.Application.ThirdPartyClient
                     // 创建文件内容
                     var fileContent = new StreamContent(fileStream);
                     // 设置文件MIME类型
-                    fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("application/pdf");
+                    fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse(contentType);
 
                     // 添加文件到表单
                     content.Add(
@@ -52,7 +53,7 @@ namespace SjcEBooking.Application.ThirdPartyClient
                     response.EnsureSuccessStatusCode();
 
                     // 读取返回JSON字符串
-                    return await response.Content.ReadAsStringAsync();
+                    return await response.Content.ReadAsStringAsync(cancellationTokenSource.Token);
                 }
             }
         }

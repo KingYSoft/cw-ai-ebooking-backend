@@ -14,15 +14,16 @@ namespace SjcEBooking.Application.User
     public interface IUserApplication : ISjcEBookingApplicationBase
     {
         Task<UserLoginDtoOutput> Login(UserLoginInput input);
-        Task<UserLoginDtoOutput> SwitchBranch(UserSwitchBranchInput input);
+        // Task<UserLoginDtoOutput> SwitchBranch(UserSwitchBranchInput input);
         Task<UserInformationDto> QuerySwitchTbl();
         Task<UserSessionInfoDto> Session();
-        Task<string> GetHomeCurrency();
-        Task<PagedResultDto<SysUserDtoOutput>> QueryPage(UserQueryInput input);
-        Task<SysUserDtoOutput> Save(SysUserCreateUpdateDtoInput input);
-        Task Delete(long id);
-        Task<UserQueryAllOutput> QueryAll(UserQueryAllInput input);
-        Task<SysUserDtoOutput> Detail(long? id, string pk);
+        Task<PagedResultDto<EbookingSysUserDtoOutput>> QueryPage(UserQueryInput input);
+        Task<List<SysDeptDtoOutput>> QueryWarehouseList();
+        Task<UserSaveOutput> Save(UserSaveInput input);
+        // Task Delete(long id);
+        // Task<UserQueryAllOutput> QueryAll(UserQueryAllInput input);
+        Task<UserQueryOrgHeaderOutput> QueryOrgHeader(UserQueryOrgHeaderInput input);
+        Task<UserDetailOutput> Detail(string pk);
         Task ChangePassword(UserChangePasswordInput input);
         Task ChangeSetting(UserChangeSettingInput input);
     }

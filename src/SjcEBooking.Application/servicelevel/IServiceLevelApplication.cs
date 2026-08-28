@@ -6,11 +6,11 @@ using System.Threading.Tasks;
 
 namespace SjcEBooking.Application.ServiceLevel
 {
-    public interface IServiceLevelApplication : ISjcEBookingApplicationBase
-    {
-        Task<PagedResultDto<ServiceLevelDtoOutput>> QueryPage(ServiceLevelQueryInput input);
-        Task<ServiceLevelDtoOutput> Save(ServiceLevelCreateUpdateDtoInput input);
-        Task Delete(long id);
-        Task<List<ServiceLevelOptionOutput>> Options(string query);
-    }
+  public interface IServiceLevelApplication : ISjcEBookingApplicationBase
+  {
+    // Task<PagedResultDto<ServiceLevelDtoOutput>> QueryPage(ServiceLevelQueryInput input);
+    // Task<ServiceLevelDtoOutput> Save(ServiceLevelCreateUpdateDtoInput input);
+    // Task Delete(long id);
+    Task<List<ServiceLevelOptionOutput>> Options(string query);
+  }
 }

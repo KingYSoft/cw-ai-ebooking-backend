@@ -2,15 +2,22 @@ using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class JOB_E_DOCS : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
+    public class JOB_E_DOCS : E_DOCS_BASE
+    {
+    }
+
+
+    public abstract class E_DOCS_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
         [Comment("GUID PK")]
+
         [MaxLength(36)]
         public string pk { get; set; }
 
@@ -38,10 +45,50 @@ namespace SjcEBooking.DomainService.Share.Po
         public string remarks { get; set; }
         public DateTime? received_time { get; set; }
 
+        [MaxLength(200)]
+        public string company_pk { get; set; }
+        [MaxLength(200)]
+        public string department_pk { get; set; }
+        [MaxLength(200)]
+        public string branch_pk { get; set; }
+
+
 
         [MaxLength(200)]
         public string create_user { get; set; }
+
+        [DisableAuditing]
         [MaxLength(200)]
         public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
+
+        /// <summary>
+        /// 1 = ebooking visible
+        /// </summary>
+        [Comment("1 = ebooking visible")]
+        public int is_ebooking_visible { get; set; }
+        [MaxLength(200)]
+        public string file_type_code { get; set; }
+        [MaxLength(200)]
+        public string file_type_name { get; set; }
+
+        /// <summary>
+        /// warehouse order pk
+        /// </summary>
+        [Comment("warehouse order pk")]
+        [MaxLength(200)]
+        public string warehouse_pk { get; set; }
+
+        /// <summary>
+        /// 0 = whs, 1 = ebooking
+        /// </summary>
+        public int is_forward { get; set; }
+        /// <summary>
+        /// ttl_template_lines pk / con_template_lines pk
+        /// </summary>
+        public string ttl_pk { get; set; }
     }
 }

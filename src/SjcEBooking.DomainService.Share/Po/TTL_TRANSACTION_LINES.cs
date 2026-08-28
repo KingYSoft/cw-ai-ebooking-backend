@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
 
@@ -114,11 +115,6 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string ttl_gb_tax_branch { get; set; }
 
-        [MaxLength(200)]
-        public string create_user { get; set; }
-        [MaxLength(200)]
-        public string last_modify_user { get; set; }
-
         [Precision(18, 5)]
         public decimal? ttl_home_invoice_amount { get; set; }
         [MaxLength(200)]
@@ -179,6 +175,25 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [Precision(18, 5)]
         public decimal? ttl_vat_tax_amount { get; set; }
+        /// <summary>
+        /// con_temp_lines 或者 ttl_temp_lines 的 pk
+        /// </summary>
+        public string temp_line_pk { get; set; }
+
+
+        [MaxLength(200)]
+        public string create_user { get; set; }
+
+        [DisableAuditing]
+        [MaxLength(200)]
+        public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
+
+        [MaxLength(200)]
+        public string tth_matching_date { get; set; }
     }
 }
 

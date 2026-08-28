@@ -92,10 +92,15 @@ namespace SjcEBooking.Web.Host.Configuration
 
         protected override async Task<AbpUserNavConfigDto> GetUserNavConfig()
         {
-            var userMenus = await UserNavigationManager.GetMenusAsync(AbpSession.ToUserIdentifier());
-            return new AbpUserNavConfigDto
+            // var userMenus = await UserNavigationManager.GetMenusAsync(AbpSession.ToUserIdentifier());
+            // return new AbpUserNavConfigDto
+            // {
+            //     Menus = userMenus.ToDictionary(userMenu => userMenu.Name, userMenu => userMenu)
+            // };
+            await Task.CompletedTask;
+            return new AbpUserNavConfigDto()
             {
-                Menus = userMenus.ToDictionary(userMenu => userMenu.Name, userMenu => userMenu)
+                Menus = new Dictionary<string, UserMenu>()
             };
         }
         protected override async Task<AbpUserSettingConfigDto> GetUserSettingConfig()
@@ -135,29 +140,32 @@ namespace SjcEBooking.Web.Host.Configuration
                     Name = currentCulture.Name,
                     DisplayName = currentCulture.DisplayName
                 },
-                Languages = languages.ToList()
+                // Languages = languages.ToList()
+                Languages = new List<LanguageInfo>()
             };
 
             if (languages.Count > 0)
             {
                 config.CurrentLanguage = LanguageManager.CurrentLanguage;
             }
-
-            var sources = LocalizationManager.GetAllSources().OrderBy(s => s.Name).ToArray();
-            config.Sources = sources.Select(s => new AbpLocalizationSourceDto
-            {
-                Name = s.Name,
-                Type = s.GetType().Name
-            }).ToList();
-
+            config.Sources = new List<AbpLocalizationSourceDto>();
             config.Values = new Dictionary<string, Dictionary<string, string>>();
-            foreach (var source in sources)
-            {
-                var stringValues = source.GetAllStrings(currentCulture).OrderBy(s => s.Name).ToList();
-                var stringDictionary = stringValues
-                    .ToDictionary(_ => _.Name, _ => _.Value);
-                config.Values.Add(source.Name, stringDictionary);
-            }
+
+            // var sources = LocalizationManager.GetAllSources().OrderBy(s => s.Name).ToArray();
+            // config.Sources = sources.Select(s => new AbpLocalizationSourceDto
+            // {
+            //     Name = s.Name,
+            //     Type = s.GetType().Name
+            // }).ToList();
+
+            // config.Values = new Dictionary<string, Dictionary<string, string>>();
+            // foreach (var source in sources)
+            // {
+            //     var stringValues = source.GetAllStrings(currentCulture).OrderBy(s => s.Name).ToList();
+            //     var stringDictionary = stringValues
+            //         .ToDictionary(_ => _.Name, _ => _.Value);
+            //     config.Values.Add(source.Name, stringDictionary);
+            // }
 
             return config;
         }
@@ -199,7 +207,7 @@ namespace SjcEBooking.Web.Host.Configuration
         protected override async Task<AbpUserTimingConfigDto> GetUserTimingConfig()
         {
             var timezoneId = await SettingManager.GetSettingValueAsync(TimingSettingNames.TimeZone);
-            if (timezoneId != "UTC")
+            if (!string.IsNullOrWhiteSpace(timezoneId) && timezoneId != "UTC")
             {
                 var timezone = TimezoneHelper.FindTimeZoneInfo(timezoneId);
 
@@ -226,5 +234,6 @@ namespace SjcEBooking.Web.Host.Configuration
                 return await base.GetUserTimingConfig();
             }
         }
+
     }
 }

@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 
 namespace SjcEBooking.Application.Dictionary.Dto
 {
-    public class DictionaryQueryContainerTypeListOutput
-    {
-        public List<ContainerTypeDtoOutput> list { get; set; } = new List<ContainerTypeDtoOutput>();
-    }
+  public class DictionaryQueryContainerTypeListOutput
+  {
+    public List<ContainerTypeDtoOutput> list { get; set; } = new List<ContainerTypeDtoOutput>();
+  }
 }

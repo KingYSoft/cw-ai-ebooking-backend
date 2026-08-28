@@ -1,16 +1,15 @@
 using Abp.Application.Services.Dto;
 using Abp.Authorization;
 using Abp.Localization;
-using Dapper;
+using Abp.Runtime.Caching;
 using Facade;
-using InfinityPortal.Application.Role.Dto;
 using Microsoft.EntityFrameworkCore;
-using SjcEBooking.Application.Currency;
+using SjcEBooking.Application.Common;
 using SjcEBooking.Application.Group.Dto;
 using SjcEBooking.Application.Po.Dto;
 using SjcEBooking.DomainService.Authorization;
+using SjcEBooking.DomainService.Authorization.User;
 using SjcEBooking.DomainService.Repositories;
-using SjcEBooking.DomainService.Share.App;
 using SjcEBooking.DomainService.Share.Po;
 using System;
 using System.Collections.Generic;
@@ -21,354 +20,260 @@ namespace SjcEBooking.Application.Group
 {
     public class GroupApplication : SjcEBookingApplicationBase, IGroupApplication
     {
+        private readonly ICacheManager _cacheManager;
         private readonly ILocalizationContext _localizationContext;
-        private readonly IAppSqlServerRepository _appSqlServerRepository;
+        private readonly IPermissionManager _permissionManager;
         private readonly IRepositoryService _repositoryService;
 
-        public GroupApplication(ILocalizationContext localizationContext,
+        public GroupApplication(
             IRepositoryService repositoryService,
-            IAppSqlServerRepository appSqlServerRepository)
+            IPermissionManager permissionManager,
+            ILocalizationContext localizationContext,
+            ICacheManager cacheManager)
         {
-            _localizationContext = localizationContext;
             _repositoryService = repositoryService;
-            _appSqlServerRepository = appSqlServerRepository;
+            _permissionManager = permissionManager;
+            _localizationContext = localizationContext;
+            _cacheManager = cacheManager;
+        }
+
+        public async Task<PagedResultDto<EbookingSysGroupDtoOutput>> QueryPage(GroupQueryInput input)
+        {
+            input ??= new GroupQueryInput();
+            var query = _repositoryService.EbookingSysGroupRepository.GetAllReadonly();
+            query = EbookingSystemQuery.ApplyGroups(query, input);
+
+            var totalCount = await query.CountAsync();
+            query = !string.IsNullOrWhiteSpace(input.Sorting) &&
+                    input.Sorting.Contains("DESC", StringComparison.OrdinalIgnoreCase)
+                ? query.OrderByDescending(x => x.Id)
+                : query.OrderBy(x => x.Id);
+
+            var items = await query.Skip(input.SkipCount).Take(input.MaxResultCount).ToListAsync();
+            var dtos = ObjectMapper.Map<List<EbookingSysGroupDtoOutput>>(items);
+            return new PagedResultDto<EbookingSysGroupDtoOutput>(totalCount, dtos);
         }
 
         public async Task<GroupAllPermissionOutput> AllPermission()
         {
-            var output = new GroupAllPermissionOutput();
-            var allPermission = PermissionManager.GetAllPermissions();
-            var root = allPermission.Where(a => a.Parent == null);
-            output.list = GetChildrenPermission(root);
-            await Task.CompletedTask;
-            return output;
+            var rootPermissions = _permissionManager.GetAllPermissions()
+                .Where(x => x.Parent == null)
+                .ToList();
+
+            return await Task.FromResult(new GroupAllPermissionOutput
+            {
+                list = GetChildrenPermission(rootPermissions),
+            });
         }
 
-        public async Task<PagedResultDto<SysGroupDtoOutput>> QueryPage(GroupQueryInput input)
+        public async Task<GroupDetailOutput> Detail(string pk)
         {
-            input ??= new GroupQueryInput();
-            input.filters ??= new List<GroupQueryInputDto>();
-
-            var query = _repositoryService.SysGroupRepository.GetAll();
-
-            foreach (var f in input.filters)
-            {
-                if (string.IsNullOrWhiteSpace(f?.key) || string.IsNullOrWhiteSpace(f.val))
-                {
-                    continue;
-                }
-
-                if (f.key == "code")
-                {
-                    query = ApplyStringFilter(query, x => x.code, f.op, f.val);
-                }
-                else if (f.key == "desc")
-                {
-                    query = ApplyStringFilter(query, x => x.desc, f.op, f.val);
-                }
-                else if (f.key == "is_admin")
-                {
-                    query = ApplyStringFilter(query, x => x.is_admin, f.op, f.val);
-                }
-            }
-
-            var totalCount = await query.CountAsync();
-            if (!string.IsNullOrWhiteSpace(input.Sorting) && input.Sorting.Contains("DESC", StringComparison.OrdinalIgnoreCase))
-            {
-                query = query.OrderByDescending(x => x.Id);
-            }
-            else
-            {
-                query = query.OrderBy(x => x.Id);
-            }
-
-            var items = await query.Skip(input.SkipCount).Take(input.MaxResultCount).ToListAsync();
-            var dtos = items.Select(x => ObjectMapper.Map<SysGroupDtoOutput>(x)).ToList();
-            return new PagedResultDto<SysGroupDtoOutput>(totalCount, dtos);
-        }
-
-        public async Task<GroupDetailOutput> Detail(long? id, string pk)
-        {
-            SYS_GROUP entity = null;
-            if (id.HasValue && id.Value > 0)
-            {
-                entity = await _repositoryService.SysGroupRepository.GetAll().FirstOrDefaultAsync(x => x.Id == id.Value);
-            }
-            else if (!string.IsNullOrWhiteSpace(pk))
-            {
-                entity = await _repositoryService.SysGroupRepository.GetAll().FirstOrDefaultAsync(x => x.pk == pk);
-            }
-
-            if (entity == null)
+            if (string.IsNullOrWhiteSpace(pk))
             {
                 throw new AppException(L("RecordNotFound"));
             }
 
-            var output = new GroupDetailOutput
+            var group = await _repositoryService.EbookingSysGroupRepository.GetAllReadonly()
+                .FirstOrDefaultAsync(x => x.pk == pk);
+            if (group == null)
             {
-                group_detail = ObjectMapper.Map<SysGroupDtoOutput>(entity),
+                throw new AppException(L("RecordNotFound"));
+            }
+
+            var groupPk = group.pk;
+            var users = await (
+                from user in _repositoryService.EbookingSysUserRepository.GetAllReadonly()
+                join groupUser in _repositoryService.EbookingSysGroupUserRepository.GetAllReadonly()
+                    on user.pk equals groupUser.user_pk
+                where groupUser.group_pk == groupPk && user.is_active == 1
+                orderby user.login_name
+                select user
+            ).ToListAsync();
+
+            var permissionNames = await _repositoryService.EbookingSysGroupPermissionNameRepository
+                .GetAllReadonly()
+                .Where(x => x.group_pk == groupPk && !string.IsNullOrWhiteSpace(x.permission_name))
+                .Select(x => x.permission_name)
+                .ToListAsync();
+
+            return new GroupDetailOutput
+            {
+                group_detail = ObjectMapper.Map<EbookingSysGroupDtoOutput>(group),
+                users = ObjectMapper.Map<List<EbookingSysUserDtoOutput>>(users),
+                permission_names = BuildDistinctPermissionNames(permissionNames),
             };
-
-            var users = from o in _repositoryService.SysUserRepository.GetAllReadonly()
-                        where _repositoryService.SysGroupUserRepository.GetAllReadonly()
-                            .Any(g => g.user_pk == o.pk && g.group_pk == entity.pk)
-                        select o;
-
-            output.users = ObjectMapper.Map<List<SysUserDtoOutput>>(users.ToList());
-            var dic = new Dictionary<string, GroupPermissionRowOutput>();
-            await _appSqlServerRepository.QueryAsync<GroupPermissionRowOutput, SysGroupPermissionNameDtoOutput, GroupPermissionRowOutput>(@"
-select t.*,
-    t1.code AS company_code,
-    t1.name as company_name,
-    t2.code as branch_code,
-    t2.branch_name AS branch_name,
-    t3.code as dept_code,
-    t3.code as dept_name,
-    t.pk as group_permission_pk,
-    t4.permission_name
-from [dbo].[sys_group_permission] t
-    left join [dbo].[sys_company] t1 on t1.pk = t.company_pk
-    LEFT JOIN [dbo].[sys_branch] t2 on t2.pk = t.branch_pk
-    LEFT JOIN [dbo].[sys_dept] t3 on t3.pk = t.dept_pk
-    left join [dbo].[sys_group_permission_name] t4 on t4.group_permission_pk = t.pk
-WHERE t.group_pk = @group_pk
-", (a, b) =>
-            {
-                if (!dic.TryGetValue(a.pk, out var e))
-                {
-                    e = a;
-                    e.permission_names = new List<string>();
-                    dic.Add(e.pk, e);
-                }
-                if (b is not null && !string.IsNullOrWhiteSpace(b.group_permission_pk)
-                    && !string.IsNullOrWhiteSpace(b.permission_name))
-                {
-                    e.permission_names.Add(b.permission_name);
-                }
-                return e;
-            }, new { group_pk = entity.pk }, splitOn: "group_permission_pk");
-            output.permission_rows = dic.Values.AsList();
-
-            return output;
         }
 
         public async Task<GroupSaveOutput> Save(GroupSaveInput input)
         {
             input ??= new GroupSaveInput();
-            input.group_detail ??= new SysGroupCreateUpdateDtoInput();
+            input.group_detail ??= new EbookingSysGroupCreateUpdateDtoInput();
             input.selected_user_pks ??= new List<string>();
-            input.permission_rows ??= new List<GroupPermissionRowInput>();
+            input.permission_names ??= new List<string>();
 
             var groupInput = input.group_detail;
-            SYS_GROUP groupEntity;
+            if (string.IsNullOrWhiteSpace(groupInput.code))
+            {
+                throw new AppException("Group Code is required.");
+            }
+
+            EBOOKING_SYS_GROUP group;
             if (groupInput.Id > 0)
             {
-                groupEntity = await _repositoryService.SysGroupRepository.GetAll()
+                group = await _repositoryService.EbookingSysGroupRepository.GetAll()
                     .FirstOrDefaultAsync(x => x.Id == groupInput.Id);
-                if (groupEntity == null)
+                if (group == null)
                 {
                     throw new AppException(L("RecordNotFound"));
                 }
-                groupEntity.code = groupInput.code;
-                groupEntity.desc = groupInput.desc;
-                groupEntity.is_active = groupInput.is_active;
-                await _repositoryService.SysGroupRepository.UpdateAsync(groupEntity);
 
-                // delete group user
-                await _repositoryService.SysGroupUserRepository.DeleteAsync(a => a.group_pk == groupEntity.pk);
-                // delete Permission
-                var permissions = await _repositoryService.SysGroupPermissionRepository.GetAll()
-                    .Where(x => x.group_pk == groupEntity.pk)
-                    .ToListAsync();
+                group.code = groupInput.code;
+                group.desc = groupInput.desc;
+                group.is_active = groupInput.is_active;
+                await _repositoryService.EbookingSysGroupRepository.UpdateAsync(group);
 
-                var permissionPks = permissions.Select(x => x.pk).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
-                if (permissionPks.Count > 0)
-                {
-                    await _repositoryService.SysGroupPermissionNameRepository
-                       .DeleteAsync(a => permissionPks.Contains(a.group_permission_pk));
-                }
-                await _repositoryService.SysGroupPermissionRepository.DeleteAsync(x => x.group_pk == groupEntity.pk);
-
+                await _repositoryService.EbookingSysGroupUserRepository.DeleteAsync(x => x.group_pk == group.pk);
+                await _repositoryService.EbookingSysGroupPermissionNameRepository.DeleteAsync(x => x.group_pk == group.pk);
             }
             else
             {
                 groupInput.Id = 0;
                 groupInput.pk = Guid.NewGuid().ToString();
                 groupInput.is_admin = "N";
-                groupInput.is_active = groupInput.is_active;
+                groupInput.is_active = groupInput.is_active == 0 ? 0 : 1;
 
-                groupEntity = ObjectMapper.Map<SYS_GROUP>(groupInput);
-                groupEntity.Id = await _repositoryService.SysGroupRepository.InsertAndGetIdAsync(groupEntity);
+                group = ObjectMapper.Map<EBOOKING_SYS_GROUP>(groupInput);
+                group.Id = await _repositoryService.EbookingSysGroupRepository.InsertAndGetIdAsync(group);
             }
 
-            var groupPk = groupEntity.pk;
-
-            var distinctUserPks = (input.selected_user_pks ?? new List<string>())
-                           .Where(x => !string.IsNullOrWhiteSpace(x))
-                           .Distinct(StringComparer.OrdinalIgnoreCase)
-                           .ToList();
-
+            var groupPk = group.pk;
+            var distinctUserPks = input.selected_user_pks
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
             foreach (var userPk in distinctUserPks)
             {
-                await _repositoryService.SysGroupUserRepository.InsertAsync(new SYS_GROUP_USER
+                await _repositoryService.EbookingSysGroupUserRepository.InsertAsync(new EBOOKING_SYS_GROUP_USER
                 {
+                    pk = Guid.NewGuid().ToString(),
                     group_pk = groupPk,
                     user_pk = userPk,
                 });
             }
 
-            foreach (var row in input.permission_rows ?? new List<GroupPermissionRowInput>())
+            foreach (var permissionName in BuildSavePermissionNames(input.permission_names))
             {
-                if (string.IsNullOrWhiteSpace(row.branch_pk)
-                    && string.IsNullOrWhiteSpace(row.company_pk)
-                    && string.IsNullOrWhiteSpace(row.dept_pk))
+                await _repositoryService.EbookingSysGroupPermissionNameRepository.InsertAsync(new EBOOKING_SYS_GROUP_PERMISSION_NAME
                 {
-                    continue;
-                }
-                var permissionPk = Guid.NewGuid().ToString();
-                await _repositoryService.SysGroupPermissionRepository.InsertAsync(new SYS_GROUP_PERMISSION
-                {
-                    pk = permissionPk,
+                    pk = Guid.NewGuid().ToString(),
                     group_pk = groupPk,
-                    company_pk = row.company_pk,
-                    branch_pk = row.branch_pk,
-                    dept_pk = row.dept_pk,
-                    is_allow = string.IsNullOrWhiteSpace(row.is_allow) ? "Y" : row.is_allow,
+                    permission_name = permissionName,
                 });
-                var savePermissionNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var p in row.permission_names ?? new List<string>())
-                {
-                    var pp = PermissionManager.GetPermissionOrNull(p);
-                    if (pp != null)
-                    {
-                        savePermissionNames.Add(pp.Name);
-                        // var parentNames = GetParentName(pp, new List<string>());
-                        // foreach (var parentName in parentNames)
-                        // {
-                        //     if (!string.IsNullOrWhiteSpace(parentName)
-                        //         && parentName != PermissionNameConsts.PERMISSION_ROOT)
-                        //     {
-                        //         savePermissionNames.Add(parentName);
-                        //     }
-                        // }
-                    }
-                }
-
-                foreach (var permissionName in savePermissionNames)
-                {
-                    await _repositoryService.SysGroupPermissionNameRepository.InsertAsync(new SYS_GROUP_PERMISSION_NAME
-                    {
-                        group_permission_pk = permissionPk,
-                        permission_name = permissionName,
-                    });
-                }
             }
+
+            _cacheManager.GetUserPermissionCache().Clear();
+
             return new GroupSaveOutput
             {
-                Id = groupEntity.Id,
-                pk = groupPk
+                Id = group.Id,
+                pk = groupPk,
             };
         }
 
-        public async Task<List<GroupDeptOptionOutput>> DeptOptions(string query)
+        public static List<string> BuildDistinctPermissionNames(IEnumerable<string> permissionNames)
         {
-            var q = _repositoryService.SysDeptRepository.GetAll().Where(x => x.is_active == 1);
-            if (!string.IsNullOrWhiteSpace(query))
-            {
-                var keyword = query.Trim();
-                q = q.Where(x => x.code.Contains(keyword) || x.desc.Contains(keyword));
-            }
-
-            return await q.OrderBy(x => x.code).Take(500).Select(x => new GroupDeptOptionOutput
-            {
-                id = x.Id,
-                pk = x.pk,
-                code = x.code,
-                desc = x.desc,
-            }).ToListAsync();
+            return (permissionNames ?? Enumerable.Empty<string>())
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
 
-        private List<GroupAllPermissionDto> GetChildrenPermission(IEnumerable<Permission> ps)
+        public static List<string> BuildUserGroupPermissionNames(
+            string userPk,
+            IEnumerable<EBOOKING_SYS_GROUP_USER> groupUsers,
+            IEnumerable<EBOOKING_SYS_GROUP> groups,
+            IEnumerable<EBOOKING_SYS_GROUP_PERMISSION_NAME> permissionNames)
         {
-            var pList = new List<GroupAllPermissionDto>();
-            foreach (var c in ps)
+            if (string.IsNullOrWhiteSpace(userPk))
+            {
+                return new List<string>();
+            }
+
+            var activeGroupPks = (groups ?? Enumerable.Empty<EBOOKING_SYS_GROUP>())
+                .Where(x => x.is_active == 1 && !string.IsNullOrWhiteSpace(x.pk))
+                .Select(x => x.pk)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var userGroupPks = (groupUsers ?? Enumerable.Empty<EBOOKING_SYS_GROUP_USER>())
+                .Where(x => x.user_pk == userPk && !string.IsNullOrWhiteSpace(x.group_pk) && activeGroupPks.Contains(x.group_pk))
+                .Select(x => x.group_pk)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            return BuildDistinctPermissionNames((permissionNames ?? Enumerable.Empty<EBOOKING_SYS_GROUP_PERMISSION_NAME>())
+                .Where(x => !string.IsNullOrWhiteSpace(x.group_pk) && userGroupPks.Contains(x.group_pk))
+                .Select(x => x.permission_name));
+        }
+
+        private List<string> BuildSavePermissionNames(IEnumerable<string> permissionNames)
+        {
+            var savePermissionNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var permissionName in BuildDistinctPermissionNames(permissionNames))
+            {
+                var permission = _permissionManager.GetPermissionOrNull(permissionName);
+                if (permission == null)
+                {
+                    continue;
+                }
+
+                AddPermissionWithParents(permission, savePermissionNames);
+            }
+
+            return savePermissionNames.ToList();
+        }
+
+        private static void AddPermissionWithParents(Permission permission, HashSet<string> permissionNames)
+        {
+            if (permission == null)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(permission.Name) &&
+                permission.Name != PermissionNameConsts.PERMISSION_ROOT)
+            {
+                permissionNames.Add(permission.Name);
+            }
+
+            if (permission.Parent != null)
+            {
+                AddPermissionWithParents(permission.Parent, permissionNames);
+            }
+        }
+
+        private List<GroupAllPermissionDto> GetChildrenPermission(IEnumerable<Permission> permissions)
+        {
+            var list = new List<GroupAllPermissionDto>();
+            foreach (var permission in permissions)
             {
                 var dto = new GroupAllPermissionDto
                 {
-                    permission_name = c.Name,
-                    display_name = c.DisplayName.Localize(_localizationContext),
+                    permission_name = permission.Name,
+                    display_name = permission.DisplayName.Localize(_localizationContext),
                 };
-                if (c.Children.Any())
+                if (permission.Children.Any())
                 {
-                    var children = GetChildrenPermission(c.Children);
+                    var children = GetChildrenPermission(permission.Children);
                     if (children.Count > 0)
                     {
                         dto.children = children;
                     }
                 }
-                pList.Add(dto);
-            }
-            return pList;
-        }
 
-        private List<string> GetParentName(Permission p, List<string> list)
-        {
-            if (list == null)
-            {
-                list = new List<string>();
-            }
-            if (p == null)
-            {
-                return list;
+                list.Add(dto);
             }
 
-            list.Add(p.Name);
-            if (p.Parent != null)
-            {
-                return GetParentName(p.Parent, list);
-            }
             return list;
-        }
-        private static IQueryable<SYS_GROUP> ApplyStringFilter(IQueryable<SYS_GROUP> query, System.Linq.Expressions.Expression<Func<SYS_GROUP, string>> selector, string op, string val)
-        {
-            return op switch
-            {
-                "Equal" => query.Where(Equal(selector, val)),
-                "Not Equal" => query.Where(NotEqual(selector, val)),
-                "Contain" => query.Where(Contains(selector, val)),
-                "Not Contain" => query.Where(NotContains(selector, val)),
-                _ => query.Where(Equal(selector, val)),
-            };
-        }
-
-        private static System.Linq.Expressions.Expression<Func<T, bool>> Equal<T>(System.Linq.Expressions.Expression<Func<T, string>> selector, string value)
-        {
-            return System.Linq.Expressions.Expression.Lambda<Func<T, bool>>(
-                System.Linq.Expressions.Expression.Equal(selector.Body, System.Linq.Expressions.Expression.Constant(value)),
-                selector.Parameters);
-        }
-
-        private static System.Linq.Expressions.Expression<Func<T, bool>> NotEqual<T>(System.Linq.Expressions.Expression<Func<T, string>> selector, string value)
-        {
-            return System.Linq.Expressions.Expression.Lambda<Func<T, bool>>(
-                System.Linq.Expressions.Expression.NotEqual(selector.Body, System.Linq.Expressions.Expression.Constant(value)),
-                selector.Parameters);
-        }
-
-        private static System.Linq.Expressions.Expression<Func<T, bool>> Contains<T>(System.Linq.Expressions.Expression<Func<T, string>> selector, string value)
-        {
-            var body = System.Linq.Expressions.Expression.AndAlso(
-                System.Linq.Expressions.Expression.NotEqual(selector.Body, System.Linq.Expressions.Expression.Constant(null, typeof(string))),
-                System.Linq.Expressions.Expression.Call(selector.Body, nameof(string.Contains), null, System.Linq.Expressions.Expression.Constant(value)));
-
-            return System.Linq.Expressions.Expression.Lambda<Func<T, bool>>(body, selector.Parameters);
-        }
-
-        private static System.Linq.Expressions.Expression<Func<T, bool>> NotContains<T>(System.Linq.Expressions.Expression<Func<T, string>> selector, string value)
-        {
-            var contains = Contains(selector, value);
-            var body = System.Linq.Expressions.Expression.Not(contains.Body);
-            return System.Linq.Expressions.Expression.Lambda<Func<T, bool>>(body, contains.Parameters);
         }
     }
 }

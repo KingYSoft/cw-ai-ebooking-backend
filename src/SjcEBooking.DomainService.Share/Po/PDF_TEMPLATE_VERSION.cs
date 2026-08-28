@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,7 +25,7 @@ namespace SjcEBooking.DomainService.Share.Po
         public int sort_no { get; set; }
         /// <summary>
         /// the path of the template file.
-        /// e.g. src/SjcEBooking.Web.Host/PdfTemplates/Booking/PDF_BKG_000001/v1/Template.cshtml
+        /// e.g. src/Sjc.Web.Host/PdfTemplates/Booking/PDF_BKG_000001/v1/Template.cshtml
         /// </summary>
         [MaxLength(200)]
         [Comment("the path of the template file")]
@@ -41,9 +42,16 @@ namespace SjcEBooking.DomainService.Share.Po
         public string remark { get; set; }
 
 
+
+
         [MaxLength(200)]
         public string create_user { get; set; }
+        [DisableAuditing]
         [MaxLength(200)]
         public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
     }
 }

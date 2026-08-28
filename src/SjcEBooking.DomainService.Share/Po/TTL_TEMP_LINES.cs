@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
 
@@ -114,21 +115,23 @@ namespace SjcEBooking.DomainService.Share.Po
         [Precision(18, 5)]
         public decimal? ttl_gstvat_extra { get; set; }
 
+        /// <summary>
+        ///  invoice date
+        /// </summary>
         [MaxLength(200)]
         public string ttl_tax_date { get; set; }
 
         [MaxLength(200)]
         public string ttl_gb_tax_branch { get; set; }
+        /// <summary>
+        /// AP tax_inv_no
+        /// </summary>
+        [MaxLength(200)]
+        public string ap_tax_invoice_number { get; set; }
 
         [MaxLength(200)]
         [Comment("临时账单号")]
         public string ttl_temp_number { get; set; }
-
-
-        [MaxLength(200)]
-        public string create_user { get; set; }
-        [MaxLength(200)]
-        public string last_modify_user { get; set; }
 
         [MaxLength(200)]
         public string ttl_unit { get; set; }
@@ -141,9 +144,49 @@ namespace SjcEBooking.DomainService.Share.Po
         public decimal? ttl_invoice_exchange { get; set; }
 
         /// <summary>
-        /// 自动生成号码，如 AP26000001
+        /// 自动生成号码，如 RI2600000001430
         /// </summary>
         [MaxLength(200)]
         public string ttl_consolidated_invoice_ref { get; set; }
+
+        /// <summary>
+        /// 1 = 请求财务付款，并锁住。锁住后只能更新 ap_tax_invoice_number，财务可以解锁，解锁后，才能编辑其他。
+        /// </summary>
+        public int ttl_ap_is_request_pay_lock { get; set; }
+
+        /// <summary>
+        /// non-shipment remarks
+        /// </summary>
+        [Column(TypeName = "ntext")]
+        public string ttl_remarks { get; set; }
+
+        /// <summary>
+        /// NON-SHP / NON-SHP-FIN
+        /// </summary>
+        [MaxLength(200)]
+        public string non_shipment_type { get; set; }
+
+        /// <summary>
+        /// PERIODIC
+        /// </summary>
+        [MaxLength(200)]
+        public string ttl_periodic_type { get; set; }
+
+
+        [MaxLength(200)]
+        public string create_user { get; set; }
+
+        [DisableAuditing]
+        [MaxLength(200)]
+        public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
+        /// <summary>
+        /// FDA 专票 / FDB 普票
+        /// </summary>
+        [MaxLength(200)]
+        public string ttl_sub_type { get; set; }
     }
 }

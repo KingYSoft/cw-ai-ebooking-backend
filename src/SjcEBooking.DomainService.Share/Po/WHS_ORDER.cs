@@ -8,7 +8,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class WHS_ORDER : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
+    public class WHS_ORDER : WHS_ORDER_BASE
+    {
+
+    }
+    public abstract class WHS_ORDER_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
         [Comment("GUID PK")]
         [MaxLength(36)]
@@ -142,7 +146,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string wso_delivery_mode { get; set; }
 
-        [MaxLength(200)]
+        [Column(TypeName = "ntext")]
         public string wso_warehouse_location { get; set; }
 
         /// <summary>
@@ -211,5 +215,37 @@ namespace SjcEBooking.DomainService.Share.Po
         public new long? LastModifierUserId { get; set; }
 
 
+        [MaxLength(200)]
+        public string wso_po_number { get; set; }
+
+        /// <summary>
+        /// market pk
+        /// </summary>
+        [MaxLength(200)]
+        public string wso_market_pk { get; set; }
+        /// <summary>
+        /// market code
+        /// </summary>
+        [MaxLength(200)]
+        public string wso_market { get; set; }
+        /// <summary>
+        /// warehouse pk = dept pk
+        /// </summary>
+        [MaxLength(200)]
+        public string wso_warehouse_pk { get; set; }
+
+        [MaxLength(200)]
+        public string wso_intended_vessel { get; set; }
+
+
+        [MaxLength(200)]
+        public string wso_trade_type { get; set; }
+
+        [MaxLength(200)]
+        public string wso_si_cut_off { get; set; }
+        [MaxLength(200)]
+        public string wso_cfs_cut_off { get; set; }
+        [MaxLength(200)]
+        public string factory_short_code { get; set; }
     }
 }

@@ -44,5 +44,7 @@ namespace SjcEBooking.DomainService.Share
         string SmtpPort { get; }
         string SmtpUserName { get; }
         string SmtpPassword { get; }
+
+        string WarehouseOCRUrl { get; }
     }
 }

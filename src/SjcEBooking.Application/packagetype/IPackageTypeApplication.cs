@@ -7,9 +7,9 @@ namespace SjcEBooking.Application.PackageType
 {
     public interface IPackageTypeApplication : ISjcEBookingApplicationBase
     {
-        Task<PagedResultDto<PackageTypeDtoOutput>> QueryPage(PackageTypeQueryInput input);
-        Task<PackageTypeDtoOutput> Save(PackageTypeCreateUpdateDtoInput input);
-        Task Delete(long id);
+        // Task<PagedResultDto<PackageTypeDtoOutput>> QueryPage(PackageTypeQueryInput input);
+        // Task<PackageTypeDtoOutput> Save(PackageTypeCreateUpdateDtoInput input);
+        // Task Delete(long id);
         Task<PackageTypeQueryListOutput> QueryList(PackageTypeQueryListInput input);
 
     }

@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
 using Abp.Domain.Entities.Auditing;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,6 +13,10 @@ namespace SjcEBooking.DomainService.Share.Po
         [Comment("GUID PK")]
         [MaxLength(36)]
         public string pk { get; set; }
+
+        /// <summary>
+        /// consol pk
+        /// </summary>
         [MaxLength(200)]
         public string jch_job { get; set; }
 
@@ -270,10 +275,17 @@ namespace SjcEBooking.DomainService.Share.Po
         [DefaultValue(0)]
         public int jch_is_locked { get; set; }
 
+
         [MaxLength(200)]
         public string create_user { get; set; }
+
+        [DisableAuditing]
         [MaxLength(200)]
         public string last_modify_user { get; set; }
+        [DisableAuditing]
+        public new DateTime? LastModificationTime { get; set; }
+        [DisableAuditing]
+        public new long? LastModifierUserId { get; set; }
 
         public int jch_sort_num { get; set; }
 

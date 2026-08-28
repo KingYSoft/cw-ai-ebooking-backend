@@ -8,7 +8,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class WHS_ORDER_ITEM : CreationAuditedEntity<long>, IPk, ICreateUser
+    public class WHS_ORDER_ITEM : WHS_ORDER_ITEM_BASE
+    {
+
+    }
+    public abstract class WHS_ORDER_ITEM_BASE : CreationAuditedEntity<long>, IPk, ICreateUser
     {
         [Comment("GUID PK")]
         [MaxLength(36)]
@@ -37,6 +41,14 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [Column(TypeName = "ntext")]
         public string woi_desc { get; set; }
+        /// <summary>
+        /// market pk
+        /// </summary>
+        [MaxLength(200)]
+        public string woi_market_pk { get; set; }
+        /// <summary>
+        /// market code
+        /// </summary>
         [MaxLength(200)]
         public string woi_market { get; set; }
         [MaxLength(200)]
@@ -93,5 +105,27 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string create_user { get; set; }
 
+
+        [MaxLength(200)]
+        public string woi_invoice_no { get; set; }
+        /// <summary>
+        /// hs_code
+        /// </summary>
+        [MaxLength(200)]
+        [Comment("hs code")]
+        public string woi_hs_code { get; set; }
+
+        /// <summary>
+        /// 多个 doc pk
+        /// </summary>
+        [Column(TypeName = "ntext")]
+        public string whs_doc_pk { get; set; }
+
+        [MaxLength(200)]
+        public string sync_status { get; set; }
+        /// <summary>
+        /// 同步时间
+        /// </summary>
+        public DateTime? sync_time { get; set; }
     }
 }

@@ -14,7 +14,7 @@ namespace SjcEBooking.Application.Logs
         /// </summary>
         /// <param name="input"></param>
         /// <returns></returns>
-        Task<PagedResultDto<LogsDtoOutput>> PageLogs(LogsPageQueryInput input);
+        // Task<PagedResultDto<LogsDtoOutput>> PageLogs(LogsPageQueryInput input);
         Task<PagedResultDto<QueryAuditLogOutpuDto>> QueryAuditLog(LogsQueryAuditLogInput input);
         Task<LogsQueryEntityLogOutput> QueryEntityLog(LogsQueryEntityLogInput input);
 

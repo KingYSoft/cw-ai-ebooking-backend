@@ -1,0 +1,19 @@
+using System;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Abp.Auditing;
+using Abp.Domain.Entities.Auditing;
+using Microsoft.EntityFrameworkCore;
+
+namespace SjcEBooking.DomainService.Share.Po
+{
+    public class EBOOKING_SYS_USER : SYS_USER_BASE
+    {
+        /// <summary>
+        /// 关联 org_header.pk
+        /// </summary>
+        [MaxLength(200)]
+        public string org_header_pk { get; set; }
+    }
+}
