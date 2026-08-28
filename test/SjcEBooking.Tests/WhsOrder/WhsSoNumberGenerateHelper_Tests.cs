@@ -18,7 +18,7 @@ namespace SjcEBooking.Tests.WhsOrder
             var helper = new WhsSoNumberGenerateHelper(null);
 
             var exception = await Should.ThrowAsync<AppException>(
-                () => helper.GenerateAsync("TURK", "UNKNOWN"));
+                () => helper.GenerateAsync("TURK", "UNKNOWN","VCC"));
 
             exception.Message.ShouldBe(
                 "Shipper Code [UNKNOWN] 未配置 Vendor Code 映射，无法生成 SO Number.");
@@ -30,7 +30,7 @@ namespace SjcEBooking.Tests.WhsOrder
             var helper = new WhsSoNumberGenerateHelper(null);
 
             var exception = await Should.ThrowAsync<AppException>(
-                () => helper.GenerateAsync("  ", "QPENTEPLY"));
+                () => helper.GenerateAsync("  ", "QPENTEPLY","VCC"));
 
             exception.Message.ShouldBe("Market can not be empty when generate SO Number.");
         }
@@ -97,7 +97,7 @@ namespace SjcEBooking.Tests.WhsOrder
             var helper = new WhsSoNumberGenerateHelper(repositoryService.Object);
 
             var exception = await Should.ThrowAsync<InvalidOperationException>(
-                () => helper.GenerateTemporaryAsync());
+                () => helper.GenerateTemporaryAsync("VCC"));
 
             exception.Message.ShouldBe("temporary sequence query reached");
         }
@@ -105,7 +105,7 @@ namespace SjcEBooking.Tests.WhsOrder
         [Fact]
         public void BuildTemporarySoNumber_Should_Start_From_0001()
         {
-            var result = WhsSoNumberGenerateHelper.BuildTemporarySoNumber(
+            var result = WhsSoNumberGenerateHelper.BuildTemporarySoNumber("",
                 new DateTime(2026, 7, 16),
                 Array.Empty<string>());
 
@@ -115,7 +115,7 @@ namespace SjcEBooking.Tests.WhsOrder
         [Fact]
         public void BuildTemporarySoNumber_Should_Use_Next_Daily_Sequence_And_Ignore_Invalid_Numbers()
         {
-            var result = WhsSoNumberGenerateHelper.BuildTemporarySoNumber(
+            var result = WhsSoNumberGenerateHelper.BuildTemporarySoNumber("",
                 new DateTime(2026, 7, 16),
                 new[]
                 {
@@ -133,7 +133,7 @@ namespace SjcEBooking.Tests.WhsOrder
         public void BuildTemporarySoNumber_Should_Reject_Sequence_Overflow()
         {
             var exception = Should.Throw<AppException>(() =>
-                WhsSoNumberGenerateHelper.BuildTemporarySoNumber(
+                WhsSoNumberGenerateHelper.BuildTemporarySoNumber("",
                     new DateTime(2026, 7, 16),
                     new[] { "WBVCC-2607169999" }));
 

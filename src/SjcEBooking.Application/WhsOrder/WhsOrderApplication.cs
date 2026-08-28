@@ -544,7 +544,15 @@ WHERE
 
                 entity.wso_is_cancelled = 0;
 
-                entity.wso_consign_no = await _whsSoNumberGenerateHelper.GenerateTemporaryAsync();
+                if (string.IsNullOrEmpty(input.wso_warehouse_code))
+                {
+                    var warehouse =await _repositoryService.WhsWarehouseRepository.GetAllReadonly()
+                        .Where(a => a.pk == input.wso_warehouse_pk).FirstOrDefaultAsync();
+
+                    input.wso_warehouse_code = warehouse.warehouse_code;
+                }
+
+                entity.wso_consign_no = await _whsSoNumberGenerateHelper.GenerateTemporaryAsync(input.wso_warehouse_code);
 
                 // 普通 Save 新增时也不允许人为写入 Carrier SO 字段。
                 ClearCarrierSoReadOnlyFields(entity);
