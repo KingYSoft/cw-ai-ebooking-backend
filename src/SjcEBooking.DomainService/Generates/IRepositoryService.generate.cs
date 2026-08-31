@@ -16,6 +16,9 @@ namespace SjcEBooking.DomainService.Repositories
     {
         /// <summary>
         /// </summary>
+        IBaiwangInvoiceRepository BaiwangInvoiceRepository { get; }
+        /// <summary>
+        /// </summary>
         IWhsOutboundItemRepository WhsOutboundItemRepository { get; }
         /// <summary>
         /// </summary>
@@ -23,6 +26,12 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         IWhsCarrierSoItemRepository WhsCarrierSoItemRepository { get; }
+        /// <summary>
+        /// </summary>
+        ITthTransactionHeaderRepository TthTransactionHeaderRepository { get; }
+        /// <summary>
+        /// </summary>
+        IConCostRepository ConCostRepository { get; }
         /// <summary>
         /// </summary>
         IWhsCarrierSoMappingRepository WhsCarrierSoMappingRepository { get; }
@@ -34,7 +43,19 @@ namespace SjcEBooking.DomainService.Repositories
         IContainerTypeRepository ContainerTypeRepository { get; }
         /// <summary>
         /// </summary>
+        IConfNoticeTriggerRepository ConfNoticeTriggerRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISunTransactionLogRepository SunTransactionLogRepository { get; }
+        /// <summary>
+        /// </summary>
+        ITtlTransactionLinesRepository TtlTransactionLinesRepository { get; }
+        /// <summary>
+        /// </summary>
         IWhsLoadPlanItemRepository WhsLoadPlanItemRepository { get; }
+        /// <summary>
+        /// </summary>
+        IOrgArTermsRepository OrgArTermsRepository { get; }
         /// <summary>
         /// </summary>
         IAddJobAddressRepository AddJobAddressRepository { get; }
@@ -46,6 +67,21 @@ namespace SjcEBooking.DomainService.Repositories
         IWhsEDocsRepository WhsEDocsRepository { get; }
         /// <summary>
         /// </summary>
+        IDicEventCodeRepository DicEventCodeRepository { get; }
+        /// <summary>
+        /// </summary>
+        IConConsolRepository ConConsolRepository { get; }
+        /// <summary>
+        /// </summary>
+        ICurrencyRepository CurrencyRepository { get; }
+        /// <summary>
+        /// </summary>
+        IShippingLinesRepository ShippingLinesRepository { get; }
+        /// <summary>
+        /// </summary>
+        IDicNoticeTypeKindRepository DicNoticeTypeKindRepository { get; }
+        /// <summary>
+        /// </summary>
         IWhsOrderRepository WhsOrderRepository { get; }
         /// <summary>
         /// </summary>
@@ -55,7 +91,19 @@ namespace SjcEBooking.DomainService.Repositories
         IEbookingSysGroupRepository EbookingSysGroupRepository { get; }
         /// <summary>
         /// </summary>
+        IBaiwangAccountRepository BaiwangAccountRepository { get; }
+        /// <summary>
+        /// </summary>
+        ICslConShipRepository CslConShipRepository { get; }
+        /// <summary>
+        /// </summary>
+        IDsnNoticeRepository DsnNoticeRepository { get; }
+        /// <summary>
+        /// </summary>
         IServiceLevelRepository ServiceLevelRepository { get; }
+        /// <summary>
+        /// </summary>
+        ICtrContainerRepository CtrContainerRepository { get; }
         /// <summary>
         /// </summary>
         IWhsOrderItemRepository WhsOrderItemRepository { get; }
@@ -64,10 +112,19 @@ namespace SjcEBooking.DomainService.Repositories
         IEbookingSysGroupPermissionNameRepository EbookingSysGroupPermissionNameRepository { get; }
         /// <summary>
         /// </summary>
+        IOrgBankMappingRepository OrgBankMappingRepository { get; }
+        /// <summary>
+        /// </summary>
+        IVesselListRepository VesselListRepository { get; }
+        /// <summary>
+        /// </summary>
         IEbookingSysGroupUserRepository EbookingSysGroupUserRepository { get; }
         /// <summary>
         /// </summary>
         IRlPortCodeRepository RlPortCodeRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJobEventStatusRepository JobEventStatusRepository { get; }
         /// <summary>
         /// </summary>
         IEbookingSysUserRepository EbookingSysUserRepository { get; }
@@ -76,7 +133,13 @@ namespace SjcEBooking.DomainService.Repositories
         IWhsPoRepository WhsPoRepository { get; }
         /// <summary>
         /// </summary>
+        IJchJobChargeRepository JchJobChargeRepository { get; }
+        /// <summary>
+        /// </summary>
         IPdfRenderTaskRepository PdfRenderTaskRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJobEventTaskRepository JobEventTaskRepository { get; }
         /// <summary>
         /// </summary>
         IWhsPoLineRepository WhsPoLineRepository { get; }
@@ -88,6 +151,15 @@ namespace SjcEBooking.DomainService.Repositories
         IWhsWarehouseRepository WhsWarehouseRepository { get; }
         /// <summary>
         /// </summary>
+        IJobEDocsRepository JobEDocsRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJobJobRepository JobJobRepository { get; }
+        /// <summary>
+        /// </summary>
+        IConTempLinesRepository ConTempLinesRepository { get; }
+        /// <summary>
+        /// </summary>
         IWhsWarehouseDeptRepository WhsWarehouseDeptRepository { get; }
         /// <summary>
         /// </summary>
@@ -97,7 +169,16 @@ namespace SjcEBooking.DomainService.Repositories
         IEbookingBkgBookingRepository EbookingBkgBookingRepository { get; }
         /// <summary>
         /// </summary>
+        IJobLogsRepository JobLogsRepository { get; }
+        /// <summary>
+        /// </summary>
         IOrgAddressRepository OrgAddressRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJchConChargeRepository JchConChargeRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJobNotesRepository JobNotesRepository { get; }
         /// <summary>
         /// </summary>
         IWhsOrderAddressRepository WhsOrderAddressRepository { get; }
@@ -106,7 +187,13 @@ namespace SjcEBooking.DomainService.Repositories
         IEbookingWhsOrderRepository EbookingWhsOrderRepository { get; }
         /// <summary>
         /// </summary>
+        ICountryRepository CountryRepository { get; }
+        /// <summary>
+        /// </summary>
         IOrgContactRepository OrgContactRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJobDocDataRepository JobDocDataRepository { get; }
         /// <summary>
         /// </summary>
         IEbookingWhsOrderAddressRepository EbookingWhsOrderAddressRepository { get; }
@@ -115,13 +202,61 @@ namespace SjcEBooking.DomainService.Repositories
         IEbookingWhsOrderItemRepository EbookingWhsOrderItemRepository { get; }
         /// <summary>
         /// </summary>
+        ISysGroupRepository SysGroupRepository { get; }
+        /// <summary>
+        /// </summary>
         IOrgDetailRepository OrgDetailRepository { get; }
+        /// <summary>
+        /// </summary>
+        IBaiwangInvoiceLinesRepository BaiwangInvoiceLinesRepository { get; }
+        /// <summary>
+        /// </summary>
+        IRoutingRepository RoutingRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISysGroupPermissionRepository SysGroupPermissionRepository { get; }
+        /// <summary>
+        /// </summary>
+        IOrgTaxCodeRepository OrgTaxCodeRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJchChargeTemplateRepository JchChargeTemplateRepository { get; }
         /// <summary>
         /// </summary>
         IOrgHeaderRepository OrgHeaderRepository { get; }
         /// <summary>
         /// </summary>
+        IExchangeRateRepository ExchangeRateRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISysGroupPermissionNameRepository SysGroupPermissionNameRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISysGroupUserRepository SysGroupUserRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJchChargeTemplateLineRepository JchChargeTemplateLineRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJobMawbRepository JobMawbRepository { get; }
+        /// <summary>
+        /// </summary>
+        ITtlTempLinesRepository TtlTempLinesRepository { get; }
+        /// <summary>
+        /// </summary>
+        ITaxIdRepository TaxIdRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISunTransactionRepository SunTransactionRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISysCompanyAnnouncementRepository SysCompanyAnnouncementRepository { get; }
+        /// <summary>
+        /// </summary>
         IAuditLogRepository AuditLogRepository { get; }
+        /// <summary>
+        /// </summary>
+        IVatChargeMappingRepository VatChargeMappingRepository { get; }
         /// <summary>
         /// </summary>
         IEbookingSysUserWarehouseRepository EbookingSysUserWarehouseRepository { get; }
@@ -130,19 +265,70 @@ namespace SjcEBooking.DomainService.Repositories
         IPacJobPackingRepository PacJobPackingRepository { get; }
         /// <summary>
         /// </summary>
+        IAtdMappingPortCodeRepository AtdMappingPortCodeRepository { get; }
+        /// <summary>
+        /// </summary>
         IWhsInboundRepository WhsInboundRepository { get; }
+        /// <summary>
+        /// </summary>
+        IDicChargeCodeRepository DicChargeCodeRepository { get; }
         /// <summary>
         /// </summary>
         ISysSettingRepository SysSettingRepository { get; }
         /// <summary>
         /// </summary>
+        IPoHeadRepository PoHeadRepository { get; }
+        /// <summary>
+        /// </summary>
+        IShpShipmentRepository ShpShipmentRepository { get; }
+        /// <summary>
+        /// </summary>
         IWhsInboundItemRepository WhsInboundItemRepository { get; }
+        /// <summary>
+        /// </summary>
+        IPubHolidayRepository PubHolidayRepository { get; }
+        /// <summary>
+        /// </summary>
+        IPoLineRepository PoLineRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISysBranchRepository SysBranchRepository { get; }
+        /// <summary>
+        /// </summary>
+        IBkgBookingRepository BkgBookingRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISunPeriodManageRepository SunPeriodManageRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJobApproveRepository JobApproveRepository { get; }
+        /// <summary>
+        /// </summary>
+        IPoSubLineRepository PoSubLineRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISysCompanyRepository SysCompanyRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISysUserRefreshTokenRepository SysUserRefreshTokenRepository { get; }
+        /// <summary>
+        /// </summary>
+        IFavMenuRepository FavMenuRepository { get; }
         /// <summary>
         /// </summary>
         IWhsOrderContainerRepository WhsOrderContainerRepository { get; }
         /// <summary>
         /// </summary>
+        ITakShipBusinessRepository TakShipBusinessRepository { get; }
+        /// <summary>
+        /// </summary>
+        IGenEdiJsonRepository GenEdiJsonRepository { get; }
+        /// <summary>
+        /// </summary>
         IWhsMarketPartyRepository WhsMarketPartyRepository { get; }
+        /// <summary>
+        /// </summary>
+        ITakShipBusinessDetailsRepository TakShipBusinessDetailsRepository { get; }
         /// <summary>
         /// </summary>
         ISysDeptRepository SysDeptRepository { get; }
@@ -151,15 +337,30 @@ namespace SjcEBooking.DomainService.Repositories
         IWhsInventoryRepository WhsInventoryRepository { get; }
         /// <summary>
         /// </summary>
+        IAirlinesRepository AirlinesRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJobPoRepository JobPoRepository { get; }
+        /// <summary>
+        /// </summary>
         IWhsMarketPartyIdentifierRepository WhsMarketPartyIdentifierRepository { get; }
         /// <summary>
         /// </summary>
         IWhsInventoryTransactionRepository WhsInventoryTransactionRepository { get; }
         /// <summary>
         /// </summary>
+        ISysUserRepository SysUserRepository { get; }
+        /// <summary>
+        /// </summary>
+        IBankRepository BankRepository { get; }
+        /// <summary>
+        /// </summary>
         IWhsOutboundRepository WhsOutboundRepository { get; }
         /// <summary>
         /// </summary>
         IWhsCarrierSoRepository WhsCarrierSoRepository { get; }
+        /// <summary>
+        /// </summary>
+        ICommodityRepository CommodityRepository { get; }
     }
 }
