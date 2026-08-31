@@ -11,6 +11,17 @@ using SjcEBooking.DomainService.Share.Repositories;
 namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
 {
     /// <summary>
+    /// baiwang invoice
+    /// BaiwangInvoiceRepository
+    /// </summary>
+    public partial class BaiwangInvoiceRepository : SqlServerEfCoreRepositoryBase<BAIWANG_INVOICE, long>, IBaiwangInvoiceRepository
+    {
+        public BaiwangInvoiceRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// whs outbound item
     /// WhsOutboundItemRepository
     /// </summary>
@@ -39,6 +50,28 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class WhsCarrierSoItemRepository : SqlServerEfCoreRepositoryBase<WHS_CARRIER_SO_ITEM, long>, IWhsCarrierSoItemRepository
     {
         public WhsCarrierSoItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// TransactionHeader
+    /// TthTransactionHeaderRepository
+    /// </summary>
+    public partial class TthTransactionHeaderRepository : SqlServerEfCoreRepositoryBase<TTH_TRANSACTION_HEADER, long>, ITthTransactionHeaderRepository
+    {
+        public TthTransactionHeaderRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// consol cost
+    /// ConCostRepository
+    /// </summary>
+    public partial class ConCostRepository : SqlServerEfCoreRepositoryBase<CON_COST, long>, IConCostRepository
+    {
+        public ConCostRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -77,12 +110,56 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// notice trigger config
+    /// ConfNoticeTriggerRepository
+    /// </summary>
+    public partial class ConfNoticeTriggerRepository : SqlServerEfCoreRepositoryBase<CONF_NOTICE_TRIGGER, long>, IConfNoticeTriggerRepository
+    {
+        public ConfNoticeTriggerRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// sun transaction log
+    /// SunTransactionLogRepository
+    /// </summary>
+    public partial class SunTransactionLogRepository : SqlServerEfCoreRepositoryBase<SUN_TRANSACTION_LOG, long>, ISunTransactionLogRepository
+    {
+        public SunTransactionLogRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// TransactionLines
+    /// TtlTransactionLinesRepository
+    /// </summary>
+    public partial class TtlTransactionLinesRepository : SqlServerEfCoreRepositoryBase<TTL_TRANSACTION_LINES, long>, ITtlTransactionLinesRepository
+    {
+        public TtlTransactionLinesRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// whs load plan item
     /// WhsLoadPlanItemRepository
     /// </summary>
     public partial class WhsLoadPlanItemRepository : SqlServerEfCoreRepositoryBase<WHS_LOAD_PLAN_ITEM, long>, IWhsLoadPlanItemRepository
     {
         public WhsLoadPlanItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// org ar terms
+    /// OrgArTermsRepository
+    /// </summary>
+    public partial class OrgArTermsRepository : SqlServerEfCoreRepositoryBase<ORG_AR_TERMS, long>, IOrgArTermsRepository
+    {
+        public OrgArTermsRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -121,6 +198,61 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// dic event code
+    /// DicEventCodeRepository
+    /// </summary>
+    public partial class DicEventCodeRepository : SqlServerEfCoreRepositoryBase<DIC_EVENT_CODE, long>, IDicEventCodeRepository
+    {
+        public DicEventCodeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// consol
+    /// ConConsolRepository
+    /// </summary>
+    public partial class ConConsolRepository : SqlServerEfCoreRepositoryBase<CON_CONSOL, long>, IConConsolRepository
+    {
+        public ConConsolRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// currency
+    /// CurrencyRepository
+    /// </summary>
+    public partial class CurrencyRepository : SqlServerEfCoreRepositoryBase<CURRENCY, long>, ICurrencyRepository
+    {
+        public CurrencyRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// shipping lines
+    /// ShippingLinesRepository
+    /// </summary>
+    public partial class ShippingLinesRepository : SqlServerEfCoreRepositoryBase<SHIPPING_LINES, long>, IShippingLinesRepository
+    {
+        public ShippingLinesRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// dic notice type kind
+    /// DicNoticeTypeKindRepository
+    /// </summary>
+    public partial class DicNoticeTypeKindRepository : SqlServerEfCoreRepositoryBase<DIC_NOTICE_TYPE_KIND, long>, IDicNoticeTypeKindRepository
+    {
+        public DicNoticeTypeKindRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// whs order
     /// WhsOrderRepository
     /// </summary>
@@ -154,12 +286,56 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// baiwang account
+    /// BaiwangAccountRepository
+    /// </summary>
+    public partial class BaiwangAccountRepository : SqlServerEfCoreRepositoryBase<BAIWANG_ACCOUNT, long>, IBaiwangAccountRepository
+    {
+        public BaiwangAccountRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// ConShip
+    /// CslConShipRepository
+    /// </summary>
+    public partial class CslConShipRepository : SqlServerEfCoreRepositoryBase<CSL_CON_SHIP, long>, ICslConShipRepository
+    {
+        public CslConShipRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// dsn notice
+    /// DsnNoticeRepository
+    /// </summary>
+    public partial class DsnNoticeRepository : SqlServerEfCoreRepositoryBase<DSN_NOTICE, long>, IDsnNoticeRepository
+    {
+        public DsnNoticeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// service level
     /// ServiceLevelRepository
     /// </summary>
     public partial class ServiceLevelRepository : SqlServerEfCoreRepositoryBase<SERVICE_LEVEL, long>, IServiceLevelRepository
     {
         public ServiceLevelRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// container
+    /// CtrContainerRepository
+    /// </summary>
+    public partial class CtrContainerRepository : SqlServerEfCoreRepositoryBase<CTR_CONTAINER, long>, ICtrContainerRepository
+    {
+        public CtrContainerRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -187,6 +363,28 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// org bank mapping
+    /// OrgBankMappingRepository
+    /// </summary>
+    public partial class OrgBankMappingRepository : SqlServerEfCoreRepositoryBase<ORG_BANK_MAPPING, long>, IOrgBankMappingRepository
+    {
+        public OrgBankMappingRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// vessel
+    /// VesselListRepository
+    /// </summary>
+    public partial class VesselListRepository : SqlServerEfCoreRepositoryBase<VESSEL_LIST, long>, IVesselListRepository
+    {
+        public VesselListRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// ebooking group user
     /// EbookingSysGroupUserRepository
     /// </summary>
@@ -204,6 +402,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class RlPortCodeRepository : SqlServerEfCoreRepositoryBase<RL_PORT_CODE, long>, IRlPortCodeRepository
     {
         public RlPortCodeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// job event status
+    /// JobEventStatusRepository
+    /// </summary>
+    public partial class JobEventStatusRepository : SqlServerEfCoreRepositoryBase<JOB_EVENT_STATUS, long>, IJobEventStatusRepository
+    {
+        public JobEventStatusRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -231,12 +440,34 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// JobCharge
+    /// JchJobChargeRepository
+    /// </summary>
+    public partial class JchJobChargeRepository : SqlServerEfCoreRepositoryBase<JCH_JOB_CHARGE, long>, IJchJobChargeRepository
+    {
+        public JchJobChargeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// pdf render task
     /// PdfRenderTaskRepository
     /// </summary>
     public partial class PdfRenderTaskRepository : SqlServerEfCoreRepositoryBase<PDF_RENDER_TASK, long>, IPdfRenderTaskRepository
     {
         public PdfRenderTaskRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// job event task
+    /// JobEventTaskRepository
+    /// </summary>
+    public partial class JobEventTaskRepository : SqlServerEfCoreRepositoryBase<JOB_EVENT_TASK, long>, IJobEventTaskRepository
+    {
+        public JobEventTaskRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -275,6 +506,39 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// edoc
+    /// JobEDocsRepository
+    /// </summary>
+    public partial class JobEDocsRepository : SqlServerEfCoreRepositoryBase<JOB_E_DOCS, long>, IJobEDocsRepository
+    {
+        public JobEDocsRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// job
+    /// JobJobRepository
+    /// </summary>
+    public partial class JobJobRepository : SqlServerEfCoreRepositoryBase<JOB_JOB, long>, IJobJobRepository
+    {
+        public JobJobRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// con temp lines
+    /// ConTempLinesRepository
+    /// </summary>
+    public partial class ConTempLinesRepository : SqlServerEfCoreRepositoryBase<CON_TEMP_LINES, long>, IConTempLinesRepository
+    {
+        public ConTempLinesRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// whs warehouse dept
     /// WhsWarehouseDeptRepository
     /// </summary>
@@ -308,12 +572,45 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// logs
+    /// JobLogsRepository
+    /// </summary>
+    public partial class JobLogsRepository : SqlServerEfCoreRepositoryBase<JOB_LOGS, long>, IJobLogsRepository
+    {
+        public JobLogsRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// Org Address
     /// OrgAddressRepository
     /// </summary>
     public partial class OrgAddressRepository : SqlServerEfCoreRepositoryBase<ORG_ADDRESS, long>, IOrgAddressRepository
     {
         public OrgAddressRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// con charge
+    /// JchConChargeRepository
+    /// </summary>
+    public partial class JchConChargeRepository : SqlServerEfCoreRepositoryBase<JCH_CON_CHARGE, long>, IJchConChargeRepository
+    {
+        public JchConChargeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// notes
+    /// JobNotesRepository
+    /// </summary>
+    public partial class JobNotesRepository : SqlServerEfCoreRepositoryBase<JOB_NOTES, long>, IJobNotesRepository
+    {
+        public JobNotesRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -341,12 +638,34 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// country
+    /// CountryRepository
+    /// </summary>
+    public partial class CountryRepository : SqlServerEfCoreRepositoryBase<COUNTRY, long>, ICountryRepository
+    {
+        public CountryRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// Org Contact
     /// OrgContactRepository
     /// </summary>
     public partial class OrgContactRepository : SqlServerEfCoreRepositoryBase<ORG_CONTACT, long>, IOrgContactRepository
     {
         public OrgContactRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// job doc data
+    /// JobDocDataRepository
+    /// </summary>
+    public partial class JobDocDataRepository : SqlServerEfCoreRepositoryBase<JOB_DOC_DATA, long>, IJobDocDataRepository
+    {
+        public JobDocDataRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -374,12 +693,78 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// group
+    /// SysGroupRepository
+    /// </summary>
+    public partial class SysGroupRepository : SqlServerEfCoreRepositoryBase<SYS_GROUP, long>, ISysGroupRepository
+    {
+        public SysGroupRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// Org Detail
     /// OrgDetailRepository
     /// </summary>
     public partial class OrgDetailRepository : SqlServerEfCoreRepositoryBase<ORG_DETAIL, long>, IOrgDetailRepository
     {
         public OrgDetailRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// baiwang invoice lines
+    /// BaiwangInvoiceLinesRepository
+    /// </summary>
+    public partial class BaiwangInvoiceLinesRepository : SqlServerEfCoreRepositoryBase<BAIWANG_INVOICE_LINES, long>, IBaiwangInvoiceLinesRepository
+    {
+        public BaiwangInvoiceLinesRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// routing
+    /// RoutingRepository
+    /// </summary>
+    public partial class RoutingRepository : SqlServerEfCoreRepositoryBase<ROUTING, long>, IRoutingRepository
+    {
+        public RoutingRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// group permission
+    /// SysGroupPermissionRepository
+    /// </summary>
+    public partial class SysGroupPermissionRepository : SqlServerEfCoreRepositoryBase<SYS_GROUP_PERMISSION, long>, ISysGroupPermissionRepository
+    {
+        public SysGroupPermissionRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// con temp lines
+    /// OrgTaxCodeRepository
+    /// </summary>
+    public partial class OrgTaxCodeRepository : SqlServerEfCoreRepositoryBase<ORG_TAX_CODE, long>, IOrgTaxCodeRepository
+    {
+        public OrgTaxCodeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// jch charge template
+    /// JchChargeTemplateRepository
+    /// </summary>
+    public partial class JchChargeTemplateRepository : SqlServerEfCoreRepositoryBase<JCH_CHARGE_TEMPLATE, long>, IJchChargeTemplateRepository
+    {
+        public JchChargeTemplateRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -396,12 +781,122 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// exchange rate
+    /// ExchangeRateRepository
+    /// </summary>
+    public partial class ExchangeRateRepository : SqlServerEfCoreRepositoryBase<EXCHANGE_RATE, long>, IExchangeRateRepository
+    {
+        public ExchangeRateRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// group permission name
+    /// SysGroupPermissionNameRepository
+    /// </summary>
+    public partial class SysGroupPermissionNameRepository : SqlServerEfCoreRepositoryBase<SYS_GROUP_PERMISSION_NAME, long>, ISysGroupPermissionNameRepository
+    {
+        public SysGroupPermissionNameRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// group user
+    /// SysGroupUserRepository
+    /// </summary>
+    public partial class SysGroupUserRepository : SqlServerEfCoreRepositoryBase<SYS_GROUP_USER, long>, ISysGroupUserRepository
+    {
+        public SysGroupUserRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// jch charge template line
+    /// JchChargeTemplateLineRepository
+    /// </summary>
+    public partial class JchChargeTemplateLineRepository : SqlServerEfCoreRepositoryBase<JCH_CHARGE_TEMPLATE_LINE, long>, IJchChargeTemplateLineRepository
+    {
+        public JchChargeTemplateLineRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// mawb
+    /// JobMawbRepository
+    /// </summary>
+    public partial class JobMawbRepository : SqlServerEfCoreRepositoryBase<JOB_MAWB, long>, IJobMawbRepository
+    {
+        public JobMawbRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// ttl temp lines
+    /// TtlTempLinesRepository
+    /// </summary>
+    public partial class TtlTempLinesRepository : SqlServerEfCoreRepositoryBase<TTL_TEMP_LINES, long>, ITtlTempLinesRepository
+    {
+        public TtlTempLinesRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// tax id
+    /// TaxIdRepository
+    /// </summary>
+    public partial class TaxIdRepository : SqlServerEfCoreRepositoryBase<TAX_ID, long>, ITaxIdRepository
+    {
+        public TaxIdRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// sun transaction
+    /// SunTransactionRepository
+    /// </summary>
+    public partial class SunTransactionRepository : SqlServerEfCoreRepositoryBase<SUN_TRANSACTION, long>, ISunTransactionRepository
+    {
+        public SunTransactionRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// company announcement
+    /// SysCompanyAnnouncementRepository
+    /// </summary>
+    public partial class SysCompanyAnnouncementRepository : SqlServerEfCoreRepositoryBase<SYS_COMPANY_ANNOUNCEMENT, long>, ISysCompanyAnnouncementRepository
+    {
+        public SysCompanyAnnouncementRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// audit log
     /// AuditLogRepository
     /// </summary>
     public partial class AuditLogRepository : SqlServerEfCoreRepositoryBase<AUDIT_LOG, long>, IAuditLogRepository
     {
         public AuditLogRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// vat charge mapping
+    /// VatChargeMappingRepository
+    /// </summary>
+    public partial class VatChargeMappingRepository : SqlServerEfCoreRepositoryBase<VAT_CHARGE_MAPPING, long>, IVatChargeMappingRepository
+    {
+        public VatChargeMappingRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -429,12 +924,34 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// atd mapping port code
+    /// AtdMappingPortCodeRepository
+    /// </summary>
+    public partial class AtdMappingPortCodeRepository : SqlServerEfCoreRepositoryBase<ATD_MAPPING_PORT_CODE, long>, IAtdMappingPortCodeRepository
+    {
+        public AtdMappingPortCodeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// whs inbound
     /// WhsInboundRepository
     /// </summary>
     public partial class WhsInboundRepository : SqlServerEfCoreRepositoryBase<WHS_INBOUND, long>, IWhsInboundRepository
     {
         public WhsInboundRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// dic charge code
+    /// DicChargeCodeRepository
+    /// </summary>
+    public partial class DicChargeCodeRepository : SqlServerEfCoreRepositoryBase<DIC_CHARGE_CODE, long>, IDicChargeCodeRepository
+    {
+        public DicChargeCodeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -451,12 +968,144 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// po head
+    /// PoHeadRepository
+    /// </summary>
+    public partial class PoHeadRepository : SqlServerEfCoreRepositoryBase<PO_HEAD, long>, IPoHeadRepository
+    {
+        public PoHeadRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// shipment
+    /// ShpShipmentRepository
+    /// </summary>
+    public partial class ShpShipmentRepository : SqlServerEfCoreRepositoryBase<SHP_SHIPMENT, long>, IShpShipmentRepository
+    {
+        public ShpShipmentRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// whs inbound item
     /// WhsInboundItemRepository
     /// </summary>
     public partial class WhsInboundItemRepository : SqlServerEfCoreRepositoryBase<WHS_INBOUND_ITEM, long>, IWhsInboundItemRepository
     {
         public WhsInboundItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// publick holiday
+    /// PubHolidayRepository
+    /// </summary>
+    public partial class PubHolidayRepository : SqlServerEfCoreRepositoryBase<PUB_HOLIDAY, long>, IPubHolidayRepository
+    {
+        public PubHolidayRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// po line
+    /// PoLineRepository
+    /// </summary>
+    public partial class PoLineRepository : SqlServerEfCoreRepositoryBase<PO_LINE, long>, IPoLineRepository
+    {
+        public PoLineRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// Branch
+    /// SysBranchRepository
+    /// </summary>
+    public partial class SysBranchRepository : SqlServerEfCoreRepositoryBase<SYS_BRANCH, long>, ISysBranchRepository
+    {
+        public SysBranchRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// booking
+    /// BkgBookingRepository
+    /// </summary>
+    public partial class BkgBookingRepository : SqlServerEfCoreRepositoryBase<BKG_BOOKING, long>, IBkgBookingRepository
+    {
+        public BkgBookingRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// sun period manage
+    /// SunPeriodManageRepository
+    /// </summary>
+    public partial class SunPeriodManageRepository : SqlServerEfCoreRepositoryBase<SUN_PERIOD_MANAGE, long>, ISunPeriodManageRepository
+    {
+        public SunPeriodManageRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// job approve
+    /// JobApproveRepository
+    /// </summary>
+    public partial class JobApproveRepository : SqlServerEfCoreRepositoryBase<JOB_APPROVE, long>, IJobApproveRepository
+    {
+        public JobApproveRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// po sub line
+    /// PoSubLineRepository
+    /// </summary>
+    public partial class PoSubLineRepository : SqlServerEfCoreRepositoryBase<PO_SUB_LINE, long>, IPoSubLineRepository
+    {
+        public PoSubLineRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// Company
+    /// SysCompanyRepository
+    /// </summary>
+    public partial class SysCompanyRepository : SqlServerEfCoreRepositoryBase<SYS_COMPANY, long>, ISysCompanyRepository
+    {
+        public SysCompanyRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// user refresh token
+    /// SysUserRefreshTokenRepository
+    /// </summary>
+    public partial class SysUserRefreshTokenRepository : SqlServerEfCoreRepositoryBase<SYS_USER_REFRESH_TOKEN, long>, ISysUserRefreshTokenRepository
+    {
+        public SysUserRefreshTokenRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// favorite menu
+    /// FavMenuRepository
+    /// </summary>
+    public partial class FavMenuRepository : SqlServerEfCoreRepositoryBase<FAV_MENU, long>, IFavMenuRepository
+    {
+        public FavMenuRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -473,12 +1122,45 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// ship business
+    /// TakShipBusinessRepository
+    /// </summary>
+    public partial class TakShipBusinessRepository : SqlServerEfCoreRepositoryBase<TAK_SHIP_BUSINESS, long>, ITakShipBusinessRepository
+    {
+        public TakShipBusinessRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// gen edi json
+    /// GenEdiJsonRepository
+    /// </summary>
+    public partial class GenEdiJsonRepository : SqlServerEfCoreRepositoryBase<GEN_EDI_JSON, long>, IGenEdiJsonRepository
+    {
+        public GenEdiJsonRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// order market party
     /// WhsMarketPartyRepository
     /// </summary>
     public partial class WhsMarketPartyRepository : SqlServerEfCoreRepositoryBase<WHS_MARKET_PARTY, long>, IWhsMarketPartyRepository
     {
         public WhsMarketPartyRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// ship business details
+    /// TakShipBusinessDetailsRepository
+    /// </summary>
+    public partial class TakShipBusinessDetailsRepository : SqlServerEfCoreRepositoryBase<TAK_SHIP_BUSINESS_DETAILS, long>, ITakShipBusinessDetailsRepository
+    {
+        public TakShipBusinessDetailsRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -506,6 +1188,28 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// airlines
+    /// AirlinesRepository
+    /// </summary>
+    public partial class AirlinesRepository : SqlServerEfCoreRepositoryBase<AIRLINES, long>, IAirlinesRepository
+    {
+        public AirlinesRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// job po
+    /// JobPoRepository
+    /// </summary>
+    public partial class JobPoRepository : SqlServerEfCoreRepositoryBase<JOB_PO, long>, IJobPoRepository
+    {
+        public JobPoRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// market party identifier
     /// WhsMarketPartyIdentifierRepository
     /// </summary>
@@ -528,6 +1232,28 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// User
+    /// SysUserRepository
+    /// </summary>
+    public partial class SysUserRepository : SqlServerEfCoreRepositoryBase<SYS_USER, long>, ISysUserRepository
+    {
+        public SysUserRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// bank
+    /// BankRepository
+    /// </summary>
+    public partial class BankRepository : SqlServerEfCoreRepositoryBase<BANK, long>, IBankRepository
+    {
+        public BankRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// whs outbound
     /// WhsOutboundRepository
     /// </summary>
@@ -545,6 +1271,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class WhsCarrierSoRepository : SqlServerEfCoreRepositoryBase<WHS_CARRIER_SO, long>, IWhsCarrierSoRepository
     {
         public WhsCarrierSoRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// commodities
+    /// CommodityRepository
+    /// </summary>
+    public partial class CommodityRepository : SqlServerEfCoreRepositoryBase<COMMODITY, long>, ICommodityRepository
+    {
+        public CommodityRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
