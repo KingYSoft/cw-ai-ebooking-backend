@@ -544,55 +544,54 @@ namespace Sjc.Application.Pdf.Warehouse
 
         public static string GetRlCodeInfo(IRepositoryService repositoryService, string Code)
         {
-            return "";
-            //if (string.IsNullOrWhiteSpace(Code))
-            //{
-            //    return null;
-            //}
+            if (string.IsNullOrWhiteSpace(Code))
+            {
+                return null;
+            }
 
-            //Code = Code.Trim();
+            Code = Code.Trim();
 
-            ////var portWithCountryDesc =
-            ////    (from port in repositoryService.RlPortCodeRepository.GetAllReadonly()
-            ////     where port.rl_code == Code
-            ////     //join country in repositoryService.CountryRepository.GetAllReadonly()
-            ////     //    on port.rl_country_code equals country.code
-            ////         into countryGroup
-            ////     from country in countryGroup.DefaultIfEmpty()
-            ////     select new
-            ////     {
-            ////         port.rl_code,
-            ////         port.rl_port_name,
-            ////         CountryDesc = country != null ? country.desc : null
-            ////     })
-            ////    .FirstOrDefault();
+            var portWithCountryDesc =
+                (from port in repositoryService.RlPortCodeRepository.GetAllReadonly()
+                 where port.rl_code == Code
+                 join country in repositoryService.CountryRepository.GetAllReadonly()
+                     on port.rl_country_code equals country.code
+                     into countryGroup
+                 from country in countryGroup.DefaultIfEmpty()
+                 select new
+                 {
+                     port.rl_code,
+                     port.rl_port_name,
+                     CountryDesc = country != null ? country.desc : null
+                 })
+                .FirstOrDefault();
 
-            ////// Port Code 本身不存在
-            ////if (portWithCountryDesc == null)
-            ////{
-            ////    return null;
-            ////}
+            // Port Code 本身不存在
+            if (portWithCountryDesc == null)
+            {
+                return null;
+            }
 
-            ////var portName = portWithCountryDesc.rl_port_name?.Trim();
-            ////var countryDesc = portWithCountryDesc.CountryDesc?.Trim();
+            var portName = portWithCountryDesc.rl_port_name?.Trim();
+            var countryDesc = portWithCountryDesc.CountryDesc?.Trim();
 
-            //if (string.IsNullOrWhiteSpace(portName) &&
-            //    string.IsNullOrWhiteSpace(countryDesc))
-            //{
-            //    return null;
-            //}
+            if (string.IsNullOrWhiteSpace(portName) &&
+                string.IsNullOrWhiteSpace(countryDesc))
+            {
+                return null;
+            }
 
-            //if (string.IsNullOrWhiteSpace(countryDesc))
-            //{
-            //    return portName?.ToUpper();
-            //}
+            if (string.IsNullOrWhiteSpace(countryDesc))
+            {
+                return portName?.ToUpper();
+            }
 
-            //if (string.IsNullOrWhiteSpace(portName))
-            //{
-            //    return countryDesc.ToUpper();
-            //}
+            if (string.IsNullOrWhiteSpace(portName))
+            {
+                return countryDesc.ToUpper();
+            }
 
-            //return $"{portName},{countryDesc}".ToUpper();
+            return $"{portName},{countryDesc}".ToUpper();
         }
     }
 }
