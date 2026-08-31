@@ -128,24 +128,56 @@ namespace SjcEBooking.Application.WhsOrder
         public async Task<WhsOrderQueryPageOutput> QueryPage(WhsOrderQueryPageInput input)
         {
             input ??= new WhsOrderQueryPageInput();
+
             var orgHeaderPk = await GetRequiredOrgHeaderPkForQueryPage();
+
             if (string.IsNullOrWhiteSpace(orgHeaderPk))
             {
                 return new WhsOrderQueryPageOutput();
             }
 
-            var query = _repositoryService.EbookingWhsOrderRepository.GetAllReadonly();
+            var query = _repositoryService
+                .EbookingWhsOrderRepository
+                .GetAllReadonly();
+
             query = ApplyWhsOrders(query, input, orgHeaderPk);
 
             var totalCount = await query.CountAsync();
+
             query = !string.IsNullOrWhiteSpace(input.Sorting) &&
                     input.Sorting.Contains("ASC", StringComparison.OrdinalIgnoreCase)
                 ? query.OrderBy(x => x.Id)
                 : query.OrderByDescending(x => x.Id);
 
-            var items = await query.Skip(input.SkipCount).Take(input.MaxResultCount).ToListAsync();
+            var items = await query
+                .Skip(input.SkipCount)
+                .Take(input.MaxResultCount)
+                .ToListAsync();
+
             var dtos = ObjectMapper.Map<List<EbookingWhsOrderQueryPageDto>>(items);
-            var pk_list = dtos.Select(a => a.pk).Distinct().ToArray();
+
+            #region SO Release
+
+            // wso_so_number 有值，代表 SO 已 Release
+            // 1 = Released
+            // 0 = Not Released
+            for (var i = 0; i < dtos.Count; i++)
+            {
+                var entity = items[i];
+                var dto = dtos[i];
+
+                dto.so_release = !string.IsNullOrWhiteSpace(entity.wso_so_number)
+                        ? 1
+                        : 0;
+            }
+
+            #endregion
+
+            var pk_list = dtos
+                .Select(a => a.pk)
+                .Distinct()
+                .ToArray();
+
             var addrs = new List<AddJobAddressDtoOutput>();
 
             if (pk_list.Length > 0)
@@ -153,13 +185,15 @@ namespace SjcEBooking.Application.WhsOrder
                 var mmSql = @"
 SELECT t.*
 FROM add_job_address t
-where 1 = 1
+WHERE 1 = 1
     AND t.add_is_active = 1
-    AND t.add_parent_table_code ='EBOOKING_WHS'
-    AND t.add_parent_id in @pks;
+    AND t.add_parent_table_code = 'EBOOKING_WHS'
+    AND t.add_parent_id IN @pks;
 ";
+
                 var dp2 = new Dapper.DynamicParameters();
                 dp2.Add("pks", pk_list);
+
                 using (var multi = await _appSqlServerRepository.QueryMultipleAsync(mmSql, dp2))
                 {
                     var _list1 = await multi.ReadAsync<AddJobAddressDtoOutput>();
@@ -167,27 +201,34 @@ where 1 = 1
                     addrs = _list1.AsList();
                 }
             }
+
             foreach (var ll in dtos)
             {
                 if (addrs.Any(a => a.add_address_type == "SHIPPER"))
                 {
-                    ll.shipper = addrs.FirstOrDefault(a => a.add_parent_id == ll.pk
+                    ll.shipper = addrs.FirstOrDefault(a =>
+                        a.add_parent_id == ll.pk
                         && a.add_parent_table_code == "EBOOKING_WHS"
                         && a.add_address_type == "SHIPPER");
                 }
+
                 if (addrs.Any(a => a.add_address_type == "CONSIGNEE"))
                 {
-                    ll.consignee = addrs.FirstOrDefault(a => a.add_parent_id == ll.pk
+                    ll.consignee = addrs.FirstOrDefault(a =>
+                        a.add_parent_id == ll.pk
                         && a.add_parent_table_code == "EBOOKING_WHS"
                         && a.add_address_type == "CONSIGNEE");
                 }
+
                 if (addrs.Any(a => a.add_address_type == "NOTIFY_PARTY"))
                 {
-                    ll.notify_party = addrs.FirstOrDefault(a => a.add_parent_id == ll.pk
+                    ll.notify_party = addrs.FirstOrDefault(a =>
+                        a.add_parent_id == ll.pk
                         && a.add_parent_table_code == "EBOOKING_WHS"
                         && a.add_address_type == "NOTIFY_PARTY");
                 }
             }
+
             return new WhsOrderQueryPageOutput()
             {
                 TotalCount = totalCount,
@@ -957,6 +998,7 @@ WHERE t.add_is_active = 1
 
         private async Task<string> GetRequiredOrgHeaderPkForQueryPage()
         {
+            //return "4B219B13-51A6-42FB-8EB9-A818C00B9279";
             var session = await _sessionManager.UserSession();
             return session?.org_header_pk;
         }
