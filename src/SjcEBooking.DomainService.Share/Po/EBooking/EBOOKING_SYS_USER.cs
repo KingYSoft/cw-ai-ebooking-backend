@@ -15,5 +15,8 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string org_header_pk { get; set; }
+
+        [MaxLength(200)]
+        public string home_port { get; set; }
     }
 }
