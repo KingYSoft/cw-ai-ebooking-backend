@@ -3962,6 +3962,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string user_signature { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string home_port { get; set; }
     }
 
     /// <summary>

@@ -34,6 +34,8 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string bill_type { get; set; }
         [MaxLength(200)]
+        public string doc_data_code { get; set; }
+        [MaxLength(200)]
         public string shipper_code { get; set; }
         [MaxLength(500)]
         public string shipper_name { get; set; }

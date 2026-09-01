@@ -58,6 +58,14 @@ namespace SjcEBooking.Application.User.Dto
         /// <summary>
         /// 
         /// </summary>
+        public string country_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string home_port { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
         public string org_header_pk { get; set; }
         public string org_header_code { get; set; }
         public string org_header_name { get; set; }
