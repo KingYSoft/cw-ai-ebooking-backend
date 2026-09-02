@@ -10,6 +10,14 @@ using SjcEBooking.DomainService.Share.Po;
 namespace SjcEBooking.DomainService.Share.Repositories
 {
     /// <summary>
+    /// baiwang invoice
+    /// IBaiwangInvoiceRepository
+    /// </summary>
+    public partial interface IBaiwangInvoiceRepository : IRepository<BAIWANG_INVOICE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// whs outbound item
     /// IWhsOutboundItemRepository
     /// </summary>
@@ -30,6 +38,22 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IWhsCarrierSoItemRepository
     /// </summary>
     public partial interface IWhsCarrierSoItemRepository : IRepository<WHS_CARRIER_SO_ITEM, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// TransactionHeader
+    /// ITthTransactionHeaderRepository
+    /// </summary>
+    public partial interface ITthTransactionHeaderRepository : IRepository<TTH_TRANSACTION_HEADER, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// consol cost
+    /// IConCostRepository
+    /// </summary>
+    public partial interface IConCostRepository : IRepository<CON_COST, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -58,10 +82,42 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// notice trigger config
+    /// IConfNoticeTriggerRepository
+    /// </summary>
+    public partial interface IConfNoticeTriggerRepository : IRepository<CONF_NOTICE_TRIGGER, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// sun transaction log
+    /// ISunTransactionLogRepository
+    /// </summary>
+    public partial interface ISunTransactionLogRepository : IRepository<SUN_TRANSACTION_LOG, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// TransactionLines
+    /// ITtlTransactionLinesRepository
+    /// </summary>
+    public partial interface ITtlTransactionLinesRepository : IRepository<TTL_TRANSACTION_LINES, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// whs load plan item
     /// IWhsLoadPlanItemRepository
     /// </summary>
     public partial interface IWhsLoadPlanItemRepository : IRepository<WHS_LOAD_PLAN_ITEM, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// org ar terms
+    /// IOrgArTermsRepository
+    /// </summary>
+    public partial interface IOrgArTermsRepository : IRepository<ORG_AR_TERMS, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -90,6 +146,46 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// dic event code
+    /// IDicEventCodeRepository
+    /// </summary>
+    public partial interface IDicEventCodeRepository : IRepository<DIC_EVENT_CODE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// consol
+    /// IConConsolRepository
+    /// </summary>
+    public partial interface IConConsolRepository : IRepository<CON_CONSOL, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// currency
+    /// ICurrencyRepository
+    /// </summary>
+    public partial interface ICurrencyRepository : IRepository<CURRENCY, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// shipping lines
+    /// IShippingLinesRepository
+    /// </summary>
+    public partial interface IShippingLinesRepository : IRepository<SHIPPING_LINES, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// dic notice type kind
+    /// IDicNoticeTypeKindRepository
+    /// </summary>
+    public partial interface IDicNoticeTypeKindRepository : IRepository<DIC_NOTICE_TYPE_KIND, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// whs order
     /// IWhsOrderRepository
     /// </summary>
@@ -114,10 +210,42 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// baiwang account
+    /// IBaiwangAccountRepository
+    /// </summary>
+    public partial interface IBaiwangAccountRepository : IRepository<BAIWANG_ACCOUNT, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// ConShip
+    /// ICslConShipRepository
+    /// </summary>
+    public partial interface ICslConShipRepository : IRepository<CSL_CON_SHIP, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// dsn notice
+    /// IDsnNoticeRepository
+    /// </summary>
+    public partial interface IDsnNoticeRepository : IRepository<DSN_NOTICE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// service level
     /// IServiceLevelRepository
     /// </summary>
     public partial interface IServiceLevelRepository : IRepository<SERVICE_LEVEL, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// container
+    /// ICtrContainerRepository
+    /// </summary>
+    public partial interface ICtrContainerRepository : IRepository<CTR_CONTAINER, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -138,6 +266,22 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// org bank mapping
+    /// IOrgBankMappingRepository
+    /// </summary>
+    public partial interface IOrgBankMappingRepository : IRepository<ORG_BANK_MAPPING, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// vessel
+    /// IVesselListRepository
+    /// </summary>
+    public partial interface IVesselListRepository : IRepository<VESSEL_LIST, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// ebooking group user
     /// IEbookingSysGroupUserRepository
     /// </summary>
@@ -150,6 +294,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IRlPortCodeRepository
     /// </summary>
     public partial interface IRlPortCodeRepository : IRepository<RL_PORT_CODE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// job event status
+    /// IJobEventStatusRepository
+    /// </summary>
+    public partial interface IJobEventStatusRepository : IRepository<JOB_EVENT_STATUS, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -170,10 +322,26 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// JobCharge
+    /// IJchJobChargeRepository
+    /// </summary>
+    public partial interface IJchJobChargeRepository : IRepository<JCH_JOB_CHARGE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// pdf render task
     /// IPdfRenderTaskRepository
     /// </summary>
     public partial interface IPdfRenderTaskRepository : IRepository<PDF_RENDER_TASK, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// job event task
+    /// IJobEventTaskRepository
+    /// </summary>
+    public partial interface IJobEventTaskRepository : IRepository<JOB_EVENT_TASK, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -202,6 +370,30 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// edoc
+    /// IJobEDocsRepository
+    /// </summary>
+    public partial interface IJobEDocsRepository : IRepository<JOB_E_DOCS, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// job
+    /// IJobJobRepository
+    /// </summary>
+    public partial interface IJobJobRepository : IRepository<JOB_JOB, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// con temp lines
+    /// IConTempLinesRepository
+    /// </summary>
+    public partial interface IConTempLinesRepository : IRepository<CON_TEMP_LINES, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// whs warehouse dept
     /// IWhsWarehouseDeptRepository
     /// </summary>
@@ -226,10 +418,34 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// logs
+    /// IJobLogsRepository
+    /// </summary>
+    public partial interface IJobLogsRepository : IRepository<JOB_LOGS, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// Org Address
     /// IOrgAddressRepository
     /// </summary>
     public partial interface IOrgAddressRepository : IRepository<ORG_ADDRESS, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// con charge
+    /// IJchConChargeRepository
+    /// </summary>
+    public partial interface IJchConChargeRepository : IRepository<JCH_CON_CHARGE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// notes
+    /// IJobNotesRepository
+    /// </summary>
+    public partial interface IJobNotesRepository : IRepository<JOB_NOTES, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -250,10 +466,26 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// country
+    /// ICountryRepository
+    /// </summary>
+    public partial interface ICountryRepository : IRepository<COUNTRY, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// Org Contact
     /// IOrgContactRepository
     /// </summary>
     public partial interface IOrgContactRepository : IRepository<ORG_CONTACT, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// job doc data
+    /// IJobDocDataRepository
+    /// </summary>
+    public partial interface IJobDocDataRepository : IRepository<JOB_DOC_DATA, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -274,10 +506,58 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// group
+    /// ISysGroupRepository
+    /// </summary>
+    public partial interface ISysGroupRepository : IRepository<SYS_GROUP, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// Org Detail
     /// IOrgDetailRepository
     /// </summary>
     public partial interface IOrgDetailRepository : IRepository<ORG_DETAIL, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// baiwang invoice lines
+    /// IBaiwangInvoiceLinesRepository
+    /// </summary>
+    public partial interface IBaiwangInvoiceLinesRepository : IRepository<BAIWANG_INVOICE_LINES, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// routing
+    /// IRoutingRepository
+    /// </summary>
+    public partial interface IRoutingRepository : IRepository<ROUTING, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// group permission
+    /// ISysGroupPermissionRepository
+    /// </summary>
+    public partial interface ISysGroupPermissionRepository : IRepository<SYS_GROUP_PERMISSION, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// con temp lines
+    /// IOrgTaxCodeRepository
+    /// </summary>
+    public partial interface IOrgTaxCodeRepository : IRepository<ORG_TAX_CODE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// jch charge template
+    /// IJchChargeTemplateRepository
+    /// </summary>
+    public partial interface IJchChargeTemplateRepository : IRepository<JCH_CHARGE_TEMPLATE, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -290,10 +570,90 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// exchange rate
+    /// IExchangeRateRepository
+    /// </summary>
+    public partial interface IExchangeRateRepository : IRepository<EXCHANGE_RATE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// group permission name
+    /// ISysGroupPermissionNameRepository
+    /// </summary>
+    public partial interface ISysGroupPermissionNameRepository : IRepository<SYS_GROUP_PERMISSION_NAME, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// group user
+    /// ISysGroupUserRepository
+    /// </summary>
+    public partial interface ISysGroupUserRepository : IRepository<SYS_GROUP_USER, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// jch charge template line
+    /// IJchChargeTemplateLineRepository
+    /// </summary>
+    public partial interface IJchChargeTemplateLineRepository : IRepository<JCH_CHARGE_TEMPLATE_LINE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// mawb
+    /// IJobMawbRepository
+    /// </summary>
+    public partial interface IJobMawbRepository : IRepository<JOB_MAWB, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// ttl temp lines
+    /// ITtlTempLinesRepository
+    /// </summary>
+    public partial interface ITtlTempLinesRepository : IRepository<TTL_TEMP_LINES, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// tax id
+    /// ITaxIdRepository
+    /// </summary>
+    public partial interface ITaxIdRepository : IRepository<TAX_ID, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// sun transaction
+    /// ISunTransactionRepository
+    /// </summary>
+    public partial interface ISunTransactionRepository : IRepository<SUN_TRANSACTION, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// company announcement
+    /// ISysCompanyAnnouncementRepository
+    /// </summary>
+    public partial interface ISysCompanyAnnouncementRepository : IRepository<SYS_COMPANY_ANNOUNCEMENT, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// audit log
     /// IAuditLogRepository
     /// </summary>
     public partial interface IAuditLogRepository : IRepository<AUDIT_LOG, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// vat charge mapping
+    /// IVatChargeMappingRepository
+    /// </summary>
+    public partial interface IVatChargeMappingRepository : IRepository<VAT_CHARGE_MAPPING, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -314,10 +674,26 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// atd mapping port code
+    /// IAtdMappingPortCodeRepository
+    /// </summary>
+    public partial interface IAtdMappingPortCodeRepository : IRepository<ATD_MAPPING_PORT_CODE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// whs inbound
     /// IWhsInboundRepository
     /// </summary>
     public partial interface IWhsInboundRepository : IRepository<WHS_INBOUND, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// dic charge code
+    /// IDicChargeCodeRepository
+    /// </summary>
+    public partial interface IDicChargeCodeRepository : IRepository<DIC_CHARGE_CODE, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -330,10 +706,106 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// po head
+    /// IPoHeadRepository
+    /// </summary>
+    public partial interface IPoHeadRepository : IRepository<PO_HEAD, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// shipment
+    /// IShpShipmentRepository
+    /// </summary>
+    public partial interface IShpShipmentRepository : IRepository<SHP_SHIPMENT, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// whs inbound item
     /// IWhsInboundItemRepository
     /// </summary>
     public partial interface IWhsInboundItemRepository : IRepository<WHS_INBOUND_ITEM, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// publick holiday
+    /// IPubHolidayRepository
+    /// </summary>
+    public partial interface IPubHolidayRepository : IRepository<PUB_HOLIDAY, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// po line
+    /// IPoLineRepository
+    /// </summary>
+    public partial interface IPoLineRepository : IRepository<PO_LINE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// Branch
+    /// ISysBranchRepository
+    /// </summary>
+    public partial interface ISysBranchRepository : IRepository<SYS_BRANCH, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// booking
+    /// IBkgBookingRepository
+    /// </summary>
+    public partial interface IBkgBookingRepository : IRepository<BKG_BOOKING, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// sun period manage
+    /// ISunPeriodManageRepository
+    /// </summary>
+    public partial interface ISunPeriodManageRepository : IRepository<SUN_PERIOD_MANAGE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// job approve
+    /// IJobApproveRepository
+    /// </summary>
+    public partial interface IJobApproveRepository : IRepository<JOB_APPROVE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// po sub line
+    /// IPoSubLineRepository
+    /// </summary>
+    public partial interface IPoSubLineRepository : IRepository<PO_SUB_LINE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// Company
+    /// ISysCompanyRepository
+    /// </summary>
+    public partial interface ISysCompanyRepository : IRepository<SYS_COMPANY, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// user refresh token
+    /// ISysUserRefreshTokenRepository
+    /// </summary>
+    public partial interface ISysUserRefreshTokenRepository : IRepository<SYS_USER_REFRESH_TOKEN, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// favorite menu
+    /// IFavMenuRepository
+    /// </summary>
+    public partial interface IFavMenuRepository : IRepository<FAV_MENU, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -346,10 +818,34 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// ship business
+    /// ITakShipBusinessRepository
+    /// </summary>
+    public partial interface ITakShipBusinessRepository : IRepository<TAK_SHIP_BUSINESS, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// gen edi json
+    /// IGenEdiJsonRepository
+    /// </summary>
+    public partial interface IGenEdiJsonRepository : IRepository<GEN_EDI_JSON, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// order market party
     /// IWhsMarketPartyRepository
     /// </summary>
     public partial interface IWhsMarketPartyRepository : IRepository<WHS_MARKET_PARTY, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// ship business details
+    /// ITakShipBusinessDetailsRepository
+    /// </summary>
+    public partial interface ITakShipBusinessDetailsRepository : IRepository<TAK_SHIP_BUSINESS_DETAILS, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -370,6 +866,22 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// airlines
+    /// IAirlinesRepository
+    /// </summary>
+    public partial interface IAirlinesRepository : IRepository<AIRLINES, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// job po
+    /// IJobPoRepository
+    /// </summary>
+    public partial interface IJobPoRepository : IRepository<JOB_PO, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// market party identifier
     /// IWhsMarketPartyIdentifierRepository
     /// </summary>
@@ -386,6 +898,22 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// User
+    /// ISysUserRepository
+    /// </summary>
+    public partial interface ISysUserRepository : IRepository<SYS_USER, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// bank
+    /// IBankRepository
+    /// </summary>
+    public partial interface IBankRepository : IRepository<BANK, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// whs outbound
     /// IWhsOutboundRepository
     /// </summary>
@@ -398,6 +926,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IWhsCarrierSoRepository
     /// </summary>
     public partial interface IWhsCarrierSoRepository : IRepository<WHS_CARRIER_SO, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// commodities
+    /// ICommodityRepository
+    /// </summary>
+    public partial interface ICommodityRepository : IRepository<COMMODITY, long>, Abp.Dependency.ITransientDependency
     {
     }
 

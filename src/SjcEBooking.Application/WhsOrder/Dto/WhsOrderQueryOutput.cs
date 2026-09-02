@@ -14,6 +14,7 @@ namespace SjcEBooking.Application.WhsOrder.Dto
     [AutoMapFrom(typeof(EBOOKING_WHS_ORDER))]
     public class EbookingWhsOrderQueryPageDto : EbookingWhsOrderDtoOutput
     {
+        public int so_release { get; set; }
         public AddJobAddressDtoOutput shipper { get; set; } = new AddJobAddressDtoOutput();
         public string shipper_name { get { return shipper?.add_address_name; } }
         public AddJobAddressDtoOutput consignee { get; set; } = new AddJobAddressDtoOutput();

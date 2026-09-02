@@ -3,6 +3,8 @@ using Abp.IO;
 using Abp.Timing;
 using Facade;
 using Microsoft.AspNetCore.Hosting;
+using Sjc.Application.Pdf.Warehouse;
+
 // using SjcEBooking.Application.Pdf.Billing;
 // using SjcEBooking.Application.Pdf.Consol;
 using SjcEBooking.Application.Pdf.Dto;
@@ -71,6 +73,7 @@ namespace SjcEBooking.Application.Pdf
                 // ["PDF_CON_000002"] = new CoverSheetPdfDataProvider(repositoryService, webHostEnvironment),
                 // ["PDF_CON_000003"] = new CoverNotePdfDataProvider(repositoryService, webHostEnvironment),
                 // ["PDF_INV_000002"] = new ConsolInvoicePdfDataProvider(repositoryService, webHostEnvironment),
+                ["PDF_WHS_000001"] = new WhsOrderPdfDataProvider(repositoryService, webHostEnvironment),//已改
             };
         }
 

@@ -182,6 +182,21 @@ namespace SjcEBooking.Web.Host.Controllers
       };
     }
 
+    /// <summary>
+    /// 查询列表 Country (业务中使用)
+    /// </summary>
+    /// <param name="input"></param>
+    /// <returns></returns>
+    [HttpGet]
+    [Route("query-country-list")]
+    public async Task<JsonResponse<DictionaryQueryCountryListOutput>> QueryCountryList([FromQuery] DictionaryQueryCountryListInput input)
+    {
+      return new JsonResponse<DictionaryQueryCountryListOutput>
+      {
+        Data = await _dictionaryApplication.QueryCountryList(input)
+      };
+    }
+
 
     //         /// <summary>
     //         /// 创建或更新ContainerType
