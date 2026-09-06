@@ -48,6 +48,7 @@ namespace SjcEBooking.Application.WhsOrder
             { "FANTECHYN", "MHG" },
             { "BILMAXDAD", "BM" },
             { "GREHONXNG", "GH" },
+            { "UKWONGBNH", "UKW" },
         };
 
         private readonly IRepositoryService _repositoryService;
@@ -76,7 +77,7 @@ namespace SjcEBooking.Application.WhsOrder
 
             if (string.IsNullOrWhiteSpace(vendorCode))
             {
-                throw new AppException($"Shipper Code [{shipperCode}] 未配置 Vendor Code 映射，无法生成 SO Number.");
+                throw new AppException($"Shipper Code [{shipperCode}] is not configured with Vendor Code mapping, preventing the generation of SO Number");
             }
 
             #endregion
