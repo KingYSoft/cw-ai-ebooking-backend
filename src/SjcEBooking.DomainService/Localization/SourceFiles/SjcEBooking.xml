@@ -18,6 +18,10 @@
 
     <text name="Permission.Root" value="Root" />
     <text name="Permission.Dashboard" value="Dashboard" />
+    <text name="Permission.Freight" value="Freight" />
+    <text name="Permission.Freight.Booking" value="Booking" />
+    <text name="Permission.Warehouse" value="Warehouse" />
+    <text name="Permission.Warehouse.Booking" value="Booking" />
     <text name="Permission.Business" value="Business" />
     <text name="Permission.Business.Booking" value="Booking" />
     <text name="Permission.Business.Shipment" value="Shipment" />

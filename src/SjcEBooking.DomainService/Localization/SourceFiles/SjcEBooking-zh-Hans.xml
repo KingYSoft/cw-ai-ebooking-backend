@@ -19,6 +19,10 @@
 
     <text name="Permission.Root" value="所有" />
     <text name="Permission.Dashboard" value="仪表盘" />
+    <text name="Permission.Freight" value="货代管理" />
+    <text name="Permission.Freight.Booking" value="订舱" />
+    <text name="Permission.Warehouse" value="仓库管理" />
+    <text name="Permission.Warehouse.Booking" value="订舱" />
     <text name="Permission.Business" value="业务管理" />
     <text name="Permission.Business.Booking" value="订舱" />
     <text name="Permission.Business.Shipment" value="出运" />
