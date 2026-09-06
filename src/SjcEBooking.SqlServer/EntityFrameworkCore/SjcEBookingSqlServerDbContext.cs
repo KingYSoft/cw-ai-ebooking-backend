@@ -9,6 +9,7 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         // 配置 DbSet 自动注册 ef core IRepotory 
 
         public virtual DbSet<EBOOKING_SYS_USER> EBookingSysUser { get; set; }
+        public virtual DbSet<SYS_USER_REFRESH_TOKEN> SysUserRefreshToken { get; set; }
 
         public SjcEBookingSqlServerDbContext(DbContextOptions<SjcEBookingSqlServerDbContext> options)
           : base(options)

@@ -14,5 +14,7 @@ namespace SjcEBooking.Web.Core.Authentication.JwtBearer
         public SigningCredentials SigningCredentials { get; set; }
 
         public TimeSpan Expiration { get; set; }
+        // refresh token 有独立有效期，前端自动续期失败后再触发全局重新登录。
+        public TimeSpan RefreshTokenExpiration { get; set; }
     }
 }
