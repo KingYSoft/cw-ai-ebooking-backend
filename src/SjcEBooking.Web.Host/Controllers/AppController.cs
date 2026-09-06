@@ -47,7 +47,7 @@ namespace SjcEBooking.Web.Host.Controllers
             d.Custom.TryAdd("userSession", userSession);
             var comboboxConfig = await _appApplication.ComboboxConfig();
             d.Custom.TryAdd("appComboboxConfig", comboboxConfig);
-
+            d.Custom.TryAdd("isAuthenticated", AbpSession.UserId.HasValue ? true : false);
             return new JsonResponse<AbpUserConfigurationDto>()
             {
                 Data = d
