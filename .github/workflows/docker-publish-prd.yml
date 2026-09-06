@@ -1,0 +1,80 @@
+name: Docker Publish PRD
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Release image tag to promote, for example v2026.5.2903"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-publish-prd
+  cancel-in-progress: false
+
+env:
+  ACR_NAME: sjcacrprd
+  SOURCE_IMAGE_NAME: sjc-backend-ebooking
+  PRD_IMAGE_NAME: sjc-backend-ebooking-prd
+
+jobs:
+  publish-prd-image:
+    name: Publish PRD Image
+    environment: production
+    runs-on: [self-hosted, Linux, X64]
+
+    steps:
+      - name: Validate image tag
+        run: |
+          set -euo pipefail
+
+          IMAGE_TAG="${{ inputs.image_tag }}"
+          if ! printf '%s' "$IMAGE_TAG" | grep -Eq '^v[0-9]{4}\.[0-9]{1,2}\.[0-9]{4}$'; then
+            echo "image_tag must look like v2026.5.2903." >&2
+            exit 1
+          fi
+
+      - name: Login to Azure
+        run: |
+          set -euo pipefail
+          az login --username "${{ secrets.REGISTRY_USERNAME }}" --password "${{ secrets.REGISTRY_PASSWORD }}"
+
+      - name: Login to ACR
+        run: |
+          set -euo pipefail
+          az acr login --name "$ACR_NAME"
+
+      - name: Promote image tag
+        run: |
+          set -euo pipefail
+
+          IMAGE_TAG="${{ inputs.image_tag }}"
+          SOURCE_IMAGE="${{ vars.REGISTRY }}/${{ vars.IMAGE_NAMESPACE }}/${SOURCE_IMAGE_NAME}:${IMAGE_TAG}"
+          PRD_IMAGE="${{ vars.REGISTRY }}/${{ vars.IMAGE_NAMESPACE }}/${PRD_IMAGE_NAME}:${IMAGE_TAG}"
+
+          docker pull "$SOURCE_IMAGE"
+
+          docker rmi "$PRD_IMAGE" || true
+          docker tag "$SOURCE_IMAGE" "$PRD_IMAGE"
+          docker push "$PRD_IMAGE"
+
+          PRD_IMAGE_STABLE="${{ vars.REGISTRY }}/${{ vars.IMAGE_NAMESPACE }}/${PRD_IMAGE_NAME}:stable"
+          docker rmi "$PRD_IMAGE_STABLE" || true
+          docker tag "$SOURCE_IMAGE" "$PRD_IMAGE_STABLE"
+          docker push "$PRD_IMAGE_STABLE"
+
+          echo "Published PRD image: $PRD_IMAGE"
+
+      - name: Remove local images
+        run: |
+          set -euo pipefail
+
+          IMAGE_TAG="${{ inputs.image_tag }}"
+          SOURCE_IMAGE="${{ vars.REGISTRY }}/${{ vars.IMAGE_NAMESPACE }}/${SOURCE_IMAGE_NAME}:${IMAGE_TAG}"
+          PRD_IMAGE="${{ vars.REGISTRY }}/${{ vars.IMAGE_NAMESPACE }}/${PRD_IMAGE_NAME}:${IMAGE_TAG}"
+          PRD_IMAGE_STABLE="${{ vars.REGISTRY }}/${{ vars.IMAGE_NAMESPACE }}/${PRD_IMAGE_NAME}:stable"
+
+          docker rmi "$SOURCE_IMAGE" "$PRD_IMAGE" "$PRD_IMAGE_STABLE" || true
