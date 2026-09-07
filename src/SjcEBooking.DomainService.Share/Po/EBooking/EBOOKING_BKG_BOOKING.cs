@@ -15,11 +15,6 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string bkg_org_header_pk { get; set; }
-        /// <summary>
-        /// DRAFT / COMFIRMED / OPEN
-        /// </summary>
-        [MaxLength(200)]
-        public string bkg_status { get; set; }
     }
 }
 
