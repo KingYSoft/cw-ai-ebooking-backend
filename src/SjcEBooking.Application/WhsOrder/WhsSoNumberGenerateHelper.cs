@@ -49,6 +49,7 @@ namespace SjcEBooking.Application.WhsOrder
             { "BILMAXDAD", "BM" },
             { "GREHONXNG", "GH" },
             { "UKWONGBNH", "UKW" },
+            { "TSUTATHPH", "TST" },
         };
 
         private readonly IRepositoryService _repositoryService;

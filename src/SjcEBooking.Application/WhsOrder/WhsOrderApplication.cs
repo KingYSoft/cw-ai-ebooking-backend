@@ -533,8 +533,35 @@ WHERE
 
                     #region Draft 才允许重算 Consign No
 
+                    var warehouseCode = input.wso_warehouse_code;
+
+                    if (string.IsNullOrWhiteSpace(warehouseCode))
+                    {
+                        var warehousePk = !string.IsNullOrWhiteSpace(input.wso_warehouse_pk)
+                            ? input.wso_warehouse_pk
+                            : entity.wso_warehouse_pk;
+
+                        var warehouse = await _repositoryService
+                            .WhsWarehouseRepository
+                            .GetAllReadonly()
+                            .FirstOrDefaultAsync(x => x.pk == warehousePk);
+
+                        if (warehouse == null || string.IsNullOrWhiteSpace(warehouse.warehouse_code))
+                        {
+                            throw new AppException(
+                                $"Warehouse [{warehousePk}] code can not be empty.");
+                        }
+
+                        warehouseCode = warehouse.warehouse_code;
+                    }
+
                     entity.wso_consign_no = await _whsSoNumberGenerateHelper
-                            .RegenerateIfRequiredAsync(entity.wso_consign_no, input.wso_market, input.shipper?.add_address_code, entity.pk);
+                        .RegenerateIfRequiredAsync(
+                            entity.wso_consign_no,
+                            input.wso_market,
+                            input.shipper?.add_address_code,
+                            warehouseCode,
+                            entity.pk);
 
                     #endregion
 
