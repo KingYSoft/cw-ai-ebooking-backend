@@ -10,7 +10,16 @@ namespace SjcEBooking.DomainService.Share.Po
 {
     public class BKG_BOOKING : BKG_BOOKING_BASE
     {
-
+        /// <summary>
+        /// ebooking number 的唯一编号 对应 ebooking_BKG_BOOKING 表中的 bkg_consign_no
+        /// </summary>
+        [MaxLength(200)]
+        public string bkg_ebooking_number { get; set; }
+        /// <summary>
+        /// 1 = from ebooking 
+        /// 0 = from booking
+        /// </summary>
+        public int bkg_is_ebooking { get; set; }
     }
     public abstract class BKG_BOOKING_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
@@ -306,6 +315,12 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string bkg_dagent_fee { get; set; }
 
+        /// <summary>
+        /// booking status
+        /// Draft / Saved / Submitted / Request for Approve / Approved / Booking Released / SI Submitted / ....
+        /// </summary>
+        [MaxLength(200)]
+        public string bkg_status { get; set; }
     }
 }
 

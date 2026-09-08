@@ -52,5 +52,6 @@ namespace SjcEBooking.Application.Dictionary
 
     //         Task DeleteVessel(long id);
     Task<DictionaryQueryContainerTypeListOutput> QueryContainerTypeList(DictionaryQueryContainerTypeListInput input);
+    Task<DictionaryQueryCountryListOutput> QueryCountryList(DictionaryQueryCountryListInput input);
   }
 }

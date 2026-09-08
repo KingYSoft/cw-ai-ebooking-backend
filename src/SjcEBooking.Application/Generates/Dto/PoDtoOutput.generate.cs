@@ -3962,6 +3962,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string user_signature { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string home_port { get; set; }
     }
 
     /// <summary>
@@ -5488,6 +5492,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string ttl_sub_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int ttl_ap_is_request_pay_lock { get; set; }
     }
 
     /// <summary>
@@ -7700,6 +7708,14 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string doc_data_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string feeder { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string voy { get; set; }
     }
 
     /// <summary>
@@ -11354,6 +11370,18 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string bkg_dagent_fee { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string bkg_ebooking_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int bkg_is_ebooking { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string bkg_status { get; set; }
     }
 
     /// <summary>

@@ -674,6 +674,65 @@ namespace SjcEBooking.Application.Dictionary
       return output;
     }
 
+    /// <summary>
+    /// 查询国家列表。
+    /// </summary>
+    /// <param name="input">查询条件，query 对 country.[desc] 做模糊查询，is_system 按系统数据标识过滤。</param>
+    /// <returns>不分页国家列表。</returns>
+    public async Task<DictionaryQueryCountryListOutput> QueryCountryList(DictionaryQueryCountryListInput input)
+    {
+      input ??= new DictionaryQueryCountryListInput();
+
+      var cache = _cacheManager.GetCache<string, DictionaryQueryCountryListOutput>("QueryCountryList");
+      cache.DefaultSlidingExpireTime = TimeSpan.FromMinutes(5);
+      var cacheKey = input.ToJsonString().ToMd5();
+      var output = await cache.GetAsync(cacheKey, async () =>
+      {
+        var result = new DictionaryQueryCountryListOutput();
+        var dp = new Dapper.DynamicParameters();
+        var whereIf = string.Empty;
+
+        if (!string.IsNullOrWhiteSpace(input.query))
+        {
+          whereIf += " AND t.[desc] LIKE @query ";
+          dp.Add("query", $"%{input.query.Trim()}%");
+        }
+        if (input.is_system.HasValue)
+        {
+          whereIf += " AND t.is_system = @isSystem ";
+          dp.Add("isSystem", input.is_system.Value);
+        }
+
+        var list = await _appSqlServerRepository.QueryAsync<DictionaryQueryCountryListDto>(@$"
+    SELECT
+        t.Id,
+        t.pk,
+        t.is_system,
+        t.code,
+        t.[desc],
+        t.country_dialing_code,
+        t.address_formatting_rule,
+        t.postcode_validation_rule,
+        t.state_province_validation_rule,
+        t.rx_nk_local_currency,
+        t.rx_nk_air_waybill_currency,
+        t.iso_alpha3_code
+    FROM [dbo].[country] t
+    WHERE t.is_active = 1
+    {whereIf}
+    ORDER BY t.code ASC;
+    ", dp);
+
+        result.list = list.AsList();
+        return result;
+      });
+      if (output.list.Count == 0)
+      {
+        cache.Remove(cacheKey);
+      }
+      return output;
+    }
+
     //         /// <summary>
     //         /// 添加ContainerType
     //         /// </summary>

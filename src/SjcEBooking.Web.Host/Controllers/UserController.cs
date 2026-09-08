@@ -23,6 +23,8 @@ using SjcEBooking.DomainService.Authorization.Session.Dto;
 using SjcEBooking.DomainService.Authorization.User.Dto;
 using Abp.Auditing;
 using SjcEBooking.Web.Core.Filters;
+using Abp.Runtime.Caching;
+using SjcEBooking.DomainService.Authorization;
 
 namespace SjcEBooking.Web.Host.Controllers
 {
@@ -30,15 +32,18 @@ namespace SjcEBooking.Web.Host.Controllers
     public class UserController : SjcEBookingControllerBase
     {
         private readonly IUserApplication _userApplication;
-        // private readonly IFacadeLoginManager _facadeLoginManager;
+        private readonly ITokenAuthManager _tokenAuthManager;
         private readonly TokenAuthConfiguration _configuration;
+        private readonly ICacheManager _cacheManager;
         public UserController(IUserApplication userApplication,
-        //  IFacadeLoginManager facadeLoginManager, 
-         TokenAuthConfiguration configuration)
+            ITokenAuthManager tokenAuthManager,
+            TokenAuthConfiguration configuration,
+            ICacheManager cacheManager)
         {
             _userApplication = userApplication;
-            // _facadeLoginManager = facadeLoginManager;
+            _tokenAuthManager = tokenAuthManager;
             _configuration = configuration;
+            _cacheManager = cacheManager;
         }
 
         #region login
@@ -49,72 +54,77 @@ namespace SjcEBooking.Web.Host.Controllers
         public async Task<JsonResponse<UserLoginOutput>> Login([Required][FromBody] UserLoginInput input)
         {
             var u = await _userApplication.Login(input);
-            var identity = CreateClaimsIdentity($"{u.Id}", u.full_name, $"{SjcEBookingConsts.TenantId}", u.org_header_pk);
-            var accessToken = GetEncrpyedAccessToken(CreateAccessToken(CreateJwtClaims(identity)));
+            var tokenResult = await _tokenAuthManager.CreateForLoginAsync(u);
+            _cacheManager.GetUserSessionInfoCache().Clear();
+            _cacheManager.GetUserPermissionCache().Clear();
             return new JsonResponse<UserLoginOutput>
             {
                 Data = new UserLoginOutput
                 {
-                    access_token = accessToken,
+
+                    access_token = tokenResult.AccessToken,
+                    refresh_token = tokenResult.RefreshToken,
+                    expires_in = tokenResult.ExpiresIn,
+                    refresh_expires_in = tokenResult.RefreshExpiresIn,
                     email_address = u.email_address,
                     full_name = u.full_name,
                     login_name = u.login_name
                 }
             };
         }
-        private ClaimsIdentity CreateClaimsIdentity(string userId, string userName,
-            string tenantId, string org_header_pk)
-        {
-            var claims = new List<Claim>
-            {
-                new Claim(AbpClaimTypes.UserId, userId),
-                new Claim(AbpClaimTypes.UserName, string.IsNullOrWhiteSpace(userName) ? string.Empty : userName),
-                new Claim(AbpClaimTypes.TenantId, tenantId),
-                new Claim(SjcEBookingClaimTypes.ORG_HEADER_PK, org_header_pk),
-            };
-            var claimsIdentity = new ClaimsIdentity(claims);
-            var principal = new ClaimsPrincipal(claimsIdentity);
+        // private ClaimsIdentity CreateClaimsIdentity(string userId, string userName,
+        //     string tenantId, string org_header_pk)
+        // {
+        //     var claims = new List<Claim>
+        //     {
+        //         new Claim(AbpClaimTypes.UserId, userId),
+        //         new Claim(AbpClaimTypes.UserName, string.IsNullOrWhiteSpace(userName) ? string.Empty : userName),
+        //         new Claim(AbpClaimTypes.TenantId, tenantId),
+        //         new Claim(SjcEBookingClaimTypes.ORG_HEADER_PK, org_header_pk),
+        //     };
+        //     var claimsIdentity = new ClaimsIdentity(claims);
+        //     var principal = new ClaimsPrincipal(claimsIdentity);
 
-            var identity = principal.Identity as ClaimsIdentity;
-            return identity;
-        }
+        //     var identity = principal.Identity as ClaimsIdentity;
+        //     return identity;
+        // }
 
-        private string CreateAccessToken(IEnumerable<Claim> claims, TimeSpan? expiration = null)
-        {
-            var now = DateTime.UtcNow;
+        // private string CreateAccessToken(IEnumerable<Claim> claims, TimeSpan? expiration = null)
+        // {
+        //     var now = DateTime.UtcNow;
 
-            var jwtSecurityToken = new JwtSecurityToken(
-                issuer: _configuration.Issuer,
-                audience: _configuration.Audience,
-                claims: claims,
-                notBefore: now,
-                expires: now.Add(expiration ?? _configuration.Expiration),
-                signingCredentials: _configuration.SigningCredentials
-            );
+        //     var jwtSecurityToken = new JwtSecurityToken(
+        //         issuer: _configuration.Issuer,
+        //         audience: _configuration.Audience,
+        //         claims: claims,
+        //         notBefore: now,
+        //         expires: now.Add(expiration ?? _configuration.Expiration),
+        //         signingCredentials: _configuration.SigningCredentials
+        //     );
 
-            return new JwtSecurityTokenHandler().WriteToken(jwtSecurityToken);
-        }
+        //     return new JwtSecurityTokenHandler().WriteToken(jwtSecurityToken);
+        // }
 
-        private static List<Claim> CreateJwtClaims(ClaimsIdentity identity)
-        {
-            var claims = identity.Claims.ToList();
-            var nameIdClaim = claims.First(c => c.Type == ClaimTypes.NameIdentifier);
+        // private static List<Claim> CreateJwtClaims(ClaimsIdentity identity)
+        // {
+        //     var claims = identity.Claims.ToList();
+        //     var nameIdClaim = claims.First(c => c.Type == ClaimTypes.NameIdentifier);
 
-            // Specifically add the jti (random nonce), iat (issued timestamp), and sub (subject/user) claims.
-            claims.AddRange(new[]
-            {
-                new Claim(JwtRegisteredClaimNames.Sub, nameIdClaim.Value),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.Now.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
-            });
+        //     // Specifically add the jti (random nonce), iat (issued timestamp), and sub (subject/user) claims.
+        //     claims.AddRange(new[]
+        //     {
+        //         new Claim(JwtRegisteredClaimNames.Sub, nameIdClaim.Value),
+        //         new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+        //         new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.Now.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
+        //     });
 
-            return claims;
-        }
+        //     return claims;
+        // }
 
-        private string GetEncrpyedAccessToken(string accessToken)
-        {
-            return SimpleStringCipher.Instance.Encrypt(accessToken, AppConsts.DefaultPassPhrase);
-        }
+        // private string GetEncrpyedAccessToken(string accessToken)
+        // {
+        //     return SimpleStringCipher.Instance.Encrypt(accessToken, AppConsts.DefaultPassPhrase);
+        // }
 
         // [HttpPost]
         // [Route("switch-branch")]
@@ -142,6 +152,59 @@ namespace SjcEBooking.Web.Host.Controllers
         //         Data = await _userApplication.QuerySwitchTbl()
         //     };
         // }
+        [HttpPost]
+        [NoToken]
+        [Route("refresh-token")]
+        [DisableAuditing]
+        public async Task<JsonResponse<UserSwitchBranchOutput>> RefreshToken([Required][FromBody] UserRefreshTokenInput input)
+        {
+            TokenAuthResult tokenResult;
+            try
+            {
+                // 刷新接口只负责尝试换新 token；任何异常都不能透出给前端。
+                tokenResult = await _tokenAuthManager.RefreshAsync(input);
+            }
+            catch
+            {
+                // 按前端约定，刷新失败统一返回 401，让全局重新登录弹框接管。
+                return new JsonResponse<UserSwitchBranchOutput>(401, "Login is invalid, please login again.");
+            }
+
+            if (tokenResult == null || string.IsNullOrWhiteSpace(tokenResult.AccessToken))
+            {
+                // 即使没有异常，只要没拿到正确 token，也统一要求前端重新登录。
+                return new JsonResponse<UserSwitchBranchOutput>(401, "Login is invalid, please login again.");
+            }
+
+            return new JsonResponse<UserSwitchBranchOutput>
+            {
+                Data = new UserSwitchBranchOutput
+                {
+                    access_token = tokenResult.AccessToken,
+                    refresh_token = tokenResult.RefreshToken,
+                    expires_in = tokenResult.ExpiresIn,
+                    refresh_expires_in = tokenResult.RefreshExpiresIn,
+                }
+            };
+        }
+        [HttpPost]
+        [NoToken]
+        [Route("logout")]
+        [DisableAuditing]
+        public async Task<JsonResponse> Logout([FromBody] UserLogoutInput input)
+        {
+            try
+            {
+                // 登出只做 refresh token 撤销，失败也静默处理，避免登出接口抛异常影响前端流程。
+                await _tokenAuthManager.RevokeAsync(input?.refresh_token);
+            }
+            catch
+            {
+                // 用户要求登出接口全部静默处理，这里不返回任何失败信息。
+            }
+
+            return new JsonResponse();
+        }
         #endregion
 
         [Route("session")]
@@ -153,13 +216,14 @@ namespace SjcEBooking.Web.Host.Controllers
                 Data = await _userApplication.Session()
             };
         }
-        // [Route("change-password")]
-        // [HttpPost]
-        // public async Task<JsonResponse> ChangePassword([Required][FromBody] UserChangePasswordInput input)
-        // {
-        //     await _userApplication.ChangePassword(input);
-        //     return new JsonResponse();
-        // }
+
+        [Route("change-password")]
+        [HttpPost]
+        public async Task<JsonResponse> ChangePassword([Required][FromBody] UserChangePasswordInput input)
+        {
+            await _userApplication.ChangePassword(input);
+            return new JsonResponse();
+        }
 
 
         /// <summary>

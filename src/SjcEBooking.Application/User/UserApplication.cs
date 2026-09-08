@@ -455,6 +455,8 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
                 entity.mobile_phone = input.mobile_phone;
                 entity.is_active = input.is_active;
                 entity.can_login = input.can_login;
+                entity.country_code = input.country_code;
+                entity.home_port = input.home_port;
                 entity.org_header_pk = input.org_header_pk;
 
                 await _repositoryService.EbookingSysUserRepository.UpdateAsync(entity);
@@ -532,6 +534,8 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
                            last_logon_date = user.last_logon_date,
                            login_name = user.login_name,
                            mobile_phone = user.mobile_phone,
+                           country_code = user.country_code,
+                           home_port = user.home_port,
                            org_header_code = org.org_code,
                            org_header_name = org.org_full_name,
                            org_header_pk = user.org_header_pk,
