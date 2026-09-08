@@ -82,6 +82,12 @@ namespace SjcEBooking.Web.Host
                     };
                 });
 
+            services.AddHttpClient<SjcEBooking.Application.Booking.FreightBookingImportClient>()
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+                {
+                    UseProxy = false
+                });
+
             if (_env.IsDevelopment() || _env.EnvironmentName.Equals("Test", StringComparison.OrdinalIgnoreCase))
             {
                 // Swagger - Enable this line and the related lines in Configure method to enable swagger UI

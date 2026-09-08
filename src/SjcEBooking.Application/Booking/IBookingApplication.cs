@@ -10,5 +10,9 @@ namespace SjcEBooking.Application.Booking
         Task<BookingDetailOutput> Detail(string pk);
 
         Task<BookingSaveOutput> Save(BookingSaveInput input);
+
+        Task<BookingSubmitOutput> Submit(BookingSubmitInput input);
+
+        Task<BookingSiSubmitOutput> SiSubmit(BookingSubmitInput input);
     }
 }
