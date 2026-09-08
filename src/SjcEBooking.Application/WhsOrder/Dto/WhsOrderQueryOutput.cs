@@ -22,6 +22,11 @@ namespace SjcEBooking.Application.WhsOrder.Dto
 
         public AddJobAddressDtoOutput notify_party { get; set; } = new AddJobAddressDtoOutput();
         public string notify_party_name { get { return notify_party?.add_address_name; } }
+
+        /// <summary>
+        /// Warehouse Code
+        /// </summary>
+        public string wso_warehouse_code { get; set; }
     }
 
     [AutoMapFrom(typeof(EBOOKING_WHS_ORDER_ITEM))]
