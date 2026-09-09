@@ -379,6 +379,7 @@ WHERE add_parent_id = @pk
                         gross_weight_uom = ebooking.bkg_unit_of_weight,
                         cbm = ebooking.bkg_actual_volume,
                         chargeable_weight = ebooking.bkg_actual_chargeable,
+                        bkg_allow_bcn = ebooking.bkg_allow_bcn,
                         org_header_pk = ebooking.bkg_org_header_pk,
                         status = "Submit"
                     }
@@ -450,6 +451,7 @@ WHERE add_parent_id = @pk
                         gross_weight_uom = ebooking.bkg_unit_of_weight,
                         cbm = ebooking.bkg_actual_volume,
                         chargeable_weight = ebooking.bkg_actual_chargeable,
+                        bkg_allow_bcn = ebooking.bkg_allow_bcn,
                         org_header_pk = ebooking.bkg_org_header_pk,
                         status = "SI_Submit"
                     }
