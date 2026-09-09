@@ -11,9 +11,8 @@ namespace SjcEBooking.DomainService.Share.Po
 {
     public class JOB_E_DOCS : E_DOCS_BASE
     {
+
     }
-
-
     public abstract class E_DOCS_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
         [Comment("GUID PK")]
@@ -83,7 +82,7 @@ namespace SjcEBooking.DomainService.Share.Po
         public string warehouse_pk { get; set; }
 
         /// <summary>
-        /// 0 = whs, 1 = ebooking
+        /// 0 = FC, 1 = ebooking
         /// </summary>
         public int is_forward { get; set; }
         /// <summary>
