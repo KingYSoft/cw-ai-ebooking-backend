@@ -347,5 +347,16 @@ namespace SjcEBooking.DomainService.Share.Po
         public new DateTime? LastModificationTime { get; set; }
         [DisableAuditing]
         public new long? LastModifierUserId { get; set; }
+
+        /// <summary>
+        /// 临时字段
+        /// </summary>
+        [MaxLength(200)]
+        public string feeder { get; set; }
+        /// <summary>
+        /// 临时字段
+        /// </summary>
+        [MaxLength(200)]
+        public string voy { get; set; }
     }
 }

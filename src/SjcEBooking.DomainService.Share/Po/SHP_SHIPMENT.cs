@@ -314,6 +314,8 @@ namespace SjcEBooking.DomainService.Share.Po
         public string shp_po_number { get; set; }
         [MaxLength(200)]
         public string shp_dagent_fee { get; set; }
+        [MaxLength(200)]
+        public string shp_ebooking_number { get; set; }
     }
 }
 

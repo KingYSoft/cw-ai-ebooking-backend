@@ -174,5 +174,7 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string ttl_sub_type { get; set; }
+
+        public int ttl_ap_is_request_pay_lock { get; set; }
     }
 }

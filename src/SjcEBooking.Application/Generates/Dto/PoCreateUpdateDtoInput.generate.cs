@@ -2912,6 +2912,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string factory_short_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_ebooking_pk { get; set; }
     }
 
     /// <summary>
@@ -3576,6 +3580,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public System.DateTime? sync_time { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_ebooking_item_pk { get; set; }
     }
 
     /// <summary>
@@ -10448,6 +10456,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string shp_dagent_fee { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string shp_ebooking_number { get; set; }
     }
 
     /// <summary>
@@ -11824,6 +11836,14 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string last_modify_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string latitude { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string longitude { get; set; }
     }
 
     /// <summary>

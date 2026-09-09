@@ -10,6 +10,8 @@ namespace SjcEBooking.DomainService.Share.Po
 {
     public class WHS_ORDER_ITEM : WHS_ORDER_ITEM_BASE
     {
+        [MaxLength(200)]
+        public string wso_ebooking_item_pk { get; set; }
 
     }
     public abstract class WHS_ORDER_ITEM_BASE : CreationAuditedEntity<long>, IPk, ICreateUser
