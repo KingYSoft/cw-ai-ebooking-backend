@@ -128,6 +128,7 @@ namespace SjcEBooking.Application.Booking
                 throw new AppException(L("RecordNotFound"));
             }
             var output = ObjectMapper.Map<BookingDetailOutput>(entity);
+            output.active_status = GetActiveStatus(entity.bkg_status);
             var items = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
                .Where(x => x.pac_bkg == entity.pk)
                .OrderBy(x => x.Id)
@@ -177,6 +178,20 @@ where 1 = 1
             }
 
             return output;
+        }
+
+        private static string GetActiveStatus(string status)
+        {
+            return status?.Trim() switch
+            {
+                "Draft" => "Saved",
+                "Submit" => "Request for Approval",
+                "Accept" => "Approved",
+                "Release" => "Booking Released",
+                "SI_Submit" => "SI Submitted",
+                "Cancel" => "Cancel",
+                _ => "Draft",
+            };
         }
 
         public async Task<BookingSaveOutput> Save(BookingSaveInput input)
@@ -364,6 +379,7 @@ WHERE add_parent_id = @pk
                         gross_weight_uom = ebooking.bkg_unit_of_weight,
                         cbm = ebooking.bkg_actual_volume,
                         chargeable_weight = ebooking.bkg_actual_chargeable,
+                        bkg_allow_bcn = ebooking.bkg_allow_bcn,
                         org_header_pk = ebooking.bkg_org_header_pk,
                         status = "Submit"
                     }
@@ -435,6 +451,7 @@ WHERE add_parent_id = @pk
                         gross_weight_uom = ebooking.bkg_unit_of_weight,
                         cbm = ebooking.bkg_actual_volume,
                         chargeable_weight = ebooking.bkg_actual_chargeable,
+                        bkg_allow_bcn = ebooking.bkg_allow_bcn,
                         org_header_pk = ebooking.bkg_org_header_pk,
                         status = "SI_Submit"
                     }

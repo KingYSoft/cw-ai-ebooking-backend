@@ -249,5 +249,10 @@ namespace SjcEBooking.DomainService.Share.Po
         public string wso_cfs_cut_off { get; set; }
         [MaxLength(200)]
         public string factory_short_code { get; set; }
+        /// <summary>
+        /// submit 前 temp number
+        /// </summary>
+        [MaxLength(200)]
+        public string wso_temp_number { get; set; }
     }
 }

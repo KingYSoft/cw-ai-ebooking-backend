@@ -325,6 +325,10 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string bkg_status { get; set; }
+        /// <summary>
+        /// 1 = allow bcn
+        /// </summary>
+        public int bkg_allow_bcn { get; set; }
     }
 }
 
