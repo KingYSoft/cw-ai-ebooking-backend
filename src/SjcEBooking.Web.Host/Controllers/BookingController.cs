@@ -66,5 +66,15 @@ namespace SjcEBooking.Web.Host.Controllers
                 Data = await _bookingApplication.SiSubmit(input),
             };
         }
+
+        [HttpPost]
+        [Route("cancel")]
+        public async Task<JsonResponse<BookingSubmitOutput>> Cancel([FromBody] BookingCancelInput input)
+        {
+            return new JsonResponse<BookingSubmitOutput>
+            {
+                Data = await _bookingApplication.Cancel(input),
+            };
+        }
     }
 }
