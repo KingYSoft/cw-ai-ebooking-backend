@@ -108,18 +108,30 @@ namespace SjcEBooking.Application.WhsOrder
         /// <summary>
         /// 生成当天的临时 SO Number，格式为 WBVCC-yyMMdd0001，后四位序号每天重新开始。
         /// </summary>
-        public async Task<string> GenerateTemporaryAsync(string warehouseCode, string excludePk = null)
+        /// <summary>
+        /// 生成当月临时 SO Number。
+        /// 格式：WB{WarehouseCode}-yyyyMM0001
+        /// 例如：WBVCC-2026090001
+        /// 每月序号重新从 0001 开始。
+        /// </summary>
+        public async Task<string> GenerateTemporaryAsync(
+            string warehouseCode,
+            string excludePk = null)
         {
             var prefix = GetTemporarySoNumberPrefix(warehouseCode);
 
             var generationDate = DateTime.Now;
 
-            var searchPrefix = $"{prefix}-{generationDate:yyMMdd}";
+            // 例如：WBVCC-202609
+            var searchPrefix = $"{prefix}-{generationDate:yyyyMM}";
 
             var query = _repositoryService
                 .EbookingWhsOrderRepository
                 .GetAllReadonly()
-                .Where(x => x.wso_so_number != null && x.wso_so_number != "" && x.wso_so_number.StartsWith(searchPrefix));
+                .Where(x =>
+                    x.wso_temp_number != null
+                    && x.wso_temp_number != ""
+                    && x.wso_temp_number.StartsWith(searchPrefix));
 
             if (!string.IsNullOrWhiteSpace(excludePk))
             {
@@ -127,7 +139,7 @@ namespace SjcEBooking.Application.WhsOrder
             }
 
             var existingNumbers = await query
-                .Select(x => x.wso_so_number)
+                .Select(x => x.wso_temp_number)
                 .ToListAsync();
 
             return BuildTemporarySoNumber(
@@ -135,7 +147,6 @@ namespace SjcEBooking.Application.WhsOrder
                 generationDate,
                 existingNumbers);
         }
-
         /// <summary>
         /// 根据指定日期及已有编号计算下一个临时 SO Number；非当天或格式无效的编号不参与序号计算。
         /// </summary>
