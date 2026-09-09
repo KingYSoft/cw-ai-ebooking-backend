@@ -14,5 +14,7 @@ namespace SjcEBooking.Application.Booking
         Task<BookingSubmitOutput> Submit(BookingSubmitInput input);
 
         Task<BookingSiSubmitOutput> SiSubmit(BookingSubmitInput input);
+
+        Task<BookingSubmitOutput> Cancel(BookingCancelInput input);
     }
 }

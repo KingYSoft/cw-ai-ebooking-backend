@@ -453,6 +453,69 @@ WHERE add_parent_id = @pk
             };
         }
 
+        public async Task<BookingSubmitOutput> Cancel(BookingCancelInput input)
+        {
+            if (input == null || input.Id <= 0 || string.IsNullOrWhiteSpace(input.pk))
+            {
+                throw new AppException("Booking id and pk are required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(input.cancel_reason))
+            {
+                throw new AppException("Cancellation reason is required.");
+            }
+
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            var ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
+                .FirstOrDefaultAsync(x => x.Id == input.Id
+                    && x.pk == input.pk
+                    && x.bkg_org_header_pk == orgHeaderPk
+                    && x.bkg_is_cancelled == 0);
+
+            if (ebooking == null)
+            {
+                throw new AppException(L("RecordNotFound"));
+            }
+
+            var currentStatus = ebooking.bkg_status?.Trim();
+            if (string.Equals(currentStatus, "Accept", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Release", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "SI_Submit", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "SI Submitted", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Booking Completed", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Cancel", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new AppException("The current eBooking status is invalid for cancellation.");
+            }
+
+            await _appSqlServerRepository.ExecuteAsync(@"
+UPDATE ebooking_bkg_booking
+SET bkg_status = @status,
+    bkg_cancel_reason = @cancel_reason,
+    LastModificationTime = GETUTCDATE()
+WHERE Id = @id
+  AND pk = @pk
+  AND bkg_org_header_pk = @org_header_pk
+  AND bkg_is_cancelled = 0;", new
+            {
+                status = "Cancel",
+                cancel_reason = input.cancel_reason.Trim(),
+                id = ebooking.Id,
+                pk = ebooking.pk,
+                org_header_pk = orgHeaderPk,
+            });
+
+            ebooking.bkg_status = "Cancel";
+
+            return new BookingSubmitOutput
+            {
+                Id = ebooking.Id,
+                pk = ebooking.pk,
+                bkg_consign_no = ebooking.bkg_consign_no,
+                bkg_status = ebooking.bkg_status,
+            };
+        }
+
         private async Task<string> GetRequiredOrgHeaderPkForQueryPage()
         {
             var session = await _sessionManager.UserSession();
