@@ -46,5 +46,6 @@ namespace SjcEBooking.DomainService.Share
         string SmtpPassword { get; }
 
         string WarehouseOCRUrl { get; }
+        string FreightImportEdiJsonUrl { get; }
     }
 }
