@@ -11293,6 +11293,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// </summary>
         public string bkg_ebooking_number { get; set; }
         /// <summary>
+        /// 1 = yes, 0 = no
+        /// </summary>
+        public int bkg_allow_bcn { get; set; }
+        /// <summary>
         /// 
         /// </summary>
         public int bkg_is_ebooking { get; set; }
