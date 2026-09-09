@@ -576,6 +576,7 @@ WHERE
                                 .ForMember(
                                     d => d.wso_shipment_status,
                                     o => o.Ignore())
+                                .ForMember(d => d.wso_temp_number,o => o.Ignore())
 
                             #region Carrier SO 相关字段只读
 
@@ -678,14 +679,14 @@ WHERE
                             warehouse.warehouse_code;
                     }
 
-                    entity.wso_consign_no =
-                        await _whsSoNumberGenerateHelper
-                            .RegenerateIfRequiredAsync(
-                                entity.wso_consign_no,
-                                input.wso_market,
-                                input.shipper?.add_address_code,
-                                warehouseCode,
-                                entity.pk);
+                    //entity.wso_consign_no =
+                    //    await _whsSoNumberGenerateHelper
+                    //        .RegenerateIfRequiredAsync(
+                    //            entity.wso_consign_no,
+                    //            input.wso_market,
+                    //            input.shipper?.add_address_code,
+                    //            warehouseCode,
+                    //            entity.pk);
 
                     #endregion
 
@@ -782,10 +783,17 @@ WHERE
 
                 #endregion
 
-                entity.wso_consign_no =
-                    await _whsSoNumberGenerateHelper
-                        .GenerateTemporaryAsync(
-                            input.wso_warehouse_code);
+                //entity.wso_consign_no =
+                //    await _whsSoNumberGenerateHelper
+                //        .GenerateTemporaryAsync(
+                //            input.wso_warehouse_code);
+
+                entity.wso_temp_number =
+    await _whsSoNumberGenerateHelper
+        .GenerateTemporaryAsync(
+            input.wso_warehouse_code);
+
+                entity.wso_consign_no = null;
 
                 // 普通 Save 新增时不允许人为写入 Carrier SO 字段。
                 ClearCarrierSoReadOnlyFields(entity);
@@ -1016,6 +1024,53 @@ WHERE add_parent_id = @pk
                     $"SO: {ebookingOrder.wso_consign_no} " +
                     $"has already been submitted.");
             }
+
+            #endregion
+
+            #region Submit 时生成正式 SO Number
+
+            var warehouse = await _repositoryService
+                .WhsWarehouseRepository
+                .GetAllReadonly()
+                .FirstOrDefaultAsync(
+                    x => x.pk == ebookingOrder.wso_warehouse_pk);
+
+            if (warehouse == null ||
+                string.IsNullOrWhiteSpace(warehouse.warehouse_code))
+            {
+                throw new AppException(
+                    $"Warehouse [{ebookingOrder.wso_warehouse_pk}] code can not be empty.");
+            }
+
+
+            var shipper = await _repositoryService
+                .AddJobAddressRepository
+                .GetAllReadonly()
+                .FirstOrDefaultAsync(x =>
+                    x.add_parent_id == ebookingOrder.pk
+                    &&
+                    x.add_parent_table_code == EbookingWhsAddressTable
+                    &&
+                    x.add_address_type == "SHIPPER"
+                    &&
+                    x.add_is_active == 1);
+
+            if (shipper == null ||
+                string.IsNullOrWhiteSpace(shipper.add_address_code))
+            {
+                throw new AppException(
+                    "Shipper Code can not be empty when generate SO Number.");
+            }
+
+
+            // Submit 时才正式生成 SOVCC
+            ebookingOrder.wso_consign_no =
+                await _whsSoNumberGenerateHelper
+                    .GenerateAsync(
+                        ebookingOrder.wso_market,
+                        shipper.add_address_code,
+                        warehouse.warehouse_code,
+                        ebookingOrder.pk);
 
             #endregion
 
