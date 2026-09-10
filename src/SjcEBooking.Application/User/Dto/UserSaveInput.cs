@@ -14,5 +14,6 @@ namespace SjcEBooking.Application.User.Dto
   {
     public string password_hash { get; set; }
     public List<string> warehouse_list { get; set; } = new List<string>();
+    public List<string> group_list { get; set; } = new List<string>();
   }
 }

@@ -15,6 +15,22 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string bkg_org_header_pk { get; set; }
+
+        /// <summary>
+        /// 以 agent 登入时的 org_header_pk
+        /// </summary>
+        [MaxLength(200)]
+        public string bkg_agent_org_header_pk { get; set; }
+        /// <summary>
+        /// 手动选择 consignee 的 org header pk
+        /// </summary>
+        [MaxLength(200)]
+        public string bkg_consignee_org_header_pk { get; set; }
+        /// <summary>
+        /// 手动选择 shipper 的 org header pk
+        /// </summary>
+        [MaxLength(200)]
+        public string bkg_shipper_org_header_pk { get; set; }
     }
 }
 

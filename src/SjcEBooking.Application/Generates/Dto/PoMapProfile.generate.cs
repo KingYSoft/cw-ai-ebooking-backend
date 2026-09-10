@@ -1044,6 +1044,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// CslConBookingMapProfile
+    /// </summary>
+    public partial class CslConBookingMapProfile : Profile
+    {
+        public CslConBookingMapProfile()
+        {
+            CreateMap<CslConBookingCreateUpdateDtoInput, CSL_CON_BOOKING>();
+            CreateMap<CSL_CON_BOOKING, CslConBookingDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// SysSettingMapProfile
     /// </summary>
     public partial class SysSettingMapProfile : Profile
@@ -1088,6 +1100,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<WhsInboundItemCreateUpdateDtoInput, WHS_INBOUND_ITEM>();
             CreateMap<WHS_INBOUND_ITEM, WhsInboundItemDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// EbookingPartyRelationMapProfile
+    /// </summary>
+    public partial class EbookingPartyRelationMapProfile : Profile
+    {
+        public EbookingPartyRelationMapProfile()
+        {
+            CreateMap<EbookingPartyRelationCreateUpdateDtoInput, EBOOKING_PARTY_RELATION>();
+            CreateMap<EBOOKING_PARTY_RELATION, EbookingPartyRelationDtoOutput>();
         }
     }
     /// <summary>

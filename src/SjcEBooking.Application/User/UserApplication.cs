@@ -92,7 +92,7 @@ namespace SjcEBooking.Application.User
             var ss = await _appSqlServerRepository.QueryFirstOrDefaultAsync<int>(@"
 select count(1) from org_header t
  where t.org_is_active =1
- and t.pk  = @org_header_pk              
+ and t.pk  = @org_header_pk
 ", new { org_header_pk = u.org_header_pk });
 
             if (ss <= 0)
@@ -131,7 +131,7 @@ select count(1) from org_header t
         //     INNER JOIN [dbo].[sys_branch] b on b.[system_company] = c.code
         // where c.is_active = 1
         //     and b.is_active = 1
-        //     AND b.pk in @pks                
+        //     AND b.pk in @pks
         // ", new { pks = new[] { input.branch_pk } });
         //     if (ss.Any())
         //     {
@@ -227,11 +227,11 @@ SELECT
     t.pk,
     t.org_full_name,
     t.org_code
-FROM org_header t 
+FROM org_header t
 WHERE 1 = 1
-    AND t.org_is_active = 1 
+    AND t.org_is_active = 1
     AND t.org_is_temp_account = 0
-    and t.org_is_temp_account_trucking = 0 
+    and t.org_is_temp_account_trucking = 0
     and t.org_is_temp_account_warehouse = 0
     {whereIf}
 ";
@@ -243,11 +243,11 @@ WHERE 1 = 1
                 }
                 var totalSql = @$"
 SELECT COUNT(1)
-FROM org_header t 
+FROM org_header t
 WHERE 1 = 1
-    AND t.org_is_active = 1 
+    AND t.org_is_active = 1
     AND t.org_is_temp_account = 0
-    and t.org_is_temp_account_trucking = 0 
+    and t.org_is_temp_account_trucking = 0
     and t.org_is_temp_account_warehouse = 0
     {whereIf}
 ";
@@ -260,7 +260,7 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
                 var list = new List<UserQueryOrgHeaderDto>();
                 using (var multi = await _appSqlServerRepository.QueryMultipleAsync($@"
 {totalSql};
-{pageSql}             
+{pageSql}
 ", dp))
                 {
                     var _total = await multi.ReadFirstAsync<int>();
@@ -474,7 +474,19 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
             }
 
             await SaveWarehouseBindingsAsync();
-
+            _repositoryService.EbookingSysGroupUserRepository.Delete(x =>
+                x.user_pk == user.pk &&
+                _repositoryService.EbookingSysGroupRepository.GetAllReadonly().Any(a => a.pk == x.group_pk && a.is_admin == "N"));
+            foreach (var g in input.group_list)
+            {
+                await _repositoryService.EbookingSysGroupUserRepository.InsertAsync(new EBOOKING_SYS_GROUP_USER
+                {
+                    group_pk = g,
+                    user_pk = user.pk,
+                    Id = 0,
+                    pk = Guid.NewGuid().ToString()
+                });
+            }
             return new UserSaveOutput
             {
                 Id = user.Id,
@@ -549,6 +561,14 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
             {
                 throw new AppException("User Not Found.");
             }
+            var addr = _repositoryService.OrgAddressRepository.GetAllReadonly()
+                .Where(x => x.org_header == output.org_header_pk && x.is_active == 1 && x.address_type == "OFC")
+                .FirstOrDefault();
+            if (addr != null)
+            {
+                output.address1 = addr.address1;
+                output.address2 = addr.address2;
+            }
             output.warehouse_list = await (
                 from userWarehouse in _repositoryService.EbookingSysUserWarehouseRepository.GetAllReadonly()
                 join warehouse in _repositoryService.SysDeptRepository.GetAllReadonly()
@@ -556,6 +576,11 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
                 where userWarehouse.user_pk == output.pk && warehouse.is_warehouse == 1
                 select userWarehouse.warehouse_pk
             ).Distinct().ToListAsync();
+            output.group_list = _repositoryService.EbookingSysGroupRepository.GetAllReadonly()
+                .Where(x => x.is_active == 1 && _repositoryService.EbookingSysGroupUserRepository.GetAllReadonly()
+                    .Any(a => a.group_pk == x.pk && a.user_pk == output.pk))
+                    .Select(x => x.pk)
+                    .ToList();
             return output;
         }
 
