@@ -576,7 +576,7 @@ WHERE
                                 .ForMember(
                                     d => d.wso_shipment_status,
                                     o => o.Ignore())
-                                .ForMember(d => d.wso_temp_number,o => o.Ignore())
+                                .ForMember(d => d.wso_temp_number, o => o.Ignore())
 
                             #region Carrier SO 相关字段只读
 
@@ -3289,8 +3289,8 @@ WHERE t.add_is_active = 1
 
             return matchedOrganization?.org_code?.Trim();
         }
-        #region
 
+        #region
         /// <summary>
         /// 从第三方地址中获取统一的政府登记号。
         /// </summary>
@@ -3303,7 +3303,6 @@ WHERE t.add_is_active = 1
 
             return FirstNotEmpty(source.add_tax_no, source.add_usci, source.add_ein_number, source.add_vat_number);
         }
-
         /// <summary>
         /// 简单判断字符串是否主要是电话号码。
         /// </summary>
@@ -3334,7 +3333,6 @@ WHERE t.add_is_active = 1
                 || x == '/'
             );
         }
-
         /// <summary>
         /// 保存 Booking OCR 原始上传文件，并写入 WHS_E_DOCS。
         /// </summary>
@@ -3484,7 +3482,6 @@ WHERE t.add_is_active = 1
                 throw;
             }
         }
-
         /// <summary>
         /// 将 Booking 上传文件绑定到正式 WHS Order。
         /// </summary>
@@ -3517,8 +3514,6 @@ WHERE t.add_is_active = 1
 
             await CurrentUnitOfWork.SaveChangesAsync();
         }
-
-
         /// <summary>
         /// 获取 Booking 中所有用于匹配 WHS_MARKET 的 Market Code。
         ///
@@ -3615,7 +3610,6 @@ WHERE t.add_is_active = 1
 
             return result;
         }
-
         #endregion
 
         private async Task<WhsOrderAddressInput> MapOrganizationToAddress(ORG_HEADER organization)
@@ -3814,7 +3808,6 @@ WHERE t.add_is_active = 1
                 ? databaseValue.Trim()
                 : thirdPartyValue?.Trim();
         }
-
         /// <summary>
         /// 标准化 Booking Trade Type。
         ///
@@ -3851,7 +3844,6 @@ WHERE t.add_is_active = 1
 
             return "TRADE";
         }
-
         /// <summary>
         /// 将 WHS_MARKET.market 拆成可以匹配的 Market Code。
         ///
@@ -3897,7 +3889,6 @@ WHERE t.add_is_active = 1
 
             return result;
         }
-
         /// <summary>
         /// 根据 Booking OCR Market 匹配 WHS_MARKET。
         /// 支持：
@@ -4098,7 +4089,6 @@ WHERE t.add_is_active = 1
                     partyType,
                     StringComparison.OrdinalIgnoreCase));
         }
-
         private static WhsOrderAddressInput MapMarketPartyToAddress(WHS_MARKET_PARTY party, string addressCode)
         {
             if (party == null)
@@ -4146,8 +4136,6 @@ WHERE t.add_is_active = 1
 
             return result;
         }
-
-
         private static string FirstNotEmpty(params string[] values)
         {
             if (values == null)
@@ -4195,9 +4183,7 @@ WHERE t.add_is_active = 1
         /// 5. 多个附件 PK 使用英文逗号拼接；
         /// 6. woi_is_battery_included = 1 的明细必须有附件。
         /// </summary>
-        public async Task<WhsOrderSaveOutput> SaveItemWithFiles(
-         string data,
-         List<WhsOrderUploadFileInput> files)
+        public async Task<WhsOrderSaveOutput> SaveItemWithFiles(string data, List<WhsOrderUploadFileInput> files)
         {
             #region 参数校验
 
@@ -4921,7 +4907,6 @@ WHERE t.add_is_active = 1
             }
         }
 
-
         private static List<string> ParseDocPks(string docPkText)
         {
             if (string.IsNullOrWhiteSpace(docPkText))
@@ -5188,11 +5173,7 @@ WHERE t.add_is_active = 1
         /// 3. 不允许删除；
         /// 4. 未传的历史 Item 保留。
         /// </summary>
-        private async Task SaveEbookingOrderItemsAsync(
-            string orderPk,
-            string orgHeaderPk,
-            List<WhsOrderItemCreateUpdateInput> inputItems,
-            bool isSubmitted)
+        private async Task SaveEbookingOrderItemsAsync(string orderPk, string orgHeaderPk, List<WhsOrderItemCreateUpdateInput> inputItems, bool isSubmitted)
         {
             inputItems ??= new List<WhsOrderItemCreateUpdateInput>();
 
@@ -5253,6 +5234,98 @@ WHERE t.add_is_active = 1
                                 // 附件由 SaveItemWithFiles 专门维护，
                                 // 普通 Item Save 不允许覆盖。
                                 .ForMember(d => d.whs_doc_pk, o => o.Ignore());
+
+                            // Item 可编辑字段
+                            // ============================
+
+                            opt.ForMember(
+                                d => d.woi_buyer,
+                                o => o.MapFrom(s => s.woi_buyer));
+
+                            opt.ForMember(
+                                d => d.woi_seller,
+                                o => o.MapFrom(s => s.woi_seller));
+
+                            opt.ForMember(
+                                d => d.woi_po_number,
+                                o => o.MapFrom(s => s.woi_po_number));
+
+                            opt.ForMember(
+                                d => d.woi_item,
+                                o => o.MapFrom(s => s.woi_item));
+
+                            opt.ForMember(
+                                d => d.woi_desc,
+                                o => o.MapFrom(s => s.woi_desc));
+
+
+                            // Market
+                            opt.ForMember(
+                                d => d.woi_market_pk,
+                                o => o.MapFrom(s => s.woi_market_pk));
+
+                            opt.ForMember(
+                                d => d.woi_market,
+                                o => o.MapFrom(s => s.woi_market));
+
+                            opt.ForMember(
+                                d => d.woi_plant_id,
+                                o => o.MapFrom(s => s.woi_plant_id));
+
+
+                            // Packing
+                            opt.ForMember(
+                                d => d.woi_packlist_no,
+                                o => o.MapFrom(s => s.woi_packlist_no));
+
+
+                            // Weight / Volume
+                            opt.ForMember(
+                                d => d.woi_gross_wt,
+                                o => o.MapFrom(s => s.woi_gross_wt));
+
+                            opt.ForMember(
+                                d => d.woi_gw_unit,
+                                o => o.MapFrom(s => s.woi_gw_unit));
+
+                            opt.ForMember(
+                                d => d.woi_net_wt,
+                                o => o.MapFrom(s => s.woi_net_wt));
+
+                            opt.ForMember(
+                                d => d.woi_nw_unit,
+                                o => o.MapFrom(s => s.woi_nw_unit));
+
+                            opt.ForMember(
+                                d => d.woi_volume,
+                                o => o.MapFrom(s => s.woi_volume));
+
+                            opt.ForMember(
+                                d => d.woi_vol_unit,
+                                o => o.MapFrom(s => s.woi_vol_unit));
+
+
+                            // Package
+                            opt.ForMember(
+                                d => d.woi_outer_pack,
+                                o => o.MapFrom(s => s.woi_outer_pack));
+
+                            opt.ForMember(d => d.woi_inner_pack, o => o.MapFrom(s => s.woi_inner_pack));
+                            opt.ForMember(d => d.woi_outpack_unit, o => o.MapFrom(s => s.woi_outpack_unit));
+                            opt.ForMember(d => d.woi_innerpack_unit, o => o.MapFrom(s => s.woi_innerpack_unit));
+                            // Qty
+                            opt.ForMember(d => d.woi_pieces, o => o.MapFrom(s => s.woi_pieces));
+                            // Flags
+                            opt.ForMember(d => d.woi_is_palletization, o => o.MapFrom(s => s.woi_is_palletization));
+                            opt.ForMember(d => d.woi_is_battery_included, o => o.MapFrom(s => s.woi_is_battery_included));
+                            opt.ForMember(d => d.woi_is_dg, o => o.MapFrom(s => s.woi_is_dg));
+                            // DG
+                            opt.ForMember(d => d.woi_dg_type, o => o.MapFrom(s => s.woi_dg_type));
+                            opt.ForMember(d => d.woi_dg_desc, o => o.MapFrom(s => s.woi_dg_desc));
+                            // Invoice
+                            opt.ForMember(d => d.woi_invoice_no, o => o.MapFrom(s => s.woi_invoice_no));
+                            // HS Code
+                            opt.ForMember(d => d.woi_hs_code, o => o.MapFrom(s => s.woi_hs_code));
                         });
 
                     await _repositoryService
@@ -5331,9 +5404,7 @@ WHERE t.add_is_active = 1
         /// 2. 不修改 WHS_ORDER Header；
         /// 3. WMS Received 后禁止同步。
         /// </summary>
-        private async Task SyncSubmittedOrderItemsToWmsAsync(
-      string orderPk,
-      string orgHeaderPk)
+        private async Task SyncSubmittedOrderItemsToWmsAsync(string orderPk, string orgHeaderPk)
         {
             if (string.IsNullOrWhiteSpace(orderPk))
             {
@@ -5560,10 +5631,7 @@ WHERE t.add_is_active = 1
 
                 // 将 EBooking 最新 Order Line
                 // 覆盖同步到 WHS_ORDER_ITEM。
-                WhsOrderSubmitMapper.CopyItem(
-                    ebookingItem,
-                    matchedWmsItem,
-                    orderPk);
+                WhsOrderSubmitMapper.UpdateItem(ebookingItem, matchedWmsItem, orderPk);
 
                 await _repositoryService
                     .WhsOrderItemRepository
@@ -5574,8 +5642,8 @@ WHERE t.add_is_active = 1
             }
         }
 
-
         #endregion
+
         #endregion
 
     }
