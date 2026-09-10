@@ -99,9 +99,7 @@ namespace SjcEBooking.Application.WhsOrder
 
             var soNumberBody = $"{vendorCode}{DefaultTradeDi}{yyMM}{market}";
 
-            //var sequence = await GetNextSequenceAsync(prefix, soNumberBody, excludePk);
-
-            var sequence = await GetNextSequenceAsync(market, excludePk);
+            var sequence = await GetNextSequenceAsync(yyMM, market, excludePk);
 
             return $"{prefix}-{soNumberBody}-{sequence:00}";
         }
@@ -218,31 +216,31 @@ namespace SjcEBooking.Application.WhsOrder
         /// <summary>
         /// 查询相同编号主体的现有记录；更新订单时排除当前订单，避免自身占用序号。
         /// </summary>
-        private async Task<int> GetNextSequenceAsync(string market, string excludePk)
+        private async Task<int> GetNextSequenceAsync(string yyMM, string market, string excludePk)
         {
+            if (string.IsNullOrWhiteSpace(yyMM))
+            {
+                return 1;
+            }
+
             if (string.IsNullOrWhiteSpace(market))
             {
                 return 1;
             }
 
-
+            yyMM = NormalizeSoNumberSegment(yyMM);
             market = NormalizeSoNumberSegment(market);
 
+            var marketKey = $"{yyMM}{market}";
 
             var numbers = await _repositoryService
                 .WhsOrderRepository
                 .GetAllReadonly()
-                .Where(x =>
-                    !string.IsNullOrWhiteSpace(x.wso_consign_no)
-                    &&
-                    (string.IsNullOrWhiteSpace(excludePk)
-                     || x.pk != excludePk))
+                .Where(x => !string.IsNullOrWhiteSpace(x.wso_consign_no) && (string.IsNullOrWhiteSpace(excludePk) || x.pk != excludePk))
                 .Select(x => x.wso_consign_no)
                 .ToListAsync();
 
-
             var maxSequence = 0;
-
 
             foreach (var number in numbers)
             {
@@ -253,19 +251,16 @@ namespace SjcEBooking.Application.WhsOrder
 
                 var parts = number.Split('-', StringSplitOptions.RemoveEmptyEntries);
 
-
                 if (parts.Length < 3)
                 {
                     continue;
                 }
 
-
                 var body = parts[1];
-
+                // Sequence
                 var sequenceText = parts[2];
 
-
-                if (!body.EndsWith(market, StringComparison.OrdinalIgnoreCase))
+                if (!body.EndsWith(marketKey, StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }
