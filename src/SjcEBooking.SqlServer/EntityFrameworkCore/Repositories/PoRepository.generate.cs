@@ -957,6 +957,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// ConBooking
+    /// CslConBookingRepository
+    /// </summary>
+    public partial class CslConBookingRepository : SqlServerEfCoreRepositoryBase<CSL_CON_BOOKING, long>, ICslConBookingRepository
+    {
+        public CslConBookingRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// user setting
     /// SysSettingRepository
     /// </summary>
@@ -996,6 +1007,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class WhsInboundItemRepository : SqlServerEfCoreRepositoryBase<WHS_INBOUND_ITEM, long>, IWhsInboundItemRepository
     {
         public WhsInboundItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// jch charge template line
+    /// EbookingPartyRelationRepository
+    /// </summary>
+    public partial class EbookingPartyRelationRepository : SqlServerEfCoreRepositoryBase<EBOOKING_PARTY_RELATION, long>, IEbookingPartyRelationRepository
+    {
+        public EbookingPartyRelationRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }

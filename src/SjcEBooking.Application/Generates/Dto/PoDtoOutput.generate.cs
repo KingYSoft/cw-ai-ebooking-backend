@@ -3978,6 +3978,10 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public string home_port { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string role_type { get; set; }
     }
 
     /// <summary>
@@ -4981,7 +4985,7 @@ namespace SjcEBooking.Application.Po.Dto
         /// </summary>
         public string pk { get; set; }
         /// <summary>
-        /// 1 = active 
+        /// 1 = active
         /// </summary>
         public int is_active { get; set; }
         /// <summary>
@@ -5559,7 +5563,7 @@ namespace SjcEBooking.Application.Po.Dto
         /// </summary>
         public string template_path { get; set; }
         /// <summary>
-        /// Y = published 
+        /// Y = published
         /// </summary>
         public string is_published { get; set; }
         /// <summary>
@@ -5987,6 +5991,18 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public int bkg_allow_bcn { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string bkg_agent_org_header_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string bkg_consignee_org_header_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string bkg_shipper_org_header_pk { get; set; }
     }
 
     /// <summary>
@@ -9890,6 +9906,27 @@ namespace SjcEBooking.Application.Po.Dto
 
     /// <summary>
     /// 实体输出（AutoMapper）
+    /// CslConBookingDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class CslConBookingDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string csl_consol { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string csl_booking { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
     /// SysSettingDtoOutput
     /// </summary>
     [Serializable]
@@ -10670,6 +10707,43 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public string warehouse_pk { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
+    /// EbookingPartyRelationDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class EbookingPartyRelationDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_active { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string agent_org_header_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_org_header_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_org_header_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
     }
 
     /// <summary>
