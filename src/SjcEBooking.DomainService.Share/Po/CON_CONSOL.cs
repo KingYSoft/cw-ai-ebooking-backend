@@ -7,7 +7,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-
+    public class CSL_CON_BOOKING : CreationAuditedEntity<long>, IPk
+    {
+        [Comment("GUID PK")]
+        [MaxLength(36)]
+        public string pk { get; set; }
+        [MaxLength(200)]
+        public string csl_consol { get; set; }
+        [MaxLength(200)]
+        public string csl_booking { get; set; }
+    }
     public class CSL_CON_SHIP : CreationAuditedEntity<long>, IPk
     {
         [Comment("GUID PK")]

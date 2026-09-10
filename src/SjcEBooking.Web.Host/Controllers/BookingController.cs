@@ -46,5 +46,35 @@ namespace SjcEBooking.Web.Host.Controllers
                 Data = await _bookingApplication.Save(input),
             };
         }
+
+        [HttpPost]
+        [Route("submit")]
+        public async Task<JsonResponse<BookingSubmitOutput>> Submit([FromBody] BookingSubmitInput input)
+        {
+            return new JsonResponse<BookingSubmitOutput>
+            {
+                Data = await _bookingApplication.Submit(input),
+            };
+        }
+
+        [HttpPost]
+        [Route("si-submit")]
+        public async Task<JsonResponse<BookingSiSubmitOutput>> SiSubmit([FromBody] BookingSubmitInput input)
+        {
+            return new JsonResponse<BookingSiSubmitOutput>
+            {
+                Data = await _bookingApplication.SiSubmit(input),
+            };
+        }
+
+        [HttpPost]
+        [Route("cancel")]
+        public async Task<JsonResponse<BookingSubmitOutput>> Cancel([FromBody] BookingCancelInput input)
+        {
+            return new JsonResponse<BookingSubmitOutput>
+            {
+                Data = await _bookingApplication.Cancel(input),
+            };
+        }
     }
 }

@@ -274,6 +274,9 @@ namespace SjcEBooking.DomainService.Repositories
         IDicChargeCodeRepository DicChargeCodeRepository { get; }
         /// <summary>
         /// </summary>
+        ICslConBookingRepository CslConBookingRepository { get; }
+        /// <summary>
+        /// </summary>
         ISysSettingRepository SysSettingRepository { get; }
         /// <summary>
         /// </summary>
@@ -284,6 +287,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         IWhsInboundItemRepository WhsInboundItemRepository { get; }
+        /// <summary>
+        /// </summary>
+        IEbookingPartyRelationRepository EbookingPartyRelationRepository { get; }
         /// <summary>
         /// </summary>
         IPubHolidayRepository PubHolidayRepository { get; }

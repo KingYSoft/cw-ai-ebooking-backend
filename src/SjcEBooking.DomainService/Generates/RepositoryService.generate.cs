@@ -275,6 +275,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IDicChargeCodeRepository DicChargeCodeRepository => IocManager.Instance.Resolve<IDicChargeCodeRepository>();
         /// <summary>
         /// </summary>
+        public ICslConBookingRepository CslConBookingRepository => IocManager.Instance.Resolve<ICslConBookingRepository>();
+        /// <summary>
+        /// </summary>
         public ISysSettingRepository SysSettingRepository => IocManager.Instance.Resolve<ISysSettingRepository>();
         /// <summary>
         /// </summary>
@@ -285,6 +288,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         public IWhsInboundItemRepository WhsInboundItemRepository => IocManager.Instance.Resolve<IWhsInboundItemRepository>();
+        /// <summary>
+        /// </summary>
+        public IEbookingPartyRelationRepository EbookingPartyRelationRepository => IocManager.Instance.Resolve<IEbookingPartyRelationRepository>();
         /// <summary>
         /// </summary>
         public IPubHolidayRepository PubHolidayRepository => IocManager.Instance.Resolve<IPubHolidayRepository>();

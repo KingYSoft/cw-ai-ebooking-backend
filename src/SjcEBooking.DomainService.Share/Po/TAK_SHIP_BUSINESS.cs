@@ -60,5 +60,15 @@ namespace SjcEBooking.DomainService.Share.Po
         public new DateTime? LastModificationTime { get; set; }
         [DisableAuditing]
         public new long? LastModifierUserId { get; set; }
+        /// <summary>
+        /// 纬度
+        /// </summary>
+        [MaxLength(200)]
+        public string latitude { get; set; }
+        /// <summary>
+        /// 经度
+        /// </summary>
+        [MaxLength(200)]
+        public string longitude { get; set; }
     }
 }

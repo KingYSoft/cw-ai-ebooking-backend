@@ -698,6 +698,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// ConBooking
+    /// ICslConBookingRepository
+    /// </summary>
+    public partial interface ICslConBookingRepository : IRepository<CSL_CON_BOOKING, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// user setting
     /// ISysSettingRepository
     /// </summary>
@@ -726,6 +734,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IWhsInboundItemRepository
     /// </summary>
     public partial interface IWhsInboundItemRepository : IRepository<WHS_INBOUND_ITEM, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// jch charge template line
+    /// IEbookingPartyRelationRepository
+    /// </summary>
+    public partial interface IEbookingPartyRelationRepository : IRepository<EBOOKING_PARTY_RELATION, long>, Abp.Dependency.ITransientDependency
     {
     }
 

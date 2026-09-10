@@ -43,17 +43,20 @@ namespace SjcEBooking.Application.Booking
         private readonly IAppSqlServerRepository _appSqlServerRepository;
         private readonly ISessionManager _sessionManager;
         private readonly ISequenceService _sequenceService;
+        private readonly FreightBookingImportClient _freightBookingImportClient;
 
         public BookingApplication(
             IRepositoryService repositoryService,
             ISessionManager sessionManager,
             ISequenceService sequenceService,
-            IAppSqlServerRepository appSqlServerRepository)
+            IAppSqlServerRepository appSqlServerRepository,
+            FreightBookingImportClient freightBookingImportClient)
         {
             _repositoryService = repositoryService;
             _sessionManager = sessionManager;
             _sequenceService = sequenceService;
             _appSqlServerRepository = appSqlServerRepository;
+            _freightBookingImportClient = freightBookingImportClient;
         }
 
         public static IQueryable<EBOOKING_BKG_BOOKING> ApplyBookings(
@@ -125,6 +128,7 @@ namespace SjcEBooking.Application.Booking
                 throw new AppException(L("RecordNotFound"));
             }
             var output = ObjectMapper.Map<BookingDetailOutput>(entity);
+            output.active_status = GetActiveStatus(entity.bkg_status);
             var items = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
                .Where(x => x.pac_bkg == entity.pk)
                .OrderBy(x => x.Id)
@@ -174,6 +178,20 @@ where 1 = 1
             }
 
             return output;
+        }
+
+        private static string GetActiveStatus(string status)
+        {
+            return status?.Trim() switch
+            {
+                "Draft" => "Saved",
+                "Submit" => "Request for Approve",
+                "Accept" => "Approved",
+                "Release" => "Booking Released",
+                "SI_Submit" => "SI Submitted",
+                "Cancel" => "Cancel",
+                _ => "Saved",
+            };
         }
 
         public async Task<BookingSaveOutput> Save(BookingSaveInput input)
@@ -296,6 +314,222 @@ WHERE add_parent_id = @pk
                 Id = entity.Id,
                 pk = entity.pk,
                 bkg_consign_no = entity.bkg_consign_no,
+            };
+        }
+
+        public async Task<BookingSubmitOutput> Submit(BookingSubmitInput input)
+        {
+            if (input == null || input.Id <= 0 || string.IsNullOrWhiteSpace(input.pk))
+            {
+                throw new AppException("Booking id and pk are required.");
+            }
+
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            var ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
+                .FirstOrDefaultAsync(x =>
+                    x.Id == input.Id &&
+                    x.pk == input.pk &&
+                    x.bkg_org_header_pk == orgHeaderPk &&
+                    x.bkg_is_cancelled == 0);
+
+            if (ebooking == null)
+            {
+                throw new AppException(L("RecordNotFound"));
+            }
+
+            var currentStatus = ebooking.bkg_status?.Trim();
+            if (string.Equals(currentStatus, "Accept", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Release", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "SI_Submit", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Cancel", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Request for Approve", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Approved", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Booking Released", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "SI Submitted", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Booking Completed", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new AppException($"The current eBooking status is {currentStatus} and cannot be submitted.");
+            }
+
+            await _freightBookingImportClient.ImportAsync(new
+            {
+                ebookings = new[]
+                {
+                    new
+                    {
+                        ebooking_number = ebooking.bkg_consign_no,
+                        booking_reference = ebooking.bkg_booking_reference,
+                        house_bill_of_lading = ebooking.bkg_house_bill,
+                        container_mode = ebooking.bkg_packing_mode,
+                        packages = ebooking.bkg_total_package_count,
+                        package_type = ebooking.bkg_pack_type,
+                        delivery_mode = ebooking.bkg_delivery_mode,
+                        transport_mode = ebooking.bkg_transport_mode,
+                        release_type = ebooking.bkg_release_type,
+                        good_desc = ebooking.bkg_goods_description,
+                        mark_no = ebooking.bkg_marks_nos,
+                        origin = ebooking.bkg_origin,
+                        destination = ebooking.bkg_destination,
+                        carrier = ebooking.bkg_preferred_carrier,
+                        etd = ebooking.bkg_etd,
+                        eta = ebooking.bkg_eta,
+                        freight_terms = ebooking.bkg_freight_terms,
+                        incoterm = ebooking.bkg_inco,
+                        gross_weight = ebooking.bkg_actual_weight,
+                        gross_weight_uom = ebooking.bkg_unit_of_weight,
+                        cbm = ebooking.bkg_actual_volume,
+                        chargeable_weight = ebooking.bkg_actual_chargeable,
+                        bkg_allow_bcn = ebooking.bkg_allow_bcn,
+                        org_header_pk = ebooking.bkg_org_header_pk,
+                        status = "Submit"
+                    }
+                }
+            });
+
+            ebooking.bkg_status = "Submit";
+            await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
+
+            return new BookingSubmitOutput
+            {
+                Id = ebooking.Id,
+                pk = ebooking.pk,
+                bkg_consign_no = ebooking.bkg_consign_no,
+                bkg_status = "Submit",
+            };
+        }
+
+        public async Task<BookingSiSubmitOutput> SiSubmit(BookingSubmitInput input)
+        {
+            if (input == null || input.Id <= 0 || string.IsNullOrWhiteSpace(input.pk))
+            {
+                throw new AppException("Booking id and pk are required.");
+            }
+
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            var ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
+                .FirstOrDefaultAsync(x =>
+                    x.Id == input.Id &&
+                    x.pk == input.pk &&
+                    x.bkg_org_header_pk == orgHeaderPk &&
+                    x.bkg_is_cancelled == 0);
+
+            if (ebooking == null)
+            {
+                throw new AppException(L("RecordNotFound"));
+            }
+
+            if (!string.Equals(ebooking.bkg_status?.Trim(), "Release", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new AppException($"The current eBooking status is {ebooking.bkg_status} and cannot submit SI.");
+            }
+
+            await _freightBookingImportClient.ImportAsync(new
+            {
+                ebookings = new[]
+                {
+                    new
+                    {
+                        ebooking_number = ebooking.bkg_consign_no,
+                        booking_reference = ebooking.bkg_booking_reference,
+                        house_bill_of_lading = ebooking.bkg_house_bill,
+                        container_mode = ebooking.bkg_packing_mode,
+                        packages = ebooking.bkg_total_package_count,
+                        package_type = ebooking.bkg_pack_type,
+                        delivery_mode = ebooking.bkg_delivery_mode,
+                        transport_mode = ebooking.bkg_transport_mode,
+                        release_type = ebooking.bkg_release_type,
+                        good_desc = ebooking.bkg_goods_description,
+                        mark_no = ebooking.bkg_marks_nos,
+                        origin = ebooking.bkg_origin,
+                        destination = ebooking.bkg_destination,
+                        carrier = ebooking.bkg_preferred_carrier,
+                        etd = ebooking.bkg_etd,
+                        eta = ebooking.bkg_eta,
+                        freight_terms = ebooking.bkg_freight_terms,
+                        incoterm = ebooking.bkg_inco,
+                        gross_weight = ebooking.bkg_actual_weight,
+                        gross_weight_uom = ebooking.bkg_unit_of_weight,
+                        cbm = ebooking.bkg_actual_volume,
+                        chargeable_weight = ebooking.bkg_actual_chargeable,
+                        bkg_allow_bcn = ebooking.bkg_allow_bcn,
+                        org_header_pk = ebooking.bkg_org_header_pk,
+                        status = "SI_Submit"
+                    }
+                }
+            });
+
+            ebooking.bkg_status = "SI_Submit";
+            await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
+
+            return new BookingSiSubmitOutput
+            {
+                Id = ebooking.Id,
+                pk = ebooking.pk,
+                bkg_consign_no = ebooking.bkg_consign_no,
+                bkg_status = ebooking.bkg_status,
+            };
+        }
+
+        public async Task<BookingSubmitOutput> Cancel(BookingCancelInput input)
+        {
+            if (input == null || input.Id <= 0 || string.IsNullOrWhiteSpace(input.pk))
+            {
+                throw new AppException("Booking id and pk are required.");
+            }
+
+            if (string.IsNullOrWhiteSpace(input.cancel_reason))
+            {
+                throw new AppException("Cancellation reason is required.");
+            }
+
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            var ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
+                .FirstOrDefaultAsync(x => x.Id == input.Id
+                    && x.pk == input.pk
+                    && x.bkg_org_header_pk == orgHeaderPk
+                    && x.bkg_is_cancelled == 0);
+
+            if (ebooking == null)
+            {
+                throw new AppException(L("RecordNotFound"));
+            }
+
+            var currentStatus = ebooking.bkg_status?.Trim();
+            if (string.Equals(currentStatus, "Accept", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Release", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "SI_Submit", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "SI Submitted", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Booking Completed", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(currentStatus, "Cancel", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new AppException("The current eBooking status is invalid for cancellation.");
+            }
+
+            await _appSqlServerRepository.ExecuteAsync(@"
+UPDATE ebooking_bkg_booking
+SET bkg_status = @status,
+    bkg_cancel_reason = @cancel_reason,
+    LastModificationTime = GETUTCDATE()
+WHERE Id = @id
+  AND pk = @pk
+  AND bkg_org_header_pk = @org_header_pk
+  AND bkg_is_cancelled = 0;", new
+            {
+                status = "Cancel",
+                cancel_reason = input.cancel_reason.Trim(),
+                id = ebooking.Id,
+                pk = ebooking.pk,
+                org_header_pk = orgHeaderPk,
+            });
+
+            ebooking.bkg_status = "Cancel";
+
+            return new BookingSubmitOutput
+            {
+                Id = ebooking.Id,
+                pk = ebooking.pk,
+                bkg_consign_no = ebooking.bkg_consign_no,
+                bkg_status = ebooking.bkg_status,
             };
         }
 

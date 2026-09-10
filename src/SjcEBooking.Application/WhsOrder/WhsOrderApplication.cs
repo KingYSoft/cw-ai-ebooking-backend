@@ -1,3 +1,4 @@
+using Abp.Domain.Entities;
 using Abp.Timing;
 using Dapper;
 using Facade;
@@ -156,7 +157,42 @@ namespace SjcEBooking.Application.WhsOrder
 
             var dtos = ObjectMapper.Map<List<EbookingWhsOrderQueryPageDto>>(items);
 
-            #region SO Release
+            #region Warehouse Code
+
+            var warehousePks = items
+                .Where(x => !string.IsNullOrWhiteSpace(x.wso_warehouse_pk))
+                .Select(x => x.wso_warehouse_pk.Trim())
+                .Distinct()
+                .ToArray();
+
+            var warehouseCodeMap = new Dictionary<string, string>(
+                StringComparer.OrdinalIgnoreCase);
+
+            if (warehousePks.Length > 0)
+            {
+                var warehouses = await _repositoryService
+                    .WhsWarehouseRepository
+                    .GetAllReadonly()
+                    .Where(x => warehousePks.Contains(x.pk))
+                    .Select(x => new
+                    {
+                        x.pk,
+                        x.warehouse_code
+                    })
+                    .ToListAsync();
+
+                warehouseCodeMap = warehouses
+                    .Where(x => !string.IsNullOrWhiteSpace(x.pk))
+                    .GroupBy(x => x.pk.Trim(), StringComparer.OrdinalIgnoreCase)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x.First().warehouse_code,
+                        StringComparer.OrdinalIgnoreCase);
+            }
+
+            #endregion
+
+            #region SO Release + Warehouse Code
 
             // wso_so_number 有值，代表 SO 已 Release
             // 1 = Released
@@ -167,8 +203,19 @@ namespace SjcEBooking.Application.WhsOrder
                 var dto = dtos[i];
 
                 dto.so_release = !string.IsNullOrWhiteSpace(entity.wso_so_number)
-                        ? 1
-                        : 0;
+                    ? 1
+                    : 0;
+
+                dto.wso_warehouse_code = null;
+
+                if (!string.IsNullOrWhiteSpace(entity.wso_warehouse_pk))
+                {
+                    warehouseCodeMap.TryGetValue(
+                        entity.wso_warehouse_pk.Trim(),
+                        out var warehouseCode);
+
+                    dto.wso_warehouse_code = warehouseCode;
+                }
             }
 
             #endregion
@@ -403,6 +450,7 @@ WHERE
 
             return output;
         }
+
         public async Task<WhsOrderSaveOutput> Save(WhsOrderSaveInput input)
         {
             input ??= new WhsOrderSaveInput();
@@ -444,18 +492,31 @@ WHERE
 
                 #endregion
 
-                #region WMS Received 后整单禁止修改
+                #region WMS Order 状态校验
 
-                if (IsWmsOrderReceived(wmsOrder))
-                {
-                    throw new AppException(
-                        $"SO: {entity.wso_consign_no} " +
-                        $"has been received and can not be modified.");
-                }
+                // 新规则：
+                //
+                // Draft：
+                // WMS Order 不存在，可以正常修改。
+                //
+                // Submit 后：
+                // WMS Order 已存在。
+                // 只有 Ordered 状态允许修改已有 Order Line。
+                //
+                // Received / PartialGeneratedOB / GeneratedOB /
+                // Cancelled / 其他任何非 Ordered 状态全部禁止修改。
+                EnsureWmsOrderLineEditable(wmsOrder);
 
-                // 兼容旧数据：
-                // 如果 EBooking 本身也已经标记 Received，同样禁止修改。
-                if (string.Equals(entity.wso_shipment_status, WhsOrderStatus.Received, StringComparison.OrdinalIgnoreCase))
+                // 兼容历史数据：
+                // 如果 WMS Order 不存在，
+                // 但 EBooking 本身已经标记为 Received，
+                // 同样禁止修改。
+                if (wmsOrder == null
+                    &&
+                    string.Equals(
+                        entity.wso_shipment_status,
+                        WhsOrderStatus.Received,
+                        StringComparison.OrdinalIgnoreCase))
                 {
                     throw new AppException(
                         $"SO: {entity.wso_consign_no} " +
@@ -466,7 +527,11 @@ WHERE
 
                 #region 判断是否已经 Submit
 
-                isSubmitted = IsSubmittedOrder(entity) || wmsOrder != null;
+                // WMS Order 已存在，或者 EBooking 自己已经是 Submitted，
+                // 都认为已经 Submit。
+                isSubmitted =
+                    IsSubmittedOrder(entity)
+                    || wmsOrder != null;
 
                 #endregion
 
@@ -479,7 +544,8 @@ WHERE
                     if (string.IsNullOrWhiteSpace(input.wso_market)
                         || string.IsNullOrWhiteSpace(input.wso_market_pk))
                     {
-                        throw new AppException("Market can not be null.");
+                        throw new AppException(
+                            "Market can not be null.");
                     }
 
                     #endregion
@@ -489,69 +555,158 @@ WHERE
                         entity,
                         opt =>
                         {
-                            opt.ForMember(d => d.Id, o => o.Ignore())
-                                .ForMember(d => d.pk, o => o.Ignore())
-                                .ForMember(d => d.wso_org_header_pk, o => o.Ignore())
-                                .ForMember(d => d.wso_is_cancelled, o => o.Ignore())
-                                .ForMember(d => d.wso_consign_no, o => o.Ignore())
-                                .ForMember(d => d.wso_status, o => o.Ignore())
-                                .ForMember(d => d.wso_shipment_status, o => o.Ignore())
+                            opt.ForMember(
+                                    d => d.Id,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.pk,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_org_header_pk,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_is_cancelled,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_consign_no,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_status,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_shipment_status,
+                                    o => o.Ignore())
+                                .ForMember(d => d.wso_temp_number, o => o.Ignore())
 
                             #region Carrier SO 相关字段只读
 
                                 // Carrier SO Number
-                                .ForMember(d => d.wso_so_number, o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_so_number,
+                                    o => o.Ignore())
 
                                 // POL
-                                .ForMember(d => d.wso_load_port, o => o.Ignore())
-                                .ForMember(d => d.wso_load_port_name, o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_load_port,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_load_port_name,
+                                    o => o.Ignore())
 
                                 // POD
-                                .ForMember(d => d.wso_discharge_port, o => o.Ignore())
-                                .ForMember(d => d.wso_discharge_port_name, o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_discharge_port,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_discharge_port_name,
+                                    o => o.Ignore())
 
                                 // ETD / ETA
-                                .ForMember(d => d.wso_etd, o => o.Ignore())
-                                .ForMember(d => d.wso_eta, o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_etd,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_eta,
+                                    o => o.Ignore())
 
                                 // SI / VGM / DOC / CY Cut-Off
-                                .ForMember(d => d.wso_si_cut_off, o => o.Ignore())
-                                .ForMember(d => d.wso_vgm_cut_off_date, o => o.Ignore())
-                                .ForMember(d => d.wso_doc_cut_off_date, o => o.Ignore())
-                                .ForMember(d => d.wso_port_cargo_cut_off_date, o => o.Ignore())
-                                .ForMember(d => d.wso_intended_vessel, o => o.Ignore())
-
+                                .ForMember(
+                                    d => d.wso_si_cut_off,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_vgm_cut_off_date,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_doc_cut_off_date,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_port_cargo_cut_off_date,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.wso_intended_vessel,
+                                    o => o.Ignore())
 
                             #endregion
 
-                                .ForMember(d => d.create_user, o => o.Ignore())
-                                .ForMember(d => d.CreatorUserId, o => o.Ignore())
-                                .ForMember(d => d.CreationTime, o => o.Ignore())
-                                .ForMember(d => d.LastModifierUserId, o => o.Ignore())
-                                .ForMember(d => d.LastModificationTime, o => o.Ignore());
+                                .ForMember(
+                                    d => d.create_user,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.CreatorUserId,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.CreationTime,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.LastModifierUserId,
+                                    o => o.Ignore())
+                                .ForMember(
+                                    d => d.LastModificationTime,
+                                    o => o.Ignore());
                         });
 
                     #region Draft 才允许重算 Consign No
 
-                    entity.wso_consign_no = await _whsSoNumberGenerateHelper
-                            .RegenerateIfRequiredAsync(entity.wso_consign_no, input.wso_market, input.shipper?.add_address_code, entity.pk);
+                    var warehouseCode =
+                        input.wso_warehouse_code;
+
+                    if (string.IsNullOrWhiteSpace(
+                            warehouseCode))
+                    {
+                        var warehousePk =
+                            !string.IsNullOrWhiteSpace(
+                                input.wso_warehouse_pk)
+                                ? input.wso_warehouse_pk
+                                : entity.wso_warehouse_pk;
+
+                        var warehouse = await _repositoryService
+                            .WhsWarehouseRepository
+                            .GetAllReadonly()
+                            .FirstOrDefaultAsync(
+                                x => x.pk == warehousePk);
+
+                        if (warehouse == null
+                            ||
+                            string.IsNullOrWhiteSpace(
+                                warehouse.warehouse_code))
+                        {
+                            throw new AppException(
+                                $"Warehouse [{warehousePk}] " +
+                                $"code can not be empty.");
+                        }
+
+                        warehouseCode =
+                            warehouse.warehouse_code;
+                    }
+
+                    //entity.wso_consign_no =
+                    //    await _whsSoNumberGenerateHelper
+                    //        .RegenerateIfRequiredAsync(
+                    //            entity.wso_consign_no,
+                    //            input.wso_market,
+                    //            input.shipper?.add_address_code,
+                    //            warehouseCode,
+                    //            entity.pk);
 
                     #endregion
 
-                    await _repositoryService.EbookingWhsOrderRepository.UpdateAsync(entity);
+                    await _repositoryService
+                        .EbookingWhsOrderRepository
+                        .UpdateAsync(entity);
                 }
 
-
-                //已 Submit：
-                //这里故意什么都不做。
-                //即：
-                //Header 不 Map
-                //Market 不改
-                //Warehouse 不改
-                //Address 不改
-                //Consign No 不重算
-                //Carrier SO 字段更不可能改
-                //下面只处理 Item。
+                // 已 Submit：
+                //
+                // Header 故意不做任何修改：
+                //
+                // Header 不 Map
+                // Market 不改
+                // Warehouse 不改
+                // Address 不改
+                // Consign No 不重算
+                // Carrier SO 字段不改
+                //
+                // 下面只处理已有 Item。
 
             }
 
@@ -563,129 +718,233 @@ WHERE
             {
                 #region Market 校验
 
-                if (string.IsNullOrWhiteSpace(input.wso_market)
+                if (string.IsNullOrWhiteSpace(
+                        input.wso_market)
                     ||
-                    string.IsNullOrWhiteSpace(input.wso_market_pk))
+                    string.IsNullOrWhiteSpace(
+                        input.wso_market_pk))
                 {
-                    throw new AppException("Market can not be null.");
+                    throw new AppException(
+                        "Market can not be null.");
                 }
 
                 #endregion
 
                 input.Id = 0;
 
-                entity = ObjectMapper.Map<EBOOKING_WHS_ORDER>(input);
+                entity =
+                    ObjectMapper.Map<EBOOKING_WHS_ORDER>(
+                        input);
 
                 entity.Id = 0;
-                entity.pk = Guid.NewGuid().ToString();
-                entity.wso_org_header_pk = orgHeaderPk;
 
-                entity.wso_status = "Draft";
-                entity.wso_shipment_status = WhsOrderStatus.Ordered;
+                entity.pk =
+                    Guid.NewGuid().ToString();
 
-                entity.wso_is_cancelled = 0;
+                entity.wso_org_header_pk =
+                    orgHeaderPk;
 
-                if (string.IsNullOrEmpty(input.wso_warehouse_code))
+                entity.wso_status =
+                    "Draft";
+
+                entity.wso_shipment_status =
+                    WhsOrderStatus.Ordered;
+
+                entity.wso_is_cancelled =
+                    0;
+
+                #region Warehouse Code
+
+                if (string.IsNullOrWhiteSpace(
+                        input.wso_warehouse_code))
                 {
-                    var warehouse =await _repositoryService.WhsWarehouseRepository.GetAllReadonly()
-                        .Where(a => a.pk == input.wso_warehouse_pk).FirstOrDefaultAsync();
+                    var warehouse =
+                        await _repositoryService
+                            .WhsWarehouseRepository
+                            .GetAllReadonly()
+                            .FirstOrDefaultAsync(
+                                x =>
+                                    x.pk ==
+                                    input.wso_warehouse_pk);
 
-                    input.wso_warehouse_code = warehouse.warehouse_code;
+                    if (warehouse == null
+                        ||
+                        string.IsNullOrWhiteSpace(
+                            warehouse.warehouse_code))
+                    {
+                        throw new AppException(
+                            $"Warehouse [{input.wso_warehouse_pk}] " +
+                            $"code can not be empty.");
+                    }
+
+                    input.wso_warehouse_code =
+                        warehouse.warehouse_code;
                 }
 
-                entity.wso_consign_no = await _whsSoNumberGenerateHelper.GenerateTemporaryAsync(input.wso_warehouse_code);
+                #endregion
 
-                // 普通 Save 新增时也不允许人为写入 Carrier SO 字段。
+                //entity.wso_consign_no =
+                //    await _whsSoNumberGenerateHelper
+                //        .GenerateTemporaryAsync(
+                //            input.wso_warehouse_code);
+
+                entity.wso_temp_number =
+    await _whsSoNumberGenerateHelper
+        .GenerateTemporaryAsync(
+            input.wso_warehouse_code);
+
+                entity.wso_consign_no = null;
+
+                // 普通 Save 新增时不允许人为写入 Carrier SO 字段。
                 ClearCarrierSoReadOnlyFields(entity);
 
-                entity.Id = await _repositoryService.EbookingWhsOrderRepository.InsertAndGetIdAsync(entity);
+                entity.Id =
+                    await _repositoryService
+                        .EbookingWhsOrderRepository
+                        .InsertAndGetIdAsync(entity);
             }
 
             #endregion
 
             #region 保存 Item
 
-            await SaveEbookingOrderItemsAsync(entity.pk, orgHeaderPk, input.item_list, isSubmitted);
+            // Draft：
+            // 可新增 / 修改 / 删除。
+            //
+            // Submitted：
+            // 只允许修改已有 Item，
+            // 不允许新增 / 删除。
+            await SaveEbookingOrderItemsAsync(
+                entity.pk,
+                orgHeaderPk,
+                input.item_list,
+                isSubmitted);
 
             #endregion
 
             #region JOB ADDRESS
 
-            //Address 属于 Header。
-            //Draft： 可以修改。
-            //Submitted： Header 已冻结，禁止修改。
+            // Address 属于 Header。
+            //
+            // Draft：
+            // 可以修改。
+            //
+            // Submitted：
+            // Header 已冻结，禁止修改。
             if (!isSubmitted)
             {
-                await _appSqlServerRepository.ExecuteAsync(@"
-                    DELETE FROM add_job_address
-                    WHERE add_parent_id = @pk
-                      AND add_parent_table_code = 'EBOOKING_WHS'
-                      AND add_address_type IN ('SHIPPER', 'CONSIGNEE', 'NOTIFY_PARTY')
-                    ",
-                    new
-                    {
-                        pk = entity.pk
-                    });
+                await _appSqlServerRepository
+                    .ExecuteAsync(
+                        @"
+DELETE FROM add_job_address
+WHERE add_parent_id = @pk
+  AND add_parent_table_code = 'EBOOKING_WHS'
+  AND add_address_type IN (
+      'SHIPPER',
+      'CONSIGNEE',
+      'NOTIFY_PARTY'
+  )
+",
+                        new
+                        {
+                            pk = entity.pk
+                        });
 
-                async Task SaveAddressRecord(string parentId, AddJobAddressCreateUpdateDtoInput addJobInput, string addressType)
+                async Task SaveAddressRecord(
+                    string parentId,
+                    AddJobAddressCreateUpdateDtoInput addJobInput,
+                    string addressType)
                 {
                     if (addJobInput == null)
                     {
                         return;
                     }
 
-                    if (string.IsNullOrWhiteSpace(addJobInput.add_address_code)
+                    if (string.IsNullOrWhiteSpace(
+                            addJobInput.add_address_code)
                         &&
-                        string.IsNullOrWhiteSpace(addJobInput.add_address_name)
+                        string.IsNullOrWhiteSpace(
+                            addJobInput.add_address_name)
                         &&
-                        string.IsNullOrWhiteSpace(addJobInput.add_address1)
+                        string.IsNullOrWhiteSpace(
+                            addJobInput.add_address1)
                         &&
-                        string.IsNullOrWhiteSpace(addJobInput.add_address2)
+                        string.IsNullOrWhiteSpace(
+                            addJobInput.add_address2)
                         &&
-                        string.IsNullOrWhiteSpace(addJobInput.add_address3))
+                        string.IsNullOrWhiteSpace(
+                            addJobInput.add_address3))
                     {
                         return;
                     }
 
                     addJobInput.Id = 0;
 
-                    var addressEntity = ObjectMapper.Map<ADD_JOB_ADDRESS>(addJobInput);
+                    var addressEntity =
+                        ObjectMapper.Map<ADD_JOB_ADDRESS>(
+                            addJobInput);
 
-                    addressEntity.add_address_type = addressType;
+                    addressEntity.add_address_type =
+                        addressType;
 
-                    addressEntity.add_is_active = 1;
-                    addressEntity.add_parent_id = parentId;
+                    addressEntity.add_is_active =
+                        1;
 
-                    addressEntity.add_parent_table_code = EbookingWhsAddressTable;
+                    addressEntity.add_parent_id =
+                        parentId;
 
-                    addressEntity.add_country_code = NormalizeInput(addJobInput.add_country_code)?.ToUpperInvariant();
+                    addressEntity.add_parent_table_code =
+                        EbookingWhsAddressTable;
 
-                    await _repositoryService.AddJobAddressRepository.InsertAndGetIdAsync(addressEntity);
+                    addressEntity.add_country_code =
+                        NormalizeInput(
+                            addJobInput.add_country_code)
+                        ?.ToUpperInvariant();
+
+                    await _repositoryService
+                        .AddJobAddressRepository
+                        .InsertAndGetIdAsync(
+                            addressEntity);
                 }
 
                 #region Shipper
 
-                if (!string.IsNullOrWhiteSpace(input.shipper?.add_address_name))
+                if (!string.IsNullOrWhiteSpace(
+                        input.shipper
+                            ?.add_address_name))
                 {
-                    await SaveAddressRecord(entity.pk, input.shipper, "SHIPPER");
+                    await SaveAddressRecord(
+                        entity.pk,
+                        input.shipper,
+                        "SHIPPER");
                 }
 
                 #endregion
 
                 #region Consignee
 
-                if (!string.IsNullOrWhiteSpace(input.consignee?.add_address_name))
+                if (!string.IsNullOrWhiteSpace(
+                        input.consignee
+                            ?.add_address_name))
                 {
-                    await SaveAddressRecord(entity.pk, input.consignee, "CONSIGNEE");
+                    await SaveAddressRecord(
+                        entity.pk,
+                        input.consignee,
+                        "CONSIGNEE");
                 }
 
                 #endregion
 
                 #region Notify Party
 
-                if (!string.IsNullOrWhiteSpace(input.notify_party?.add_address_name))
+                if (!string.IsNullOrWhiteSpace(
+                        input.notify_party
+                            ?.add_address_name))
                 {
-                    await SaveAddressRecord(entity.pk, input.notify_party, "NOTIFY_PARTY");
+                    await SaveAddressRecord(
+                        entity.pk,
+                        input.notify_party,
+                        "NOTIFY_PARTY");
                 }
 
                 #endregion
@@ -698,10 +957,17 @@ WHERE
             if (isSubmitted)
             {
                 // 先让最新 EBooking Item 落库。
-                await CurrentUnitOfWork.SaveChangesAsync();
+                await CurrentUnitOfWork
+                    .SaveChangesAsync();
 
-                // 只同步 WMS Item， 不再同步 WMS Header。
-                await SyncSubmittedOrderItemsToWmsAsync(entity.pk, orgHeaderPk);
+                // 再同步到 WHS_ORDER_ITEM。
+                //
+                // SyncSubmittedOrderItemsToWmsAsync
+                // 内部还会再次校验：
+                // WHS_ORDER 必须是 Ordered。
+                await SyncSubmittedOrderItemsToWmsAsync(
+                    entity.pk,
+                    orgHeaderPk);
             }
 
             #endregion
@@ -714,6 +980,7 @@ WHERE
                     entity.wso_consign_no
             };
         }
+
         public async Task<WhsOrderSaveOutput> Submit(WhsOrderSubmitInput input)
         {
             if (input == null || string.IsNullOrWhiteSpace(input.pk))
@@ -757,6 +1024,53 @@ WHERE
                     $"SO: {ebookingOrder.wso_consign_no} " +
                     $"has already been submitted.");
             }
+
+            #endregion
+
+            #region Submit 时生成正式 SO Number
+
+            var warehouse = await _repositoryService
+                .WhsWarehouseRepository
+                .GetAllReadonly()
+                .FirstOrDefaultAsync(
+                    x => x.pk == ebookingOrder.wso_warehouse_pk);
+
+            if (warehouse == null ||
+                string.IsNullOrWhiteSpace(warehouse.warehouse_code))
+            {
+                throw new AppException(
+                    $"Warehouse [{ebookingOrder.wso_warehouse_pk}] code can not be empty.");
+            }
+
+
+            var shipper = await _repositoryService
+                .AddJobAddressRepository
+                .GetAllReadonly()
+                .FirstOrDefaultAsync(x =>
+                    x.add_parent_id == ebookingOrder.pk
+                    &&
+                    x.add_parent_table_code == EbookingWhsAddressTable
+                    &&
+                    x.add_address_type == "SHIPPER"
+                    &&
+                    x.add_is_active == 1);
+
+            if (shipper == null ||
+                string.IsNullOrWhiteSpace(shipper.add_address_code))
+            {
+                throw new AppException(
+                    "Shipper Code can not be empty when generate SO Number.");
+            }
+
+
+            // Submit 时才正式生成 SOVCC
+            ebookingOrder.wso_consign_no =
+                await _whsSoNumberGenerateHelper
+                    .GenerateAsync(
+                        ebookingOrder.wso_market,
+                        shipper.add_address_code,
+                        warehouse.warehouse_code,
+                        ebookingOrder.pk);
 
             #endregion
 
@@ -878,6 +1192,45 @@ WHERE t.add_is_active = 1
 
             return output;
         }
+
+        /// <summary>
+        /// WMS Order 是否允许修改 Order Line。
+        ///
+        /// 规则：
+        /// 只有 Ordered 状态允许修改。
+        /// PartialGeneratedOB / GeneratedOB / Received / Cancelled /
+        /// 以及其他任何非 Ordered 状态全部禁止修改。
+        /// </summary>
+        private static bool IsWmsOrderLineEditable(WHS_ORDER order)
+        {
+            if (order == null)
+            {
+                return true;
+            }
+
+            return string.Equals(
+                order.wso_shipment_status,
+                WhsOrderStatus.Ordered,
+                StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static void EnsureWmsOrderLineEditable(WHS_ORDER order)
+        {
+            if (order == null)
+            {
+                return;
+            }
+
+            if (!IsWmsOrderLineEditable(order))
+            {
+                throw new AppException(
+                    $"SO: {order.wso_consign_no} " +
+                    $"can not be modified because WMS Order status is " +
+                    $"[{order.wso_shipment_status}]. " +
+                    $"Only Ordered status allows Order Line modification.");
+            }
+        }
+
         #endregion
 
         #region
@@ -2936,8 +3289,8 @@ WHERE t.add_is_active = 1
 
             return matchedOrganization?.org_code?.Trim();
         }
-        #region
 
+        #region
         /// <summary>
         /// 从第三方地址中获取统一的政府登记号。
         /// </summary>
@@ -2950,7 +3303,6 @@ WHERE t.add_is_active = 1
 
             return FirstNotEmpty(source.add_tax_no, source.add_usci, source.add_ein_number, source.add_vat_number);
         }
-
         /// <summary>
         /// 简单判断字符串是否主要是电话号码。
         /// </summary>
@@ -2981,7 +3333,6 @@ WHERE t.add_is_active = 1
                 || x == '/'
             );
         }
-
         /// <summary>
         /// 保存 Booking OCR 原始上传文件，并写入 WHS_E_DOCS。
         /// </summary>
@@ -3131,7 +3482,6 @@ WHERE t.add_is_active = 1
                 throw;
             }
         }
-
         /// <summary>
         /// 将 Booking 上传文件绑定到正式 WHS Order。
         /// </summary>
@@ -3164,8 +3514,6 @@ WHERE t.add_is_active = 1
 
             await CurrentUnitOfWork.SaveChangesAsync();
         }
-
-
         /// <summary>
         /// 获取 Booking 中所有用于匹配 WHS_MARKET 的 Market Code。
         ///
@@ -3262,7 +3610,6 @@ WHERE t.add_is_active = 1
 
             return result;
         }
-
         #endregion
 
         private async Task<WhsOrderAddressInput> MapOrganizationToAddress(ORG_HEADER organization)
@@ -3461,7 +3808,6 @@ WHERE t.add_is_active = 1
                 ? databaseValue.Trim()
                 : thirdPartyValue?.Trim();
         }
-
         /// <summary>
         /// 标准化 Booking Trade Type。
         ///
@@ -3498,7 +3844,6 @@ WHERE t.add_is_active = 1
 
             return "TRADE";
         }
-
         /// <summary>
         /// 将 WHS_MARKET.market 拆成可以匹配的 Market Code。
         ///
@@ -3544,7 +3889,6 @@ WHERE t.add_is_active = 1
 
             return result;
         }
-
         /// <summary>
         /// 根据 Booking OCR Market 匹配 WHS_MARKET。
         /// 支持：
@@ -3745,7 +4089,6 @@ WHERE t.add_is_active = 1
                     partyType,
                     StringComparison.OrdinalIgnoreCase));
         }
-
         private static WhsOrderAddressInput MapMarketPartyToAddress(WHS_MARKET_PARTY party, string addressCode)
         {
             if (party == null)
@@ -3793,8 +4136,6 @@ WHERE t.add_is_active = 1
 
             return result;
         }
-
-
         private static string FirstNotEmpty(params string[] values)
         {
             if (values == null)
@@ -3848,10 +4189,12 @@ WHERE t.add_is_active = 1
 
             if (string.IsNullOrWhiteSpace(data))
             {
-                throw new AppException("Order data can not be empty.");
+                throw new AppException(
+                    "Order data can not be empty.");
             }
 
-            files ??= new List<WhsOrderUploadFileInput>();
+            files ??=
+                new List<WhsOrderUploadFileInput>();
 
             #endregion
 
@@ -3861,62 +4204,79 @@ WHERE t.add_is_active = 1
 
             try
             {
-                input = JsonSerializer.Deserialize<WhsOrderSaveInput>(data,
-                    new JsonSerializerOptions
-                    {
-                        PropertyNameCaseInsensitive = true
-                    });
+                input =
+                    JsonSerializer.Deserialize<WhsOrderSaveInput>(
+                        data,
+                        new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        });
             }
             catch (Exception ex)
             {
-                throw new AppException($"Order data format error: {ex.Message}");
+                throw new AppException(
+                    $"Order data format error: {ex.Message}");
             }
 
             if (input == null)
             {
-                throw new AppException("Order data can not be empty.");
+                throw new AppException(
+                    "Order data can not be empty.");
             }
 
-            input.item_list ??= new List<WhsOrderItemCreateUpdateInput>();
+            input.item_list ??=
+                new List<WhsOrderItemCreateUpdateInput>();
 
             if (!input.item_list.Any())
             {
-                throw new AppException("Order item can not be empty.");
+                throw new AppException(
+                    "Order item can not be empty.");
             }
 
             #endregion
 
             #region 整理 upload_key
 
-            var uploadKeySet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var uploadKeySet =
+                new HashSet<string>(
+                    StringComparer.OrdinalIgnoreCase);
 
             foreach (var item in input.item_list)
             {
                 if (item == null)
                 {
-                    throw new AppException("Order item can not be null.");
+                    throw new AppException(
+                        "Order item can not be null.");
                 }
 
-                if (string.IsNullOrWhiteSpace(item.upload_key))
+                if (string.IsNullOrWhiteSpace(
+                        item.upload_key))
                 {
-                    if (!string.IsNullOrWhiteSpace(item.pk))
+                    if (!string.IsNullOrWhiteSpace(
+                            item.pk))
                     {
-                        item.upload_key = item.pk.Trim();
+                        item.upload_key =
+                            item.pk.Trim();
                     }
                 }
                 else
                 {
-                    item.upload_key = item.upload_key.Trim();
+                    item.upload_key =
+                        item.upload_key.Trim();
                 }
 
-                if (string.IsNullOrWhiteSpace(item.upload_key))
+                if (string.IsNullOrWhiteSpace(
+                        item.upload_key))
                 {
                     continue;
                 }
 
-                if (!uploadKeySet.Add(item.upload_key))
+                if (!uploadKeySet.Add(
+                        item.upload_key))
                 {
-                    throw new AppException($"Duplicate item upload key: {item.upload_key}");
+                    throw new AppException(
+                        $"Duplicate item upload key: " +
+                        $"{item.upload_key}");
                 }
             }
 
@@ -3924,27 +4284,40 @@ WHERE t.add_is_active = 1
 
             #region 获取有效附件
 
-            var validFiles = files
-                .Where(x => x != null
-                    && !string.IsNullOrWhiteSpace(x.item_file_key)
-                    && x.file_bytes != null
-                    && x.file_bytes.Length > 0)
-                .ToList();
+            var validFiles =
+                files
+                    .Where(x =>
+                        x != null
+                        &&
+                        !string.IsNullOrWhiteSpace(
+                            x.item_file_key)
+                        &&
+                        x.file_bytes != null
+                        &&
+                        x.file_bytes.Length > 0)
+                    .ToList();
 
             foreach (var file in validFiles)
             {
-                file.item_file_key = file.item_file_key.Trim();
+                file.item_file_key =
+                    file.item_file_key.Trim();
 
-                file.file_name = Path.GetFileName(file.file_name);
+                file.file_name =
+                    Path.GetFileName(
+                        file.file_name);
 
-                if (string.IsNullOrWhiteSpace(file.file_name))
+                if (string.IsNullOrWhiteSpace(
+                        file.file_name))
                 {
-                    throw new AppException("Upload file name can not be empty.");
+                    throw new AppException(
+                        "Upload file name can not be empty.");
                 }
 
-                var maxFileSizeBytes = 30L * 1024L * 1024L;
+                var maxFileSizeBytes =
+                    30L * 1024L * 1024L;
 
-                if (file.file_bytes.LongLength > maxFileSizeBytes)
+                if (file.file_bytes.LongLength >
+                    maxFileSizeBytes)
                 {
                     throw new AppException(
                         $"File size can not exceed 30MB. " +
@@ -3956,13 +4329,21 @@ WHERE t.add_is_active = 1
 
             #region 校验上传文件能否匹配明细
 
-            var inputItemByUploadKey = input.item_list
-                .Where(x => !string.IsNullOrWhiteSpace(x.upload_key))
-                .ToDictionary(x => x.upload_key, x => x, StringComparer.OrdinalIgnoreCase);
+            var inputItemByUploadKey =
+                input.item_list
+                    .Where(x =>
+                        !string.IsNullOrWhiteSpace(
+                            x.upload_key))
+                    .ToDictionary(
+                        x => x.upload_key,
+                        x => x,
+                        StringComparer.OrdinalIgnoreCase);
 
             foreach (var file in validFiles)
             {
-                if (!inputItemByUploadKey.ContainsKey(file.item_file_key))
+                if (!inputItemByUploadKey
+                        .ContainsKey(
+                            file.item_file_key))
                 {
                     throw new AppException(
                         $"Uploaded file does not match any order item. " +
@@ -3971,9 +4352,15 @@ WHERE t.add_is_active = 1
                 }
             }
 
-            var filesByUploadKey = validFiles
-                .GroupBy(x => x.item_file_key, StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(x => x.Key, x => x.ToList(), StringComparer.OrdinalIgnoreCase);
+            var filesByUploadKey =
+                validFiles
+                    .GroupBy(
+                        x => x.item_file_key,
+                        StringComparer.OrdinalIgnoreCase)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x.ToList(),
+                        StringComparer.OrdinalIgnoreCase);
 
             #endregion
 
@@ -3981,17 +4368,22 @@ WHERE t.add_is_active = 1
 
             var isSubmitted = false;
 
-            var oldItemMap = new Dictionary<string, EBOOKING_WHS_ORDER_ITEM>(StringComparer.OrdinalIgnoreCase);
+            var oldItemMap =
+                new Dictionary<
+                    string,
+                    EBOOKING_WHS_ORDER_ITEM>(
+                    StringComparer.OrdinalIgnoreCase);
 
             #region 修改时读取历史明细附件
 
             if (input.Id > 0)
             {
-                oldOrder = await _repositoryService
-                    .EbookingWhsOrderRepository
-                    .GetAllReadonly()
-                    .Where(a => a.Id == input.Id)
-                    .FirstOrDefaultAsync();
+                oldOrder =
+                    await _repositoryService
+                        .EbookingWhsOrderRepository
+                        .GetAllReadonly()
+                        .FirstOrDefaultAsync(
+                            x => x.Id == input.Id);
 
                 if (oldOrder == null)
                 {
@@ -4011,25 +4403,29 @@ WHERE t.add_is_active = 1
 
                 #region 查询 WMS Order
 
-                var oldWmsOrder = await _repositoryService
-                    .WhsOrderRepository
-                    .GetAllReadonly()
-                    .FirstOrDefaultAsync(
-                        x => x.pk == oldOrder.pk);
+                var oldWmsOrder =
+                    await _repositoryService
+                        .WhsOrderRepository
+                        .GetAllReadonly()
+                        .FirstOrDefaultAsync(
+                            x => x.pk == oldOrder.pk);
 
                 #endregion
 
-                #region WMS Received 后整单禁止修改
+                #region WMS Order 状态校验
 
-                if (IsWmsOrderReceived(oldWmsOrder))
-                {
-                    throw new AppException(
-                        $"SO: {oldOrder.wso_consign_no} " +
-                        $"has been received and can not be modified.");
-                }
+                // Submit 后只有 Ordered 状态
+                // 可以修改已有 Order Line。
+                EnsureWmsOrderLineEditable(
+                    oldWmsOrder);
 
-                // 兼容旧 EBooking 状态。
-                if (string.Equals(
+                // 兼容历史数据：
+                // WMS Order 不存在，
+                // 但 EBooking 自己已经 Received，
+                // 同样禁止修改。
+                if (oldWmsOrder == null
+                    &&
+                    string.Equals(
                         oldOrder.wso_shipment_status,
                         WhsOrderStatus.Received,
                         StringComparison.OrdinalIgnoreCase))
@@ -4041,35 +4437,52 @@ WHERE t.add_is_active = 1
 
                 #endregion
 
-                isSubmitted = IsSubmittedOrder(oldOrder) || oldWmsOrder != null;
+                #region 判断是否 Submit
 
-                var oldItems = await _repositoryService
-                    .EbookingWhsOrderItemRepository
-                    .GetAllReadonly()
-                    .Where(x =>
-                        x.woi_parent_id == oldOrder.pk
-                        && x.woi_parent_table ==
+                isSubmitted =
+                    IsSubmittedOrder(oldOrder)
+                    || oldWmsOrder != null;
+
+                #endregion
+
+                #region 查询已有 EBooking Items
+
+                var oldItems =
+                    await _repositoryService
+                        .EbookingWhsOrderItemRepository
+                        .GetAllReadonly()
+                        .Where(x =>
+                            x.woi_parent_id ==
+                            oldOrder.pk
+                            &&
+                            x.woi_parent_table ==
                             WhsOrderParentTable)
-                    .ToListAsync();
+                        .ToListAsync();
 
-                oldItemMap = oldItems
-                    .Where(x =>
-                        !string.IsNullOrWhiteSpace(x.pk))
-                    .ToDictionary(
-                        x => x.pk,
-                        x => x,
-                        StringComparer.OrdinalIgnoreCase);
+                oldItemMap =
+                    oldItems
+                        .Where(x =>
+                            !string.IsNullOrWhiteSpace(
+                                x.pk))
+                        .ToDictionary(
+                            x => x.pk,
+                            x => x,
+                            StringComparer.OrdinalIgnoreCase);
+
+                #endregion
 
                 foreach (var item in input.item_list)
                 {
-                    if (!string.IsNullOrWhiteSpace(item.pk)
+                    if (!string.IsNullOrWhiteSpace(
+                            item.pk)
                         &&
                         oldItemMap.TryGetValue(
                             item.pk.Trim(),
                             out var oldItem))
                     {
                         // 已有 Line。
-                        item.pk = oldItem.pk;
+                        item.pk =
+                            oldItem.pk;
 
                         // 保留原附件。
                         item.whs_doc_pk =
@@ -4098,6 +4511,7 @@ WHERE t.add_is_active = 1
 
                         // Draft 新增 Line。
                         item.pk = null;
+
                         item.whs_doc_pk = null;
                     }
                 }
@@ -4107,6 +4521,7 @@ WHERE t.add_is_active = 1
                 foreach (var item in input.item_list)
                 {
                     item.pk = null;
+
                     item.whs_doc_pk = null;
                 }
             }
@@ -4115,32 +4530,52 @@ WHERE t.add_is_active = 1
 
             #region 查询历史附件是否真实存在
 
-            var allHistoryDocPks = input.item_list
-                .SelectMany(x => ParseDocPks(x.whs_doc_pk))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            var allHistoryDocPks =
+                input.item_list
+                    .SelectMany(
+                        x => ParseDocPks(
+                            x.whs_doc_pk))
+                    .Distinct(
+                        StringComparer.OrdinalIgnoreCase)
+                    .ToList();
 
-            var existingDocPkSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var existingDocPkSet =
+                new HashSet<string>(
+                    StringComparer.OrdinalIgnoreCase);
 
-            if (oldOrder != null && allHistoryDocPks.Any())
+            if (oldOrder != null
+                &&
+                allHistoryDocPks.Any())
             {
-                var existingDocs = await _repositoryService
+                var existingDocs =
+                    await _repositoryService
                         .WhsEDocsRepository
                         .GetAllReadonly()
                         .Where(x =>
                             allHistoryDocPks.Contains(x.pk)
-                            && x.related_key == oldOrder.pk
-                            && x.parent_table == WhsOrderParentTable
-                            && x.file_type == "BATTERY_DOC")
+                            &&
+                            x.related_key ==
+                            oldOrder.pk
+                            &&
+                            x.parent_table ==
+                            WhsOrderParentTable
+                            &&
+                            x.file_type ==
+                            "BATTERY_DOC")
                         .Select(x => new
                         {
                             x.pk
                         })
                         .ToListAsync();
 
-                existingDocPkSet = new HashSet<string>(existingDocs
-                        .Where(x => !string.IsNullOrWhiteSpace(x.pk))
-                        .Select(x => x.pk), StringComparer.OrdinalIgnoreCase);
+                existingDocPkSet =
+                    new HashSet<string>(
+                        existingDocs
+                            .Where(x =>
+                                !string.IsNullOrWhiteSpace(
+                                    x.pk))
+                            .Select(x => x.pk),
+                        StringComparer.OrdinalIgnoreCase);
             }
 
             #endregion
@@ -4154,123 +4589,213 @@ WHERE t.add_is_active = 1
                     continue;
                 }
 
-                var historyDocPks = ParseDocPks(item.whs_doc_pk);
+                var historyDocPks =
+                    ParseDocPks(
+                        item.whs_doc_pk);
 
-                var hasExistingFile = historyDocPks.Any(existingDocPkSet.Contains);
+                var hasExistingFile =
+                    historyDocPks.Any(
+                        existingDocPkSet.Contains);
 
                 var hasNewFile = false;
 
-                if (!string.IsNullOrWhiteSpace(item.upload_key))
+                if (!string.IsNullOrWhiteSpace(
+                        item.upload_key))
                 {
-                    hasNewFile = filesByUploadKey.TryGetValue(item.upload_key, out var itemFiles)
-                        && itemFiles.Any();
+                    hasNewFile =
+                        filesByUploadKey.TryGetValue(
+                            item.upload_key,
+                            out var itemFiles)
+                        &&
+                        itemFiles.Any();
                 }
 
-                if (!hasExistingFile && !hasNewFile)
+                if (!hasExistingFile
+                    &&
+                    !hasNewFile)
                 {
-                    var itemNo = !string.IsNullOrWhiteSpace(item.woi_item) ? item.woi_item : item.upload_key;
+                    var itemNo =
+                        !string.IsNullOrWhiteSpace(
+                            item.woi_item)
+                            ? item.woi_item
+                            : item.upload_key;
 
-                    throw new AppException($"Item [{itemNo}] contains battery, " + "please upload battery document.");
+                    throw new AppException(
+                        $"Item [{itemNo}] contains battery, " +
+                        $"please upload battery document.");
                 }
             }
 
             #endregion
 
-            var createdBlobNames = new List<string>();
+            var createdBlobNames =
+                new List<string>();
 
             try
             {
                 #region 调用原来的 Save
 
-                var output = await Save(input);
+                // Save 内部会再次校验：
+                //
+                // 如果已经 Submit：
+                // WHS_ORDER 必须是 Ordered。
+                //
+                // 同时 Save 会：
+                // 1. 修改 EBOOKING_WHS_ORDER_ITEM
+                // 2. 同步 WHS_ORDER_ITEM
+                var output =
+                    await Save(input);
 
-                if (output == null || string.IsNullOrWhiteSpace(output.pk))
+                if (output == null
+                    ||
+                    string.IsNullOrWhiteSpace(
+                        output.pk))
                 {
-                    throw new AppException("Save WHS Order failed.");
+                    throw new AppException(
+                        "Save WHS Order failed.");
                 }
 
-                await CurrentUnitOfWork.SaveChangesAsync();
+                await CurrentUnitOfWork
+                    .SaveChangesAsync();
 
                 #endregion
 
                 #region 建立 upload_key 与最终明细 PK 映射
 
-                var itemPkByUploadKey = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                var itemPkByUploadKey =
+                    new Dictionary<string, string>(
+                        StringComparer.OrdinalIgnoreCase);
 
                 foreach (var item in input.item_list)
                 {
-                    if (string.IsNullOrWhiteSpace(item.upload_key))
+                    if (string.IsNullOrWhiteSpace(
+                            item.upload_key))
                     {
                         continue;
                     }
 
-                    if (string.IsNullOrWhiteSpace(item.pk))
+                    if (string.IsNullOrWhiteSpace(
+                            item.pk))
                     {
-                        throw new AppException($"Saved order item PK can not be found. " + $"UploadKey={item.upload_key}");
+                        throw new AppException(
+                            $"Saved order item PK can not be found. " +
+                            $"UploadKey={item.upload_key}");
                     }
 
-                    itemPkByUploadKey[item.upload_key] = item.pk.Trim();
+                    itemPkByUploadKey[
+                        item.upload_key] =
+                        item.pk.Trim();
                 }
 
                 #endregion
 
                 #region 保存附件到 WHS_E_DOCS
 
-                var newDocPksByItemPk = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+                var newDocPksByItemPk =
+                    new Dictionary<
+                        string,
+                        List<string>>(
+                        StringComparer.OrdinalIgnoreCase);
 
-                foreach (var fileGroup in filesByUploadKey)
+                foreach (var fileGroup in
+                         filesByUploadKey)
                 {
-                    var uploadKey = fileGroup.Key;
+                    var uploadKey =
+                        fileGroup.Key;
 
-                    if (!itemPkByUploadKey.TryGetValue(uploadKey, out var orderItemPk))
+                    if (!itemPkByUploadKey
+                            .TryGetValue(
+                                uploadKey,
+                                out var orderItemPk))
                     {
-                        throw new AppException($"Can not find saved order item. " + $"UploadKey={uploadKey}");
+                        throw new AppException(
+                            $"Can not find saved order item. " +
+                            $"UploadKey={uploadKey}");
                     }
 
-                    foreach (var file in fileGroup.Value)
+                    foreach (var file in
+                             fileGroup.Value)
                     {
-                        var fileResult = await SaveWhsOrderItemFileAsync(file, output.pk, orderItemPk, output.wso_consign_no);
+                        var fileResult =
+                            await SaveWhsOrderItemFileAsync(
+                                file,
+                                output.pk,
+                                orderItemPk,
+                                output.wso_consign_no);
 
-                        createdBlobNames.Add(fileResult.blob_name);
+                        createdBlobNames.Add(
+                            fileResult.blob_name);
 
-                        if (!newDocPksByItemPk.TryGetValue(orderItemPk, out var itemDocPks))
+                        if (!newDocPksByItemPk
+                                .TryGetValue(
+                                    orderItemPk,
+                                    out var itemDocPks))
                         {
-                            itemDocPks = new List<string>();
+                            itemDocPks =
+                                new List<string>();
 
-                            newDocPksByItemPk[orderItemPk] = itemDocPks;
+                            newDocPksByItemPk[
+                                orderItemPk] =
+                                itemDocPks;
                         }
 
-                        itemDocPks.Add(fileResult.doc_pk);
+                        itemDocPks.Add(
+                            fileResult.doc_pk);
                     }
                 }
 
                 #endregion
 
-                #region 回写 WHS_ORDER_ITEM.whs_doc_pk
+                #region 回写 EBOOKING_WHS_ORDER_ITEM.whs_doc_pk
 
                 if (newDocPksByItemPk.Any())
                 {
-                    var affectedItemPks = newDocPksByItemPk.Keys
-                            .Where(x => !string.IsNullOrWhiteSpace(x))
-                            .Select(x => x.Trim())
-                            .Distinct(StringComparer.OrdinalIgnoreCase)
+                    var affectedItemPks =
+                        newDocPksByItemPk
+                            .Keys
+                            .Where(x =>
+                                !string.IsNullOrWhiteSpace(
+                                    x))
+                            .Select(x =>
+                                x.Trim())
+                            .Distinct(
+                                StringComparer.OrdinalIgnoreCase)
                             .ToList();
 
-                    var affectedItems = await _repositoryService.EbookingWhsOrderItemRepository
+                    var affectedItems =
+                        await _repositoryService
+                            .EbookingWhsOrderItemRepository
                             .GetAll()
-                            .Where(x => x.woi_parent_id == output.pk
-                                && x.woi_parent_table == WhsOrderParentTable
-                                && affectedItemPks.Contains(x.pk))
+                            .Where(x =>
+                                x.woi_parent_id ==
+                                output.pk
+                                &&
+                                x.woi_parent_table ==
+                                WhsOrderParentTable
+                                &&
+                                affectedItemPks.Contains(
+                                    x.pk))
                             .ToListAsync();
 
-                    var foundItemPkSet = new HashSet<string>(
+                    var foundItemPkSet =
+                        new HashSet<string>(
                             affectedItems
-                                .Where(x => !string.IsNullOrWhiteSpace(x.pk))
-                                .Select(x => x.pk.Trim()), StringComparer.OrdinalIgnoreCase);
+                                .Where(x =>
+                                    !string.IsNullOrWhiteSpace(
+                                        x.pk))
+                                .Select(x =>
+                                    x.pk.Trim()),
+                            StringComparer.OrdinalIgnoreCase);
 
-                    var missingItemPk = affectedItemPks.FirstOrDefault(x => !foundItemPkSet.Contains(x));
+                    var missingItemPk =
+                        affectedItemPks
+                            .FirstOrDefault(
+                                x =>
+                                    !foundItemPkSet
+                                        .Contains(x));
 
-                    if (!string.IsNullOrWhiteSpace(missingItemPk))
+                    if (!string.IsNullOrWhiteSpace(
+                            missingItemPk))
                     {
                         throw new AppException(
                             $"Saved order item does not exist. " +
@@ -4279,25 +4804,42 @@ WHERE t.add_is_active = 1
                             $"ParentTable={WhsOrderParentTable}");
                     }
 
-                    foreach (var itemEntity in affectedItems)
+                    foreach (var itemEntity in
+                             affectedItems)
                     {
-                        var finalDocPks = ParseDocPks(itemEntity.whs_doc_pk);
+                        var finalDocPks =
+                            ParseDocPks(
+                                itemEntity.whs_doc_pk);
 
-                        if (newDocPksByItemPk.TryGetValue(itemEntity.pk, out var newDocPks))
+                        if (newDocPksByItemPk
+                            .TryGetValue(
+                                itemEntity.pk,
+                                out var newDocPks))
                         {
-                            finalDocPks.AddRange(newDocPks);
+                            finalDocPks.AddRange(
+                                newDocPks);
                         }
 
-                        itemEntity.whs_doc_pk = string.Join(
-                                ",", finalDocPks
-                                    .Where(x => !string.IsNullOrWhiteSpace(x))
-                                    .Select(x => x.Trim())
-                                    .Distinct(StringComparer.OrdinalIgnoreCase));
+                        itemEntity.whs_doc_pk =
+                            string.Join(
+                                ",",
+                                finalDocPks
+                                    .Where(x =>
+                                        !string.IsNullOrWhiteSpace(
+                                            x))
+                                    .Select(x =>
+                                        x.Trim())
+                                    .Distinct(
+                                        StringComparer.OrdinalIgnoreCase));
 
-                        await _repositoryService.EbookingWhsOrderItemRepository.UpdateAsync(itemEntity);
+                        await _repositoryService
+                            .EbookingWhsOrderItemRepository
+                            .UpdateAsync(
+                                itemEntity);
                     }
 
-                    await CurrentUnitOfWork.SaveChangesAsync();
+                    await CurrentUnitOfWork
+                        .SaveChangesAsync();
                 }
 
                 #endregion
@@ -4306,20 +4848,31 @@ WHERE t.add_is_active = 1
 
                 if (isSubmitted)
                 {
-                    // 先确保最新 whs_doc_pk 已经保存。
-                    await CurrentUnitOfWork.SaveChangesAsync();
+                    // 保存最新附件 PK。
+                    await CurrentUnitOfWork
+                        .SaveChangesAsync();
 
-                    var orgHeaderPk = await GetRequiredOrgHeaderPk();
+                    var orgHeaderPk =
+                        await GetRequiredOrgHeaderPk();
 
-                    await SyncSubmittedOrderItemsToWmsAsync(output.pk, orgHeaderPk);
+                    // 再同步一次，
+                    // 让 WHS_ORDER_ITEM.whs_doc_pk
+                    // 也拿到最新附件。
+                    await SyncSubmittedOrderItemsToWmsAsync(
+                        output.pk,
+                        orgHeaderPk);
 
-                    await CurrentUnitOfWork.SaveChangesAsync();
+                    await CurrentUnitOfWork
+                        .SaveChangesAsync();
                 }
 
                 #endregion
 
                 #region 返回明细和附件名称
-                output.item_list = await GetOrderItemOutputsWithFilesAsync(output.pk);
+
+                output.item_list =
+                    await GetOrderItemOutputsWithFilesAsync(
+                        output.pk);
 
                 #endregion
 
@@ -4330,14 +4883,16 @@ WHERE t.add_is_active = 1
                 foreach (var blobName in
                          createdBlobNames
                              .Where(x =>
-                                 !string.IsNullOrWhiteSpace(x))
+                                 !string.IsNullOrWhiteSpace(
+                                     x))
                              .Distinct(
                                  StringComparer.OrdinalIgnoreCase))
                 {
                     try
                     {
                         await _appFileStorage
-                            .DeleteAsync(blobName);
+                            .DeleteAsync(
+                                blobName);
                     }
                     catch (Exception cleanupException)
                     {
@@ -4618,11 +5173,7 @@ WHERE t.add_is_active = 1
         /// 3. 不允许删除；
         /// 4. 未传的历史 Item 保留。
         /// </summary>
-        private async Task SaveEbookingOrderItemsAsync(
-            string orderPk,
-            string orgHeaderPk,
-            List<WhsOrderItemCreateUpdateInput> inputItems,
-            bool isSubmitted)
+        private async Task SaveEbookingOrderItemsAsync(string orderPk, string orgHeaderPk, List<WhsOrderItemCreateUpdateInput> inputItems, bool isSubmitted)
         {
             inputItems ??= new List<WhsOrderItemCreateUpdateInput>();
 
@@ -4683,6 +5234,98 @@ WHERE t.add_is_active = 1
                                 // 附件由 SaveItemWithFiles 专门维护，
                                 // 普通 Item Save 不允许覆盖。
                                 .ForMember(d => d.whs_doc_pk, o => o.Ignore());
+
+                            // Item 可编辑字段
+                            // ============================
+
+                            opt.ForMember(
+                                d => d.woi_buyer,
+                                o => o.MapFrom(s => s.woi_buyer));
+
+                            opt.ForMember(
+                                d => d.woi_seller,
+                                o => o.MapFrom(s => s.woi_seller));
+
+                            opt.ForMember(
+                                d => d.woi_po_number,
+                                o => o.MapFrom(s => s.woi_po_number));
+
+                            opt.ForMember(
+                                d => d.woi_item,
+                                o => o.MapFrom(s => s.woi_item));
+
+                            opt.ForMember(
+                                d => d.woi_desc,
+                                o => o.MapFrom(s => s.woi_desc));
+
+
+                            // Market
+                            opt.ForMember(
+                                d => d.woi_market_pk,
+                                o => o.MapFrom(s => s.woi_market_pk));
+
+                            opt.ForMember(
+                                d => d.woi_market,
+                                o => o.MapFrom(s => s.woi_market));
+
+                            opt.ForMember(
+                                d => d.woi_plant_id,
+                                o => o.MapFrom(s => s.woi_plant_id));
+
+
+                            // Packing
+                            opt.ForMember(
+                                d => d.woi_packlist_no,
+                                o => o.MapFrom(s => s.woi_packlist_no));
+
+
+                            // Weight / Volume
+                            opt.ForMember(
+                                d => d.woi_gross_wt,
+                                o => o.MapFrom(s => s.woi_gross_wt));
+
+                            opt.ForMember(
+                                d => d.woi_gw_unit,
+                                o => o.MapFrom(s => s.woi_gw_unit));
+
+                            opt.ForMember(
+                                d => d.woi_net_wt,
+                                o => o.MapFrom(s => s.woi_net_wt));
+
+                            opt.ForMember(
+                                d => d.woi_nw_unit,
+                                o => o.MapFrom(s => s.woi_nw_unit));
+
+                            opt.ForMember(
+                                d => d.woi_volume,
+                                o => o.MapFrom(s => s.woi_volume));
+
+                            opt.ForMember(
+                                d => d.woi_vol_unit,
+                                o => o.MapFrom(s => s.woi_vol_unit));
+
+
+                            // Package
+                            opt.ForMember(
+                                d => d.woi_outer_pack,
+                                o => o.MapFrom(s => s.woi_outer_pack));
+
+                            opt.ForMember(d => d.woi_inner_pack, o => o.MapFrom(s => s.woi_inner_pack));
+                            opt.ForMember(d => d.woi_outpack_unit, o => o.MapFrom(s => s.woi_outpack_unit));
+                            opt.ForMember(d => d.woi_innerpack_unit, o => o.MapFrom(s => s.woi_innerpack_unit));
+                            // Qty
+                            opt.ForMember(d => d.woi_pieces, o => o.MapFrom(s => s.woi_pieces));
+                            // Flags
+                            opt.ForMember(d => d.woi_is_palletization, o => o.MapFrom(s => s.woi_is_palletization));
+                            opt.ForMember(d => d.woi_is_battery_included, o => o.MapFrom(s => s.woi_is_battery_included));
+                            opt.ForMember(d => d.woi_is_dg, o => o.MapFrom(s => s.woi_is_dg));
+                            // DG
+                            opt.ForMember(d => d.woi_dg_type, o => o.MapFrom(s => s.woi_dg_type));
+                            opt.ForMember(d => d.woi_dg_desc, o => o.MapFrom(s => s.woi_dg_desc));
+                            // Invoice
+                            opt.ForMember(d => d.woi_invoice_no, o => o.MapFrom(s => s.woi_invoice_no));
+                            // HS Code
+                            opt.ForMember(d => d.woi_hs_code, o => o.MapFrom(s => s.woi_hs_code));
                         });
 
                     await _repositoryService
@@ -4771,11 +5414,12 @@ WHERE t.add_is_active = 1
 
             #region 查询 WMS Order
 
-            var wmsOrder = await _repositoryService
-                .WhsOrderRepository
-                .GetAllReadonly()
-                .FirstOrDefaultAsync(
-                    x => x.pk == orderPk);
+            var wmsOrder =
+                await _repositoryService
+                    .WhsOrderRepository
+                    .GetAllReadonly()
+                    .FirstOrDefaultAsync(
+                        x => x.pk == orderPk);
 
             if (wmsOrder == null)
             {
@@ -4786,47 +5430,69 @@ WHERE t.add_is_active = 1
 
             #endregion
 
-            #region Received 禁止修改
+            #region WMS Order 状态校验
 
-            if (IsWmsOrderReceived(wmsOrder))
-            {
-                throw new AppException(
-                    $"SO: {wmsOrder.wso_consign_no} " +
-                    $"has been received and can not be modified.");
-            }
+            // Submit 后只有 Ordered 状态
+            // 允许修改 / 同步 Order Line。
+            //
+            // Received
+            // PartialGeneratedOB
+            // GeneratedOB
+            // Cancelled
+            // 其他任何非 Ordered 状态
+            // 都禁止修改。
+            EnsureWmsOrderLineEditable(
+                wmsOrder);
 
             #endregion
 
             #region 查询 EBooking Item
 
-            var ebookingItems = await _repositoryService
-                .EbookingWhsOrderItemRepository
-                .GetAllReadonly()
-                .Where(x =>
-                    x.woi_parent_id == orderPk
-                    && x.woi_parent_table == WhsOrderParentTable
-                    && x.woi_org_header_pk == orgHeaderPk)
-                .OrderBy(x => x.Id)
-                .ToListAsync();
+            var ebookingItems =
+                await _repositoryService
+                    .EbookingWhsOrderItemRepository
+                    .GetAllReadonly()
+                    .Where(x =>
+                        x.woi_parent_id ==
+                        orderPk
+                        &&
+                        x.woi_parent_table ==
+                        WhsOrderParentTable
+                        &&
+                        x.woi_org_header_pk ==
+                        orgHeaderPk)
+                    .OrderBy(x => x.Id)
+                    .ToListAsync();
 
             #endregion
 
             #region 查询 WMS Item
 
-            var wmsItems = await _repositoryService
-                .WhsOrderItemRepository
-                .GetAll()
-                .Where(x => x.woi_parent_id == orderPk && x.woi_parent_table == WhsOrderParentTable)
-                .OrderBy(x => x.Id)
-                .ToListAsync();
+            var wmsItems =
+                await _repositoryService
+                    .WhsOrderItemRepository
+                    .GetAll()
+                    .Where(x =>
+                        x.woi_parent_id ==
+                        orderPk
+                        &&
+                        x.woi_parent_table ==
+                        WhsTableCode.Whs)
+                    .OrderBy(x => x.Id)
+                    .ToListAsync();
 
             #endregion
 
             #region 数量保护
 
-            // Submitted 后不允许新增 / 删除 Line，
-            // 因此正常情况下两边数量必须一致。
-            if (ebookingItems.Count != wmsItems.Count)
+            // Submitted 后不允许新增 / 删除 Line。
+            //
+            // 因此正常情况下：
+            // EBooking Item 数量
+            // =
+            // WMS Item 数量
+            if (ebookingItems.Count !=
+                wmsItems.Count)
             {
                 throw new AppException(
                     $"Order Line count does not match between EBooking and WMS. " +
@@ -4839,30 +5505,44 @@ WHERE t.add_is_active = 1
 
             #region 建立 PK Map
 
-            var wmsItemByPk = wmsItems
-                .Where(x => !string.IsNullOrWhiteSpace(x.pk))
-                .ToDictionary(x => x.pk.Trim(), x => x, StringComparer.OrdinalIgnoreCase);
+            var wmsItemByPk =
+                wmsItems
+                    .Where(x =>
+                        !string.IsNullOrWhiteSpace(
+                            x.pk))
+                    .ToDictionary(
+                        x => x.pk.Trim(),
+                        x => x,
+                        StringComparer.OrdinalIgnoreCase);
 
-            var matchedWmsItemPks = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var matchedWmsItemPks =
+                new HashSet<string>(
+                    StringComparer.OrdinalIgnoreCase);
 
             #endregion
 
-            foreach (var ebookingItem in ebookingItems)
+            foreach (var ebookingItem in
+                     ebookingItems)
             {
                 if (ebookingItem == null)
                 {
                     continue;
                 }
 
-                WHS_ORDER_ITEM matchedWmsItem = null;
+                WHS_ORDER_ITEM matchedWmsItem =
+                    null;
 
                 #region 1. 新数据：优先 PK 精确匹配
 
-                if (!string.IsNullOrWhiteSpace(ebookingItem.pk)
+                if (!string.IsNullOrWhiteSpace(
+                        ebookingItem.pk)
                     &&
-                    wmsItemByPk.TryGetValue(ebookingItem.pk.Trim(), out var pkMatchedItem))
+                    wmsItemByPk.TryGetValue(
+                        ebookingItem.pk.Trim(),
+                        out var pkMatchedItem))
                 {
-                    matchedWmsItem = pkMatchedItem;
+                    matchedWmsItem =
+                        pkMatchedItem;
                 }
 
                 #endregion
@@ -4871,7 +5551,8 @@ WHERE t.add_is_active = 1
 
                 if (matchedWmsItem == null)
                 {
-                    if (string.IsNullOrWhiteSpace(ebookingItem.woi_item))
+                    if (string.IsNullOrWhiteSpace(
+                            ebookingItem.woi_item))
                     {
                         throw new AppException(
                             $"Can not match WMS Order Line. " +
@@ -4880,17 +5561,27 @@ WHERE t.add_is_active = 1
                     }
 
                     var itemNo =
-                        ebookingItem.woi_item.Trim();
+                        ebookingItem
+                            .woi_item
+                            .Trim();
 
-                    var candidates = wmsItems
-                        .Where(x => !string.IsNullOrWhiteSpace(x.woi_item)
-                            &&
-                            string.Equals(x.woi_item.Trim(), itemNo, StringComparison.OrdinalIgnoreCase))
-                        .Where(x =>
-                            string.IsNullOrWhiteSpace(x.pk)
-                            ||
-                            !matchedWmsItemPks.Contains(x.pk.Trim()))
-                        .ToList();
+                    var candidates =
+                        wmsItems
+                            .Where(x =>
+                                !string.IsNullOrWhiteSpace(
+                                    x.woi_item)
+                                &&
+                                string.Equals(
+                                    x.woi_item.Trim(),
+                                    itemNo,
+                                    StringComparison.OrdinalIgnoreCase))
+                            .Where(x =>
+                                string.IsNullOrWhiteSpace(
+                                    x.pk)
+                                ||
+                                !matchedWmsItemPks.Contains(
+                                    x.pk.Trim()))
+                            .ToList();
 
                     if (candidates.Count == 0)
                     {
@@ -4909,18 +5600,24 @@ WHERE t.add_is_active = 1
                             $"Can not determine which line should be updated.");
                     }
 
-                    matchedWmsItem = candidates[0];
+                    matchedWmsItem =
+                        candidates[0];
                 }
 
                 #endregion
 
                 #region 防止一个 WMS Item 被匹配多次
 
-                if (!string.IsNullOrWhiteSpace(matchedWmsItem.pk))
+                if (!string.IsNullOrWhiteSpace(
+                        matchedWmsItem.pk))
                 {
-                    var matchedPk = matchedWmsItem.pk.Trim();
+                    var matchedPk =
+                        matchedWmsItem
+                            .pk
+                            .Trim();
 
-                    if (!matchedWmsItemPks.Add(matchedPk))
+                    if (!matchedWmsItemPks
+                            .Add(matchedPk))
                     {
                         throw new AppException(
                             $"WMS Order Line was matched more than once. " +
@@ -4932,14 +5629,21 @@ WHERE t.add_is_active = 1
 
                 #region 更新 WMS Item
 
-                WhsOrderSubmitMapper.CopyItem(ebookingItem, matchedWmsItem, orderPk);
+                // 将 EBooking 最新 Order Line
+                // 覆盖同步到 WHS_ORDER_ITEM。
+                WhsOrderSubmitMapper.UpdateItem(ebookingItem, matchedWmsItem, orderPk);
 
-                await _repositoryService.WhsOrderItemRepository.UpdateAsync(matchedWmsItem);
+                await _repositoryService
+                    .WhsOrderItemRepository
+                    .UpdateAsync(
+                        matchedWmsItem);
 
                 #endregion
             }
         }
+
         #endregion
+
         #endregion
 
     }

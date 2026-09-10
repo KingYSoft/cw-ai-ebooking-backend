@@ -10,7 +10,16 @@ namespace SjcEBooking.DomainService.Share.Po
 {
     public class BKG_BOOKING : BKG_BOOKING_BASE
     {
-
+        /// <summary>
+        /// ebooking number 的唯一编号 对应 ebooking_BKG_BOOKING 表中的 bkg_consign_no
+        /// </summary>
+        [MaxLength(200)]
+        public string bkg_ebooking_number { get; set; }
+        /// <summary>
+        /// 1 = from ebooking
+        /// 0 = from booking
+        /// </summary>
+        public int bkg_is_ebooking { get; set; }
     }
     public abstract class BKG_BOOKING_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
@@ -26,6 +35,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [Comment("transport mode")]
         public string bkg_transport_mode { get; set; }
 
+        /// <summary>
+        /// shipment status
+        /// </summary>
         [MaxLength(200)]
         public string bkg_shipment_status { get; set; }
 
@@ -33,7 +45,7 @@ namespace SjcEBooking.DomainService.Share.Po
         public string bkg_phase { get; set; }
 
         /// <summary>
-        /// save 自动生成 shipment number
+        /// save 自动生成 booking number
         /// </summary>
         [MaxLength(200)]
         public string bkg_consign_no { get; set; }
@@ -56,6 +68,7 @@ namespace SjcEBooking.DomainService.Share.Po
 
         /// <summary>
         /// 0 = Booking, 1 = Shipment
+        /// 为 1 则表示 已经转为 shipment
         /// </summary>
         public int bkg_is_forward_registered { get; set; }
 
@@ -158,7 +171,7 @@ namespace SjcEBooking.DomainService.Share.Po
 
         /// <summary>
         /// total package count
-        /// </summary> 
+        /// </summary>
         public int? bkg_total_package_count { get; set; }
 
         public int? bkg_outer_packs { get; set; }
@@ -306,6 +319,16 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string bkg_dagent_fee { get; set; }
 
+        /// <summary>
+        /// booking status
+        /// Draft / Saved / Submitted / Request for Approve / Approved / Booking Released / SI Submitted / ....
+        /// </summary>
+        [MaxLength(200)]
+        public string bkg_status { get; set; }
+        /// <summary>
+        /// 1 = allow bcn
+        /// </summary>
+        public int bkg_allow_bcn { get; set; }
     }
 }
 
