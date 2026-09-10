@@ -185,12 +185,12 @@ where 1 = 1
             return status?.Trim() switch
             {
                 "Draft" => "Saved",
-                "Submit" => "Request for Approval",
+                "Submit" => "Request for Approve",
                 "Accept" => "Approved",
                 "Release" => "Booking Released",
                 "SI_Submit" => "SI Submitted",
                 "Cancel" => "Cancel",
-                _ => "Draft",
+                _ => "Saved",
             };
         }
 
