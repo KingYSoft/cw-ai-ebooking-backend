@@ -24,7 +24,9 @@ namespace SjcEBooking.Application.WhsOrder
             target.pk = source.pk;
         }
 
-        public static WHS_ORDER_ITEM CopyItem(EBOOKING_WHS_ORDER_ITEM source,string parentPk)
+        public static WHS_ORDER_ITEM CopyItem(
+      EBOOKING_WHS_ORDER_ITEM source,
+      string parentPk)
         {
             var target = new WHS_ORDER_ITEM
             {
@@ -33,16 +35,28 @@ namespace SjcEBooking.Application.WhsOrder
                 woi_parent_table = "WHS"
             };
 
-            CopySameNameProperties(source,target,AuditCopyProperties.Append(nameof(WHS_ORDER_ITEM.pk)).ToArray());
 
-            // Item PK 与 EBooking Item PK 保持一致，
-            // 后续 Submit 后修改 Item 时可直接按 PK 同步。
-            target.pk = !string.IsNullOrWhiteSpace(source.pk)? source.pk: Guid.NewGuid().ToString();
+            CopySameNameProperties(
+                source,
+                target,
+                AuditCopyProperties
+                    .Append(nameof(WHS_ORDER_ITEM.pk))
+                    .ToArray());
+
+
+            target.pk =
+                !string.IsNullOrWhiteSpace(source.pk)
+                    ? source.pk
+                    : Guid.NewGuid().ToString();
+
+
             target.woi_parent_id = parentPk;
             target.woi_parent_table = "WHS";
 
+
             return target;
         }
+
         public static ADD_JOB_ADDRESS CopyAddress(ADD_JOB_ADDRESS source, string parentPk)
         {
             var target = new ADD_JOB_ADDRESS
@@ -86,34 +100,54 @@ namespace SjcEBooking.Application.WhsOrder
         /// 将 EBooking Item 最新数据同步到已经存在的 WMS Item。
         /// 保留 WMS Item 自身 Id / PK / Parent 信息。
         /// </summary>
-        public static void CopyItem(EBOOKING_WHS_ORDER_ITEM source,WHS_ORDER_ITEM target,string parentPk)
+        public static void CopyItem(
+      EBOOKING_WHS_ORDER_ITEM source,
+      WHS_ORDER_ITEM target,
+      string parentPk)
         {
-            if (source == null)
+            if (source == null || target == null)
             {
-                throw new ArgumentNullException(nameof(source));
+                return;
             }
 
-            if (target == null)
-            {
-                throw new ArgumentNullException(nameof(target));
-            }
-
-            var originalId = target.Id;
-            var originalPk = target.pk;
 
             CopySameNameProperties(
                 source,
                 target,
                 AuditCopyProperties
-                    .Append(nameof(WHS_ORDER_ITEM.Id))
                     .Append(nameof(WHS_ORDER_ITEM.pk))
+                    .Append(nameof(WHS_ORDER_ITEM.Id))
                     .Append(nameof(WHS_ORDER_ITEM.woi_parent_id))
                     .Append(nameof(WHS_ORDER_ITEM.woi_parent_table))
                     .ToArray());
 
-            // 这些身份字段绝对不变
-            target.Id = originalId;
-            target.pk = originalPk;
+
+            // 保持 WMS 关联关系
+            target.woi_parent_id = parentPk;
+            target.woi_parent_table = "WHS";
+
+
+            // 保留原 PK
+            // 不重新生成
+        }
+
+        public static void UpdateItem(EBOOKING_WHS_ORDER_ITEM source,WHS_ORDER_ITEM target,string parentPk)
+        {
+            if (source == null || target == null)
+            {
+                return;
+            }
+
+            CopySameNameProperties(
+                source,
+                target,
+                AuditCopyProperties
+                    .Append(nameof(WHS_ORDER_ITEM.pk))
+                    .Append(nameof(WHS_ORDER_ITEM.Id))
+                    .Append(nameof(WHS_ORDER_ITEM.woi_parent_id))
+                    .Append(nameof(WHS_ORDER_ITEM.woi_parent_table))
+                    .ToArray());
+
             target.woi_parent_id = parentPk;
             target.woi_parent_table = "WHS";
         }
