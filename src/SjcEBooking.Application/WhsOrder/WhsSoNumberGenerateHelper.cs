@@ -103,18 +103,14 @@ namespace SjcEBooking.Application.WhsOrder
 
             return $"{prefix}-{soNumberBody}-{sequence:00}";
         }
-        /// <summary>
-        /// 生成当天的临时 SO Number，格式为 WBVCC-yyMMdd0001，后四位序号每天重新开始。
-        /// </summary>
+
         /// <summary>
         /// 生成当月临时 SO Number。
         /// 格式：WB{WarehouseCode}-yyyyMM0001
         /// 例如：WBVCC-2026090001
-        /// 每月序号重新从 0001 开始。
+        /// 同一个月内序号依次递增，每月重新从 0001 开始。
         /// </summary>
-        public async Task<string> GenerateTemporaryAsync(
-            string warehouseCode,
-            string excludePk = null)
+        public async Task<string> GenerateTemporaryAsync(string warehouseCode, string excludePk = null)
         {
             var prefix = GetTemporarySoNumberPrefix(warehouseCode);
 
@@ -127,10 +123,11 @@ namespace SjcEBooking.Application.WhsOrder
                 .EbookingWhsOrderRepository
                 .GetAllReadonly()
                 .Where(x =>
-                    x.wso_temp_number != null
-                    && x.wso_temp_number != ""
-                    && x.wso_temp_number.StartsWith(searchPrefix));
+                    x.wso_temp_number != null &&
+                    x.wso_temp_number != "" &&
+                    x.wso_temp_number.StartsWith(searchPrefix));
 
+            // 修改订单时排除当前订单
             if (!string.IsNullOrWhiteSpace(excludePk))
             {
                 query = query.Where(x => x.pk != excludePk);
@@ -145,43 +142,79 @@ namespace SjcEBooking.Application.WhsOrder
                 generationDate,
                 existingNumbers);
         }
+
+
         /// <summary>
-        /// 根据指定日期及已有编号计算下一个临时 SO Number；非当天或格式无效的编号不参与序号计算。
+        /// 根据指定月份及已有号码计算下一个临时 SO Number。
+        /// 格式：WB{WarehouseCode}-yyyyMM0001。
+        /// 其他月份或者格式不正确的号码不参与序号计算。
         /// </summary>
         internal static string BuildTemporarySoNumber(string temporaryPrefix, DateTime generationDate, IEnumerable<string> existingNumbers)
         {
             if (string.IsNullOrWhiteSpace(temporaryPrefix))
             {
-                throw new AppException("Temporary SO Number prefix can not be empty.");
+                throw new AppException(
+                    "Temporary SO Number prefix can not be empty.");
             }
 
-            var prefix = $"{temporaryPrefix}-{generationDate:yyMM}";
+            // 例如：WBVCC-202609
+            var numberPrefix =
+                $"{temporaryPrefix.Trim().ToUpperInvariant()}-{generationDate:yyyyMM}";
 
-            var expectedLength = prefix.Length + 4;
+            // 前缀长度 + 后面4位流水号
+            var expectedLength = numberPrefix.Length + 4;
 
             var maxSequence = 0;
 
-            foreach (var number in existingNumbers ?? Enumerable.Empty<string>())
+            foreach (var originalNumber in
+                     existingNumbers ?? Enumerable.Empty<string>())
             {
-                if (string.IsNullOrWhiteSpace(number) || number.Length != expectedLength || !number.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                if (string.IsNullOrWhiteSpace(originalNumber))
                 {
                     continue;
                 }
 
-                var sequenceText = number.Substring(prefix.Length, 4);
+                var number = originalNumber.Trim();
 
-                if (int.TryParse(sequenceText, out var sequence) && sequence > maxSequence && sequence <= TemporarySoNumberMaxSequence)
+                // 例如 WBVCC-2026090001
+                if (number.Length != expectedLength)
                 {
-                    maxSequence = sequence;
+                    continue;
                 }
+
+                if (!number.StartsWith(
+                        numberPrefix,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var sequenceText =
+                    number.Substring(numberPrefix.Length, 4);
+
+                if (!int.TryParse(sequenceText, out var sequence))
+                {
+                    continue;
+                }
+
+                if (sequence <= 0 ||
+                    sequence > TemporarySoNumberMaxSequence)
+                {
+                    continue;
+                }
+
+                maxSequence = Math.Max(maxSequence, sequence);
             }
 
             if (maxSequence >= TemporarySoNumberMaxSequence)
             {
-                throw new AppException("The temporary SO Number sequence has reached its limit for the day： 9999.");
+                throw new AppException(
+                    $"The temporary SO Number sequence for " +
+                    $"[{generationDate:yyyyMM}] has reached its limit: " +
+                    $"{TemporarySoNumberMaxSequence:0000}.");
             }
 
-            return $"{prefix}{maxSequence + 1:0000}";
+            return $"{numberPrefix}{maxSequence + 1:0000}";
         }
 
         /// <summary>
