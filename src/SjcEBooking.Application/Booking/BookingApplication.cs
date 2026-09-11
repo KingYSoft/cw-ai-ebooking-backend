@@ -352,35 +352,26 @@ WHERE add_parent_id = @pk
             }
 
             var organizationParameters = new Dapper.DynamicParameters();
-            organizationParameters.Add("user_id", AbpSession.UserId);
+            organizationParameters.Add("branch_pk", input.branch_pk?.Trim());
             const string organizationSql = @"
-SELECT TOP 1 c.pk
-FROM dbo.sys_user u
-LEFT JOIN dbo.sys_branch b
-    ON b.pk = COALESCE(NULLIF(u.last_logon_branch, ''), NULLIF(u.home_branch, ''))
-LEFT JOIN dbo.sys_company c
-    ON c.org_code = b.org_code
-WHERE u.login_name = (SELECT login_name FROM dbo.ebooking_sys_user WHERE id = @user_id);
-SELECT TOP 1 b.pk
-FROM dbo.sys_user u
-LEFT JOIN dbo.sys_branch b
-    ON b.pk = COALESCE(NULLIF(u.last_logon_branch, ''), NULLIF(u.home_branch, ''))
-WHERE u.login_name = (SELECT login_name FROM dbo.ebooking_sys_user WHERE id = @user_id);
-SELECT TOP 1 d.pk
-FROM dbo.sys_user u
-LEFT JOIN dbo.sys_dept d
-    ON d.pk = COALESCE(NULLIF(u.last_logon_department, ''), NULLIF(u.home_department, ''))
-WHERE u.login_name = (SELECT login_name FROM dbo.ebooking_sys_user WHERE id = @user_id);
+SELECT TOP 1
+    c.pk AS company_pk,
+    b.pk AS branch_pk,
+    d.pk AS dept_pk
+FROM dbo.sys_branch b
+INNER JOIN dbo.sys_dept d
+    ON d.sys_branch = b.pk
+INNER JOIN dbo.sys_company c
+    ON c.pk = d.sys_company
+WHERE b.pk = @branch_pk
+  AND b.is_active = 1
+  AND c.is_active = 1
+  AND d.is_active = 1;
 ";
-            string companyPk;
-            string branchPk;
-            string deptPk;
-            using (var organizationResult = await _appSqlServerRepository.QueryMultipleAsync(organizationSql, organizationParameters))
-            {
-                companyPk = await organizationResult.ReadFirstOrDefaultAsync<string>();
-                branchPk = await organizationResult.ReadFirstOrDefaultAsync<string>();
-                deptPk = await organizationResult.ReadFirstOrDefaultAsync<string>();
-            }
+            var organization = await _appSqlServerRepository.QueryFirstOrDefaultAsync<dynamic>(organizationSql, organizationParameters);
+            string companyPk = organization?.company_pk;
+            string branchPk = organization?.branch_pk;
+            string deptPk = organization?.dept_pk;
 
             await _freightBookingImportClient.ImportAsync(new
             {
@@ -457,6 +448,28 @@ WHERE u.login_name = (SELECT login_name FROM dbo.ebooking_sys_user WHERE id = @u
                 throw new AppException($"The current eBooking status is {ebooking.bkg_status} and cannot submit SI.");
             }
 
+            var organizationParameters = new Dapper.DynamicParameters();
+            organizationParameters.Add("branch_pk", input.branch_pk?.Trim());
+            const string organizationSql = @"
+SELECT TOP 1
+    c.pk AS company_pk,
+    b.pk AS branch_pk,
+    d.pk AS dept_pk
+FROM dbo.sys_branch b
+INNER JOIN dbo.sys_dept d
+    ON d.sys_branch = b.pk
+INNER JOIN dbo.sys_company c
+    ON c.pk = d.sys_company
+WHERE b.pk = @branch_pk
+  AND b.is_active = 1
+  AND c.is_active = 1
+  AND d.is_active = 1;
+";
+            var organization = await _appSqlServerRepository.QueryFirstOrDefaultAsync<dynamic>(organizationSql, organizationParameters);
+            string companyPk = organization?.company_pk;
+            string branchPk = organization?.branch_pk;
+            string deptPk = organization?.dept_pk;
+
             await _freightBookingImportClient.ImportAsync(new
             {
                 ebookings = new[]
@@ -487,6 +500,9 @@ WHERE u.login_name = (SELECT login_name FROM dbo.ebooking_sys_user WHERE id = @u
                         chargeable_weight = ebooking.bkg_actual_chargeable,
                         bkg_allow_bcn = ebooking.bkg_allow_bcn,
                         org_header_pk = ebooking.bkg_org_header_pk,
+                        dept_pk = deptPk,
+                        branch_pk = branchPk,
+                        company_pk = companyPk,
                         status = "SI_Submit"
                     }
                 }
