@@ -11,5 +11,10 @@ namespace SjcEBooking.Application.Booking.Dto
         /// eBooking 主键。
         /// </summary>
         public string pk { get; set; }
+
+        /// <summary>
+        /// 用于提交时查询组织信息，不保存到 eBooking。
+        /// </summary>
+        public string branch_pk { get; set; }
     }
 }
