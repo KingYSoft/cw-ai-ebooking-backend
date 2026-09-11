@@ -76,6 +76,7 @@ namespace SjcEBooking.DomainService.Authorization
         public const string PERMISSION_SYSTEM = "PERMISSION_SYSTEM";
         public const string PERMISSION_SYSTEM_USER = "PERMISSION_SYSTEM_USER";
         public const string PERMISSION_SYSTEM_GROUP = "PERMISSION_SYSTEM_GROUP";
+        public const string PERMISSION_SYSTEM_PARTY_ROLE = "PERMISSION_SYSTEM_PARTY_ROLE";
         // public const string PERMISSION_SYSTEM_COMPANY = "PERMISSION_SYSTEM_COMPANY";
         // public const string PERMISSION_SYSTEM_BRANCH = "PERMISSION_SYSTEM_BRANCH";
         // public const string PERMISSION_SYSTEM_DEPARTMENT = "PERMISSION_SYSTEM_DEPARTMENT";
