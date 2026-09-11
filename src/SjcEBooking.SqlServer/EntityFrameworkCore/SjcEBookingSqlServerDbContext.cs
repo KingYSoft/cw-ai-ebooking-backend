@@ -6,7 +6,7 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
     // public class SjcEBookingSqlServerDbContext : SqlServerDbContext
     public class SjcEBookingSqlServerDbContext : CommonDbContext<SjcEBookingSqlServerDbContext>
     {
-        // 配置 DbSet 自动注册 ef core IRepotory 
+        // 配置 DbSet 自动注册 ef core IRepotory
 
         public virtual DbSet<EBOOKING_SYS_USER> EBookingSysUser { get; set; }
         public virtual DbSet<SYS_USER_REFRESH_TOKEN> SysUserRefreshToken { get; set; }
@@ -20,7 +20,7 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         {
             base.OnModelCreating(builder);
 
-            SjcEBookingSqlServerDbContextHelper.Build(builder);
+            SjcSqlServerDbContextHelper.Build(builder);
         }
     }
 }
