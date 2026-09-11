@@ -738,7 +738,7 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
-    /// jch charge template line
+    /// ebooking party relation
     /// IEbookingPartyRelationRepository
     /// </summary>
     public partial interface IEbookingPartyRelationRepository : IRepository<EBOOKING_PARTY_RELATION, long>, Abp.Dependency.ITransientDependency
@@ -750,6 +750,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IPubHolidayRepository
     /// </summary>
     public partial interface IPubHolidayRepository : IRepository<PUB_HOLIDAY, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// ebooking party role
+    /// IEbookingPartyRoleRepository
+    /// </summary>
+    public partial interface IEbookingPartyRoleRepository : IRepository<EBOOKING_PARTY_ROLE, long>, Abp.Dependency.ITransientDependency
     {
     }
 

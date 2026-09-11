@@ -82,6 +82,7 @@ namespace SjcEBooking.DomainService.Authorization
             var system = root.CreateChildPermission(PermissionNameConsts.PERMISSION_SYSTEM, L("Permission.System"));
             system.CreateChildPermission(PermissionNameConsts.PERMISSION_SYSTEM_USER, L("Permission.System.User"));
             system.CreateChildPermission(PermissionNameConsts.PERMISSION_SYSTEM_GROUP, L("Permission.System.Group"));
+            system.CreateChildPermission(PermissionNameConsts.PERMISSION_SYSTEM_PARTY_ROLE, L("Permission.System.PartyRole"));
             // system.CreateChildPermission(PermissionNameConsts.PERMISSION_SYSTEM_COMPANY, L("Permission.System.Company"));
             // system.CreateChildPermission(PermissionNameConsts.PERMISSION_SYSTEM_BRANCH, L("Permission.System.Branch"));
             // system.CreateChildPermission(PermissionNameConsts.PERMISSION_SYSTEM_DEPARTMENT, L("Permission.System.Department"));

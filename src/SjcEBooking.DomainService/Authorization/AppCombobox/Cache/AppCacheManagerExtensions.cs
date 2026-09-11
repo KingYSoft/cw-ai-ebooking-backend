@@ -2,10 +2,10 @@ using Abp.Dependency;
 using Abp.Events.Bus.Entities;
 using Abp.Events.Bus.Handlers;
 using Abp.Runtime.Caching;
-using SjcEBooking.Application.App.Dto;
+using SjcEBooking.DomainService.AppCombobox.Dto;
 using SjcEBooking.DomainService.Share.Po;
 
-namespace SjcEBooking.Application.App.Cache
+namespace SjcEBooking.DomainService.AppCombobox.Cache
 {
     public static class AppCacheManagerExtensions
     {

@@ -1012,7 +1012,7 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
-    /// jch charge template line
+    /// ebooking party relation
     /// EbookingPartyRelationRepository
     /// </summary>
     public partial class EbookingPartyRelationRepository : SqlServerEfCoreRepositoryBase<EBOOKING_PARTY_RELATION, long>, IEbookingPartyRelationRepository
@@ -1029,6 +1029,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class PubHolidayRepository : SqlServerEfCoreRepositoryBase<PUB_HOLIDAY, long>, IPubHolidayRepository
     {
         public PubHolidayRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// ebooking party role
+    /// EbookingPartyRoleRepository
+    /// </summary>
+    public partial class EbookingPartyRoleRepository : SqlServerEfCoreRepositoryBase<EBOOKING_PARTY_ROLE, long>, IEbookingPartyRoleRepository
+    {
+        public EbookingPartyRoleRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
