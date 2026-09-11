@@ -155,7 +155,7 @@ namespace SjcEBooking.Application.WhsOrder
                 throw new AppException("Temporary SO Number prefix can not be empty.");
             }
 
-            var prefix = $"{temporaryPrefix}-{generationDate:yyMMdd}";
+            var prefix = $"{temporaryPrefix}-{generationDate:yyMM}";
 
             var expectedLength = prefix.Length + 4;
 
