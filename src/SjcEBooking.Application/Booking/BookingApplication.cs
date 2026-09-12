@@ -7,6 +7,7 @@ using SjcEBooking.Application.Common;
 using SjcEBooking.Application.Common.Dto;
 using SjcEBooking.Application.Po.Dto;
 using SjcEBooking.DomainService.Authorization.Session;
+using SjcEBooking.DomainService.AppCombobox;
 using SjcEBooking.DomainService.Repositories;
 using SjcEBooking.DomainService.Share.Po;
 using System;
@@ -44,19 +45,22 @@ namespace SjcEBooking.Application.Booking
         private readonly ISessionManager _sessionManager;
         private readonly ISequenceService _sequenceService;
         private readonly FreightBookingImportClient _freightBookingImportClient;
+        private readonly IAppComboboxService _appComboboxService;
 
         public BookingApplication(
             IRepositoryService repositoryService,
             ISessionManager sessionManager,
             ISequenceService sequenceService,
             IAppSqlServerRepository appSqlServerRepository,
-            FreightBookingImportClient freightBookingImportClient)
+            FreightBookingImportClient freightBookingImportClient,
+            IAppComboboxService appComboboxService)
         {
             _repositoryService = repositoryService;
             _sessionManager = sessionManager;
             _sequenceService = sequenceService;
             _appSqlServerRepository = appSqlServerRepository;
             _freightBookingImportClient = freightBookingImportClient;
+            _appComboboxService = appComboboxService;
         }
 
         public static IQueryable<EBOOKING_BKG_BOOKING> ApplyBookings(
@@ -351,8 +355,10 @@ WHERE add_parent_id = @pk
                 throw new AppException($"The current eBooking status is {currentStatus} and cannot be submitted.");
             }
 
-            var organizationParameters = new Dapper.DynamicParameters();
-            organizationParameters.Add("branch_pk", input.branch_pk?.Trim());
+            var comboboxConfig = await _appComboboxService.ComboboxConfig();
+            var deptPk = comboboxConfig.originTypes
+                .FirstOrDefault(x => string.Equals(x.rl_code, ebooking.bkg_origin?.Trim(), StringComparison.OrdinalIgnoreCase))
+                ?.dept_pk;
             const string organizationSql = @"
 SELECT TOP 1
     c.pk AS company_pk,
@@ -363,15 +369,14 @@ INNER JOIN dbo.sys_dept d
     ON d.sys_branch = b.pk
 INNER JOIN dbo.sys_company c
     ON c.pk = d.sys_company
-WHERE b.pk = @branch_pk
+WHERE d.pk = @dept_pk
   AND b.is_active = 1
   AND c.is_active = 1
   AND d.is_active = 1;
 ";
-            var organization = await _appSqlServerRepository.QueryFirstOrDefaultAsync<dynamic>(organizationSql, organizationParameters);
+            var organization = await _appSqlServerRepository.QueryFirstOrDefaultAsync<dynamic>(organizationSql, new { dept_pk = deptPk });
             string companyPk = organization?.company_pk;
             string branchPk = organization?.branch_pk;
-            string deptPk = organization?.dept_pk;
 
             await _freightBookingImportClient.ImportAsync(new
             {
@@ -448,8 +453,10 @@ WHERE b.pk = @branch_pk
                 throw new AppException($"The current eBooking status is {ebooking.bkg_status} and cannot submit SI.");
             }
 
-            var organizationParameters = new Dapper.DynamicParameters();
-            organizationParameters.Add("branch_pk", input.branch_pk?.Trim());
+            var comboboxConfig = await _appComboboxService.ComboboxConfig();
+            var deptPk = comboboxConfig.originTypes
+                .FirstOrDefault(x => string.Equals(x.rl_code, ebooking.bkg_origin?.Trim(), StringComparison.OrdinalIgnoreCase))
+                ?.dept_pk;
             const string organizationSql = @"
 SELECT TOP 1
     c.pk AS company_pk,
@@ -460,15 +467,14 @@ INNER JOIN dbo.sys_dept d
     ON d.sys_branch = b.pk
 INNER JOIN dbo.sys_company c
     ON c.pk = d.sys_company
-WHERE b.pk = @branch_pk
+WHERE d.pk = @dept_pk
   AND b.is_active = 1
   AND c.is_active = 1
   AND d.is_active = 1;
 ";
-            var organization = await _appSqlServerRepository.QueryFirstOrDefaultAsync<dynamic>(organizationSql, organizationParameters);
+            var organization = await _appSqlServerRepository.QueryFirstOrDefaultAsync<dynamic>(organizationSql, new { dept_pk = deptPk });
             string companyPk = organization?.company_pk;
             string branchPk = organization?.branch_pk;
-            string deptPk = organization?.dept_pk;
 
             await _freightBookingImportClient.ImportAsync(new
             {
