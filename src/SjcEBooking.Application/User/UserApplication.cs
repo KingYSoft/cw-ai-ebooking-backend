@@ -206,8 +206,8 @@ select count(1) from org_header t
             input ??= new UserQueryOrgHeaderInput();
             var skipCount = Math.Max(input.SkipCount, 0);
             var maxResultCount = input.MaxResultCount <= 0
-                ? 10
-                : Math.Min(input.MaxResultCount, 100);
+                ? 100
+                : input.MaxResultCount;
             var cache = _cacheManager.GetUserQueryOrgHeaderOutputCache();
             var cacheKey = input.ToJsonString().ToMd5();
             var output = await cache.GetAsync(cacheKey, async () =>
