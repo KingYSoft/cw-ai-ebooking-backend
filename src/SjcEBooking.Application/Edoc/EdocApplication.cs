@@ -1,137 +1,266 @@
-// using Abp.IO;
-// using Abp.Runtime.Caching;
-// using Abp.Timing;
-// using Facade;
-// using Microsoft.EntityFrameworkCore;
-// using SjcEBooking.Application.Edoc.Dto;
-// using SjcEBooking.Application.Po.Dto;
-// using SjcEBooking.Application.Shipment.Dto;
-// using SjcEBooking.DomainService.Folders;
-// using SjcEBooking.DomainService.Repositories;
-// using SjcEBooking.DomainService.Share.App;
-// using SjcEBooking.DomainService.Share.Po;
-// using System;
-// using System.Collections.Generic;
-// using System.IO;
-// using System.Linq;
-// using System.Text;
-// using System.Threading.Tasks;
+using Abp.Timing;
+using Facade;
+using Microsoft.EntityFrameworkCore;
+using SjcEBooking.Application.Edoc.Dto;
+using SjcEBooking.Application.Po.Dto;
+using SjcEBooking.DomainService.Authorization.Session;
+using SjcEBooking.DomainService.Folders;
+using SjcEBooking.DomainService.Repositories;
+using SjcEBooking.DomainService.Share.Po;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 
-// namespace SjcEBooking.Application.Edoc
-// {
-//     public class EdocApplication : SjcEBookingApplicationBase, IEdocApplication
-//     {
-//         private readonly IAppSqlServerRepository _appSqlServerRepository;
-//         private readonly IRepositoryService _repositoryService;
-//         private readonly ICacheManager _cacheManager;
-//         private readonly IAppFolders _appFolders;
+namespace SjcEBooking.Application.Edoc
+{
+    /// <summary>eBooking 电子文档应用服务。</summary>
+    public class EdocApplication : SjcEBookingApplicationBase, IEdocApplication
+    {
+        private readonly IRepositoryService _repositoryService;
+        private readonly IAppFileStorage _appFileStorage;
+        private readonly ISessionManager _sessionManager;
 
-//         public EdocApplication(
-//             IAppSqlServerRepository appSqlServerRepository,
-//             IRepositoryService repositoryService,
-//             ICacheManager cacheManager,
-//             IAppFolders appFolders
-//             )
-//         {
-//             _appSqlServerRepository = appSqlServerRepository;
-//             _repositoryService = repositoryService;
-//             _cacheManager = cacheManager;
-//             _appFolders = appFolders;
-//         }
+        /// <summary>初始化 eBooking 电子文档应用服务。</summary>
+        public EdocApplication(
+            IRepositoryService repositoryService,
+            IAppFileStorage appFileStorage,
+            ISessionManager sessionManager)
+        {
+            _repositoryService = repositoryService;
+            _appFileStorage = appFileStorage;
+            _sessionManager = sessionManager;
+        }
 
+        /// <inheritdoc />
+        public async Task<JobEDocsDtoOutput> Save(EdocSaveInput input, Stream file, string fileName)
+        {
+            if (input == null || string.IsNullOrWhiteSpace(input.ref_no))
+            {
+                throw new AppException("eBooking reference can not be empty.");
+            }
+            if (string.IsNullOrWhiteSpace(input.file_type))
+            {
+                throw new AppException("File type can not be empty.");
+            }
+            if (file == null)
+            {
+                throw new AppException("File content can not be empty.");
+            }
 
-//         public async Task<JobEDocsDtoOutput> Save(EdocSaveInput input, byte[] file, string fileName)
-//         {
-//             if (string.IsNullOrWhiteSpace(input.ref_no))
-//             {
-//                 throw new AppException("Ref No can not null.");
-//             }
-//             if (string.IsNullOrWhiteSpace(input.file_type))
-//             {
-//                 throw new AppException("File Type can not null.");
-//             }
-//             //保存文件到服务器上
-//             var mm = Clock.Now.ToString("yyyyMM");
-//             var ext = Path.GetExtension(fileName).ToLower();
-//             var newName = $"{Guid.NewGuid().ToString()}{ext}";
-//             string mmPath = Path.Combine(_appFolders.FileEDocFolder, mm);
-//             DirectoryHelper.CreateIfNotExists(mmPath);
-//             string abPaht = Path.Combine(mmPath, newName);
-//             File.WriteAllBytes(abPaht, file);
+            var session = await _sessionManager.UserSession();
+            if (string.IsNullOrWhiteSpace(session.org_header_pk))
+            {
+                throw new AppException("Current company is not available.");
+            }
 
-//             var relatedPath = $"{_appFolders.FileEDocUrl}/{mm}/{newName}";
+            var reference = input.ref_no.Trim();
+            var ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
+                .Where(x => x.bkg_is_cancelled == 0
+                    && x.bkg_org_header_pk == session.org_header_pk
+                    && (x.pk == reference || x.bkg_consign_no == reference))
+                .OrderByDescending(x => x.Id)
+                .FirstOrDefaultAsync();
+            if (ebooking == null)
+            {
+                throw new AppException("eBooking is not found or access is denied.");
+            }
 
+            var storedFileName = $"{Guid.NewGuid():N}_{Path.GetFileName(fileName)}";
+            var blobName = AppBlobPath.BuildUploadBlobName(
+                AppBlobModule.Forwarding,
+                session.org_header_code ?? session.org_header_pk,
+                AppBlobFunction.Booking,
+                ebooking.bkg_consign_no,
+                storedFileName);
 
-//             //根据 parent_table 类型和 ref_no 查询对应表的 pk 作为 related_key
-//             var relatedKey = string.Empty;
-//             if (input.parent_table == "BKG")
-//             {
-//                 var dd = _repositoryService.BkgBookingRepository.GetAllReadonly()
-//                       .Where(x => x.bkg_consign_no == input.ref_no).FirstOrDefault();
-//                 if (dd != null)
-//                 {
-//                     if (dd.bkg_is_forward_registered == 1)
-//                     {
-//                         throw new AppException($"Booking {dd.bkg_consign_no} is locked.");
-//                     }
-//                     relatedKey = dd.pk;
-//                 }
-//             }
-//             else if (input.parent_table == "SHP")
-//             {
-//                 var dd = _repositoryService.ShpShipmentRepository.GetAllReadonly()
-//                             .Where(x => x.shp_consign_no == input.ref_no).FirstOrDefault();
-//                 if (dd != null)
-//                 {
-//                     relatedKey = dd.pk;
-//                 }
-//             }
-//             else if (input.parent_table == "CON")
-//             {
-//                 var dd = _repositoryService.ConConsolRepository.GetAllReadonly()
-//                             .Where(x => x.con_unique_consign_ref == input.ref_no).FirstOrDefault();
-//                 if (dd != null)
-//                 {
-//                     relatedKey = dd.pk;
-//                 }
-//             }
-//             else
-//             {
-//                 throw new AppException($"Unsupported parent_table: {input.parent_table}");
-//             }
+            await _appFileStorage.SaveAsync(blobName, file);
+            try
+            {
+                // 文件只保存一次；EBOOKING、BKG、SHP 通过多条 job_e_docs 共享同一 Blob Key。
+                var ebookingDocument = new JOB_E_DOCS
+                {
+                    pk = Guid.NewGuid().ToString(),
+                    parent_table = "EBOOKING",
+                    related_key = ebooking.pk,
+                    file_name = Path.GetFileName(fileName),
+                    file_type = input.file_type,
+                    file_type_code = input.file_type,
+                    file_path = blobName,
+                    ref_no = ebooking.bkg_consign_no,
+                    received_time = Clock.Now,
+                    company_pk = session.org_header_pk,
+                    create_user = session.login_name,
+                    is_ebooking_visible = 1,
+                    is_forward = 1,
+                };
+                ebookingDocument.Id = await _repositoryService.JobEDocsRepository.InsertAndGetIdAsync(ebookingDocument);
 
-//             if (string.IsNullOrWhiteSpace(relatedKey))
-//             {
-//                 throw new Facade.AppException($"No record found for {input.parent_table} with ref_no: {input.ref_no}");
-//             }
+                var sjcBooking = await _repositoryService.BkgBookingRepository.GetAllReadonly()
+                    .Where(x => x.bkg_is_cancelled == 0
+                        && x.bkg_is_ebooking == 1
+                        && x.bkg_ebooking_number == ebooking.bkg_consign_no)
+                    .OrderByDescending(x => x.Id)
+                    .FirstOrDefaultAsync();
+                if (sjcBooking != null)
+                {
+                    var bookingJob = await _repositoryService.JobJobRepository.GetAllReadonly()
+                        .FirstOrDefaultAsync(x => x.job_is_active == 1
+                            && x.job_parent_table_code == "BKG"
+                            && x.job_parent_id == sjcBooking.pk);
+                    await _repositoryService.JobEDocsRepository.InsertAsync(new JOB_E_DOCS
+                    {
+                        pk = Guid.NewGuid().ToString(),
+                        parent_table = "BKG",
+                        related_key = sjcBooking.pk,
+                        file_name = ebookingDocument.file_name,
+                        file_type = ebookingDocument.file_type,
+                        file_type_code = ebookingDocument.file_type_code,
+                        file_path = blobName,
+                        ref_no = sjcBooking.bkg_consign_no,
+                        received_time = ebookingDocument.received_time,
+                        company_pk = bookingJob?.job_company,
+                        branch_pk = bookingJob?.job_branch,
+                        department_pk = bookingJob?.job_department,
+                        create_user = session.login_name,
+                        is_ebooking_visible = 1,
+                        is_forward = 1,
+                    });
 
-//             //保存数据到db
-//             var entity = new JOB_E_DOCS
-//             {
-//                 parent_table = input.parent_table,
-//                 related_key = relatedKey,
-//                 file_name = fileName,
-//                 file_type = input.file_type,
-//                 file_path = relatedPath,
-//                 ref_no = input.ref_no,
-//                 received_time = Clock.Now,
-//             };
+                    var shipment = await _repositoryService.ShpShipmentRepository.GetAllReadonly()
+                        .Where(x => x.shp_is_cancelled == 0
+                            && (x.shp_ebooking_number == ebooking.bkg_consign_no
+                                || x.shp_consign_no == sjcBooking.bkg_consign_no))
+                        .OrderByDescending(x => x.Id)
+                        .FirstOrDefaultAsync();
+                    if (shipment != null)
+                    {
+                        var shipmentJob = await _repositoryService.JobJobRepository.GetAllReadonly()
+                            .FirstOrDefaultAsync(x => x.job_is_active == 1
+                                && x.job_parent_table_code == "SHP"
+                                && x.job_parent_id == shipment.pk);
+                        await _repositoryService.JobEDocsRepository.InsertAsync(new JOB_E_DOCS
+                        {
+                            pk = Guid.NewGuid().ToString(),
+                            parent_table = "SHP",
+                            related_key = shipment.pk,
+                            file_name = ebookingDocument.file_name,
+                            file_type = ebookingDocument.file_type,
+                            file_type_code = ebookingDocument.file_type_code,
+                            file_path = blobName,
+                            ref_no = shipment.shp_consign_no,
+                            received_time = ebookingDocument.received_time,
+                            company_pk = shipmentJob?.job_company,
+                            branch_pk = shipmentJob?.job_branch,
+                            department_pk = shipmentJob?.job_department,
+                            create_user = session.login_name,
+                            is_ebooking_visible = 1,
+                            is_forward = 1,
+                        });
+                    }
+                }
 
-//             entity.Id = await _repositoryService.JobEDocsRepository.InsertAndGetIdAsync(entity);
-//             return ObjectMapper.Map<JobEDocsDtoOutput>(entity);
-//         }
+                return ObjectMapper.Map<JobEDocsDtoOutput>(ebookingDocument);
+            }
+            catch
+            {
+                await _appFileStorage.DeleteAsync(blobName);
+                throw;
+            }
+        }
 
-//         public async Task<EdocTblOutput> Search(EdocSearchInput input)
-//         {
-//             var output = new EdocTblOutput();
-//             var query = _repositoryService.JobEDocsRepository.GetAll()
-//                 .Where(x => x.parent_table == input.parent_table && x.related_key == input.related_key);
-//             var items = await query.OrderByDescending(x => x.received_time)
-//                 .ToListAsync();
-//             var edocList = ObjectMapper.Map<List<JobEDocsDtoOutput>>(items);
+        /// <inheritdoc />
+        public async Task<EdocTblOutput> Search(EdocSearchInput input)
+        {
+            var output = new EdocTblOutput();
+            if (input == null || string.IsNullOrWhiteSpace(input.related_key))
+            {
+                return output;
+            }
 
-//             output.list = edocList;
-//             return output;
-//         }
-//     }
-// }
+            var session = await _sessionManager.UserSession();
+            var reference = input.related_key.Trim();
+            var ebookingPk = await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
+                .Where(x => x.bkg_is_cancelled == 0
+                    && x.bkg_org_header_pk == session.org_header_pk
+                    && (x.pk == reference || x.bkg_consign_no == reference))
+                .Select(x => x.pk)
+                .FirstOrDefaultAsync();
+            if (string.IsNullOrWhiteSpace(ebookingPk))
+            {
+                return output;
+            }
+
+            var documents = await _repositoryService.JobEDocsRepository.GetAllReadonly()
+                .Where(x => x.parent_table == "EBOOKING" && x.related_key == ebookingPk)
+                .OrderByDescending(x => x.received_time)
+                .ToListAsync();
+            output.list = ObjectMapper.Map<List<JobEDocsDtoOutput>>(documents);
+            return output;
+        }
+
+        /// <inheritdoc />
+        public async Task<EdocDownloadOutput> Download(long id)
+        {
+            var session = await _sessionManager.UserSession();
+            var document = await _repositoryService.JobEDocsRepository.GetAllReadonly()
+                .FirstOrDefaultAsync(x => x.Id == id);
+            if (document == null)
+            {
+                throw new AppException("Document is not found.");
+            }
+
+            var ebookingDocument = await _repositoryService.JobEDocsRepository.GetAllReadonly()
+                .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING" && x.file_path == document.file_path);
+            var canAccess = ebookingDocument != null
+                && await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
+                    .AnyAsync(x => x.pk == ebookingDocument.related_key
+                        && x.bkg_is_cancelled == 0
+                        && x.bkg_org_header_pk == session.org_header_pk);
+            if (!canAccess)
+            {
+                throw new AppException("Document is not found or access is denied.");
+            }
+
+            return new EdocDownloadOutput
+            {
+                file_name = document.file_name,
+                content = await _appFileStorage.OpenReadAsync(document.file_path),
+            };
+        }
+
+        /// <inheritdoc />
+        public async Task Delete(long id)
+        {
+            var session = await _sessionManager.UserSession();
+            var document = await _repositoryService.JobEDocsRepository.GetAll()
+                .FirstOrDefaultAsync(x => x.Id == id);
+            if (document == null)
+            {
+                throw new AppException("Document is not found.");
+            }
+
+            var ebookingDocument = await _repositoryService.JobEDocsRepository.GetAllReadonly()
+                .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING" && x.file_path == document.file_path);
+            var canAccess = ebookingDocument != null
+                && await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
+                    .AnyAsync(x => x.pk == ebookingDocument.related_key
+                        && x.bkg_is_cancelled == 0
+                        && x.bkg_org_header_pk == session.org_header_pk);
+            if (!canAccess)
+            {
+                throw new AppException("Document is not found or access is denied.");
+            }
+
+            var linkedDocuments = await _repositoryService.JobEDocsRepository.GetAll()
+                .Where(x => x.file_path == document.file_path)
+                .ToListAsync();
+            foreach (var linkedDocument in linkedDocuments)
+            {
+                await _repositoryService.JobEDocsRepository.DeleteAsync(linkedDocument);
+            }
+            await _appFileStorage.DeleteAsync(document.file_path);
+        }
+    }
+}

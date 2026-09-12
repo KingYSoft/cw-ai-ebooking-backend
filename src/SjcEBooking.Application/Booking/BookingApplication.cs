@@ -416,6 +416,49 @@ WHERE d.pk = @dept_pk
                 }
             });
 
+            var sjcBooking = await _repositoryService.BkgBookingRepository.GetAllReadonly()
+                .Where(x => x.bkg_is_cancelled == 0
+                    && x.bkg_is_ebooking == 1
+                    && x.bkg_ebooking_number == ebooking.bkg_consign_no)
+                .OrderByDescending(x => x.Id)
+                .FirstOrDefaultAsync();
+            if (sjcBooking != null)
+            {
+                var existingPaths = await _repositoryService.JobEDocsRepository.GetAllReadonly()
+                    .Where(x => x.parent_table == "BKG" && x.related_key == sjcBooking.pk)
+                    .Select(x => x.file_path)
+                    .ToListAsync();
+                var ebookingDocuments = await _repositoryService.JobEDocsRepository.GetAllReadonly()
+                    .Where(x => x.parent_table == "EBOOKING"
+                        && x.related_key == ebooking.pk
+                        && !existingPaths.Contains(x.file_path))
+                    .ToListAsync();
+
+                foreach (var source in ebookingDocuments)
+                {
+                    await _repositoryService.JobEDocsRepository.InsertAsync(new JOB_E_DOCS
+                    {
+                        pk = Guid.NewGuid().ToString(),
+                        parent_table = "BKG",
+                        related_key = sjcBooking.pk,
+                        file_name = source.file_name,
+                        file_type = source.file_type,
+                        file_type_code = source.file_type_code,
+                        file_type_name = source.file_type_name,
+                        file_path = source.file_path,
+                        ref_no = sjcBooking.bkg_consign_no,
+                        remarks = source.remarks,
+                        received_time = source.received_time,
+                        company_pk = companyPk,
+                        branch_pk = branchPk,
+                        department_pk = deptPk,
+                        create_user = source.create_user,
+                        is_ebooking_visible = 1,
+                        is_forward = 1,
+                    });
+                }
+            }
+
             ebooking.bkg_status = "Submit";
             await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
 
