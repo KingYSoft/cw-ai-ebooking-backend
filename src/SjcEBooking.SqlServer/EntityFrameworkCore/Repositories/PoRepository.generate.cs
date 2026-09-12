@@ -1078,6 +1078,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// ebooking job doc data
+    /// EbookingJobDocDataRepository
+    /// </summary>
+    public partial class EbookingJobDocDataRepository : SqlServerEfCoreRepositoryBase<EBOOKING_JOB_DOC_DATA, long>, IEbookingJobDocDataRepository
+    {
+        public EbookingJobDocDataRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// sun period manage
     /// SunPeriodManageRepository
     /// </summary>

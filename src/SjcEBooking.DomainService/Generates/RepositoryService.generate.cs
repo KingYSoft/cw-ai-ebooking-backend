@@ -308,6 +308,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IBkgBookingRepository BkgBookingRepository => IocManager.Instance.Resolve<IBkgBookingRepository>();
         /// <summary>
         /// </summary>
+        public IEbookingJobDocDataRepository EbookingJobDocDataRepository => IocManager.Instance.Resolve<IEbookingJobDocDataRepository>();
+        /// <summary>
+        /// </summary>
         public ISunPeriodManageRepository SunPeriodManageRepository => IocManager.Instance.Resolve<ISunPeriodManageRepository>();
         /// <summary>
         /// </summary>

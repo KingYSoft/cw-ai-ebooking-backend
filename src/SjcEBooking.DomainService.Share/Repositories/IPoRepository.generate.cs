@@ -786,6 +786,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// ebooking job doc data
+    /// IEbookingJobDocDataRepository
+    /// </summary>
+    public partial interface IEbookingJobDocDataRepository : IRepository<EBOOKING_JOB_DOC_DATA, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// sun period manage
     /// ISunPeriodManageRepository
     /// </summary>

@@ -22,6 +22,7 @@ namespace SjcEBooking.DomainService.Share.Po
     /// </summary>
     public int is_active { get; set; }
 
+
     [MaxLength(200)]
     public string create_user { get; set; }
 
@@ -34,4 +35,3 @@ namespace SjcEBooking.DomainService.Share.Po
     public new long? LastModifierUserId { get; set; }
   }
 }
-
