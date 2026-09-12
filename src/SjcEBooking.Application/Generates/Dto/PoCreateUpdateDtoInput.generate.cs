@@ -11415,6 +11415,582 @@ namespace SjcEBooking.Application.Po.Dto
     }
 
     /// <summary>
+    /// EbookingJobDocDataCreateUpdateDtoInput
+    /// </summary>
+    [Serializable]
+    public partial class EbookingJobDocDataCreateUpdateDtoInput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string parent_table { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string related_key { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string housebill_number { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string masterbill_number { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string bill_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string doc_data_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_name_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_address1 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_address2 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_address3 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_address_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_city { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_state { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_postal { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_country { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_contact { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_email { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_phone { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_fax { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_contact_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_name_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_address_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_address1 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_address2 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_address3 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_city { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_state { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_postal { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_country { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_contact { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_email { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_phone { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_fax { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string consignee_contact_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_address_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_address1 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_address2 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_address3 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_city { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_state { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_postal { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_country { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_contact { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_email { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_phone { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np1_fax { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_address_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_address1 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_address2 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_address3 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_city { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_state { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_postal { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_country { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_contact { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_email { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_phone { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string np2_fax { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_name_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_address_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_address1 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_address2 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_address3 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_city { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_state { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_postal { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_country { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_contact { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_email { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_phone { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_agent_fax { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string origin_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string origin_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string destination_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string destination_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string place_of_receipt { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string place_of_receipt_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string port_of_loading { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string port_of_loading_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string port_of_discharge { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string port_of_discharge_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string place_of_delivery { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string place_of_delivery_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string vessel_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string voyage_number { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string flight_number { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string freight_terms { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string inco_terms { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string iata_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string account_no { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ref_no { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string sci { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string dv_carriage { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string dv_customs { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string number_of_copy { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int? number_of_original { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string is_rated { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string is_agreed { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string place_of_issue { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string place_of_issue_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string issue_date { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string pay_at { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string goods_description { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string marks_nos { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string no_of_package_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string gross_weight_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string cbm_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string cargo_value_currency { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string cargo_value { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string additional_value { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string additional_value_currency { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string remarks { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string service_level { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_mode { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string eta { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string etd { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string on_board_date { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string wooden { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string wooden_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string say_total { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string as_agent_option { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string as_agent_detail { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string shipper_load_and_count { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string fcr_date_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string fcr_date { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string charge_line_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string default_template_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string feeder { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string voy { get; set; }
+    }
+
+    /// <summary>
     /// SunPeriodManageCreateUpdateDtoInput
     /// </summary>
     [Serializable]

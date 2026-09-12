@@ -25,7 +25,6 @@ namespace SjcEBooking.DomainService.Share.Po
     public string consignee_org_header_pk { get; set; }
     [MaxLength(200)]
     public string shipper_org_header_pk { get; set; }
-
   }
 }
 

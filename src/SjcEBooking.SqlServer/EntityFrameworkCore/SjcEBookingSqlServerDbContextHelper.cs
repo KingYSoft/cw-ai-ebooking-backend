@@ -261,6 +261,26 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
         t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
       });
+
+      builder.Entity<EBOOKING_JOB_DOC_DATA>(t =>
+      {
+        var t_table_name = nameof(EBOOKING_JOB_DOC_DATA).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("ebooking job doc data");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.parent_table, a.related_key });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
       #endregion
 
       builder.Entity<CON_CONSOL>(t =>

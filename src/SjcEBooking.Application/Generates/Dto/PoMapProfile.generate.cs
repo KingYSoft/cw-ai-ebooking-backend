@@ -1176,6 +1176,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// EbookingJobDocDataMapProfile
+    /// </summary>
+    public partial class EbookingJobDocDataMapProfile : Profile
+    {
+        public EbookingJobDocDataMapProfile()
+        {
+            CreateMap<EbookingJobDocDataCreateUpdateDtoInput, EBOOKING_JOB_DOC_DATA>();
+            CreateMap<EBOOKING_JOB_DOC_DATA, EbookingJobDocDataDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// SunPeriodManageMapProfile
     /// </summary>
     public partial class SunPeriodManageMapProfile : Profile

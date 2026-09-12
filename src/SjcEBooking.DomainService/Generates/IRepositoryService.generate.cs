@@ -307,6 +307,9 @@ namespace SjcEBooking.DomainService.Repositories
         IBkgBookingRepository BkgBookingRepository { get; }
         /// <summary>
         /// </summary>
+        IEbookingJobDocDataRepository EbookingJobDocDataRepository { get; }
+        /// <summary>
+        /// </summary>
         ISunPeriodManageRepository SunPeriodManageRepository { get; }
         /// <summary>
         /// </summary>

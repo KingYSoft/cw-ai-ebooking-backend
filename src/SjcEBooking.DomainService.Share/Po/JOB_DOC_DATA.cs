@@ -9,7 +9,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-    public class JOB_DOC_DATA : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
+    public class JOB_DOC_DATA : JOB_DOC_DATA_BASE
+    {
+    }
+    public abstract class JOB_DOC_DATA_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
         [Comment("GUID PK")]
         [MaxLength(36)]
