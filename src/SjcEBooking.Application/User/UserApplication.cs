@@ -1,3 +1,8 @@
+using Abp.Authorization;
+using Abp.Domain.Uow;
+using System.Transactions;
+using SjcEBooking.DomainService.Authorization;
+using SjcEBooking.Application.User.helpers;
 using Facade;
 using Facade.Core.Web;
 using SjcEBooking.Application.Po.Dto;
@@ -37,10 +42,11 @@ namespace SjcEBooking.Application.User
         private readonly IUserManager _userManager;
         private readonly ICacheManager _cacheManager;
         private readonly ISettingManager _settingManager;
+        private readonly IUnitOfWorkManager _unitOfWorkManager;
         public UserApplication(IAppSqlServerRepository appSqlServerRepository,
                 IRepositoryService repositoryService,
                 ISessionManager sessionManager,
-                IUserManager userManager, ICacheManager cacheManager, ISettingManager settingManager)
+                IUserManager userManager, ICacheManager cacheManager, ISettingManager settingManager, IUnitOfWorkManager unitOfWorkManager)
         {
             _appSqlServerRepository = appSqlServerRepository;
             _repositoryService = repositoryService;
@@ -48,6 +54,7 @@ namespace SjcEBooking.Application.User
             _userManager = userManager;
             _cacheManager = cacheManager;
             _settingManager = settingManager;
+            _unitOfWorkManager = unitOfWorkManager;
         }
 
         public async Task<UserLoginDtoOutput> Login(UserLoginInput input)
@@ -224,6 +231,7 @@ select count(1) from org_header t
 
                 var sql = @$"
 SELECT
+    t.id,
     t.pk,
     t.org_full_name,
     t.org_code
@@ -438,6 +446,17 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
 
         public async Task<UserSaveOutput> Save(UserSaveInput input)
         {
+            if (input == null)
+            {
+                throw new AppException("User input is required.");
+            }
+            input.agent_group_pks ??= new List<string>();
+            input.shipper_group_pks ??= new List<string>();
+            input.consignee_group_pks ??= new List<string>();
+            input.warehouse_list ??= new List<string>();
+            input.group_list ??= new List<string>();
+
+            input.role_type = NormalizeInput(input.role_type)?.ToUpperInvariant();
 
             EBOOKING_SYS_USER user;
             if (input.Id > 0)
@@ -458,6 +477,7 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
                 entity.country_code = input.country_code;
                 entity.home_port = input.home_port;
                 entity.org_header_pk = input.org_header_pk;
+                entity.role_type = input.role_type;
 
                 await _repositoryService.EbookingSysUserRepository.UpdateAsync(entity);
                 user = entity;
@@ -474,6 +494,7 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
             }
 
             await SaveWarehouseBindingsAsync();
+
             _repositoryService.EbookingSysGroupUserRepository.Delete(x =>
                 x.user_pk == user.pk &&
                 _repositoryService.EbookingSysGroupRepository.GetAllReadonly().Any(a => a.pk == x.group_pk && a.is_admin == "N"));
@@ -487,6 +508,57 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
                     pk = Guid.NewGuid().ToString()
                 });
             }
+            if (input.agent_group_pks.Any())
+            {
+                _repositoryService.EbookingSysUserPartyGroupRepository.Delete(x =>
+                    x.user_pk == user.pk && _repositoryService.EbookingPartyGroupRepository.GetAllReadonly()
+                    .Any(a => a.pk == x.group_pk && a.role_type == "AGENT"));
+                foreach (var gg in input.agent_group_pks)
+                {
+                    await _repositoryService.EbookingSysUserPartyGroupRepository.InsertAsync(new EBOOKING_SYS_USER_PARTY_GROUP
+                    {
+                        Id = 0,
+                        pk = Guid.NewGuid().ToString(),
+                        user_pk = user.pk,
+                        group_pk = gg,
+                    });
+                }
+            }
+            if (input.consignee_group_pks.Any())
+            {
+                _repositoryService.EbookingSysUserPartyGroupRepository.Delete(x =>
+                    x.user_pk == user.pk && _repositoryService.EbookingPartyGroupRepository.GetAllReadonly()
+                    .Any(a => a.pk == x.group_pk && a.role_type == "CONSIGNEE"));
+                foreach (var gg in input.consignee_group_pks)
+                {
+                    await _repositoryService.EbookingSysUserPartyGroupRepository.InsertAsync(new EBOOKING_SYS_USER_PARTY_GROUP
+                    {
+                        Id = 0,
+                        pk = Guid.NewGuid().ToString(),
+                        user_pk = user.pk,
+                        group_pk = gg,
+                    });
+                }
+            }
+            if (input.shipper_group_pks.Any())
+            {
+                _repositoryService.EbookingSysUserPartyGroupRepository.Delete(x =>
+                    x.user_pk == user.pk && _repositoryService.EbookingPartyGroupRepository.GetAllReadonly()
+                    .Any(a => a.pk == x.group_pk && a.role_type == "SHIPPER"));
+                foreach (var gg in input.shipper_group_pks)
+                {
+                    await _repositoryService.EbookingSysUserPartyGroupRepository.InsertAsync(new EBOOKING_SYS_USER_PARTY_GROUP
+                    {
+                        Id = 0,
+                        pk = Guid.NewGuid().ToString(),
+                        user_pk = user.pk,
+                        group_pk = gg,
+                    });
+                }
+            }
+            _cacheManager.GetUserSessionInfoCache().Clear();
+            _cacheManager.GetUserPermissionCache().Clear();
+
             return new UserSaveOutput
             {
                 Id = user.Id,
@@ -537,6 +609,7 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
                        where user.pk == pk
                        select new UserDetailOutput
                        {
+                           role_type = user.role_type,
                            can_login = user.can_login,
                            email_address = user.email_address,
                            Id = user.Id,
@@ -581,6 +654,20 @@ OFFSET @skipCount ROWS FETCH NEXT @maxResultCount ROWS ONLY
                     .Any(a => a.group_pk == x.pk && a.user_pk == output.pk))
                     .Select(x => x.pk)
                     .ToList();
+            output.party_groups = await (from binding in _repositoryService.EbookingSysUserPartyGroupRepository.GetAllReadonly()
+                                         join partyGroup in _repositoryService.EbookingPartyGroupRepository.GetAllReadonly() on binding.group_pk equals partyGroup.pk
+                                         where binding.user_pk == output.pk
+                                         select new UserDetailPartyGroupDto
+                                         {
+                                             pk = partyGroup.pk,
+                                             role_type = partyGroup.role_type,
+                                             code = partyGroup.code,
+                                             description = partyGroup.description,
+                                             is_active = partyGroup.is_active
+                                         }).Distinct().ToListAsync();
+            output.agent_group_pks = output.party_groups.Where(x => x.role_type == "AGENT").Select(x => x.pk).ToList();
+            output.consignee_group_pks = output.party_groups.Where(x => x.role_type == "CONSIGNEE").Select(x => x.pk).ToList();
+            output.shipper_group_pks = output.party_groups.Where(x => x.role_type == "SHIPPER").Select(x => x.pk).ToList();
             return output;
         }
 

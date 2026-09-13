@@ -97,5 +97,8 @@
     <text name="PartyRole.RepeatedChange" value="A relation cannot be updated or deleted more than once in the same save." />
     <text name="PartyRole.DuplicateRelation" value="An identical organization tuple already exists in this Party Role." />
     <text name="PartyRole.OrganizationNotFound" value="One or more submitted organizations do not exist." />
+    <text name="Permission.System.PartyGroup">Business Groups</text>
+    <text name="Permission.System.PartyGroup.View">View Business Groups</text>
+    <text name="Permission.System.PartyGroup.Edit">Maintain Business Groups</text>
   </texts>
 </localizationDictionary>

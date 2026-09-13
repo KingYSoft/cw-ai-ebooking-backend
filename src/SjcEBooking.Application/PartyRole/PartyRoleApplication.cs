@@ -16,7 +16,6 @@ using System.Transactions;
 
 namespace SjcEBooking.Application.PartyRole
 {
-    [AbpAuthorize(PermissionNameConsts.PERMISSION_SYSTEM_PARTY_ROLE)]
     public class PartyRoleApplication : SjcEBookingApplicationBase, IPartyRoleApplication
     {
         private readonly IRepositoryService _repositories;
@@ -78,8 +77,11 @@ namespace SjcEBooking.Application.PartyRole
             {
                 role_detail = new PartyRoleDto
                 {
-                    id = role.Id, pk = role.pk, code = role.code,
-                    description = role.description, is_active = role.is_active,
+                    id = role.Id,
+                    pk = role.pk,
+                    code = role.code,
+                    description = role.description,
+                    is_active = role.is_active,
                 },
                 relations = await QueryRelations(role.pk).ToListAsync(),
             };
@@ -126,7 +128,6 @@ namespace SjcEBooking.Application.PartyRole
                 throw new AppException(L("RecordNotFound"));
 
             using var uow = BeginTransaction();
-            await _repositories.EbookingPartyRoleRepository.AcquireTransactionLockAsync(rolePk);
             var role = isNew ? new EBOOKING_PARTY_ROLE { pk = rolePk } :
                 await _repositories.EbookingPartyRoleRepository.GetAll().FirstOrDefaultAsync(x => x.pk == rolePk && x.Id == detail.id);
             if (role == null)
@@ -173,7 +174,6 @@ namespace SjcEBooking.Application.PartyRole
             if (pk == null)
                 throw new AppException(L("RecordNotFound"));
             using var uow = BeginTransaction();
-            await _repositories.EbookingPartyRoleRepository.AcquireTransactionLockAsync(pk);
             var role = await _repositories.EbookingPartyRoleRepository.GetAll().FirstOrDefaultAsync(x => x.pk == pk);
             if (role == null)
                 throw new AppException(L("RecordNotFound"));

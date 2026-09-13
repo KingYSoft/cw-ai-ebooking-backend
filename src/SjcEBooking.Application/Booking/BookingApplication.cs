@@ -206,6 +206,7 @@ where 1 = 1
             input.consignee ??= new AddJobAddressCreateUpdateDtoInput();
             input.pickup ??= new AddJobAddressCreateUpdateDtoInput();
 
+            var session = await _sessionManager.UserSession();
             var orgHeaderPk = await GetRequiredOrgHeaderPk();
 
             EBOOKING_BKG_BOOKING entity;
@@ -236,6 +237,30 @@ where 1 = 1
                         .ForMember(d => d.LastModifierUserId, opt => opt.Ignore())
                         .ForMember(d => d.LastModificationTime, opt => opt.Ignore());
                 });
+                if (!string.IsNullOrWhiteSpace(input.shipper.add_address_code))
+                {
+                    var ss = _repositoryService.OrgHeaderRepository.GetAllReadonly()
+                        .Where(x => x.org_code == input.shipper.add_address_code)
+                        .FirstOrDefault();
+                    if (ss != null)
+                    {
+                        entity.bkg_shipper_org_header_pk = ss.pk;
+                    }
+                }
+                if (!string.IsNullOrWhiteSpace(input.consignee.add_address_code))
+                {
+                    var ss = _repositoryService.OrgHeaderRepository.GetAllReadonly()
+                        .Where(x => x.org_code == input.consignee.add_address_code)
+                        .FirstOrDefault();
+                    if (ss != null)
+                    {
+                        entity.bkg_consignee_org_header_pk = ss.pk;
+                    }
+                }
+                if (session.role_type == "AGENT")
+                {
+                    entity.bkg_agent_org_header_pk = orgHeaderPk;
+                }
                 await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(entity);
             }
             else
@@ -248,6 +273,33 @@ where 1 = 1
                 entity.bkg_is_cancelled = 0;
                 entity.bkg_consign_no = await _sequenceService.GenerateAsync("BKG");
                 entity.bkg_status = "Draft";
+
+
+                if (!string.IsNullOrWhiteSpace(input.shipper.add_address_code))
+                {
+                    var ss = _repositoryService.OrgHeaderRepository.GetAllReadonly()
+                        .Where(x => x.org_code == input.shipper.add_address_code)
+                        .FirstOrDefault();
+                    if (ss != null)
+                    {
+                        entity.bkg_shipper_org_header_pk = ss.pk;
+                    }
+                }
+                if (!string.IsNullOrWhiteSpace(input.consignee.add_address_code))
+                {
+                    var ss = _repositoryService.OrgHeaderRepository.GetAllReadonly()
+                        .Where(x => x.org_code == input.consignee.add_address_code)
+                        .FirstOrDefault();
+                    if (ss != null)
+                    {
+                        entity.bkg_consignee_org_header_pk = ss.pk;
+                    }
+                }
+                if (session.role_type == "AGENT")
+                {
+                    entity.bkg_agent_org_header_pk = orgHeaderPk;
+                }
+
                 entity.Id = await _repositoryService.EbookingBkgBookingRepository.InsertAndGetIdAsync(entity);
             }
 
@@ -262,7 +314,7 @@ where 1 = 1
                 childEntity.pac_bkg = entity.pk;
                 await _repositoryService.PacJobPackingRepository.InsertAsync(childEntity);
             }
-            #region  JOB ADDRESS 
+            #region  JOB ADDRESS
             {
                 await _appSqlServerRepository.ExecuteAsync(@"
 DELETE FROM add_job_address
@@ -290,22 +342,22 @@ WHERE add_parent_id = @pk
                     addressEntity.add_country_code = NormalizeInput(addJobInput.add_country_code)?.ToUpperInvariant();
                     await _repositoryService.AddJobAddressRepository.InsertAndGetIdAsync(addressEntity);
                 }
-                // shipper  
+                // shipper
                 if (!string.IsNullOrWhiteSpace(input.shipper.add_address_name))
                 {
                     await SaveAddressRecord(entity.pk, input.shipper, "SHIPPER");
                 }
-                // consignee 
+                // consignee
                 if (!string.IsNullOrWhiteSpace(input.consignee.add_address_name))
                 {
                     await SaveAddressRecord(entity.pk, input.consignee, "CONSIGNEE");
                 }
-                // notify_party 
+                // notify_party
                 if (!string.IsNullOrWhiteSpace(input.notify_party.add_address_name))
                 {
                     await SaveAddressRecord(entity.pk, input.notify_party, "NOTIFY_PARTY");
                 }
-                // pickup 
+                // pickup
                 if (!string.IsNullOrWhiteSpace(input.pickup.add_address_name))
                 {
                     await SaveAddressRecord(entity.pk, input.pickup, "PICKUP");
