@@ -7,6 +7,8 @@ namespace SjcEBooking.Application.Booking.Dto
     {
         public string active_status { get; set; }
 
+        public JobDocDataDtoOutput doc_data { get; set; }
+
         public List<PacJobPackingDtoOutput> pac_list { get; set; } = new List<PacJobPackingDtoOutput>();
 
         public AddJobAddressDtoOutput shipper { get; set; } = new AddJobAddressDtoOutput();
