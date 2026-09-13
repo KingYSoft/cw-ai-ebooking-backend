@@ -53,7 +53,7 @@ namespace SjcEBooking.DomainService.Authorization.Session
                  var dp = new Dapper.DynamicParameters();
                  var sql = @"
 SELECT t.*
-FROM [dbo].[ebooking_sys_user] t 
+FROM [dbo].[ebooking_sys_user] t
 where 1 = 1
     AND t.id = @user_id;
 ";
@@ -63,7 +63,7 @@ where 1 = 1
                  {
                      sql += @"
 SELECT t.*
-FROM [dbo].[org_header] t 
+FROM [dbo].[org_header] t
 where 1 = 1
     AND t.pk = @org_header_pk;
 ";
@@ -93,6 +93,7 @@ SELECT 0 AS Id;
                      output.short_code = user.short_code;
                      output.mobile_phone = user.mobile_phone;
                      output.work_phone = user.work_phone;
+                     output.role_type = user.role_type;
                  }
                  if (org != null && org.Id > 0)
                  {

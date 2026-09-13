@@ -10,10 +10,10 @@ using System;
 
 namespace SjcEBooking.Application.Po.Dto
 {
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// BaiwangInvoiceMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///BaiwangInvoiceMapProfile
+    ///</summary>
     public partial class BaiwangInvoiceMapProfile : Profile
     {
         public BaiwangInvoiceMapProfile()
@@ -22,10 +22,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<BAIWANG_INVOICE, BaiwangInvoiceDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsOutboundItemMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsOutboundItemMapProfile
+    ///</summary>
     public partial class WhsOutboundItemMapProfile : Profile
     {
         public WhsOutboundItemMapProfile()
@@ -34,10 +34,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_OUTBOUND_ITEM, WhsOutboundItemDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// TBackgroundJobInfoMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///TBackgroundJobInfoMapProfile
+    ///</summary>
     public partial class TBackgroundJobInfoMapProfile : Profile
     {
         public TBackgroundJobInfoMapProfile()
@@ -46,10 +46,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<T_BACKGROUND_JOB_INFO, TBackgroundJobInfoDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsCarrierSoItemMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsCarrierSoItemMapProfile
+    ///</summary>
     public partial class WhsCarrierSoItemMapProfile : Profile
     {
         public WhsCarrierSoItemMapProfile()
@@ -58,10 +58,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_CARRIER_SO_ITEM, WhsCarrierSoItemDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// TthTransactionHeaderMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///TthTransactionHeaderMapProfile
+    ///</summary>
     public partial class TthTransactionHeaderMapProfile : Profile
     {
         public TthTransactionHeaderMapProfile()
@@ -70,10 +70,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<TTH_TRANSACTION_HEADER, TthTransactionHeaderDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// ConCostMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///ConCostMapProfile
+    ///</summary>
     public partial class ConCostMapProfile : Profile
     {
         public ConCostMapProfile()
@@ -82,10 +82,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<CON_COST, ConCostDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsCarrierSoMappingMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsCarrierSoMappingMapProfile
+    ///</summary>
     public partial class WhsCarrierSoMappingMapProfile : Profile
     {
         public WhsCarrierSoMappingMapProfile()
@@ -94,10 +94,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_CARRIER_SO_MAPPING, WhsCarrierSoMappingDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsLoadPlanMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsLoadPlanMapProfile
+    ///</summary>
     public partial class WhsLoadPlanMapProfile : Profile
     {
         public WhsLoadPlanMapProfile()
@@ -106,10 +106,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_LOAD_PLAN, WhsLoadPlanDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// ContainerTypeMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///ContainerTypeMapProfile
+    ///</summary>
     public partial class ContainerTypeMapProfile : Profile
     {
         public ContainerTypeMapProfile()
@@ -118,10 +118,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<CONTAINER_TYPE, ContainerTypeDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// ConfNoticeTriggerMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///ConfNoticeTriggerMapProfile
+    ///</summary>
     public partial class ConfNoticeTriggerMapProfile : Profile
     {
         public ConfNoticeTriggerMapProfile()
@@ -130,10 +130,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<CONF_NOTICE_TRIGGER, ConfNoticeTriggerDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SunTransactionLogMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SunTransactionLogMapProfile
+    ///</summary>
     public partial class SunTransactionLogMapProfile : Profile
     {
         public SunTransactionLogMapProfile()
@@ -142,10 +142,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SUN_TRANSACTION_LOG, SunTransactionLogDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// TtlTransactionLinesMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///TtlTransactionLinesMapProfile
+    ///</summary>
     public partial class TtlTransactionLinesMapProfile : Profile
     {
         public TtlTransactionLinesMapProfile()
@@ -154,10 +154,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<TTL_TRANSACTION_LINES, TtlTransactionLinesDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsLoadPlanItemMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsLoadPlanItemMapProfile
+    ///</summary>
     public partial class WhsLoadPlanItemMapProfile : Profile
     {
         public WhsLoadPlanItemMapProfile()
@@ -166,10 +166,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_LOAD_PLAN_ITEM, WhsLoadPlanItemDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// OrgArTermsMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///OrgArTermsMapProfile
+    ///</summary>
     public partial class OrgArTermsMapProfile : Profile
     {
         public OrgArTermsMapProfile()
@@ -178,10 +178,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<ORG_AR_TERMS, OrgArTermsDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// AddJobAddressMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///AddJobAddressMapProfile
+    ///</summary>
     public partial class AddJobAddressMapProfile : Profile
     {
         public AddJobAddressMapProfile()
@@ -190,10 +190,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<ADD_JOB_ADDRESS, AddJobAddressDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsMarketMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsMarketMapProfile
+    ///</summary>
     public partial class WhsMarketMapProfile : Profile
     {
         public WhsMarketMapProfile()
@@ -202,10 +202,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_MARKET, WhsMarketDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsEDocsMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsEDocsMapProfile
+    ///</summary>
     public partial class WhsEDocsMapProfile : Profile
     {
         public WhsEDocsMapProfile()
@@ -214,10 +214,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_E_DOCS, WhsEDocsDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// DicEventCodeMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///DicEventCodeMapProfile
+    ///</summary>
     public partial class DicEventCodeMapProfile : Profile
     {
         public DicEventCodeMapProfile()
@@ -226,10 +226,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<DIC_EVENT_CODE, DicEventCodeDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// ConConsolMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///ConConsolMapProfile
+    ///</summary>
     public partial class ConConsolMapProfile : Profile
     {
         public ConConsolMapProfile()
@@ -238,10 +238,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<CON_CONSOL, ConConsolDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// CurrencyMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///CurrencyMapProfile
+    ///</summary>
     public partial class CurrencyMapProfile : Profile
     {
         public CurrencyMapProfile()
@@ -250,10 +250,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<CURRENCY, CurrencyDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// ShippingLinesMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///ShippingLinesMapProfile
+    ///</summary>
     public partial class ShippingLinesMapProfile : Profile
     {
         public ShippingLinesMapProfile()
@@ -262,10 +262,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SHIPPING_LINES, ShippingLinesDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// DicNoticeTypeKindMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///DicNoticeTypeKindMapProfile
+    ///</summary>
     public partial class DicNoticeTypeKindMapProfile : Profile
     {
         public DicNoticeTypeKindMapProfile()
@@ -274,10 +274,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<DIC_NOTICE_TYPE_KIND, DicNoticeTypeKindDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsOrderMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsOrderMapProfile
+    ///</summary>
     public partial class WhsOrderMapProfile : Profile
     {
         public WhsOrderMapProfile()
@@ -286,10 +286,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_ORDER, WhsOrderDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// PackageTypeMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///PackageTypeMapProfile
+    ///</summary>
     public partial class PackageTypeMapProfile : Profile
     {
         public PackageTypeMapProfile()
@@ -298,10 +298,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<PACKAGE_TYPE, PackageTypeDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingSysGroupMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingSysGroupMapProfile
+    ///</summary>
     public partial class EbookingSysGroupMapProfile : Profile
     {
         public EbookingSysGroupMapProfile()
@@ -310,10 +310,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_SYS_GROUP, EbookingSysGroupDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// BaiwangAccountMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///BaiwangAccountMapProfile
+    ///</summary>
     public partial class BaiwangAccountMapProfile : Profile
     {
         public BaiwangAccountMapProfile()
@@ -322,10 +322,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<BAIWANG_ACCOUNT, BaiwangAccountDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// CslConShipMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///CslConShipMapProfile
+    ///</summary>
     public partial class CslConShipMapProfile : Profile
     {
         public CslConShipMapProfile()
@@ -334,10 +334,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<CSL_CON_SHIP, CslConShipDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// DsnNoticeMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///DsnNoticeMapProfile
+    ///</summary>
     public partial class DsnNoticeMapProfile : Profile
     {
         public DsnNoticeMapProfile()
@@ -346,10 +346,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<DSN_NOTICE, DsnNoticeDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// ServiceLevelMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///ServiceLevelMapProfile
+    ///</summary>
     public partial class ServiceLevelMapProfile : Profile
     {
         public ServiceLevelMapProfile()
@@ -358,10 +358,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SERVICE_LEVEL, ServiceLevelDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// CtrContainerMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///CtrContainerMapProfile
+    ///</summary>
     public partial class CtrContainerMapProfile : Profile
     {
         public CtrContainerMapProfile()
@@ -370,10 +370,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<CTR_CONTAINER, CtrContainerDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsOrderItemMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsOrderItemMapProfile
+    ///</summary>
     public partial class WhsOrderItemMapProfile : Profile
     {
         public WhsOrderItemMapProfile()
@@ -382,10 +382,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_ORDER_ITEM, WhsOrderItemDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingSysGroupPermissionNameMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingSysGroupPermissionNameMapProfile
+    ///</summary>
     public partial class EbookingSysGroupPermissionNameMapProfile : Profile
     {
         public EbookingSysGroupPermissionNameMapProfile()
@@ -394,10 +394,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_SYS_GROUP_PERMISSION_NAME, EbookingSysGroupPermissionNameDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// OrgBankMappingMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///OrgBankMappingMapProfile
+    ///</summary>
     public partial class OrgBankMappingMapProfile : Profile
     {
         public OrgBankMappingMapProfile()
@@ -406,10 +406,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<ORG_BANK_MAPPING, OrgBankMappingDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// VesselListMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///VesselListMapProfile
+    ///</summary>
     public partial class VesselListMapProfile : Profile
     {
         public VesselListMapProfile()
@@ -418,10 +418,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<VESSEL_LIST, VesselListDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingSysGroupUserMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingSysGroupUserMapProfile
+    ///</summary>
     public partial class EbookingSysGroupUserMapProfile : Profile
     {
         public EbookingSysGroupUserMapProfile()
@@ -430,10 +430,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_SYS_GROUP_USER, EbookingSysGroupUserDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// RlPortCodeMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///RlPortCodeMapProfile
+    ///</summary>
     public partial class RlPortCodeMapProfile : Profile
     {
         public RlPortCodeMapProfile()
@@ -442,10 +442,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<RL_PORT_CODE, RlPortCodeDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JobEventStatusMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JobEventStatusMapProfile
+    ///</summary>
     public partial class JobEventStatusMapProfile : Profile
     {
         public JobEventStatusMapProfile()
@@ -454,10 +454,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JOB_EVENT_STATUS, JobEventStatusDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingSysUserMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingSysUserMapProfile
+    ///</summary>
     public partial class EbookingSysUserMapProfile : Profile
     {
         public EbookingSysUserMapProfile()
@@ -466,10 +466,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_SYS_USER, EbookingSysUserDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsPoMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsPoMapProfile
+    ///</summary>
     public partial class WhsPoMapProfile : Profile
     {
         public WhsPoMapProfile()
@@ -478,10 +478,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_PO, WhsPoDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JchJobChargeMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JchJobChargeMapProfile
+    ///</summary>
     public partial class JchJobChargeMapProfile : Profile
     {
         public JchJobChargeMapProfile()
@@ -490,10 +490,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JCH_JOB_CHARGE, JchJobChargeDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// PdfRenderTaskMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///PdfRenderTaskMapProfile
+    ///</summary>
     public partial class PdfRenderTaskMapProfile : Profile
     {
         public PdfRenderTaskMapProfile()
@@ -502,10 +502,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<PDF_RENDER_TASK, PdfRenderTaskDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JobEventTaskMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JobEventTaskMapProfile
+    ///</summary>
     public partial class JobEventTaskMapProfile : Profile
     {
         public JobEventTaskMapProfile()
@@ -514,10 +514,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JOB_EVENT_TASK, JobEventTaskDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsPoLineMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsPoLineMapProfile
+    ///</summary>
     public partial class WhsPoLineMapProfile : Profile
     {
         public WhsPoLineMapProfile()
@@ -526,10 +526,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_PO_LINE, WhsPoLineDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// PdfTemplateMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///PdfTemplateMapProfile
+    ///</summary>
     public partial class PdfTemplateMapProfile : Profile
     {
         public PdfTemplateMapProfile()
@@ -538,10 +538,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<PDF_TEMPLATE, PdfTemplateDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsWarehouseMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsWarehouseMapProfile
+    ///</summary>
     public partial class WhsWarehouseMapProfile : Profile
     {
         public WhsWarehouseMapProfile()
@@ -550,10 +550,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_WAREHOUSE, WhsWarehouseDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JobEDocsMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JobEDocsMapProfile
+    ///</summary>
     public partial class JobEDocsMapProfile : Profile
     {
         public JobEDocsMapProfile()
@@ -562,10 +562,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JOB_E_DOCS, JobEDocsDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JobJobMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JobJobMapProfile
+    ///</summary>
     public partial class JobJobMapProfile : Profile
     {
         public JobJobMapProfile()
@@ -574,10 +574,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JOB_JOB, JobJobDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// ConTempLinesMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///ConTempLinesMapProfile
+    ///</summary>
     public partial class ConTempLinesMapProfile : Profile
     {
         public ConTempLinesMapProfile()
@@ -586,10 +586,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<CON_TEMP_LINES, ConTempLinesDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsWarehouseDeptMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsWarehouseDeptMapProfile
+    ///</summary>
     public partial class WhsWarehouseDeptMapProfile : Profile
     {
         public WhsWarehouseDeptMapProfile()
@@ -598,10 +598,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_WAREHOUSE_DEPT, WhsWarehouseDeptDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// PdfTemplateVersionMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///PdfTemplateVersionMapProfile
+    ///</summary>
     public partial class PdfTemplateVersionMapProfile : Profile
     {
         public PdfTemplateVersionMapProfile()
@@ -610,10 +610,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<PDF_TEMPLATE_VERSION, PdfTemplateVersionDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingBkgBookingMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingBkgBookingMapProfile
+    ///</summary>
     public partial class EbookingBkgBookingMapProfile : Profile
     {
         public EbookingBkgBookingMapProfile()
@@ -622,10 +622,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_BKG_BOOKING, EbookingBkgBookingDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JobLogsMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JobLogsMapProfile
+    ///</summary>
     public partial class JobLogsMapProfile : Profile
     {
         public JobLogsMapProfile()
@@ -634,10 +634,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JOB_LOGS, JobLogsDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// OrgAddressMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///OrgAddressMapProfile
+    ///</summary>
     public partial class OrgAddressMapProfile : Profile
     {
         public OrgAddressMapProfile()
@@ -646,10 +646,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<ORG_ADDRESS, OrgAddressDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JchConChargeMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JchConChargeMapProfile
+    ///</summary>
     public partial class JchConChargeMapProfile : Profile
     {
         public JchConChargeMapProfile()
@@ -658,10 +658,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JCH_CON_CHARGE, JchConChargeDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JobNotesMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JobNotesMapProfile
+    ///</summary>
     public partial class JobNotesMapProfile : Profile
     {
         public JobNotesMapProfile()
@@ -670,10 +670,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JOB_NOTES, JobNotesDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsOrderAddressMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsOrderAddressMapProfile
+    ///</summary>
     public partial class WhsOrderAddressMapProfile : Profile
     {
         public WhsOrderAddressMapProfile()
@@ -682,10 +682,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_ORDER_ADDRESS, WhsOrderAddressDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingWhsOrderMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingWhsOrderMapProfile
+    ///</summary>
     public partial class EbookingWhsOrderMapProfile : Profile
     {
         public EbookingWhsOrderMapProfile()
@@ -694,10 +694,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_WHS_ORDER, EbookingWhsOrderDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// CountryMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///CountryMapProfile
+    ///</summary>
     public partial class CountryMapProfile : Profile
     {
         public CountryMapProfile()
@@ -706,10 +706,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<COUNTRY, CountryDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// OrgContactMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///OrgContactMapProfile
+    ///</summary>
     public partial class OrgContactMapProfile : Profile
     {
         public OrgContactMapProfile()
@@ -718,10 +718,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<ORG_CONTACT, OrgContactDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JobDocDataMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JobDocDataMapProfile
+    ///</summary>
     public partial class JobDocDataMapProfile : Profile
     {
         public JobDocDataMapProfile()
@@ -730,10 +730,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JOB_DOC_DATA, JobDocDataDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingWhsOrderAddressMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingWhsOrderAddressMapProfile
+    ///</summary>
     public partial class EbookingWhsOrderAddressMapProfile : Profile
     {
         public EbookingWhsOrderAddressMapProfile()
@@ -742,10 +742,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_WHS_ORDER_ADDRESS, EbookingWhsOrderAddressDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingWhsOrderItemMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingWhsOrderItemMapProfile
+    ///</summary>
     public partial class EbookingWhsOrderItemMapProfile : Profile
     {
         public EbookingWhsOrderItemMapProfile()
@@ -754,10 +754,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_WHS_ORDER_ITEM, EbookingWhsOrderItemDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SysGroupMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SysGroupMapProfile
+    ///</summary>
     public partial class SysGroupMapProfile : Profile
     {
         public SysGroupMapProfile()
@@ -766,10 +766,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SYS_GROUP, SysGroupDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// OrgDetailMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///OrgDetailMapProfile
+    ///</summary>
     public partial class OrgDetailMapProfile : Profile
     {
         public OrgDetailMapProfile()
@@ -778,10 +778,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<ORG_DETAIL, OrgDetailDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// BaiwangInvoiceLinesMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///BaiwangInvoiceLinesMapProfile
+    ///</summary>
     public partial class BaiwangInvoiceLinesMapProfile : Profile
     {
         public BaiwangInvoiceLinesMapProfile()
@@ -790,10 +790,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<BAIWANG_INVOICE_LINES, BaiwangInvoiceLinesDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// RoutingMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///RoutingMapProfile
+    ///</summary>
     public partial class RoutingMapProfile : Profile
     {
         public RoutingMapProfile()
@@ -802,10 +802,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<ROUTING, RoutingDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SysGroupPermissionMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SysGroupPermissionMapProfile
+    ///</summary>
     public partial class SysGroupPermissionMapProfile : Profile
     {
         public SysGroupPermissionMapProfile()
@@ -814,10 +814,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SYS_GROUP_PERMISSION, SysGroupPermissionDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// OrgTaxCodeMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///OrgTaxCodeMapProfile
+    ///</summary>
     public partial class OrgTaxCodeMapProfile : Profile
     {
         public OrgTaxCodeMapProfile()
@@ -826,10 +826,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<ORG_TAX_CODE, OrgTaxCodeDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JchChargeTemplateMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JchChargeTemplateMapProfile
+    ///</summary>
     public partial class JchChargeTemplateMapProfile : Profile
     {
         public JchChargeTemplateMapProfile()
@@ -838,10 +838,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JCH_CHARGE_TEMPLATE, JchChargeTemplateDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// OrgHeaderMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///OrgHeaderMapProfile
+    ///</summary>
     public partial class OrgHeaderMapProfile : Profile
     {
         public OrgHeaderMapProfile()
@@ -850,10 +850,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<ORG_HEADER, OrgHeaderDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// ExchangeRateMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///ExchangeRateMapProfile
+    ///</summary>
     public partial class ExchangeRateMapProfile : Profile
     {
         public ExchangeRateMapProfile()
@@ -862,10 +862,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EXCHANGE_RATE, ExchangeRateDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SysGroupPermissionNameMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SysGroupPermissionNameMapProfile
+    ///</summary>
     public partial class SysGroupPermissionNameMapProfile : Profile
     {
         public SysGroupPermissionNameMapProfile()
@@ -874,10 +874,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SYS_GROUP_PERMISSION_NAME, SysGroupPermissionNameDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SysGroupUserMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SysGroupUserMapProfile
+    ///</summary>
     public partial class SysGroupUserMapProfile : Profile
     {
         public SysGroupUserMapProfile()
@@ -886,10 +886,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SYS_GROUP_USER, SysGroupUserDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JchChargeTemplateLineMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JchChargeTemplateLineMapProfile
+    ///</summary>
     public partial class JchChargeTemplateLineMapProfile : Profile
     {
         public JchChargeTemplateLineMapProfile()
@@ -898,10 +898,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JCH_CHARGE_TEMPLATE_LINE, JchChargeTemplateLineDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JobMawbMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JobMawbMapProfile
+    ///</summary>
     public partial class JobMawbMapProfile : Profile
     {
         public JobMawbMapProfile()
@@ -910,10 +910,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JOB_MAWB, JobMawbDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// TtlTempLinesMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///TtlTempLinesMapProfile
+    ///</summary>
     public partial class TtlTempLinesMapProfile : Profile
     {
         public TtlTempLinesMapProfile()
@@ -922,10 +922,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<TTL_TEMP_LINES, TtlTempLinesDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// TaxIdMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///TaxIdMapProfile
+    ///</summary>
     public partial class TaxIdMapProfile : Profile
     {
         public TaxIdMapProfile()
@@ -934,10 +934,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<TAX_ID, TaxIdDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SunTransactionMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SunTransactionMapProfile
+    ///</summary>
     public partial class SunTransactionMapProfile : Profile
     {
         public SunTransactionMapProfile()
@@ -946,10 +946,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SUN_TRANSACTION, SunTransactionDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SysCompanyAnnouncementMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SysCompanyAnnouncementMapProfile
+    ///</summary>
     public partial class SysCompanyAnnouncementMapProfile : Profile
     {
         public SysCompanyAnnouncementMapProfile()
@@ -958,10 +958,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SYS_COMPANY_ANNOUNCEMENT, SysCompanyAnnouncementDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// AuditLogMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///AuditLogMapProfile
+    ///</summary>
     public partial class AuditLogMapProfile : Profile
     {
         public AuditLogMapProfile()
@@ -970,10 +970,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<AUDIT_LOG, AuditLogDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// VatChargeMappingMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///VatChargeMappingMapProfile
+    ///</summary>
     public partial class VatChargeMappingMapProfile : Profile
     {
         public VatChargeMappingMapProfile()
@@ -982,10 +982,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<VAT_CHARGE_MAPPING, VatChargeMappingDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingSysUserWarehouseMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingSysUserWarehouseMapProfile
+    ///</summary>
     public partial class EbookingSysUserWarehouseMapProfile : Profile
     {
         public EbookingSysUserWarehouseMapProfile()
@@ -994,10 +994,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_SYS_USER_WAREHOUSE, EbookingSysUserWarehouseDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// PacJobPackingMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///PacJobPackingMapProfile
+    ///</summary>
     public partial class PacJobPackingMapProfile : Profile
     {
         public PacJobPackingMapProfile()
@@ -1006,10 +1006,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<PAC_JOB_PACKING, PacJobPackingDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// AtdMappingPortCodeMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///AtdMappingPortCodeMapProfile
+    ///</summary>
     public partial class AtdMappingPortCodeMapProfile : Profile
     {
         public AtdMappingPortCodeMapProfile()
@@ -1018,10 +1018,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<ATD_MAPPING_PORT_CODE, AtdMappingPortCodeDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsInboundMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsInboundMapProfile
+    ///</summary>
     public partial class WhsInboundMapProfile : Profile
     {
         public WhsInboundMapProfile()
@@ -1030,10 +1030,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_INBOUND, WhsInboundDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// DicChargeCodeMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///DicChargeCodeMapProfile
+    ///</summary>
     public partial class DicChargeCodeMapProfile : Profile
     {
         public DicChargeCodeMapProfile()
@@ -1042,10 +1042,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<DIC_CHARGE_CODE, DicChargeCodeDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// CslConBookingMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///CslConBookingMapProfile
+    ///</summary>
     public partial class CslConBookingMapProfile : Profile
     {
         public CslConBookingMapProfile()
@@ -1054,10 +1054,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<CSL_CON_BOOKING, CslConBookingDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SysSettingMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SysSettingMapProfile
+    ///</summary>
     public partial class SysSettingMapProfile : Profile
     {
         public SysSettingMapProfile()
@@ -1066,10 +1066,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SYS_SETTING, SysSettingDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// PoHeadMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///PoHeadMapProfile
+    ///</summary>
     public partial class PoHeadMapProfile : Profile
     {
         public PoHeadMapProfile()
@@ -1078,10 +1078,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<PO_HEAD, PoHeadDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// ShpShipmentMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///ShpShipmentMapProfile
+    ///</summary>
     public partial class ShpShipmentMapProfile : Profile
     {
         public ShpShipmentMapProfile()
@@ -1090,10 +1090,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SHP_SHIPMENT, ShpShipmentDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsInboundItemMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsInboundItemMapProfile
+    ///</summary>
     public partial class WhsInboundItemMapProfile : Profile
     {
         public WhsInboundItemMapProfile()
@@ -1102,10 +1102,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_INBOUND_ITEM, WhsInboundItemDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingPartyRelationMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingPartyRelationMapProfile
+    ///</summary>
     public partial class EbookingPartyRelationMapProfile : Profile
     {
         public EbookingPartyRelationMapProfile()
@@ -1114,10 +1114,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_PARTY_RELATION, EbookingPartyRelationDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// PubHolidayMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///PubHolidayMapProfile
+    ///</summary>
     public partial class PubHolidayMapProfile : Profile
     {
         public PubHolidayMapProfile()
@@ -1126,10 +1126,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<PUB_HOLIDAY, PubHolidayDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingPartyRoleMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingPartyRoleMapProfile
+    ///</summary>
     public partial class EbookingPartyRoleMapProfile : Profile
     {
         public EbookingPartyRoleMapProfile()
@@ -1138,10 +1138,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_PARTY_ROLE, EbookingPartyRoleDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// PoLineMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///PoLineMapProfile
+    ///</summary>
     public partial class PoLineMapProfile : Profile
     {
         public PoLineMapProfile()
@@ -1150,10 +1150,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<PO_LINE, PoLineDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SysBranchMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SysBranchMapProfile
+    ///</summary>
     public partial class SysBranchMapProfile : Profile
     {
         public SysBranchMapProfile()
@@ -1162,10 +1162,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SYS_BRANCH, SysBranchDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// BkgBookingMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///BkgBookingMapProfile
+    ///</summary>
     public partial class BkgBookingMapProfile : Profile
     {
         public BkgBookingMapProfile()
@@ -1174,10 +1174,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<BKG_BOOKING, BkgBookingDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingJobDocDataMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingJobDocDataMapProfile
+    ///</summary>
     public partial class EbookingJobDocDataMapProfile : Profile
     {
         public EbookingJobDocDataMapProfile()
@@ -1186,10 +1186,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<EBOOKING_JOB_DOC_DATA, EbookingJobDocDataDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SunPeriodManageMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SunPeriodManageMapProfile
+    ///</summary>
     public partial class SunPeriodManageMapProfile : Profile
     {
         public SunPeriodManageMapProfile()
@@ -1198,10 +1198,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SUN_PERIOD_MANAGE, SunPeriodManageDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JobApproveMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JobApproveMapProfile
+    ///</summary>
     public partial class JobApproveMapProfile : Profile
     {
         public JobApproveMapProfile()
@@ -1210,10 +1210,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JOB_APPROVE, JobApproveDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// PoSubLineMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///PoSubLineMapProfile
+    ///</summary>
     public partial class PoSubLineMapProfile : Profile
     {
         public PoSubLineMapProfile()
@@ -1222,10 +1222,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<PO_SUB_LINE, PoSubLineDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SysCompanyMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SysCompanyMapProfile
+    ///</summary>
     public partial class SysCompanyMapProfile : Profile
     {
         public SysCompanyMapProfile()
@@ -1234,10 +1234,22 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SYS_COMPANY, SysCompanyDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SysUserRefreshTokenMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingPartyGroupMapProfile
+    ///</summary>
+    public partial class EbookingPartyGroupMapProfile : Profile
+    {
+        public EbookingPartyGroupMapProfile()
+        {
+            CreateMap<EbookingPartyGroupCreateUpdateDtoInput, EBOOKING_PARTY_GROUP>();
+            CreateMap<EBOOKING_PARTY_GROUP, EbookingPartyGroupDtoOutput>();
+        }
+    }
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SysUserRefreshTokenMapProfile
+    ///</summary>
     public partial class SysUserRefreshTokenMapProfile : Profile
     {
         public SysUserRefreshTokenMapProfile()
@@ -1246,10 +1258,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SYS_USER_REFRESH_TOKEN, SysUserRefreshTokenDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// FavMenuMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///FavMenuMapProfile
+    ///</summary>
     public partial class FavMenuMapProfile : Profile
     {
         public FavMenuMapProfile()
@@ -1258,10 +1270,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<FAV_MENU, FavMenuDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsOrderContainerMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsOrderContainerMapProfile
+    ///</summary>
     public partial class WhsOrderContainerMapProfile : Profile
     {
         public WhsOrderContainerMapProfile()
@@ -1270,10 +1282,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_ORDER_CONTAINER, WhsOrderContainerDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// TakShipBusinessMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///TakShipBusinessMapProfile
+    ///</summary>
     public partial class TakShipBusinessMapProfile : Profile
     {
         public TakShipBusinessMapProfile()
@@ -1282,10 +1294,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<TAK_SHIP_BUSINESS, TakShipBusinessDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// GenEdiJsonMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///GenEdiJsonMapProfile
+    ///</summary>
     public partial class GenEdiJsonMapProfile : Profile
     {
         public GenEdiJsonMapProfile()
@@ -1294,10 +1306,22 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<GEN_EDI_JSON, GenEdiJsonDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsMarketPartyMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingPartyGroupLinkMapProfile
+    ///</summary>
+    public partial class EbookingPartyGroupLinkMapProfile : Profile
+    {
+        public EbookingPartyGroupLinkMapProfile()
+        {
+            CreateMap<EbookingPartyGroupLinkCreateUpdateDtoInput, EBOOKING_PARTY_GROUP_LINK>();
+            CreateMap<EBOOKING_PARTY_GROUP_LINK, EbookingPartyGroupLinkDtoOutput>();
+        }
+    }
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsMarketPartyMapProfile
+    ///</summary>
     public partial class WhsMarketPartyMapProfile : Profile
     {
         public WhsMarketPartyMapProfile()
@@ -1306,10 +1330,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_MARKET_PARTY, WhsMarketPartyDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// TakShipBusinessDetailsMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///TakShipBusinessDetailsMapProfile
+    ///</summary>
     public partial class TakShipBusinessDetailsMapProfile : Profile
     {
         public TakShipBusinessDetailsMapProfile()
@@ -1318,10 +1342,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<TAK_SHIP_BUSINESS_DETAILS, TakShipBusinessDetailsDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SysDeptMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SysDeptMapProfile
+    ///</summary>
     public partial class SysDeptMapProfile : Profile
     {
         public SysDeptMapProfile()
@@ -1330,10 +1354,22 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SYS_DEPT, SysDeptDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsInventoryMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingPartyGroupOrgMapProfile
+    ///</summary>
+    public partial class EbookingPartyGroupOrgMapProfile : Profile
+    {
+        public EbookingPartyGroupOrgMapProfile()
+        {
+            CreateMap<EbookingPartyGroupOrgCreateUpdateDtoInput, EBOOKING_PARTY_GROUP_ORG>();
+            CreateMap<EBOOKING_PARTY_GROUP_ORG, EbookingPartyGroupOrgDtoOutput>();
+        }
+    }
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsInventoryMapProfile
+    ///</summary>
     public partial class WhsInventoryMapProfile : Profile
     {
         public WhsInventoryMapProfile()
@@ -1342,10 +1378,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_INVENTORY, WhsInventoryDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// AirlinesMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///AirlinesMapProfile
+    ///</summary>
     public partial class AirlinesMapProfile : Profile
     {
         public AirlinesMapProfile()
@@ -1354,10 +1390,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<AIRLINES, AirlinesDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// JobPoMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///JobPoMapProfile
+    ///</summary>
     public partial class JobPoMapProfile : Profile
     {
         public JobPoMapProfile()
@@ -1366,10 +1402,22 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<JOB_PO, JobPoDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsMarketPartyIdentifierMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///EbookingSysUserPartyGroupMapProfile
+    ///</summary>
+    public partial class EbookingSysUserPartyGroupMapProfile : Profile
+    {
+        public EbookingSysUserPartyGroupMapProfile()
+        {
+            CreateMap<EbookingSysUserPartyGroupCreateUpdateDtoInput, EBOOKING_SYS_USER_PARTY_GROUP>();
+            CreateMap<EBOOKING_SYS_USER_PARTY_GROUP, EbookingSysUserPartyGroupDtoOutput>();
+        }
+    }
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsMarketPartyIdentifierMapProfile
+    ///</summary>
     public partial class WhsMarketPartyIdentifierMapProfile : Profile
     {
         public WhsMarketPartyIdentifierMapProfile()
@@ -1378,10 +1426,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_MARKET_PARTY_IDENTIFIER, WhsMarketPartyIdentifierDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsInventoryTransactionMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsInventoryTransactionMapProfile
+    ///</summary>
     public partial class WhsInventoryTransactionMapProfile : Profile
     {
         public WhsInventoryTransactionMapProfile()
@@ -1390,10 +1438,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_INVENTORY_TRANSACTION, WhsInventoryTransactionDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// SysUserMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///SysUserMapProfile
+    ///</summary>
     public partial class SysUserMapProfile : Profile
     {
         public SysUserMapProfile()
@@ -1402,10 +1450,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<SYS_USER, SysUserDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// BankMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///BankMapProfile
+    ///</summary>
     public partial class BankMapProfile : Profile
     {
         public BankMapProfile()
@@ -1414,10 +1462,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<BANK, BankDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsOutboundMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsOutboundMapProfile
+    ///</summary>
     public partial class WhsOutboundMapProfile : Profile
     {
         public WhsOutboundMapProfile()
@@ -1426,10 +1474,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_OUTBOUND, WhsOutboundDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// WhsCarrierSoMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///WhsCarrierSoMapProfile
+    ///</summary>
     public partial class WhsCarrierSoMapProfile : Profile
     {
         public WhsCarrierSoMapProfile()
@@ -1438,10 +1486,10 @@ namespace SjcEBooking.Application.Po.Dto
             CreateMap<WHS_CARRIER_SO, WhsCarrierSoDtoOutput>();
         }
     }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// CommodityMapProfile
-    /// </summary>
+    ///<summary>
+    ///AutoMapper Profile 实体映射文件
+    ///CommodityMapProfile
+    ///</summary>
     public partial class CommodityMapProfile : Profile
     {
         public CommodityMapProfile()

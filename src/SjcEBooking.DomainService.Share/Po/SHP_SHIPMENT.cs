@@ -13,9 +13,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [Comment("GUID PK")]
         [MaxLength(36)]
         public string pk { get; set; }
-        /// <summary>
-        /// 1= cancelled, 0 = not cancelled
-        /// </summary>
+        ///<summary>
+        ///1= cancelled, 0 = not cancelled
+        ///</summary>
         public int shp_is_cancelled { get; set; }
 
         [MaxLength(200)]
@@ -28,9 +28,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string shp_phase { get; set; }
 
-        /// <summary>
-        /// save 自动生成 shipment number
-        /// </summary>
+        ///<summary>
+        ///save 自动生成 shipment number
+        ///</summary>
         [MaxLength(200)]
         public string shp_consign_no { get; set; }
 
@@ -45,14 +45,14 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string shp_shipment_type { get; set; }
-        /// <summary>
-        /// 1= direct booking, 0 = not direct booking
-        /// </summary>
+        ///<summary>
+        ///1= direct booking, 0 = not direct booking
+        ///</summary>
         public int shp_is_direct_booking { get; set; }
 
-        /// <summary>
-        /// 0 = Booking, 1 = Shipment
-        /// </summary>
+        ///<summary>
+        ///0 = Booking, 1 = Shipment
+        ///</summary>
         public int shp_is_forward_registered { get; set; }
 
         [MaxLength(200)]
@@ -152,9 +152,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string shp_volume_factor { get; set; }
 
-        /// <summary>
-        /// total package count
-        /// </summary> 
+        ///<summary>
+        ///total package count
+        ///</summary>
         public int? shp_total_package_count { get; set; }
 
         public int? shp_outer_packs { get; set; }
@@ -170,9 +170,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string shp_shipped_on_board_date { get; set; }
 
-        /// <summary>
-        /// CY/CY
-        /// </summary>
+        ///<summary>
+        ///CY/CY
+        ///</summary>
         [MaxLength(200)]
         public string shp_delivery_mode { get; set; }
 
@@ -185,9 +185,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string shp_split_switch_shipment { get; set; }
 
-        /// <summary>
-        /// 1= split shipment, 0 = not split shipment
-        /// </summary>
+        ///<summary>
+        ///1= split shipment, 0 = not split shipment
+        ///</summary>
         public int shp_is_split_shipment { get; set; }
 
         [MaxLength(200)]
@@ -316,6 +316,8 @@ namespace SjcEBooking.DomainService.Share.Po
         public string shp_dagent_fee { get; set; }
         [MaxLength(200)]
         public string shp_ebooking_number { get; set; }
+        [MaxLength(200)]
+        public string shp_agent_ref { get; set; }
     }
 }
 

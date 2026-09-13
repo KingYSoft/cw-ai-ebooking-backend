@@ -97,6 +97,9 @@
     <text name="PartyRole.RepeatedChange" value="同一次保存不能重复修改或删除同一关系。" />
     <text name="PartyRole.DuplicateRelation" value="当前参与方角色中已存在完全相同的组织组合。" />
     <text name="PartyRole.OrganizationNotFound" value="一个或多个提交的组织不存在。" />
+    <text name="Permission.System.PartyGroup">业务组</text>
+    <text name="Permission.System.PartyGroup.View">查看业务组</text>
+    <text name="Permission.System.PartyGroup.Edit">维护业务组</text>
   </texts>
 </localizationDictionary>
 
