@@ -85,6 +85,66 @@ namespace SjcEBooking.Application.Dashboard
                 .ToListAsync();
             output.latest_bookings = ObjectMapper.Map<List<SjcEBooking.Application.Po.Dto.EbookingBkgBookingDtoOutput>>(latestBookings);
 
+            var latestBookingPks = latestBookings
+                .Select(x => x.pk)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct()
+                .ToList();
+            if (latestBookingPks.Count > 0)
+            {
+                var latestConsignees = await _repositoryService.AddJobAddressRepository.GetAllReadonly()
+                    .Where(x => latestBookingPks.Contains(x.add_parent_id)
+                        && x.add_parent_table_code == "EBOOKING_BKG"
+                        && x.add_address_type == "CONSIGNEE"
+                        && x.add_is_active == 1)
+                    .Select(x => new { x.add_parent_id, x.add_address_name })
+                    .ToListAsync();
+                var consigneeByBooking = latestConsignees
+                    .GroupBy(x => x.add_parent_id)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x.Select(a => a.add_address_name)
+                            .FirstOrDefault(a => !string.IsNullOrWhiteSpace(a)));
+
+                var latestPackings = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+                    .Where(x => latestBookingPks.Contains(x.pac_bkg) && x.pac_is_active == 1)
+                    .Select(x => new
+                    {
+                        x.pac_bkg,
+                        x.pac_container_type,
+                        x.pac_container_count,
+                    })
+                    .ToListAsync();
+                var containerSummaryByBooking = latestPackings
+                    .Where(x => !string.IsNullOrWhiteSpace(x.pac_bkg))
+                    .GroupBy(x => x.pac_bkg)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x
+                            .Where(p => !string.IsNullOrWhiteSpace(p.pac_container_type))
+                            .Select(p => new SjcEBooking.Application.Po.Dto.EbookingBkgContainerSummaryDto
+                            {
+                                pac_container_type = p.pac_container_type,
+                                pac_container_count = p.pac_container_count,
+                            })
+                            .ToList());
+
+                foreach (var booking in output.latest_bookings)
+                {
+                    if (!string.IsNullOrWhiteSpace(booking.pk)
+                        && consigneeByBooking.TryGetValue(booking.pk, out var consigneeName))
+                    {
+                        booking.consignee_name = consigneeName?.Trim();
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(booking.pk)
+                        && containerSummaryByBooking.TryGetValue(booking.pk, out var containerSummary))
+                    {
+                        booking.container_summary = containerSummary;
+                    }
+                }
+            }
+
             return output;
         }
 
