@@ -23,12 +23,16 @@ namespace SjcEBooking.DomainService.Authorization.Session.Dto
         public string mobile_phone { get; set; }
 
 
-        /// <summary>
-        /// 关联 org_header org_code
-        /// </summary>
+        ///<summary>
+        ///关联 org_header org_code
+        ///</summary>
         public string org_header_code { get; set; }
         public string org_header_name { get; set; }
         public string org_header_pk { get; set; }
+        ///<summary>
+        ///AGENT / CONSIGNEE / SHIPPER
+        ///</summary>
+        public string role_type { get; set; }
 
     }
 }

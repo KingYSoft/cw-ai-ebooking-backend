@@ -33,7 +33,7 @@
     <text name="Permission.Document" value="单证" />
     <text name="Permission.Document.Upload" value="单证上传" />
     <text name="Permission.Document.DocsOCR" value="单证识别" />
-    <text name="Permission.Document.DocsChecklist" value="单证核对清单" /> 
+    <text name="Permission.Document.DocsChecklist" value="单证核对清单" />
     <text name="Permission.Control" value="控制中心" />
     <text name="Permission.Control.PaymentApproval" value="付款审批" />
     <text name="Permission.Control.VATInvoiceApproval" value="增值税发票审批" />
@@ -89,6 +89,17 @@
     <text name="Permission.System.Logs" value="日志" />
 
 
+    <text name="Permission.System.PartyRole" value="参与方角色" />
+    <text name="PartyRole.InvalidCode" value="参与方角色代码不能为空，且不能超过 200 个字符。" />
+    <text name="PartyRole.InvalidRole" value="参与方角色 ID 或启用状态无效。" />
+    <text name="PartyRole.EmptyRelation" value="关系必须至少指定一个组织。" />
+    <text name="PartyRole.RelationNotOwned" value="关系不属于当前参与方角色，或已不存在。" />
+    <text name="PartyRole.RepeatedChange" value="同一次保存不能重复修改或删除同一关系。" />
+    <text name="PartyRole.DuplicateRelation" value="当前参与方角色中已存在完全相同的组织组合。" />
+    <text name="PartyRole.OrganizationNotFound" value="一个或多个提交的组织不存在。" />
+    <text name="Permission.System.PartyGroup">业务组</text>
+    <text name="Permission.System.PartyGroup.View">查看业务组</text>
+    <text name="Permission.System.PartyGroup.Edit">维护业务组</text>
   </texts>
 </localizationDictionary>
 

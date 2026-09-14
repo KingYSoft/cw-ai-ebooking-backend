@@ -306,6 +306,10 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string jch_apportion_method { get; set; }
+        /// <summary>
+        /// 自动调整分摊
+        /// </summary>
+        public int auto_adj { get; set; }
     }
 }
 

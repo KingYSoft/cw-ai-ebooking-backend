@@ -5,7 +5,7 @@ using SjcEBooking.DomainService.Share.Po;
 
 namespace SjcEBooking.SqlServer.EntityFrameworkCore
 {
-  public static class SjcEBookingSqlServerDbContextHelper
+  public static class SjcSqlServerDbContextHelper
   {
     public static void Build(ModelBuilder builder)
     {
@@ -224,6 +224,139 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
         t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
       });
+
+      builder.Entity<EBOOKING_PARTY_RELATION>(t =>
+      {
+        var t_table_name = nameof(EBOOKING_PARTY_RELATION).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("ebooking party relation");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.role_relation_pk });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+      });
+      builder.Entity<EBOOKING_PARTY_ROLE>(t =>
+      {
+        var t_table_name = nameof(EBOOKING_PARTY_ROLE).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("ebooking party role");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.is_active });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+      builder.Entity<EBOOKING_JOB_DOC_DATA>(t =>
+      {
+        var t_table_name = nameof(EBOOKING_JOB_DOC_DATA).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("ebooking job doc data");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.parent_table, a.related_key });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+      builder.Entity<EBOOKING_SYS_USER_PARTY_GROUP>(t =>
+      {
+        var t_table_name = nameof(EBOOKING_SYS_USER_PARTY_GROUP).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("ebooking user party group");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.user_pk });
+        t.HasIndex(a => new { a.group_pk });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+      });
+      builder.Entity<EBOOKING_PARTY_GROUP>(t =>
+      {
+        var t_table_name = nameof(EBOOKING_PARTY_GROUP).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("ebooking party group");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.code });
+        t.HasIndex(a => new { a.role_type });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(a => a.is_active).HasDefaultValue(1);
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+      builder.Entity<EBOOKING_PARTY_GROUP_ORG>(t =>
+      {
+        var t_table_name = nameof(EBOOKING_PARTY_GROUP_ORG).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("ebooking user party group");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.org_header_pk });
+        t.HasIndex(a => new { a.group_pk });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+      });
+      builder.Entity<EBOOKING_PARTY_GROUP_LINK>(t =>
+      {
+        var t_table_name = nameof(EBOOKING_PARTY_GROUP_LINK).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("ebooking user party group");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.agent_group_pk });
+        t.HasIndex(a => new { a.consignee_group_pk });
+        t.HasIndex(a => new { a.shipper_group_pk });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+      });
       #endregion
 
       builder.Entity<CON_CONSOL>(t =>
@@ -272,6 +405,27 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
         t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
       });
+      builder.Entity<CSL_CON_BOOKING>(t =>
+      {
+        var t_table_name = nameof(CSL_CON_BOOKING).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("ConBooking");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.csl_consol });
+        t.HasIndex(a => new { a.csl_booking });
+        t.HasIndex(a => new { a.csl_booking, a.csl_consol })
+                  .HasDatabaseName("IX_csl_con_ship_booking_consol");
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+      });
+
       builder.Entity<JCH_JOB_CHARGE>(t =>
       {
         var t_table_name = nameof(JCH_JOB_CHARGE).ToLower();

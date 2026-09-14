@@ -10,15 +10,15 @@ namespace SjcEBooking.DomainService.Share.Po
 {
     public class BKG_BOOKING : BKG_BOOKING_BASE
     {
-        /// <summary>
-        /// ebooking number 的唯一编号 对应 ebooking_BKG_BOOKING 表中的 bkg_consign_no
-        /// </summary>
+        ///<summary>
+        ///ebooking number 的唯一编号 对应 ebooking_BKG_BOOKING 表中的 bkg_consign_no
+        ///</summary>
         [MaxLength(200)]
         public string bkg_ebooking_number { get; set; }
-        /// <summary>
-        /// 1 = from ebooking 
-        /// 0 = from booking
-        /// </summary>
+        ///<summary>
+        ///1 = from ebooking
+        ///0 = from booking
+        ///</summary>
         public int bkg_is_ebooking { get; set; }
     }
     public abstract class BKG_BOOKING_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
@@ -26,24 +26,27 @@ namespace SjcEBooking.DomainService.Share.Po
         [Comment("GUID PK")]
         [MaxLength(36)]
         public string pk { get; set; }
-        /// <summary>
-        /// 1= cancelled, 0 = not cancelled
-        /// </summary>
+        ///<summary>
+        ///1= cancelled, 0 = not cancelled
+        ///</summary>
         public int bkg_is_cancelled { get; set; }
 
         [MaxLength(200)]
         [Comment("transport mode")]
         public string bkg_transport_mode { get; set; }
 
+        ///<summary>
+        ///shipment status
+        ///</summary>
         [MaxLength(200)]
         public string bkg_shipment_status { get; set; }
 
         [MaxLength(200)]
         public string bkg_phase { get; set; }
 
-        /// <summary>
-        /// save 自动生成 shipment number
-        /// </summary>
+        ///<summary>
+        ///save 自动生成 booking number
+        ///</summary>
         [MaxLength(200)]
         public string bkg_consign_no { get; set; }
 
@@ -58,14 +61,15 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string bkg_shipment_type { get; set; }
-        ///// <summary>
-        ///// 1= direct booking, 0 = not direct booking
-        ///// </summary>
+        /////<summary>
+        /////1= direct booking, 0 = not direct booking
+        /////</summary>
         // public int bkg_is_direct_booking { get; set; }
 
-        /// <summary>
-        /// 0 = Booking, 1 = Shipment
-        /// </summary>
+        ///<summary>
+        ///0 = Booking, 1 = Shipment
+        ///为 1 则表示 已经转为 shipment
+        ///</summary>
         public int bkg_is_forward_registered { get; set; }
 
         [MaxLength(200)]
@@ -165,9 +169,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string bkg_volume_factor { get; set; }
 
-        /// <summary>
-        /// total package count
-        /// </summary> 
+        ///<summary>
+        ///total package count
+        ///</summary>
         public int? bkg_total_package_count { get; set; }
 
         public int? bkg_outer_packs { get; set; }
@@ -183,9 +187,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string bkg_shipped_on_board_date { get; set; }
 
-        /// <summary>
-        /// CY/CY
-        /// </summary>
+        ///<summary>
+        ///CY/CY
+        ///</summary>
         [MaxLength(200)]
         public string bkg_delivery_mode { get; set; }
 
@@ -198,9 +202,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string bkg_split_switch_shipment { get; set; }
 
-        /// <summary>
-        /// 1= split shipment, 0 = not split shipment
-        /// </summary>
+        ///<summary>
+        ///1= split shipment, 0 = not split shipment
+        ///</summary>
         public int bkg_is_split_shipment { get; set; }
 
         [MaxLength(200)]
@@ -315,12 +319,19 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string bkg_dagent_fee { get; set; }
 
-        /// <summary>
-        /// booking status
-        /// Draft / Saved / Submitted / Request for Approve / Approved / Booking Released / SI Submitted / ....
-        /// </summary>
+        ///<summary>
+        ///booking status
+        ///Draft / Saved / Submitted / Request for Approve / Approved / Booking Released / SI Submitted / ....
+        ///</summary>
         [MaxLength(200)]
         public string bkg_status { get; set; }
+        ///<summary>
+        ///1 = allow bcn
+        ///</summary>
+        public int bkg_allow_bcn { get; set; }
+
+        [MaxLength(200)]
+        public string bkg_agent_ref { get; set; }
     }
 }
 

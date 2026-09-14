@@ -11,7 +11,7 @@
     <text name="PoNotFound" value="PO number '{0}' not found" />
     <text name="ChargeTypeCannotBeEmpty" value="Charge type cannot be empty (AP or AR)" />
 
-    
+
     <text name="UserBranchNotFound" value="User branch not found" />
     <text name="UserCompanyNotFound" value="User company not found" />
     <text name="BranchInternalCodeNotFound" value="Branch internal code not found" />
@@ -32,7 +32,7 @@
     <text name="Permission.Document" value="Document" />
     <text name="Permission.Document.Upload" value="Document Upload" />
     <text name="Permission.Document.DocsOCR" value="Docs OCR" />
-    <text name="Permission.Document.DocsChecklist" value="Docs Checklist" /> 
+    <text name="Permission.Document.DocsChecklist" value="Docs Checklist" />
     <text name="Permission.Control" value="Control" />
     <text name="Permission.Control.PaymentApproval" value="Payment Approval" />
     <text name="Permission.Control.VATInvoiceApproval" value="VAT Invoice Approval" />
@@ -89,5 +89,16 @@
 
 
 
+    <text name="Permission.System.PartyRole" value="Party Role" />
+    <text name="PartyRole.InvalidCode" value="Party Role code is required and must not exceed 200 characters." />
+    <text name="PartyRole.InvalidRole" value="Invalid Party Role ID or active status." />
+    <text name="PartyRole.EmptyRelation" value="A relation must specify at least one organization." />
+    <text name="PartyRole.RelationNotOwned" value="The relation does not belong to this Party Role or no longer exists." />
+    <text name="PartyRole.RepeatedChange" value="A relation cannot be updated or deleted more than once in the same save." />
+    <text name="PartyRole.DuplicateRelation" value="An identical organization tuple already exists in this Party Role." />
+    <text name="PartyRole.OrganizationNotFound" value="One or more submitted organizations do not exist." />
+    <text name="Permission.System.PartyGroup">Business Groups</text>
+    <text name="Permission.System.PartyGroup.View">View Business Groups</text>
+    <text name="Permission.System.PartyGroup.Edit">Maintain Business Groups</text>
   </texts>
 </localizationDictionary>

@@ -99,12 +99,16 @@ namespace SjcEBooking.Application.WhsOrder
 
             var soNumberBody = $"{vendorCode}{DefaultTradeDi}{yyMM}{market}";
 
-            var sequence = await GetNextSequenceAsync(prefix, soNumberBody, excludePk);
+            var sequence = await GetNextSequenceAsync(yyMM, market, excludePk);
 
             return $"{prefix}-{soNumberBody}-{sequence:00}";
         }
+
         /// <summary>
-        /// 生成当天的临时 SO Number，格式为 WBVCC-yyMMdd0001，后四位序号每天重新开始。
+        /// 生成当月临时 SO Number。
+        /// 格式：WB{WarehouseCode}-yyyyMM0001
+        /// 例如：WBVCC-2026090001
+        /// 同一个月内序号依次递增，每月重新从 0001 开始。
         /// </summary>
         public async Task<string> GenerateTemporaryAsync(string warehouseCode, string excludePk = null)
         {
@@ -112,20 +116,25 @@ namespace SjcEBooking.Application.WhsOrder
 
             var generationDate = DateTime.Now;
 
-            var searchPrefix = $"{prefix}-{generationDate:yyMMdd}";
+            // 例如：WBVCC-202609
+            var searchPrefix = $"{prefix}-{generationDate:yyyyMM}";
 
             var query = _repositoryService
                 .EbookingWhsOrderRepository
                 .GetAllReadonly()
-                .Where(x => x.wso_so_number != null && x.wso_so_number != "" && x.wso_so_number.StartsWith(searchPrefix));
+                .Where(x =>
+                    x.wso_temp_number != null &&
+                    x.wso_temp_number != "" &&
+                    x.wso_temp_number.StartsWith(searchPrefix));
 
+            // 修改订单时排除当前订单
             if (!string.IsNullOrWhiteSpace(excludePk))
             {
                 query = query.Where(x => x.pk != excludePk);
             }
 
             var existingNumbers = await query
-                .Select(x => x.wso_so_number)
+                .Select(x => x.wso_temp_number)
                 .ToListAsync();
 
             return BuildTemporarySoNumber(
@@ -134,43 +143,78 @@ namespace SjcEBooking.Application.WhsOrder
                 existingNumbers);
         }
 
+
         /// <summary>
-        /// 根据指定日期及已有编号计算下一个临时 SO Number；非当天或格式无效的编号不参与序号计算。
+        /// 根据指定月份及已有号码计算下一个临时 SO Number。
+        /// 格式：WB{WarehouseCode}-yyyyMM0001。
+        /// 其他月份或者格式不正确的号码不参与序号计算。
         /// </summary>
         internal static string BuildTemporarySoNumber(string temporaryPrefix, DateTime generationDate, IEnumerable<string> existingNumbers)
         {
             if (string.IsNullOrWhiteSpace(temporaryPrefix))
             {
-                throw new AppException("Temporary SO Number prefix can not be empty.");
+                throw new AppException(
+                    "Temporary SO Number prefix can not be empty.");
             }
 
-            var prefix = $"{temporaryPrefix}-{generationDate:yyMMdd}";
+            // 例如：WBVCC-202609
+            var numberPrefix =
+                $"{temporaryPrefix.Trim().ToUpperInvariant()}-{generationDate:yyyyMM}";
 
-            var expectedLength = prefix.Length + 4;
+            // 前缀长度 + 后面4位流水号
+            var expectedLength = numberPrefix.Length + 4;
 
             var maxSequence = 0;
 
-            foreach (var number in existingNumbers ?? Enumerable.Empty<string>())
+            foreach (var originalNumber in
+                     existingNumbers ?? Enumerable.Empty<string>())
             {
-                if (string.IsNullOrWhiteSpace(number) || number.Length != expectedLength || !number.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                if (string.IsNullOrWhiteSpace(originalNumber))
                 {
                     continue;
                 }
 
-                var sequenceText = number.Substring(prefix.Length, 4);
+                var number = originalNumber.Trim();
 
-                if (int.TryParse(sequenceText, out var sequence) && sequence > maxSequence && sequence <= TemporarySoNumberMaxSequence)
+                // 例如 WBVCC-2026090001
+                if (number.Length != expectedLength)
                 {
-                    maxSequence = sequence;
+                    continue;
                 }
+
+                if (!number.StartsWith(
+                        numberPrefix,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                var sequenceText =
+                    number.Substring(numberPrefix.Length, 4);
+
+                if (!int.TryParse(sequenceText, out var sequence))
+                {
+                    continue;
+                }
+
+                if (sequence <= 0 ||
+                    sequence > TemporarySoNumberMaxSequence)
+                {
+                    continue;
+                }
+
+                maxSequence = Math.Max(maxSequence, sequence);
             }
 
             if (maxSequence >= TemporarySoNumberMaxSequence)
             {
-                throw new AppException("The temporary SO Number sequence has reached its limit for the day： 9999.");
+                throw new AppException(
+                    $"The temporary SO Number sequence for " +
+                    $"[{generationDate:yyyyMM}] has reached its limit: " +
+                    $"{TemporarySoNumberMaxSequence:0000}.");
             }
 
-            return $"{prefix}{maxSequence + 1:0000}";
+            return $"{numberPrefix}{maxSequence + 1:0000}";
         }
 
         /// <summary>
@@ -178,7 +222,9 @@ namespace SjcEBooking.Application.WhsOrder
         /// </summary>
         public async Task<string> RegenerateIfRequiredAsync(string currentSoNumber, string marketCode, string shipperCode, string warehouseCode, string excludePk = null)
         {
-            var isChanged = await IsMarketOrVendorChangedAsync(currentSoNumber, marketCode, shipperCode);
+            //var isChanged = await IsMarketOrVendorChangedAsync(currentSoNumber, marketCode, shipperCode);
+
+            var isChanged = await IsMarketChangedAsync(currentSoNumber, marketCode);
 
             if (!isChanged)
             {
@@ -203,34 +249,55 @@ namespace SjcEBooking.Application.WhsOrder
         /// <summary>
         /// 查询相同编号主体的现有记录；更新订单时排除当前订单，避免自身占用序号。
         /// </summary>
-        private async Task<int> GetNextSequenceAsync(string prefix, string soNumberBody, string excludePk)
+        private async Task<int> GetNextSequenceAsync(string yyMM, string market, string excludePk)
         {
-            var searchPrefix = $"{prefix}-{soNumberBody}-";
-
-            var query = _repositoryService.WhsOrderRepository.GetAllReadonly()
-                .Where(x => x.wso_consign_no != null
-                            && x.wso_consign_no != ""
-                            && x.wso_consign_no.StartsWith(searchPrefix));
-
-            if (!string.IsNullOrWhiteSpace(excludePk))
+            if (string.IsNullOrWhiteSpace(yyMM))
             {
-                query = query.Where(x => x.pk != excludePk);
+                return 1;
             }
 
-            var existingNumbers = await query
+            if (string.IsNullOrWhiteSpace(market))
+            {
+                return 1;
+            }
+
+            yyMM = NormalizeSoNumberSegment(yyMM);
+            market = NormalizeSoNumberSegment(market);
+
+            var marketKey = $"{yyMM}{market}";
+
+            var numbers = await _repositoryService
+                .WhsOrderRepository
+                .GetAllReadonly()
+                .Where(x => !string.IsNullOrWhiteSpace(x.wso_consign_no) && (string.IsNullOrWhiteSpace(excludePk) || x.pk != excludePk))
                 .Select(x => x.wso_consign_no)
                 .ToListAsync();
 
             var maxSequence = 0;
 
-            foreach (var number in existingNumbers)
+            foreach (var number in numbers)
             {
-                if (string.IsNullOrWhiteSpace(number) || number.Length <= searchPrefix.Length)
+                if (string.IsNullOrWhiteSpace(number))
                 {
                     continue;
                 }
 
-                var sequenceText = number.Substring(searchPrefix.Length);
+                var parts = number.Split('-', StringSplitOptions.RemoveEmptyEntries);
+
+                if (parts.Length < 3)
+                {
+                    continue;
+                }
+
+                var body = parts[1];
+                // Sequence
+                var sequenceText = parts[2];
+
+                if (!body.EndsWith(marketKey, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
 
                 if (int.TryParse(sequenceText, out var sequence))
                 {
@@ -238,9 +305,9 @@ namespace SjcEBooking.Application.WhsOrder
                 }
             }
 
+
             return maxSequence + 1;
         }
-
         private static string NormalizeSoNumberSegment(string value)
         {
             return string.IsNullOrWhiteSpace(value)
@@ -309,7 +376,7 @@ namespace SjcEBooking.Application.WhsOrder
                 return true;
             }
 
-            var oldMarket = TryGetMarketFromSoNumber(currentSoNumber, vendorCode);
+            var oldMarket = TryGetMarketFromSoNumber(currentSoNumber);
 
             if (string.IsNullOrWhiteSpace(oldMarket))
             {
@@ -319,10 +386,7 @@ namespace SjcEBooking.Application.WhsOrder
             return !string.Equals(oldMarket, newMarket, StringComparison.OrdinalIgnoreCase);
         }
 
-        private async Task<bool> IsMarketOrVendorChangedAsync(
-    string currentSoNumber,
-    string marketCode,
-    string shipperCode)
+        private async Task<bool> IsMarketOrVendorChangedAsync(string currentSoNumber, string marketCode, string shipperCode)
         {
             // 查询 WHS_MARKET 后得到 so_market，比如 EU
             var newMarket = await GetMarketSoPrefixAsync(marketCode);
@@ -346,9 +410,7 @@ namespace SjcEBooking.Application.WhsOrder
 
             // 旧 SO Number 里面已经存的是 SO Market，
             // 所以这里直接从号码里面解析即可，不需要再查 WHS_MARKET。
-            var oldMarket = TryGetMarketFromSoNumber(
-                currentSoNumber,
-                vendorCode);
+            var oldMarket = TryGetMarketFromSoNumber(currentSoNumber);
 
             if (string.IsNullOrWhiteSpace(oldMarket))
             {
@@ -359,49 +421,6 @@ namespace SjcEBooking.Application.WhsOrder
                 oldMarket,
                 newMarket,
                 StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static string TryGetMarketFromSoNumber(
-     string soNumber,
-     string vendorCode)
-        {
-            if (string.IsNullOrWhiteSpace(soNumber)
-                || string.IsNullOrWhiteSpace(vendorCode))
-            {
-                return string.Empty;
-            }
-
-            var parts = soNumber.Split(
-                '-',
-                StringSplitOptions.RemoveEmptyEntries);
-
-            if (parts.Length < 3)
-            {
-                return string.Empty;
-            }
-
-            var body = parts[1];
-
-            if (!body.StartsWith(
-                    vendorCode,
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                return string.Empty;
-            }
-
-            var marketStartIndex =
-                vendorCode.Length
-                + DefaultTradeDi.Length
-                + 4;
-
-            if (body.Length <= marketStartIndex)
-            {
-                return string.Empty;
-            }
-
-            var oldMarket = body.Substring(marketStartIndex);
-
-            return NormalizeSoNumberSegment(oldMarket);
         }
 
         private static string GetWhsSoNumberPrefix(string warehouseCode)
@@ -418,7 +437,6 @@ namespace SjcEBooking.Application.WhsOrder
             return $"{WhsSoNumberTypePrefix}{warehouseCode}";
         }
 
-
         private static string GetTemporarySoNumberPrefix(string warehouseCode)
         {
             warehouseCode = NormalizeSoNumberSegment(warehouseCode);
@@ -430,5 +448,102 @@ namespace SjcEBooking.Application.WhsOrder
 
             return $"{TemporarySoNumberTypePrefix}{warehouseCode}";
         }
+
+        private async Task<bool> IsMarketChangedAsync(string currentSoNumber, string marketCode)
+        {
+            var newMarket = await GetMarketSoPrefixAsync(marketCode);
+
+            if (string.IsNullOrWhiteSpace(newMarket))
+            {
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(currentSoNumber))
+            {
+                return true;
+            }
+
+            var oldMarket = TryGetMarketFromSoNumber(currentSoNumber);
+
+            if (string.IsNullOrWhiteSpace(oldMarket))
+            {
+                return true;
+            }
+
+            return !string.Equals(oldMarket, newMarket, StringComparison.OrdinalIgnoreCase);
+        }
+
+        //private static string TryGetMarketFromSoNumber(string soNumber, string vendorCode)
+        //{
+        //    if (string.IsNullOrWhiteSpace(soNumber)
+        //        || string.IsNullOrWhiteSpace(vendorCode))
+        //    {
+        //        return string.Empty;
+        //    }
+
+        //    var parts = soNumber.Split(
+        //        '-',
+        //        StringSplitOptions.RemoveEmptyEntries);
+
+        //    if (parts.Length < 3)
+        //    {
+        //        return string.Empty;
+        //    }
+
+        //    var body = parts[1];
+
+        //    if (!body.StartsWith(
+        //            vendorCode,
+        //            StringComparison.OrdinalIgnoreCase))
+        //    {
+        //        return string.Empty;
+        //    }
+
+        //    var marketStartIndex =
+        //        vendorCode.Length
+        //        + DefaultTradeDi.Length
+        //        + 4;
+
+        //    if (body.Length <= marketStartIndex)
+        //    {
+        //        return string.Empty;
+        //    }
+
+        //    var oldMarket = body.Substring(marketStartIndex);
+
+        //    return NormalizeSoNumberSegment(oldMarket);
+        //}
+
+        private static string TryGetMarketFromSoNumber(string soNumber)
+        {
+            if (string.IsNullOrWhiteSpace(soNumber))
+            {
+                return string.Empty;
+            }
+
+            var parts = soNumber.Split('-', StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length < 3)
+            {
+                return string.Empty;
+            }
+
+            var body = parts[1];
+
+            for (var i = 0; i <= body.Length - 4; i++)
+            {
+                var temp = body.Substring(i, 4);
+
+                if (int.TryParse(temp, out _))
+                {
+                    var market = body.Substring(i + 4);
+
+                    return NormalizeSoNumberSegment(market);
+                }
+            }
+
+            return string.Empty;
+        }
+
     }
 }

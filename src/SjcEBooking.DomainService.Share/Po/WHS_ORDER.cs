@@ -11,6 +11,8 @@ namespace SjcEBooking.DomainService.Share.Po
     public class WHS_ORDER : WHS_ORDER_BASE
     {
 
+        [MaxLength(200)]
+        public string wso_ebooking_pk { get; set; }
     }
     public abstract class WHS_ORDER_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
@@ -18,9 +20,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(36)]
         public string pk { get; set; }
 
-        /// <summary>
-        /// 1= cancelled, 0 = not cancelled
-        /// </summary>
+        ///<summary>
+        ///1= cancelled, 0 = not cancelled
+        ///</summary>
         public int wso_is_cancelled { get; set; }
 
         [MaxLength(200)]
@@ -30,9 +32,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string wso_shipment_status { get; set; }
 
-        /// <summary>
-        /// save 自动生成 shipment number
-        /// </summary>
+        ///<summary>
+        ///save 自动生成 shipment number
+        ///</summary>
         [MaxLength(200)]
         public string wso_consign_no { get; set; }
 
@@ -128,9 +130,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string wso_volume_factor { get; set; }
 
-        /// <summary>
-        /// total package count
-        /// </summary> 
+        ///<summary>
+        ///total package count
+        ///</summary>
         public int? wso_total_package_count { get; set; }
 
         public int? wso_outer_packs { get; set; }
@@ -140,18 +142,18 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string wso_pack_type_desc { get; set; }
 
-        /// <summary>
-        /// CY/CY
-        /// </summary>
+        ///<summary>
+        ///CY/CY
+        ///</summary>
         [MaxLength(200)]
         public string wso_delivery_mode { get; set; }
 
         [Column(TypeName = "ntext")]
         public string wso_warehouse_location { get; set; }
 
-        /// <summary>
-        /// 1 = split
-        /// </summary>
+        ///<summary>
+        ///1 = split
+        ///</summary>
         public int wso_is_split { get; set; }
 
         [MaxLength(200)]
@@ -218,19 +220,19 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string wso_po_number { get; set; }
 
-        /// <summary>
-        /// market pk
-        /// </summary>
+        ///<summary>
+        ///market pk
+        ///</summary>
         [MaxLength(200)]
         public string wso_market_pk { get; set; }
-        /// <summary>
-        /// market code
-        /// </summary>
+        ///<summary>
+        ///market code
+        ///</summary>
         [MaxLength(200)]
         public string wso_market { get; set; }
-        /// <summary>
-        /// warehouse pk = dept pk
-        /// </summary>
+        ///<summary>
+        ///warehouse pk 与 WHS_WAREHOUSE_DEPT 的 warehouse_pk 查找 数据隔离
+        ///</summary>
         [MaxLength(200)]
         public string wso_warehouse_pk { get; set; }
 
@@ -247,5 +249,10 @@ namespace SjcEBooking.DomainService.Share.Po
         public string wso_cfs_cut_off { get; set; }
         [MaxLength(200)]
         public string factory_short_code { get; set; }
+        ///<summary>
+        ///submit 前 temp number
+        ///</summary>
+        [MaxLength(200)]
+        public string wso_temp_number { get; set; }
     }
 }

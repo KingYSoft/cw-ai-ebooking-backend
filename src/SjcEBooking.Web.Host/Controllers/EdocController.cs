@@ -1,112 +1,108 @@
-// using Abp.IO.Extensions;
-// using Facade;
-// using Facade.Core.Web;
-// using Microsoft.AspNetCore.Http;
-// using Microsoft.AspNetCore.Mvc;
-// using Microsoft.AspNetCore.StaticFiles;
-// using SjcEBooking.Application.Edoc;
-// using SjcEBooking.Application.Edoc.Dto;
-// using SjcEBooking.Application.Po.Dto;
-// using SjcEBooking.Application.Shipment;
-// using SjcEBooking.Application.Shipment.Dto;
-// using SjcEBooking.DomainService.Folders;
-// using SjcEBooking.Web.Core.Controllers;
-// using System.ComponentModel.DataAnnotations;
-// using System.IO;
-// using System.Linq;
-// using System.Threading.Tasks;
+using Facade;
+using Facade.Core.Web;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.StaticFiles;
+using SjcEBooking.Application.Edoc;
+using SjcEBooking.Application.Edoc.Dto;
+using SjcEBooking.Application.Po.Dto;
+using SjcEBooking.Web.Core.Controllers;
+using System.Linq;
+using System.Threading.Tasks;
 
-// namespace SjcEBooking.Web.Host.Controllers
-// {
-//     [Route("edoc")]
-//     public class EdocController : SjcEBookingControllerBase
-//     {
-//         private readonly IEdocApplication _edocApplication;
-//         private readonly IAppFolders _appFolders;
-//         public EdocController(IEdocApplication edocApplication, IAppFolders appFolders)
-//         {
-//             _edocApplication = edocApplication;
-//             _appFolders = appFolders;
-//         }
+namespace SjcEBooking.Web.Host.Controllers
+{
+    /// <summary>eBooking 电子文档接口。</summary>
+    [Route("edoc")]
+    public class EdocController : SjcEBookingControllerBase
+    {
+        private readonly IEdocApplication _edocApplication;
 
-//         [Route("search")]
-//         [HttpPost]
-//         public async Task<JsonResponse<EdocTblOutput>> EdocSearch([Required][FromBody] EdocSearchInput input)
-//         {
-//             return new JsonResponse<EdocTblOutput>
-//             {
-//                 Data = await _edocApplication.Search(input)
-//             };
-//         }
+        /// <summary>初始化电子文档接口。</summary>
+        public EdocController(IEdocApplication edocApplication)
+        {
+            _edocApplication = edocApplication;
+        }
 
-//         [Route("save")]
-//         [HttpPost]
-//         public async Task<JsonResponse<JobEDocsDtoOutput>> EdocSave(IFormFile file, [FromForm] string parent_table,
-//             [FromForm] string file_type, [FromForm] string ref_no)
-//         {
-//             if (file == null)
-//             {
-//                 throw new AppException("file can not null.");
-//             }
-//             var allowedTypes = new[]
-//             {
-//                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", // .xlsx
-//                 "application/vnd.ms-excel",                                           // .xls
-//                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // .docx
-//                 "application/msword",                                                 // .doc
-//                 "application/pdf",                                                    // .pdf
-//                 "image/jpeg",                                                         // .jpeg/.jpg
-//                 "image/png",                                                          // .png
-//                 "application/zip",                                                    // .zip
-//                 "application/x-zip-compressed",                                       // .zip (Windows)
-//             };
+        /// <summary>查询当前公司可见的 eBooking 文档。</summary>
+        [HttpGet]
+        [Route("search")]
+        public async Task<JsonResponse<EdocTblOutput>> Search([FromQuery] EdocSearchInput input)
+        {
+            return new JsonResponse<EdocTblOutput>
+            {
+                Data = await _edocApplication.Search(input),
+            };
+        }
 
-//             if (!allowedTypes.Contains(file.ContentType))
-//             {
-//                 throw new AppException("file type incorrect. Allowed: word, excel, pdf, jpeg, png, zip.");
-//             }
-//             if (file.Length > 100 * 1024 * 1024)
-//             {
-//                 throw new AppException($"{file.FileName} too large, exceed 100M.");
-//             }
-//             byte[] fileBytes;
-//             using (var stream = file.OpenReadStream())
-//             {
-//                 fileBytes = stream.GetAllBytes();
-//             }
+        /// <summary>上传 eBooking 文档。</summary>
+        [HttpPost]
+        [Route("save")]
+        public async Task<JsonResponse<JobEDocsDtoOutput>> Save(
+            IFormFile file,
+            [FromForm] string parent_table,
+            [FromForm] string file_type,
+            [FromForm] string ref_no)
+        {
+            if (file == null || file.Length == 0)
+            {
+                throw new AppException("File can not be empty.");
+            }
 
-//             var input = new EdocSaveInput
-//             {
-//                 parent_table = parent_table,
-//                 file_type = file_type,
-//                 ref_no = ref_no,
-//             };
+            var allowedTypes = new[]
+            {
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "application/vnd.ms-excel",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "application/msword",
+                "application/pdf",
+                "image/jpeg",
+                "image/png",
+                "application/zip",
+                "application/x-zip-compressed",
+                "message/rfc822",
+                "application/vnd.ms-outlook",
+            };
+            if (!allowedTypes.Contains(file.ContentType))
+            {
+                throw new AppException("File type incorrect. Allowed: word, excel, pdf, jpeg, png, zip, eml, msg.");
+            }
+            if (file.Length > 100 * 1024 * 1024)
+            {
+                throw new AppException($"{file.FileName} too large, exceed 100M.");
+            }
 
-//             return new JsonResponse<JobEDocsDtoOutput>()
-//             {
-//                 Data = await _edocApplication.Save(input, fileBytes, file.FileName)
-//             };
-//         }
+            using var stream = file.OpenReadStream();
+            var document = await _edocApplication.Save(new EdocSaveInput
+            {
+                parent_table = parent_table,
+                file_type = file_type,
+                ref_no = ref_no,
+            }, stream, file.FileName);
+            return new JsonResponse<JobEDocsDtoOutput>(document);
+        }
 
-//         [Route("download-files")]
-//         [HttpPost]
-//         public async Task<IActionResult> DownloadFiles([Required][FromBody] JobEDocsCreateUpdateDtoInput input)
-//         {
-//             var filePath = Path.GetFullPath($"{_appFolders.WebRootPath}{input.file_path}");
-//             if (!System.IO.File.Exists(filePath))
-//             {
-//                 throw new AppException("file not found.");
-//             }
-//             var ff = new System.IO.FileInfo(filePath);
-//             // 获取 content-type 工具
-//             var provider = new FileExtensionContentTypeProvider();
-//             if (!provider.TryGetContentType(ff.Name, out string contentType))
-//             {
-//                 contentType = "application/octet-stream";
-//             }
-//             var bytes = System.IO.File.ReadAllBytes(filePath);
-//             await Task.CompletedTask;
-//             return File(bytes, contentType);
-//         }
-//     }
-// }
+        /// <summary>下载或预览当前公司可见的文档。</summary>
+        [HttpPost]
+        [Route("download-files")]
+        public async Task<IActionResult> Download([FromBody] JobEDocsCreateUpdateDtoInput input)
+        {
+            var output = await _edocApplication.Download(input.Id);
+            var provider = new FileExtensionContentTypeProvider();
+            if (!provider.TryGetContentType(output.file_name, out var contentType))
+            {
+                contentType = "application/octet-stream";
+            }
+            return File(output.content, contentType, output.file_name);
+        }
+
+        /// <summary>删除同一文件在 eBooking、Booking、Shipment 下的全部关联。</summary>
+        [HttpDelete]
+        [Route("delete")]
+        public async Task<JsonResponse> Delete([FromQuery] long id)
+        {
+            await _edocApplication.Delete(id);
+            return new JsonResponse();
+        }
+    }
+}

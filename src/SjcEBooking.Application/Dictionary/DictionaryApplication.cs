@@ -694,8 +694,14 @@ namespace SjcEBooking.Application.Dictionary
 
         if (!string.IsNullOrWhiteSpace(input.query))
         {
-          whereIf += " AND t.[desc] LIKE @query ";
+          whereIf += " AND (t.[desc] LIKE @query or t.[code] like @likeCode ) ";
           dp.Add("query", $"%{input.query.Trim()}%");
+          dp.Add("likeCode", $"{input.query.Trim()}%");
+          if (input.query.Length == 2)
+          {
+            whereIf += " AND t.[code] = @code ";
+            dp.Add("code", input.query.Trim());
+          }
         }
         if (input.is_system.HasValue)
         {

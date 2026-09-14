@@ -59,12 +59,12 @@ SELECT
     t.rl_country_code,
     t.rl_iata,
     t.rl_is_active,
-    t.rl_port_name + (CASE WHEN c.[desc] IS NOT NULL THEN ', '+ c.[desc] ELSE '' END) AS rl_port_name
+    t.rl_port_name + (CASE WHEN c.[desc] IS NOT NULL AND c.[desc] != t.rl_port_name THEN ', ' + c.[desc] ELSE '' END) AS rl_port_name
 FROM
-	[dbo].[rl_port_code] t 
+	[dbo].[rl_port_code] t
     LEFT JOIN [dbo].[country] c ON c.code = t.rl_country_code AND c.is_active = 1
 WHERE
-	1 = 1 
+	1 = 1
     AND t.rl_is_active = 1
     AND (t.rl_has_airport = 1 OR t.rl_has_seaport = 1)
 	{whereIf}
