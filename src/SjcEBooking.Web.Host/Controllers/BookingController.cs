@@ -48,6 +48,26 @@ namespace SjcEBooking.Web.Host.Controllers
         }
 
         [HttpPost]
+        [Route("copy")]
+        public async Task<JsonResponse<BookingSaveOutput>> Copy([FromBody] BookingCopyInput input)
+        {
+            return new JsonResponse<BookingSaveOutput>
+            {
+                Data = await _bookingApplication.Copy(input),
+            };
+        }
+
+        [HttpGet]
+        [Route("status-logs")]
+        public async Task<JsonResponse<System.Collections.Generic.List<BookingStatusLogOutput>>> QueryStatusLogs([FromQuery] string pk)
+        {
+            return new JsonResponse<System.Collections.Generic.List<BookingStatusLogOutput>>
+            {
+                Data = await _bookingApplication.QueryStatusLogs(pk),
+            };
+        }
+
+        [HttpPost]
         [Route("submit")]
         public async Task<JsonResponse<BookingSubmitOutput>> Submit([FromBody] BookingSubmitInput input)
         {

@@ -17,6 +17,8 @@ using System.Threading.Tasks;
 using SjcEBooking.DomainService.Sequence;
 using SjcEBooking.DomainService.Share.App;
 using Dapper;
+using Abp.BackgroundJobs;
+using SjcEBooking.Application.Booking.Job;
 
 namespace SjcEBooking.Application.Booking
 {
@@ -46,6 +48,7 @@ namespace SjcEBooking.Application.Booking
         private readonly ISequenceService _sequenceService;
         private readonly FreightBookingImportClient _freightBookingImportClient;
         private readonly IAppComboboxService _appComboboxService;
+        private readonly IBackgroundJobManager _backgroundJobManager;
 
         public BookingApplication(
             IRepositoryService repositoryService,
@@ -53,7 +56,8 @@ namespace SjcEBooking.Application.Booking
             ISequenceService sequenceService,
             IAppSqlServerRepository appSqlServerRepository,
             FreightBookingImportClient freightBookingImportClient,
-            IAppComboboxService appComboboxService)
+            IAppComboboxService appComboboxService,
+            IBackgroundJobManager backgroundJobManager)
         {
             _repositoryService = repositoryService;
             _sessionManager = sessionManager;
@@ -61,6 +65,7 @@ namespace SjcEBooking.Application.Booking
             _appSqlServerRepository = appSqlServerRepository;
             _freightBookingImportClient = freightBookingImportClient;
             _appComboboxService = appComboboxService;
+            _backgroundJobManager = backgroundJobManager;
         }
 
         public static IQueryable<EBOOKING_BKG_BOOKING> ApplyBookings(
@@ -328,6 +333,81 @@ WHERE add_parent_id = @pk
             };
         }
 
+        /// <summary>
+        /// 复制现有 eBooking 为新的 Draft 单据。
+        /// </summary>
+        public async Task<BookingSaveOutput> Copy(BookingCopyInput input)
+        {
+            if (string.IsNullOrWhiteSpace(input?.pk))
+            {
+                throw new AppException("Source booking pk is required.");
+            }
+
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            var source = await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
+                .FirstOrDefaultAsync(x => x.pk == input.pk && x.bkg_org_header_pk == orgHeaderPk);
+            if (source == null)
+            {
+                throw new AppException(L("RecordNotFound"));
+            }
+
+            var copy = ObjectMapper.Map<BookingSaveInput>(source);
+            copy.Id = 0;
+            copy.pk = null;
+            copy.bkg_is_forward_registered = 0;
+
+            var sourcePackings = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+                .Where(x => x.pac_bkg == source.pk && x.pac_is_active == 1)
+                .ToListAsync();
+            copy.pac_list = ObjectMapper.Map<List<PacJobPackingCreateUpdateDtoInput>>(sourcePackings);
+            foreach (var packing in copy.pac_list)
+            {
+                packing.Id = 0;
+                packing.pk = null;
+            }
+
+            var sourceAddresses = await _repositoryService.AddJobAddressRepository.GetAllReadonly()
+                .Where(x => x.add_parent_id == source.pk && x.add_parent_table_code == "EBOOKING_BKG" && x.add_is_active == 1)
+                .ToListAsync();
+            copy.shipper = MapAddress(sourceAddresses, "SHIPPER");
+            copy.consignee = MapAddress(sourceAddresses, "CONSIGNEE");
+            copy.notify_party = MapAddress(sourceAddresses, "NOTIFY_PARTY");
+            copy.pickup = MapAddress(sourceAddresses, "PICKUP");
+
+            return await Save(copy);
+        }
+
+        /// <summary>
+        /// 查询 eBooking 的 Submit 与 SI Submit 状态日志。
+        /// </summary>
+        public async Task<List<BookingStatusLogOutput>> QueryStatusLogs(string pk)
+        {
+            if (string.IsNullOrWhiteSpace(pk))
+            {
+                throw new AppException("Booking pk is required.");
+            }
+
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            var booking = await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
+                .FirstOrDefaultAsync(x => x.pk == pk && x.bkg_org_header_pk == orgHeaderPk);
+            if (booking == null)
+            {
+                throw new AppException(L("RecordNotFound"));
+            }
+
+            return await _repositoryService.JobLogsRepository.GetAllReadonly()
+                .Where(x => x.parent_table == "EBOOKING" && x.related_key == booking.pk)
+                .OrderByDescending(x => x.event_time)
+                .Select(x => new BookingStatusLogOutput
+                {
+                    bkg_consign_no = x.reference,
+                    action = x.event_name,
+                    operator_user = x.create_user,
+                    action_time = x.event_time,
+                })
+                .ToListAsync();
+        }
+
         public async Task<BookingSubmitOutput> Submit(BookingSubmitInput input)
         {
             if (input == null || input.Id <= 0 || string.IsNullOrWhiteSpace(input.pk))
@@ -495,6 +575,7 @@ WHERE d.pk = @dept_pk
 
             ebooking.bkg_status = "Submit";
             await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
+            await RecordStatusActionAndQueueEmail(ebooking, "Submit");
 
             return new BookingSubmitOutput
             {
@@ -665,6 +746,7 @@ WHERE d.pk = @dept_pk
 
             ebooking.bkg_status = "Booking Completed";
             await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
+            await RecordStatusActionAndQueueEmail(ebooking, "SI Submit");
 
             return new BookingSiSubmitOutput
             {
@@ -736,6 +818,73 @@ WHERE Id = @id
                 bkg_consign_no = ebooking.bkg_consign_no,
                 bkg_status = ebooking.bkg_status,
             };
+        }
+
+        private AddJobAddressCreateUpdateDtoInput MapAddress(
+            List<ADD_JOB_ADDRESS> addresses,
+            string addressType)
+        {
+            var address = addresses.FirstOrDefault(x => x.add_address_type == addressType);
+            if (address == null)
+            {
+                return new AddJobAddressCreateUpdateDtoInput();
+            }
+
+            var output = ObjectMapper.Map<AddJobAddressCreateUpdateDtoInput>(address);
+            output.Id = 0;
+            output.pk = null;
+            return output;
+        }
+
+        private async Task RecordStatusActionAndQueueEmail(EBOOKING_BKG_BOOKING ebooking, string action)
+        {
+            var eventTime = DateTime.UtcNow;
+            var operatorUser = AbpSession.UserId?.ToString();
+            await _repositoryService.JobLogsRepository.InsertAsync(new JOB_LOGS
+            {
+                pk = Guid.NewGuid().ToString(),
+                parent_table = "EBOOKING",
+                related_key = ebooking.pk,
+                event_code = action == "Submit" ? "EBOOKING_SUBMIT" : "EBOOKING_SI_SUBMIT",
+                event_name = action,
+                event_time = eventTime,
+                posted_time = eventTime,
+                reference = ebooking.bkg_consign_no,
+                event_details = $"eBooking {ebooking.bkg_consign_no} {action} succeeded.",
+                create_user = operatorUser,
+            });
+
+            var sjcBooking = await _repositoryService.BkgBookingRepository.GetAllReadonly()
+                .Where(x => x.bkg_is_ebooking == 1 && x.bkg_ebooking_number == ebooking.bkg_consign_no)
+                .OrderByDescending(x => x.Id)
+                .FirstOrDefaultAsync();
+            var jobNo = sjcBooking == null
+                ? null
+                : await _repositoryService.JobJobRepository.GetAllReadonly()
+                    .Where(x => x.job_parent_table_code == "BKG" && x.job_parent_id == sjcBooking.pk)
+                    .OrderByDescending(x => x.Id)
+                    .Select(x => x.job_job_num)
+                    .FirstOrDefaultAsync();
+            var addresses = await _repositoryService.AddJobAddressRepository.GetAllReadonly()
+                .Where(x => x.add_parent_id == ebooking.pk && x.add_parent_table_code == "EBOOKING_BKG" && x.add_is_active == 1)
+                .ToListAsync();
+
+            await _backgroundJobManager.EnqueueAsync<SendEbookingStatusEmailJob, SendEbookingStatusEmailJobArgs>(
+                new SendEbookingStatusEmailJobArgs
+                {
+                    action = action,
+                    ebooking_no = ebooking.bkg_consign_no,
+                    booking_no = sjcBooking?.bkg_consign_no,
+                    job_no = jobNo,
+                    // Submit / SI Submit 此时可能尚未产生 Shipment；不可把 Booking No. 误填为 Shipment No.
+                    shipment_no = null,
+                    shipper = addresses.FirstOrDefault(x => x.add_address_type == "SHIPPER")?.add_address_name,
+                    consignee = addresses.FirstOrDefault(x => x.add_address_type == "CONSIGNEE")?.add_address_name,
+                    origin = ebooking.bkg_origin,
+                    destination = ebooking.bkg_destination,
+                    etd = ebooking.bkg_etd,
+                    eta = ebooking.bkg_eta,
+                });
         }
 
         private async Task<string> GetRequiredOrgHeaderPkForQueryPage()
