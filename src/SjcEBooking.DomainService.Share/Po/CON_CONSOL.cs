@@ -63,7 +63,11 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string con_booking_reference { get; set; }
 
+        /// <summary>
+        /// 代理使用的号码
+        /// </summary>
         [MaxLength(200)]
+        [Comment("agents reference number")]
         public string con_agents_reference { get; set; }
 
         [MaxLength(200)]
@@ -233,6 +237,12 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string con_ata { get; set; }
+        /// <summary>
+        /// Cargowise consol number
+        /// </summary>
+        [MaxLength(200)]
+        [Comment("Cargowise consol number")]
+        public string con_agent_system_no { get; set; }
     }
 }
 
