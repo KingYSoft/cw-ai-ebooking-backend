@@ -1,4 +1,5 @@
 using Abp.Application.Services.Dto;
+using SjcEBooking.Application.Po.Dto;
 
 namespace SjcEBooking.Application.Booking.Dto
 {
@@ -11,6 +12,8 @@ namespace SjcEBooking.Application.Booking.Dto
         /// eBooking 主键。
         /// </summary>
         public string pk { get; set; }
+
+        public JobDocDataCreateUpdateDtoInput doc_data { get; set; }
 
     }
 }

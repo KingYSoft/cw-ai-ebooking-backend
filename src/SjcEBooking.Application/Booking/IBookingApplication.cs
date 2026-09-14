@@ -11,6 +11,10 @@ namespace SjcEBooking.Application.Booking
 
         Task<BookingSaveOutput> Save(BookingSaveInput input);
 
+        Task<BookingSaveOutput> Copy(BookingCopyInput input);
+
+        Task<System.Collections.Generic.List<BookingStatusLogOutput>> QueryStatusLogs(string pk);
+
         Task<BookingSubmitOutput> Submit(BookingSubmitInput input);
 
         Task<BookingSiSubmitOutput> SiSubmit(BookingSubmitInput input);
