@@ -1,0 +1,39 @@
+using System;
+using System.Collections.Generic;
+
+namespace SjcEBooking.Application.Po.Dto
+{
+    public partial class EbookingBkgBookingDtoOutput
+    {
+        /// <summary>
+        /// Booking 创建时间，用于 Dashboard 最新交易的日期展示。
+        /// </summary>
+        public DateTime CreationTime { get; set; }
+
+        /// <summary>
+        /// Booking 的收货人名称，用于 Dashboard 最新交易展示。
+        /// </summary>
+        public string consignee_name { get; set; }
+
+        /// <summary>
+        /// Booking 的集装箱信息，用于 Dashboard 最新交易展示。
+        /// </summary>
+        public List<EbookingBkgContainerSummaryDto> container_summary { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Dashboard 最新 Booking 的集装箱原始信息。
+    /// </summary>
+    public class EbookingBkgContainerSummaryDto
+    {
+        /// <summary>
+        /// 集装箱类型，例如 20GP、40HC。
+        /// </summary>
+        public string pac_container_type { get; set; }
+
+        /// <summary>
+        /// 集装箱数量。
+        /// </summary>
+        public int? pac_container_count { get; set; }
+    }
+}
