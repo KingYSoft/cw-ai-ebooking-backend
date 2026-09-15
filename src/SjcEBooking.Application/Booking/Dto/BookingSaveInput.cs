@@ -10,6 +10,7 @@ namespace SjcEBooking.Application.Booking.Dto
         public AddJobAddressCreateUpdateDtoInput shipper { get; set; } = new AddJobAddressCreateUpdateDtoInput();
         public AddJobAddressCreateUpdateDtoInput consignee { get; set; } = new AddJobAddressCreateUpdateDtoInput();
         public AddJobAddressCreateUpdateDtoInput notify_party { get; set; } = new AddJobAddressCreateUpdateDtoInput();
+        public AddJobAddressCreateUpdateDtoInput notify_party2 { get; set; } = new AddJobAddressCreateUpdateDtoInput();
         public AddJobAddressCreateUpdateDtoInput pickup { get; set; } = new AddJobAddressCreateUpdateDtoInput();
     }
 }

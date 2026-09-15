@@ -18,6 +18,8 @@ namespace SjcEBooking.Application.Booking.Dto
 
         public AddJobAddressDtoOutput notify_party { get; set; } = new AddJobAddressDtoOutput();
         public string notify_party_name { get { return notify_party?.add_address_name; } }
+        public AddJobAddressDtoOutput notify_party2 { get; set; } = new AddJobAddressDtoOutput();
+        public string notify_party2_name { get { return notify_party2?.add_address_name; } }
 
         public AddJobAddressDtoOutput pickup { get; set; } = new AddJobAddressDtoOutput();
         public string pickup_name { get { return pickup?.add_address_name; } }
