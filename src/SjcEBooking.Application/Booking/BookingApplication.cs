@@ -650,6 +650,7 @@ WHERE d.pk = @dept_pk
                         shipper = BuildParty("SHIPPER"),
                         consignee = BuildParty("CONSIGNEE"),
                         notify_party = BuildParty("NOTIFY_PARTY"),
+                        notify_party2 = BuildParty("NOTIFY_PARTY2"),
                         bkg_allow_bcn = ebooking.bkg_allow_bcn,
                         org_header_pk = ebooking.bkg_org_header_pk,
                         dept_pk = deptPk,
