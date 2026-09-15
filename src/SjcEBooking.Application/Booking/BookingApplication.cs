@@ -750,7 +750,9 @@ WHERE d.pk = @dept_pk
             }
             if (input.doc_data != null)
             {
-                // Only the four party blocks can be edited by the factory.
+                // SI Submit 可更新提单方及船名航次，其余释放阶段资料保留 SJC 下发的值。
+                docData.vessel_name = input.doc_data.vessel_name;
+                docData.voyage_number = input.doc_data.voyage_number;
                 docData.shipper_code = input.doc_data.shipper_code;
                 docData.shipper_name = input.doc_data.shipper_name;
                 docData.shipper_name_desc = input.doc_data.shipper_name_desc;
