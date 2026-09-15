@@ -12,6 +12,7 @@ using SjcEBooking.DomainService.Repositories;
 using SjcEBooking.DomainService.Share.Po;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using SjcEBooking.DomainService.Sequence;
@@ -221,6 +222,41 @@ where 1 = 1
             var session = await _sessionManager.UserSession();
             var orgHeaderPk = await GetRequiredOrgHeaderPk();
 
+            if (input.bkg_transport_mode == "SEA" && input.bkg_packing_mode == "FCL")
+            {
+                if (!input.pac_list.Any())
+                {
+                    throw new AppException("Container list not null.");
+                }
+                if (input.pac_list.Any(a => string.IsNullOrWhiteSpace(a.pac_container_type)))
+                {
+                    throw new AppException("Container Type is not null.");
+                }
+                if (input.pac_list.Any(a => !a.pac_container_count.HasValue))
+                {
+                    throw new AppException("Container Count is incorrect.");
+                }
+                if (input.pac_list.Any(a => !IsTestInt(a.pac_container_count?.ToString())))
+                {
+                    throw new AppException("Container Count is incorrect.");
+                }
+            }
+            else
+            {
+                if (!input.pac_list.Any())
+                {
+                    throw new AppException("Loose list not null.");
+                }
+                if (input.pac_list.Any(a => !IsTestInt(a.pac_package_count?.ToString())))
+                {
+                    throw new AppException("No of Package is incorrect.");
+                }
+                if (input.pac_list.Any(a => string.IsNullOrWhiteSpace(a.pac_pack_type)))
+                {
+                    throw new AppException("Package Type is not null.");
+                }
+            }
+
             EBOOKING_BKG_BOOKING entity;
             if (input.Id > 0)
             {
@@ -240,6 +276,7 @@ where 1 = 1
                 {
                     opt.ForMember(d => d.Id, opt => opt.Ignore())
                         .ForMember(d => d.pk, opt => opt.Ignore())
+                        .ForMember(d => d.bkg_consign_no, opt => opt.Ignore())
                         .ForMember(d => d.bkg_org_header_pk, opt => opt.Ignore())
                         .ForMember(d => d.bkg_is_cancelled, opt => opt.Ignore())
                         .ForMember(d => d.bkg_status, opt => opt.Ignore())
@@ -324,6 +361,7 @@ where 1 = 1
                 childEntity.Id = 0;
                 childEntity.pk = Guid.NewGuid().ToString();
                 childEntity.pac_bkg = entity.pk;
+                childEntity.pac_is_active = 1;
                 await _repositoryService.PacJobPackingRepository.InsertAsync(childEntity);
             }
             #region  JOB ADDRESS
@@ -522,6 +560,11 @@ WHERE d.pk = @dept_pk
                     && x.add_parent_table_code == "EBOOKING_BKG"
                     && x.add_is_active == 1)
                 .ToListAsync();
+            var packings = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+                .Where(x => x.pac_bkg == ebooking.pk)
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+            var isContainerMode = ebooking.bkg_transport_mode == "SEA" && ebooking.bkg_packing_mode == "FCL";
             object BuildParty(string addressType)
             {
                 var address = addresses.FirstOrDefault(x => x.add_address_type == addressType);
@@ -551,6 +594,27 @@ WHERE d.pk = @dept_pk
                         booking_reference = ebooking.bkg_booking_reference,
                         house_bill_of_lading = ebooking.bkg_house_bill,
                         container_mode = ebooking.bkg_packing_mode,
+                        containers = isContainerMode
+                            ? packings.Select(x => (object)new
+                            {
+                                equipment_type = x.pac_container_type,
+                                quantity = x.pac_container_count?.ToString(CultureInfo.InvariantCulture),
+                                container_number = x.pac_container_num,
+                            }).ToArray()
+                            : Array.Empty<object>(),
+                        cargo_items = !isContainerMode
+                            ? packings.Select(x => (object)new
+                            {
+                                container_no = x.pac_container_num,
+                                marks = x.pac_marks_and_numbers,
+                                description = x.pac_description,
+                                hs_code = x.pac_harmonised_code,
+                                packages = x.pac_package_count,
+                                gross_weight = x.pac_gross_weight,
+                                cbm = x.pac_actual_volume,
+                                package_type = x.pac_pack_type,
+                            }).ToArray()
+                            : Array.Empty<object>(),
                         packages = ebooking.bkg_total_package_count,
                         package_type = ebooking.bkg_pack_type,
                         delivery_mode = ebooking.bkg_delivery_mode,
