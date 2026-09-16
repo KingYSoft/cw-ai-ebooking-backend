@@ -12,5 +12,6 @@ namespace SjcEBooking.Application.Booking.Dto
         public AddJobAddressCreateUpdateDtoInput notify_party { get; set; } = new AddJobAddressCreateUpdateDtoInput();
         public AddJobAddressCreateUpdateDtoInput notify_party2 { get; set; } = new AddJobAddressCreateUpdateDtoInput();
         public AddJobAddressCreateUpdateDtoInput pickup { get; set; } = new AddJobAddressCreateUpdateDtoInput();
+        public JobDocDataCreateUpdateDtoInput doc_data { get; set; }
     }
 }
