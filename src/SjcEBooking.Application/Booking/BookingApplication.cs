@@ -186,6 +186,12 @@ where 1 = 1
                     && a.add_parent_table_code == "EBOOKING_BKG"
                     && a.add_address_type == "NOTIFY_PARTY");
             }
+            if (addrs.Any(a => a.add_address_type == "NOTIFY_PARTY2"))
+            {
+                output.notify_party2 = addrs.FirstOrDefault(a => a.add_parent_id == entity.pk
+                    && a.add_parent_table_code == "EBOOKING_BKG"
+                    && a.add_address_type == "NOTIFY_PARTY2");
+            }
             if (addrs.Any(a => a.add_address_type == "PICKUP"))
             {
                 output.pickup = addrs.FirstOrDefault(a => a.add_parent_id == entity.pk
@@ -217,6 +223,8 @@ where 1 = 1
             input.pac_list ??= new List<PacJobPackingCreateUpdateDtoInput>();
             input.shipper ??= new AddJobAddressCreateUpdateDtoInput();
             input.consignee ??= new AddJobAddressCreateUpdateDtoInput();
+            input.notify_party ??= new AddJobAddressCreateUpdateDtoInput();
+            input.notify_party2 ??= new AddJobAddressCreateUpdateDtoInput();
             input.pickup ??= new AddJobAddressCreateUpdateDtoInput();
 
             var session = await _sessionManager.UserSession();
@@ -370,7 +378,7 @@ where 1 = 1
 DELETE FROM add_job_address
 WHERE add_parent_id = @pk
   AND add_parent_table_code = 'EBOOKING_BKG'
-  AND add_address_type IN ('SHIPPER', 'CONSIGNEE', 'PICKUP', 'NOTIFY_PARTY')
+  AND add_address_type IN ('SHIPPER', 'CONSIGNEE', 'PICKUP', 'NOTIFY_PARTY', 'NOTIFY_PARTY2')
 ", new { pk = entity.pk });
 
                 async Task SaveAddressRecord(string parentId, AddJobAddressCreateUpdateDtoInput addJobInput, string addressType)
@@ -406,6 +414,11 @@ WHERE add_parent_id = @pk
                 if (!string.IsNullOrWhiteSpace(input.notify_party.add_address_name))
                 {
                     await SaveAddressRecord(entity.pk, input.notify_party, "NOTIFY_PARTY");
+                }
+                // 第二份 Notify Party 独立保存，避免覆盖第一份地址记录。
+                if (!string.IsNullOrWhiteSpace(input.notify_party2.add_address_name))
+                {
+                    await SaveAddressRecord(entity.pk, input.notify_party2, "NOTIFY_PARTY2");
                 }
                 // pickup
                 if (!string.IsNullOrWhiteSpace(input.pickup.add_address_name))
@@ -462,6 +475,7 @@ WHERE add_parent_id = @pk
             copy.shipper = MapAddress(sourceAddresses, "SHIPPER");
             copy.consignee = MapAddress(sourceAddresses, "CONSIGNEE");
             copy.notify_party = MapAddress(sourceAddresses, "NOTIFY_PARTY");
+            copy.notify_party2 = MapAddress(sourceAddresses, "NOTIFY_PARTY2");
             copy.pickup = MapAddress(sourceAddresses, "PICKUP");
 
             return await Save(copy);
@@ -636,6 +650,7 @@ WHERE d.pk = @dept_pk
                         shipper = BuildParty("SHIPPER"),
                         consignee = BuildParty("CONSIGNEE"),
                         notify_party = BuildParty("NOTIFY_PARTY"),
+                        notify_party2 = BuildParty("NOTIFY_PARTY2"),
                         bkg_allow_bcn = ebooking.bkg_allow_bcn,
                         org_header_pk = ebooking.bkg_org_header_pk,
                         dept_pk = deptPk,
@@ -735,7 +750,9 @@ WHERE d.pk = @dept_pk
             }
             if (input.doc_data != null)
             {
-                // Only the four party blocks can be edited by the factory.
+                // SI Submit 可更新提单方及船名航次，其余释放阶段资料保留 SJC 下发的值。
+                docData.vessel_name = input.doc_data.vessel_name;
+                docData.voyage_number = input.doc_data.voyage_number;
                 docData.shipper_code = input.doc_data.shipper_code;
                 docData.shipper_name = input.doc_data.shipper_name;
                 docData.shipper_name_desc = input.doc_data.shipper_name_desc;
