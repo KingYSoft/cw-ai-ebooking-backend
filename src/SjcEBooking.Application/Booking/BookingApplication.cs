@@ -3,6 +3,7 @@ using Facade.AutoMapper;
 using Facade;
 using Microsoft.EntityFrameworkCore;
 using SjcEBooking.Application.Booking.Dto;
+using SjcEBooking.Application.Booking.helpers;
 using SjcEBooking.Application.Common;
 using SjcEBooking.Application.Common.Dto;
 using SjcEBooking.Application.Po.Dto;
@@ -428,6 +429,18 @@ WHERE add_parent_id = @pk
             }
             #endregion
 
+            if (input.doc_data != null)
+            {
+                // Doc Data 由 SJC Booking Release 创建；Save 只更新已有记录中的 SI 可编辑字段，不在 Release 前新建本地 Doc Data。
+                var docData = await _repositoryService.EbookingJobDocDataRepository.GetAll()
+                    .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING" && x.related_key == entity.pk);
+                if (docData != null)
+                {
+                    BookingSiEditableDocDataHelper.Apply(docData, input.doc_data);
+                    await _repositoryService.EbookingJobDocDataRepository.UpdateAsync(docData);
+                }
+            }
+
             return new BookingSaveOutput
             {
                 Id = entity.Id,
@@ -750,69 +763,7 @@ WHERE d.pk = @dept_pk
             }
             if (input.doc_data != null)
             {
-                // SI Submit 可更新提单方及船名航次，其余释放阶段资料保留 SJC 下发的值。
-                docData.vessel_name = input.doc_data.vessel_name;
-                docData.voyage_number = input.doc_data.voyage_number;
-                docData.shipper_code = input.doc_data.shipper_code;
-                docData.shipper_name = input.doc_data.shipper_name;
-                docData.shipper_name_desc = input.doc_data.shipper_name_desc;
-                docData.shipper_address1 = input.doc_data.shipper_address1;
-                docData.shipper_address2 = input.doc_data.shipper_address2;
-                docData.shipper_address3 = input.doc_data.shipper_address3;
-                docData.shipper_address_desc = input.doc_data.shipper_address_desc;
-                docData.shipper_city = input.doc_data.shipper_city;
-                docData.shipper_state = input.doc_data.shipper_state;
-                docData.shipper_postal = input.doc_data.shipper_postal;
-                docData.shipper_country = input.doc_data.shipper_country;
-                docData.shipper_contact = input.doc_data.shipper_contact;
-                docData.shipper_email = input.doc_data.shipper_email;
-                docData.shipper_phone = input.doc_data.shipper_phone;
-                docData.shipper_fax = input.doc_data.shipper_fax;
-                docData.shipper_contact_desc = input.doc_data.shipper_contact_desc;
-                docData.consignee_code = input.doc_data.consignee_code;
-                docData.consignee_name = input.doc_data.consignee_name;
-                docData.consignee_name_desc = input.doc_data.consignee_name_desc;
-                docData.consignee_address_desc = input.doc_data.consignee_address_desc;
-                docData.consignee_address1 = input.doc_data.consignee_address1;
-                docData.consignee_address2 = input.doc_data.consignee_address2;
-                docData.consignee_address3 = input.doc_data.consignee_address3;
-                docData.consignee_city = input.doc_data.consignee_city;
-                docData.consignee_state = input.doc_data.consignee_state;
-                docData.consignee_postal = input.doc_data.consignee_postal;
-                docData.consignee_country = input.doc_data.consignee_country;
-                docData.consignee_contact = input.doc_data.consignee_contact;
-                docData.consignee_email = input.doc_data.consignee_email;
-                docData.consignee_phone = input.doc_data.consignee_phone;
-                docData.consignee_fax = input.doc_data.consignee_fax;
-                docData.consignee_contact_desc = input.doc_data.consignee_contact_desc;
-                docData.np1_address_desc = input.doc_data.np1_address_desc;
-                docData.np1_code = input.doc_data.np1_code;
-                docData.np1_name = input.doc_data.np1_name;
-                docData.np1_address1 = input.doc_data.np1_address1;
-                docData.np1_address2 = input.doc_data.np1_address2;
-                docData.np1_address3 = input.doc_data.np1_address3;
-                docData.np1_city = input.doc_data.np1_city;
-                docData.np1_state = input.doc_data.np1_state;
-                docData.np1_postal = input.doc_data.np1_postal;
-                docData.np1_country = input.doc_data.np1_country;
-                docData.np1_contact = input.doc_data.np1_contact;
-                docData.np1_email = input.doc_data.np1_email;
-                docData.np1_phone = input.doc_data.np1_phone;
-                docData.np1_fax = input.doc_data.np1_fax;
-                docData.np2_address_desc = input.doc_data.np2_address_desc;
-                docData.np2_code = input.doc_data.np2_code;
-                docData.np2_name = input.doc_data.np2_name;
-                docData.np2_address1 = input.doc_data.np2_address1;
-                docData.np2_address2 = input.doc_data.np2_address2;
-                docData.np2_address3 = input.doc_data.np2_address3;
-                docData.np2_city = input.doc_data.np2_city;
-                docData.np2_state = input.doc_data.np2_state;
-                docData.np2_postal = input.doc_data.np2_postal;
-                docData.np2_country = input.doc_data.np2_country;
-                docData.np2_contact = input.doc_data.np2_contact;
-                docData.np2_email = input.doc_data.np2_email;
-                docData.np2_phone = input.doc_data.np2_phone;
-                docData.np2_fax = input.doc_data.np2_fax;
+                BookingSiEditableDocDataHelper.Apply(docData, input.doc_data);
             }
 
             var comboboxConfig = await _appComboboxService.ComboboxConfig();
