@@ -654,6 +654,16 @@ WHERE d.pk = @dept_pk
                         mark_no = ebooking.bkg_marks_nos,
                         origin = ebooking.bkg_origin,
                         destination = ebooking.bkg_destination,
+                        port_of_load = new
+                        {
+                            name = ebooking.bkg_load_port_name,
+                            unlocode = ebooking.bkg_load_port,
+                        },
+                        port_of_discharge = new
+                        {
+                            name = ebooking.bkg_discharge_port_name,
+                            unlocode = ebooking.bkg_discharge_port,
+                        },
                         carrier = ebooking.bkg_preferred_carrier,
                         etd = ebooking.bkg_etd,
                         eta = ebooking.bkg_eta,
