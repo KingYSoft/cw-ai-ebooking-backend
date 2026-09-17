@@ -1,6 +1,7 @@
 using Abp.BackgroundJobs;
 using Abp.Dependency;
 using Abp.Net.Mail;
+using System;
 using System.Net.Mail;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,6 +14,8 @@ namespace SjcEBooking.Application.Booking.Job
     public class SendEbookingStatusEmailJob : AsyncBackgroundJob<SendEbookingStatusEmailJobArgs>, ITransientDependency
     {
         private const string Recipient = "helpdesk@sjclemenger.com";
+        private const string CustomerServiceEmail = "1st-horizon.notification.schsha@sjclemenger.com";
+        private const string BookingVersion = "Version1";
         private readonly IEmailSender _emailSender;
 
         public SendEbookingStatusEmailJob(IEmailSender emailSender)
@@ -25,7 +28,7 @@ namespace SjcEBooking.Application.Booking.Job
             args ??= new SendEbookingStatusEmailJobArgs();
             using var message = new MailMessage();
             message.To.Add(Recipient);
-            message.Subject = $"[SJC eBooking] {args.action} - {args.ebooking_no}";
+            message.Subject = BuildSubject(args);
             message.Body = BuildBody(args);
             message.BodyEncoding = Encoding.UTF8;
             message.SubjectEncoding = Encoding.UTF8;
@@ -33,43 +36,172 @@ namespace SjcEBooking.Application.Booking.Job
             await _emailSender.SendAsync(message);
         }
 
+        private static string BuildSubject(SendEbookingStatusEmailJobArgs data)
+        {
+            var language = NormalizeLanguage(data?.language);
+            var isSiSubmit = string.Equals(data?.action, "SI Submit", StringComparison.OrdinalIgnoreCase);
+            var status = language switch
+            {
+                "zh-Hans" => isSiSubmit ? "SI已提交" : "预订已提交",
+                "zh-Hant" => isSiSubmit ? "SI已提交" : "訂艙已提交",
+                _ => isSiSubmit ? "SI SUBMITTED" : "BOOKING SUBMITTED",
+            };
+            var sjRefLabel = language switch
+            {
+                "zh-Hans" => "SJ参考",
+                "zh-Hant" => "SJ參考",
+                _ => "SJ REF",
+            };
+
+            return $"{status} // {sjRefLabel} {FirstNonEmpty(data?.sj_ref, data?.booking_no, data?.ebooking_no)} // "
+                + $"{FirstNonEmpty(data?.shipper)} // {FirstNonEmpty(data?.consignee)} // {FirstNonEmpty(data?.po_number)}";
+        }
+
         private static string BuildBody(SendEbookingStatusEmailJobArgs data)
         {
+            data ??= new SendEbookingStatusEmailJobArgs();
+            var language = NormalizeLanguage(data.language);
+            var isSiSubmit = string.Equals(data.action, "SI Submit", StringComparison.OrdinalIgnoreCase);
+            var text = language switch
+            {
+                "zh-Hans" => new
+                {
+                    title = isSiSubmit ? "SI已提交" : "预订已提交",
+                    greeting = "尊敬的客户，",
+                    received = isSiSubmit ? "主题运输指示已收到。" : "主题预订请求已收到。",
+                    tracking = "您可以登录我们的预订链接，以跟踪更新信息和状态。",
+                    bookingLink = "预订链接",
+                    sjRef = "SJ参考",
+                    shipper = "发货人",
+                    consignee = "收货人",
+                    po = "采购订单",
+                    pol = "装货港",
+                    pod = "卸货港",
+                    cargoReady = "货物备妥日期",
+                    containers = "集装箱数量及类型",
+                    enquiries = "如有任何疑问，请随时联系我们的客户服务（电子邮件：{0}）。谢谢！",
+                    generated = "此邮件由系统自动生成，请勿直接回复。",
+                    regards = "此致",
+                    signature = "SJF 上海办公室客户服务团队",
+                },
+                "zh-Hant" => new
+                {
+                    title = isSiSubmit ? "SI已提交" : "訂艙已提交",
+                    greeting = "尊敬的客戶，",
+                    received = isSiSubmit ? "主題運輸指示已收到。" : "主題訂艙請求已收到。",
+                    tracking = "您可以登入我們的訂艙連結，以追蹤更新資訊和狀態。",
+                    bookingLink = "訂艙連結",
+                    sjRef = "SJ參考",
+                    shipper = "發貨人",
+                    consignee = "收貨人",
+                    po = "採購訂單",
+                    pol = "裝貨港",
+                    pod = "卸貨港",
+                    cargoReady = "貨物備妥日期",
+                    containers = "貨櫃數量及類型",
+                    enquiries = "如有任何疑問，請隨時聯絡我們的客戶服務（電子郵件：{0}）。謝謝！",
+                    generated = "此郵件由系統自動產生，請勿直接回覆。",
+                    regards = "此致",
+                    signature = "SJF 上海辦公室客戶服務團隊",
+                },
+                _ => new
+                {
+                    title = isSiSubmit ? "SI SUBMITTED" : "BOOKING SUBMITTED",
+                    greeting = "Dear Valuable Customer,",
+                    received = isSiSubmit ? "The subject shipping instruction has been received." : "The subject booking request has been received.",
+                    tracking = "You can login to our Booking Link for tracking the update information and status.",
+                    bookingLink = "Booking Link",
+                    sjRef = "SJ REF",
+                    shipper = "SHIPPER",
+                    consignee = "CONSIGNEE",
+                    po = "PO",
+                    pol = "POL",
+                    pod = "POD",
+                    cargoReady = "CARGO READY DATE",
+                    containers = "CONTAINER QUANTITY AND CONTAINER TYPE",
+                    enquiries = "If you have any enquiries, please do not hesitate to contact our customer service (e-mail: {0}). Thank you!",
+                    generated = "This is a system generated email. Please do not reply it.",
+                    regards = "Best Regards,",
+                    signature = "SJF Shanghai Office Customer Services Team",
+                },
+            };
+
             var sb = new StringBuilder();
             sb.Append("<!DOCTYPE html><html><body style=\"font-family:Arial,sans-serif;font-size:14px;color:#222;\">");
-            sb.Append("<p>Dear Team,</p>");
-            sb.Append("<p>An eBooking has been successfully synchronized to SJC.</p>");
-            sb.Append("<table align=\"center\" border=\"1\" bordercolor=\"#4190de\" cellpadding=\"5\" cellspacing=\"0\" width=\"600\" bgcolor=\"#e9e9e9\" style=\"border-collapse:collapse;margin:20px 0;\">");
-            AppendTitleRow(sb, $"eBooking {data.ebooking_no}");
-            AppendRow(sb, "Action", data.action);
-            AppendRow(sb, "eBooking No.", data.ebooking_no);
-            AppendRow(sb, "Booking No.", data.booking_no);
-            AppendRow(sb, "Job No.", data.job_no);
-            AppendRow(sb, "Shipment No.", data.shipment_no);
-            AppendRow(sb, "Shipper", data.shipper);
-            AppendRow(sb, "Consignee", data.consignee);
-            AppendRow(sb, "Origin", data.origin);
-            AppendRow(sb, "Destination", data.destination);
-            AppendRow(sb, "ETD", data.etd);
-            AppendRow(sb, "ETA", data.eta);
-            sb.Append("</table><p>Best regards,</p><p>FirstCargo Freight System Notification</p></body></html>");
+            sb.Append("<p>");
+            sb.Append(HtmlEncode($"({text.title}) {BookingVersion}"));
+            sb.Append("</p>");
+            sb.Append("<p>");
+            sb.Append(HtmlEncode(text.greeting));
+            sb.Append("</p>");
+            sb.Append("<p>");
+            sb.Append(HtmlEncode(text.received));
+            sb.Append("</p>");
+            sb.Append("<p>");
+            if (string.IsNullOrWhiteSpace(data.booking_link))
+            {
+                sb.Append(HtmlEncode(text.tracking));
+            }
+            else
+            {
+                var tracking = text.tracking.Replace(text.bookingLink, $"<a href=\"{HtmlEncode(data.booking_link)}\">{HtmlEncode(text.bookingLink)}</a>", StringComparison.Ordinal);
+                sb.Append(tracking);
+            }
+            sb.Append("</p>");
+            sb.Append("<div style=\"margin:16px 0;line-height:1.45;\">");
+            AppendDataLine(sb, text.sjRef, FirstNonEmpty(data.sj_ref, data.booking_no, data.ebooking_no));
+            AppendDataLine(sb, text.shipper, data.shipper);
+            AppendDataLine(sb, text.consignee, data.consignee);
+            AppendDataLine(sb, text.po, data.po_number);
+            AppendDataLine(sb, text.pol, data.port_of_loading);
+            AppendDataLine(sb, text.pod, data.port_of_discharge);
+            AppendDataLine(sb, text.cargoReady, data.cargo_ready_date);
+            AppendDataLine(sb, text.containers, data.container_quantity_and_type);
+            sb.Append("</div>");
+            sb.Append("<p>");
+            sb.Append(HtmlEncode(string.Format(text.enquiries, CustomerServiceEmail)));
+            sb.Append("</p>");
+            sb.Append("<p>");
+            sb.Append(HtmlEncode(text.generated));
+            sb.Append("</p>");
+            sb.Append("<p>");
+            sb.Append(HtmlEncode(text.regards));
+            sb.Append("<br />");
+            sb.Append(HtmlEncode(text.signature));
+            sb.Append("</p></body></html>");
             return sb.ToString();
         }
 
-        private static void AppendTitleRow(StringBuilder sb, string value)
+        private static void AppendDataLine(StringBuilder sb, string label, string value)
         {
-            sb.Append("<tr><th style=\"background-color:#4190de;height:50px;color:#fff;font-size:1.25rem\">");
+            sb.Append("<div><b>");
+            sb.Append(HtmlEncode(label));
+            sb.Append(":</b> ");
             sb.Append(HtmlEncode(value));
-            sb.Append("</th></tr>");
+            sb.Append("</div>");
         }
 
-        private static void AppendRow(StringBuilder sb, string label, string value)
+        private static string NormalizeLanguage(string language)
         {
-            sb.Append("<tr><td style=\"font-size:0.875rem;\"><b>");
-            sb.Append(HtmlEncode(label));
-            sb.Append(":</b>&nbsp;&nbsp;");
-            sb.Append(HtmlEncode(value));
-            sb.Append("</td></tr>");
+            return language?.Trim() switch
+            {
+                "zhHans" or "zh-Hans" or "zh-CN" => "zh-Hans",
+                "zhHant" or "zh-Hant" or "zh-TW" => "zh-Hant",
+                _ => "en",
+            };
+        }
+
+        private static string FirstNonEmpty(params string[] values)
+        {
+            foreach (var value in values)
+            {
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    return value.Trim();
+                }
+            }
+
+            return string.Empty;
         }
 
         private static string HtmlEncode(string value)

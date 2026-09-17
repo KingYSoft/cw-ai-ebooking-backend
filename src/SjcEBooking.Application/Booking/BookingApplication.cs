@@ -20,6 +20,7 @@ using SjcEBooking.DomainService.Sequence;
 using SjcEBooking.DomainService.Share.App;
 using Dapper;
 using Abp.BackgroundJobs;
+using Abp.Configuration;
 using SjcEBooking.Application.Booking.Job;
 
 namespace SjcEBooking.Application.Booking
@@ -64,6 +65,7 @@ namespace SjcEBooking.Application.Booking
         private readonly FreightBookingImportClient _freightBookingImportClient;
         private readonly IAppComboboxService _appComboboxService;
         private readonly IBackgroundJobManager _backgroundJobManager;
+        private readonly ISettingManager _settingManager;
 
         public BookingApplication(
             IRepositoryService repositoryService,
@@ -72,7 +74,8 @@ namespace SjcEBooking.Application.Booking
             IAppSqlServerRepository appSqlServerRepository,
             FreightBookingImportClient freightBookingImportClient,
             IAppComboboxService appComboboxService,
-            IBackgroundJobManager backgroundJobManager)
+            IBackgroundJobManager backgroundJobManager,
+            ISettingManager settingManager)
         {
             _repositoryService = repositoryService;
             _sessionManager = sessionManager;
@@ -81,6 +84,7 @@ namespace SjcEBooking.Application.Booking
             _freightBookingImportClient = freightBookingImportClient;
             _appComboboxService = appComboboxService;
             _backgroundJobManager = backgroundJobManager;
+            _settingManager = settingManager;
         }
 
         public static IQueryable<EBOOKING_BKG_BOOKING> ApplyBookings(
@@ -146,6 +150,61 @@ namespace SjcEBooking.Application.Booking
             foreach (var dto in dtos)
             {
                 dto.active_status = GetActiveStatus(dto.bkg_status);
+            }
+
+            var bookingPks = items
+                .Select(x => x.pk)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Distinct()
+                .ToList();
+            if (bookingPks.Count > 0)
+            {
+                // 列表只需要 Shipper / Consignee 名称；批量读取地址，避免逐条调用详情接口造成 N+1 查询。
+                var addressNames = await _repositoryService.AddJobAddressRepository.GetAllReadonly()
+                    .Where(x => bookingPks.Contains(x.add_parent_id)
+                        && x.add_parent_table_code == "EBOOKING_BKG"
+                        && x.add_is_active == 1
+                        && (x.add_address_type == "SHIPPER" || x.add_address_type == "CONSIGNEE"))
+                    .Select(x => new
+                    {
+                        x.add_parent_id,
+                        x.add_address_type,
+                        x.add_address_name,
+                    })
+                    .ToListAsync();
+
+                var shipperNames = addressNames
+                    .Where(x => x.add_address_type == "SHIPPER")
+                    .GroupBy(x => x.add_parent_id)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x.Select(a => a.add_address_name)
+                            .FirstOrDefault(a => !string.IsNullOrWhiteSpace(a))?.Trim());
+                var consigneeNames = addressNames
+                    .Where(x => x.add_address_type == "CONSIGNEE")
+                    .GroupBy(x => x.add_parent_id)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x.Select(a => a.add_address_name)
+                            .FirstOrDefault(a => !string.IsNullOrWhiteSpace(a))?.Trim());
+
+                foreach (var dto in dtos)
+                {
+                    if (string.IsNullOrWhiteSpace(dto.pk))
+                    {
+                        continue;
+                    }
+
+                    if (shipperNames.TryGetValue(dto.pk, out var shipperName))
+                    {
+                        dto.shipper_name = shipperName;
+                    }
+
+                    if (consigneeNames.TryGetValue(dto.pk, out var consigneeName))
+                    {
+                        dto.consignee_name = consigneeName;
+                    }
+                }
             }
 
             return new BookingQueryPageOutput(totalCount, dtos);
@@ -681,6 +740,9 @@ WHERE d.pk = @dept_pk
                         delivery_mode = ebooking.bkg_delivery_mode,
                         transport_mode = ebooking.bkg_transport_mode,
                         release_type = ebooking.bkg_release_type,
+                        so_number = ebooking.bkg_so_number,
+                        po_number = ebooking.bkg_po_number,
+                        contract_number = ebooking.bkg_carrier_contract_number,
                         good_desc = ebooking.bkg_goods_description,
                         mark_no = ebooking.bkg_marks_nos,
                         origin = ebooking.bkg_origin,
@@ -851,6 +913,9 @@ WHERE d.pk = @dept_pk
                         delivery_mode = ebooking.bkg_delivery_mode,
                         transport_mode = ebooking.bkg_transport_mode,
                         release_type = ebooking.bkg_release_type,
+                        so_number = ebooking.bkg_so_number,
+                        po_number = ebooking.bkg_po_number,
+                        contract_number = ebooking.bkg_carrier_contract_number,
                         good_desc = ebooking.bkg_goods_description,
                         mark_no = ebooking.bkg_marks_nos,
                         origin = ebooking.bkg_origin,
@@ -869,6 +934,62 @@ WHERE d.pk = @dept_pk
                         dept_pk = deptPk,
                         branch_pk = branchPk,
                         company_pk = companyPk,
+                        shipper = new
+                        {
+                            code = docData.shipper_code,
+                            name = docData.shipper_name,
+                            address1 = docData.shipper_address1,
+                            address2 = docData.shipper_address2,
+                            address3 = docData.shipper_address3,
+                            city = docData.shipper_city,
+                            postal_code = docData.shipper_postal,
+                            country = docData.shipper_country,
+                            phone = docData.shipper_phone,
+                            fax = docData.shipper_fax,
+                            email = docData.shipper_email,
+                        },
+                        consignee = new
+                        {
+                            code = docData.consignee_code,
+                            name = docData.consignee_name,
+                            address1 = docData.consignee_address1,
+                            address2 = docData.consignee_address2,
+                            address3 = docData.consignee_address3,
+                            city = docData.consignee_city,
+                            postal_code = docData.consignee_postal,
+                            country = docData.consignee_country,
+                            phone = docData.consignee_phone,
+                            fax = docData.consignee_fax,
+                            email = docData.consignee_email,
+                        },
+                        notify_party = new
+                        {
+                            code = docData.np1_code,
+                            name = docData.np1_name,
+                            address1 = docData.np1_address1,
+                            address2 = docData.np1_address2,
+                            address3 = docData.np1_address3,
+                            city = docData.np1_city,
+                            postal_code = docData.np1_postal,
+                            country = docData.np1_country,
+                            phone = docData.np1_phone,
+                            fax = docData.np1_fax,
+                            email = docData.np1_email,
+                        },
+                        notify_party2 = new
+                        {
+                            code = docData.np2_code,
+                            name = docData.np2_name,
+                            address1 = docData.np2_address1,
+                            address2 = docData.np2_address2,
+                            address3 = docData.np2_address3,
+                            city = docData.np2_city,
+                            postal_code = docData.np2_postal,
+                            country = docData.np2_country,
+                            phone = docData.np2_phone,
+                            fax = docData.np2_fax,
+                            email = docData.np2_email,
+                        },
                         status = "SI_Submit",
                         doc_data = ObjectMapper.Map<JobDocDataDtoOutput>(docData)
                     }
@@ -999,10 +1120,37 @@ WHERE Id = @id
             var addresses = await _repositoryService.AddJobAddressRepository.GetAllReadonly()
                 .Where(x => x.add_parent_id == ebooking.pk && x.add_parent_table_code == "EBOOKING_BKG" && x.add_is_active == 1)
                 .ToListAsync();
+            var packings = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+                .Where(x => x.pac_bkg == ebooking.pk && x.pac_is_active == 1)
+                .ToListAsync();
+            var language = "en";
+            if (AbpSession.UserId.HasValue)
+            {
+                language = await _settingManager.GetSettingValueForUserAsync(
+                    "Abp.Localization.DefaultLanguageName",
+                    new Abp.UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value)) ?? language;
+            }
+
+            var containerQuantityAndType = string.Join(
+                " / ",
+                packings
+                    .Where(x => !string.IsNullOrWhiteSpace(x.pac_container_type))
+                    .GroupBy(x => x.pac_container_type.Trim(), StringComparer.OrdinalIgnoreCase)
+                    .Select(group =>
+                    {
+                        var quantity = group.Sum(x => x.pac_container_count ?? 0);
+                        if (quantity <= 0)
+                        {
+                            quantity = group.Count();
+                        }
+
+                        return $"{quantity} X {group.Key}";
+                    }));
 
             await _backgroundJobManager.EnqueueAsync<SendEbookingStatusEmailJob, SendEbookingStatusEmailJobArgs>(
                 new SendEbookingStatusEmailJobArgs
                 {
+                    language = language,
                     action = action,
                     ebooking_no = ebooking.bkg_consign_no,
                     booking_no = sjcBooking?.bkg_consign_no,
@@ -1015,6 +1163,12 @@ WHERE Id = @id
                     destination = ebooking.bkg_destination,
                     etd = ebooking.bkg_etd,
                     eta = ebooking.bkg_eta,
+                    sj_ref = sjcBooking?.bkg_consign_no ?? ebooking.bkg_consign_no,
+                    po_number = ebooking.bkg_po_number,
+                    port_of_loading = ebooking.bkg_load_port_name ?? ebooking.bkg_load_port,
+                    port_of_discharge = ebooking.bkg_discharge_port_name ?? ebooking.bkg_discharge_port,
+                    cargo_ready_date = ebooking.bkg_cargo_ready,
+                    container_quantity_and_type = containerQuantityAndType,
                 });
         }
 
