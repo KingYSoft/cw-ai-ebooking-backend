@@ -627,6 +627,9 @@ WHERE d.pk = @dept_pk
                                 equipment_type = x.pac_container_type,
                                 quantity = x.pac_container_count?.ToString(CultureInfo.InvariantCulture),
                                 container_number = x.pac_container_num,
+                                packages = x.pac_package_count,
+                                gross_weight = x.pac_gross_weight,
+                                cbm = x.pac_actual_volume,
                             }).ToArray()
                             : Array.Empty<object>(),
                         cargo_items = !isContainerMode
@@ -660,6 +663,9 @@ WHERE d.pk = @dept_pk
                         gross_weight_uom = ebooking.bkg_unit_of_weight,
                         cbm = ebooking.bkg_actual_volume,
                         chargeable_weight = ebooking.bkg_actual_chargeable,
+                        volume_weight = ebooking.bkg_volume_weight,
+                        commodity = ebooking.bkg_commodity,
+                        cargo_ready_date = ebooking.bkg_cargo_ready,
                         shipper = BuildParty("SHIPPER"),
                         consignee = BuildParty("CONSIGNEE"),
                         notify_party = BuildParty("NOTIFY_PARTY"),
