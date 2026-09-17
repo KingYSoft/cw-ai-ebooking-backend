@@ -35,6 +35,7 @@ namespace SjcEBooking.Application.Booking
             "bkg_transport_mode",
             "bkg_shipment_status",
             "bkg_phase",
+            "bkg_status",
             "bkg_origin",
             "bkg_destination",
             "bkg_etd",
@@ -43,6 +44,18 @@ namespace SjcEBooking.Application.Booking
             "bkg_po_number",
             "bkg_so_number",
         };
+
+        private static readonly IReadOnlyDictionary<string, string> ActiveStatusToBookingStatus =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["Saved"] = "Draft",
+                ["Request for Approve"] = "Submit",
+                ["Approved"] = "Accept",
+                ["Booking Released"] = "Release",
+                ["SI Submitted"] = "SI_Submit",
+                ["Booking Completed"] = "Booking Completed",
+                ["Cancel"] = "Cancel",
+            };
 
         private readonly IRepositoryService _repositoryService;
         private readonly IAppSqlServerRepository _appSqlServerRepository;
@@ -92,6 +105,19 @@ namespace SjcEBooking.Application.Booking
                 end = x.end,
             }).ToList();
 
+            foreach (var filter in filters.Where(x =>
+                         string.Equals(x.key, "active_status", StringComparison.OrdinalIgnoreCase)))
+            {
+                filter.key = "bkg_status";
+                filter.val = string.Join(",", filter.val
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(value => value.Trim())
+                    .Where(value => value.Length > 0)
+                    .Select(value => ActiveStatusToBookingStatus.TryGetValue(value, out var bookingStatus)
+                        ? bookingStatus
+                        : value));
+            }
+
             return query
                 .Where(x => x.bkg_org_header_pk == orgHeaderPk && x.bkg_is_cancelled == 0)
                 .ApplyFilters(filters, BookingAllowedKeys);
@@ -117,6 +143,11 @@ namespace SjcEBooking.Application.Booking
 
             var items = await query.Skip(input.SkipCount).Take(input.MaxResultCount).ToListAsync();
             var dtos = ObjectMapper.Map<List<EbookingBkgBookingDtoOutput>>(items);
+            foreach (var dto in dtos)
+            {
+                dto.active_status = GetActiveStatus(dto.bkg_status);
+            }
+
             return new BookingQueryPageOutput(totalCount, dtos);
         }
 

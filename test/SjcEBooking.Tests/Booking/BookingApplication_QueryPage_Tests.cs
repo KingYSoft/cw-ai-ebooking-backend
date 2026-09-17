@@ -22,6 +22,7 @@ namespace SjcEBooking.Tests.Booking
                     bkg_is_cancelled = 0,
                     bkg_booking_reference = "REF-001",
                     bkg_consign_no = "SJC-001",
+                    bkg_status = "Draft",
                 },
                 new EBOOKING_BKG_BOOKING
                 {
@@ -31,6 +32,7 @@ namespace SjcEBooking.Tests.Booking
                     bkg_is_cancelled = 0,
                     bkg_booking_reference = "REF-001",
                     bkg_consign_no = "SJC-002",
+                    bkg_status = "Submit",
                 },
                 new EBOOKING_BKG_BOOKING
                 {
@@ -54,6 +56,53 @@ namespace SjcEBooking.Tests.Booking
 
             result.Count.ShouldBe(1);
             result.Single().Id.ShouldBe(1);
+        }
+
+        [Fact]
+        public void ApplyBookings_Should_Map_Active_Status_In_Filter_To_Booking_Status()
+        {
+            var bookings = new[]
+            {
+                new EBOOKING_BKG_BOOKING
+                {
+                    Id = 1,
+                    pk = "booking-1",
+                    bkg_org_header_pk = "org-1",
+                    bkg_is_cancelled = 0,
+                    bkg_status = "Draft",
+                },
+                new EBOOKING_BKG_BOOKING
+                {
+                    Id = 2,
+                    pk = "booking-2",
+                    bkg_org_header_pk = "org-1",
+                    bkg_is_cancelled = 0,
+                    bkg_status = "Submit",
+                },
+                new EBOOKING_BKG_BOOKING
+                {
+                    Id = 3,
+                    pk = "booking-3",
+                    bkg_org_header_pk = "org-1",
+                    bkg_is_cancelled = 0,
+                    bkg_status = "Release",
+                },
+            }.AsQueryable();
+
+            var result = BookingApplication.ApplyBookings(bookings, new BookingQueryPageInput
+            {
+                filters =
+                {
+                    new BookingQueryPageInputDto
+                    {
+                        key = "active_status",
+                        op = "In",
+                        val = "Saved,Request for Approve",
+                    },
+                },
+            }, "org-1").ToList();
+
+            result.Select(x => x.bkg_status).ShouldBe(new[] { "Draft", "Submit" });
         }
     }
 }

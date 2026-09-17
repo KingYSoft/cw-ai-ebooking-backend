@@ -72,6 +72,22 @@ namespace SjcEBooking.Application.Common
                 case "Equal":
                     body = Expression.Equal(member, val);
                     break;
+                case "In":
+                    var values = filter.val
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(x => x.Trim())
+                        .Where(x => x.Length > 0)
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    if (values.Count == 0)
+                    {
+                        return query;
+                    }
+
+                    body = values
+                        .Select(value => (Expression)Expression.Equal(member, Expression.Constant(value)))
+                        .Aggregate(Expression.OrElse);
+                    break;
                 case "!=":
                 case "Not Equal":
                     body = Expression.NotEqual(member, val);
