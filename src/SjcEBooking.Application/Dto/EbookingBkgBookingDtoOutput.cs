@@ -16,6 +16,11 @@ namespace SjcEBooking.Application.Po.Dto
         public string consignee_name { get; set; }
 
         /// <summary>
+        /// 前端列表使用的业务状态名称。
+        /// </summary>
+        public string active_status { get; set; }
+
+        /// <summary>
         /// Booking 的集装箱信息，用于 Dashboard 最新交易展示。
         /// </summary>
         public List<EbookingBkgContainerSummaryDto> container_summary { get; set; } = new();
