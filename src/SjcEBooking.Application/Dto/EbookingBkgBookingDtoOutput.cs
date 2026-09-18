@@ -11,6 +11,11 @@ namespace SjcEBooking.Application.Po.Dto
         public DateTime CreationTime { get; set; }
 
         /// <summary>
+        /// Booking 的发货人名称，用于 Booking 列表展示。
+        /// </summary>
+        public string shipper_name { get; set; }
+
+        /// <summary>
         /// Booking 的收货人名称，用于 Dashboard 最新交易展示。
         /// </summary>
         public string consignee_name { get; set; }

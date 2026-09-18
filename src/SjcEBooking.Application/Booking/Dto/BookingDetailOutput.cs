@@ -5,14 +5,12 @@ namespace SjcEBooking.Application.Booking.Dto
 {
     public class BookingDetailOutput : EbookingBkgBookingDtoOutput
     {
-        public string active_status { get; set; }
-
         public JobDocDataDtoOutput doc_data { get; set; }
 
         public List<PacJobPackingDtoOutput> pac_list { get; set; } = new List<PacJobPackingDtoOutput>();
 
         public AddJobAddressDtoOutput shipper { get; set; } = new AddJobAddressDtoOutput();
-        public string shipper_name { get { return shipper?.add_address_name; } }
+        public new string shipper_name { get { return shipper?.add_address_name; } }
         public AddJobAddressDtoOutput consignee { get; set; } = new AddJobAddressDtoOutput();
         public new string consignee_name { get { return consignee?.add_address_name; } }
 
