@@ -18,5 +18,10 @@ namespace SjcEBooking.Application.WhsOrder
         Task<WhsOrderImportJsonOutput> ImportWhsBookingJsonAsync(WhsOrderImportJsonInput input);
         Task<WhsBookingFileRecognizeOutput> RecognizeWhsBookingFileAsync(string fileName, byte[] bytes, CancellationToken cancellationToken);
         Task<WhsOrderSaveOutput> SaveItemWithFiles(string data, List<WhsOrderUploadFileInput> files);
+
+
+
+
+        Task<EbookingWhsOrderItemExcelParseOutput> ParseEbookingWhsOrderItemsExcelAsync(EbookingWhsOrderItemExcelParseInput input, string fileName, byte[] fileBytes, CancellationToken cancellationToken = default);
     }
 }

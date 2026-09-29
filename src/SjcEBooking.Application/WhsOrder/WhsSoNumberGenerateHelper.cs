@@ -60,48 +60,73 @@ namespace SjcEBooking.Application.WhsOrder
         }
 
         /// <summary>
-        /// 生成新的 WHS SO Number。
+        /// 生成正式 WHS SO Number。
+        ///
         /// 格式：
-        /// SO{WarehouseCode}-{Vendor}T{yyMM}{Market}-{Sequence}
+        /// SO{WarehouseCode}-{VendorCode}{TradeDi}{yyMM}{SoMarket}-{PlantID}-{Sequence}
+        ///
+        /// 例如：
+        /// SOVCC-GFTT2609NORD-EU-01
+        /// SOVCC-QPT2609NORD-EU-02
+        /// SOVCC-GFTT2609NORD-VN-01
+        ///
+        /// Sequence 维度：
+        /// yyMM + SoMarket + PlantID
+        ///
+        /// SoMarket / PlantID 均根据 WHS_MARKET.pk 查询，
+        /// 不使用前端传入值。
         /// </summary>
-        public async Task<string> GenerateAsync(string marketCode, string shipperCode, string warehouseCode, string excludePk = null)
+        public async Task<string> GenerateAsync(
+      string marketPk,
+      string shipperCode,
+      string warehouseCode,
+      string excludePk = null)
         {
-            #region Warehouse Prefix
+            var prefix =
+                GetWhsSoNumberPrefix(
+                    warehouseCode);
 
-            var prefix = GetWhsSoNumberPrefix(warehouseCode);
+            var vendorCode =
+                GetVendorCodeByShipperCode(
+                    shipperCode);
 
-            #endregion
-
-            #region Vendor
-
-            var vendorCode = GetVendorCodeByShipperCode(shipperCode);
-
-            if (string.IsNullOrWhiteSpace(vendorCode))
+            if (string.IsNullOrWhiteSpace(
+                    vendorCode))
             {
-                throw new AppException($"Shipper Code [{shipperCode}] is not configured with Vendor Code mapping, preventing the generation of SO Number");
+                throw new AppException(
+                    $"Shipper Code [{shipperCode}] is not configured " +
+                    $"with Vendor Code mapping, preventing the generation of SO Number.");
             }
 
-            #endregion
+            vendorCode =
+                NormalizeSoNumberSegment(
+                    vendorCode);
 
-            #region Market
+            var marketInfo =
+                await GetMarketSoNumberInfoAsync(
+                    marketPk);
 
-            var market =
-                await GetMarketSoPrefixAsync(marketCode);
+            var soMarket =
+                marketInfo.SoMarket;
 
-            if (string.IsNullOrWhiteSpace(market))
-            {
-                throw new AppException("Market can not be empty when generate SO Number.");
-            }
+            var plantId =
+                marketInfo.PlantId;
 
-            #endregion
+            var yyMM =
+                DateTime.Now.ToString("yyMM");
 
-            var yyMM = DateTime.Now.ToString("yyMM");
+            var sequence =
+                await GetNextSequenceAsync(
+                    yyMM,
+                    soMarket,
+                    plantId,
+                    excludePk);
 
-            var soNumberBody = $"{vendorCode}{DefaultTradeDi}{yyMM}{market}";
+            var soNumberBody =
+                $"{vendorCode}{DefaultTradeDi}{yyMM}{soMarket}";
 
-            var sequence = await GetNextSequenceAsync(yyMM, market, excludePk);
-
-            return $"{prefix}-{soNumberBody}-{sequence:00}";
+            return
+                $"{prefix}-{soNumberBody}-{plantId}-{sequence:00}";
         }
 
         /// <summary>
@@ -220,18 +245,83 @@ namespace SjcEBooking.Application.WhsOrder
         /// <summary>
         /// Market 或对应 Vendor 发生变化时重新生成编号，否则保留当前编号。
         /// </summary>
-        public async Task<string> RegenerateIfRequiredAsync(string currentSoNumber, string marketCode, string shipperCode, string warehouseCode, string excludePk = null)
+        public async Task<string> RegenerateIfRequiredAsync(
+          string currentSoNumber,
+          string marketPk,
+          string shipperCode,
+          string warehouseCode,
+          string excludePk = null)
         {
-            //var isChanged = await IsMarketOrVendorChangedAsync(currentSoNumber, marketCode, shipperCode);
-
-            var isChanged = await IsMarketChangedAsync(currentSoNumber, marketCode);
+            var isChanged =
+                await IsSoNumberKeyChangedAsync(
+                    currentSoNumber,
+                    marketPk);
 
             if (!isChanged)
             {
                 return currentSoNumber;
             }
 
-            return await GenerateAsync(marketCode, shipperCode, warehouseCode, excludePk);
+            return await GenerateAsync(
+                marketPk,
+                shipperCode,
+                warehouseCode,
+                excludePk);
+        }
+
+        private async Task<bool> IsSoNumberKeyChangedAsync(
+    string currentSoNumber,
+    string marketPk)
+        {
+            if (string.IsNullOrWhiteSpace(
+                    currentSoNumber))
+            {
+                return true;
+            }
+
+            var marketInfo =
+                await GetMarketSoNumberInfoAsync(
+                    marketPk);
+
+            var newSoMarket =
+                marketInfo.SoMarket;
+
+            var newPlantId =
+                marketInfo.PlantId;
+
+            if (!TryParseWhsSoNumberKey(
+                    currentSoNumber,
+                    out var oldSoMarket,
+                    out var oldPlantId))
+            {
+                /*
+                 * 旧格式例如：
+                 *
+                 * SOVCC-GFTT2609NORD-01
+                 *
+                 * 没有 PlantID，
+                 * 按新格式需要重新生成。
+                 */
+                return true;
+            }
+
+            if (!string.Equals(
+                    oldSoMarket,
+                    newSoMarket,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            if (!string.Equals(
+                    oldPlantId,
+                    newPlantId,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+
+            return false;
         }
 
         private static string GetVendorCodeByShipperCode(string shipperCode)
@@ -247,67 +337,182 @@ namespace SjcEBooking.Application.WhsOrder
         }
 
         /// <summary>
-        /// 查询相同编号主体的现有记录；更新订单时排除当前订单，避免自身占用序号。
+        /// 获取正式 SO Number 下一流水号。
+        ///
+        /// Sequence 分组条件：
+        /// yyMM + SoMarket + PlantID
+        ///
+        /// 注意：
+        /// Vendor 不参与流水分组；
+        /// Warehouse 不参与流水分组。
+        ///
+        /// 例如：
+        ///
+        /// 2609 + NORD + EU
+        /// 01 / 02 / 03
+        ///
+        /// 2609 + NORD + VN
+        /// 01 / 02 / 03
         /// </summary>
-        private async Task<int> GetNextSequenceAsync(string yyMM, string market, string excludePk)
+        private async Task<int> GetNextSequenceAsync(
+            string yyMM,
+            string soMarket,
+            string plantId,
+            string excludePk = null)
         {
             if (string.IsNullOrWhiteSpace(yyMM))
             {
-                return 1;
+                throw new AppException(
+                    "SO yyMM cannot be empty.");
             }
 
-            if (string.IsNullOrWhiteSpace(market))
+            if (string.IsNullOrWhiteSpace(soMarket))
             {
-                return 1;
+                throw new AppException(
+                    "SO Market cannot be empty.");
             }
 
-            yyMM = NormalizeSoNumberSegment(yyMM);
-            market = NormalizeSoNumberSegment(market);
+            if (string.IsNullOrWhiteSpace(plantId))
+            {
+                throw new AppException(
+                    "SO Plant ID cannot be empty.");
+            }
 
-            var marketKey = $"{yyMM}{market}";
+            yyMM =
+                NormalizeSoNumberSegment(yyMM);
 
-            var numbers = await _repositoryService
-                .WhsOrderRepository
-                .GetAllReadonly()
-                .Where(x => !string.IsNullOrWhiteSpace(x.wso_consign_no) && (string.IsNullOrWhiteSpace(excludePk) || x.pk != excludePk))
-                .Select(x => x.wso_consign_no)
-                .ToListAsync();
+            soMarket =
+                NormalizeSoNumberSegment(soMarket);
+
+            plantId =
+                NormalizeSoNumberSegment(plantId);
+
+            /*
+             * EBooking Submit 后正式 SO 会同步进入 WHS_ORDER，
+             * 所以继续从 WhsOrderRepository 计算正式流水。
+             *
+             * 这样 WMS 和 EBooking 使用同一套 Sequence。
+             */
+            var numbers =
+                await _repositoryService
+                    .WhsOrderRepository
+                    .GetAllReadonly()
+                    .Where(x =>
+                        !string.IsNullOrWhiteSpace(
+                            x.wso_consign_no)
+                        &&
+                        (
+                            string.IsNullOrWhiteSpace(excludePk)
+                            ||
+                            x.pk != excludePk
+                        ))
+                    .Select(x =>
+                        x.wso_consign_no)
+                    .ToListAsync();
 
             var maxSequence = 0;
 
-            foreach (var number in numbers)
+            foreach (var originalNumber in numbers)
             {
-                if (string.IsNullOrWhiteSpace(number))
+                if (string.IsNullOrWhiteSpace(
+                        originalNumber))
                 {
                     continue;
                 }
 
-                var parts = number.Split('-', StringSplitOptions.RemoveEmptyEntries);
+                /*
+                 * 新格式：
+                 *
+                 * SOVCC-GFTT2609NORD-EU-01
+                 *
+                 * Split 后：
+                 *
+                 * parts[0] = SOVCC
+                 * parts[1] = GFTT2609NORD
+                 * parts[2] = EU
+                 * parts[3] = 01
+                 */
 
-                if (parts.Length < 3)
+                var parts =
+                    originalNumber
+                        .Trim()
+                        .ToUpperInvariant()
+                        .Split(
+                            '-',
+                            StringSplitOptions.RemoveEmptyEntries);
+
+                /*
+                 * 旧格式：
+                 *
+                 * SOVCC-GFTT2609NORD-01
+                 *
+                 * 只有 3 段。
+                 *
+                 * 旧格式不参与新的
+                 * yyMM + SoMarket + PlantID 流水。
+                 */
+                if (parts.Length < 4)
                 {
                     continue;
                 }
 
-                var body = parts[1];
-                // Sequence
-                var sequenceText = parts[2];
+                var body =
+                    NormalizeSoNumberSegment(
+                        parts[1]);
 
-                if (!body.EndsWith(marketKey, StringComparison.OrdinalIgnoreCase))
+                var existingPlantId =
+                    NormalizeSoNumberSegment(
+                        parts[^2]);
+
+                var sequenceText =
+                    parts[^1];
+
+                #region Plant ID
+
+                if (!string.Equals(
+                        existingPlantId,
+                        plantId,
+                        StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }
 
+                #endregion
 
-                if (int.TryParse(sequenceText, out var sequence))
+                #region YYMM + SO Market
+
+                var marketKey =
+                    $"{yyMM}{soMarket}";
+
+                if (!body.EndsWith(
+                        marketKey,
+                        StringComparison.OrdinalIgnoreCase))
                 {
-                    maxSequence = Math.Max(maxSequence, sequence);
+                    continue;
                 }
+
+                #endregion
+
+                #region Sequence
+
+                if (!int.TryParse(
+                        sequenceText,
+                        out var sequence))
+                {
+                    continue;
+                }
+
+                maxSequence =
+                    Math.Max(
+                        maxSequence,
+                        sequence);
+
+                #endregion
             }
-
 
             return maxSequence + 1;
         }
+
         private static string NormalizeSoNumberSegment(string value)
         {
             return string.IsNullOrWhiteSpace(value)
@@ -316,113 +521,64 @@ namespace SjcEBooking.Application.WhsOrder
         }
 
         /// <summary>
-        /// 根据业务 Market 获取 SO Number 使用的 Market Prefix。
-        /// 例如：
-        /// BENE -> EU
-        /// FRAN -> EU
+        /// 根据 WHS Market PK 获取
+        /// SO Number 所需的 SoMarket 和 PlantID。
         /// </summary>
-        private async Task<string> GetMarketSoPrefixAsync(string market)
+        private async Task<(string SoMarket, string PlantId)>
+            GetMarketSoNumberInfoAsync(
+                string marketPk)
         {
-            if (string.IsNullOrWhiteSpace(market))
+            if (string.IsNullOrWhiteSpace(marketPk))
             {
-                throw new AppException("Market can not be empty.");
+                throw new AppException(
+                    "Market PK can not be empty.");
             }
 
-            var normalizedMarket = market.Trim();
+            marketPk = marketPk.Trim();
 
-            var marketInfo = await _repositoryService
-                .WhsMarketRepository
-                .GetAllReadonly()
-                .FirstOrDefaultAsync(x =>
-                    x.is_active == 1 &&
-                    x.market == normalizedMarket);
+            var marketInfo =
+                await _repositoryService
+                    .WhsMarketRepository
+                    .GetAllReadonly()
+                    .FirstOrDefaultAsync(x =>
+                        x.is_active == 1 &&
+                        x.pk == marketPk);
 
             if (marketInfo == null)
             {
                 throw new AppException(
-                    $"Market [{normalizedMarket}] data not found.");
+                    $"Market data not found. " +
+                    $"Market PK: [{marketPk}].");
             }
 
-            if (string.IsNullOrWhiteSpace(marketInfo.so_market))
+            var soMarket =
+                NormalizeSoNumberSegment(
+                    marketInfo.so_market);
+
+            if (string.IsNullOrWhiteSpace(soMarket))
             {
                 throw new AppException(
-                    $"Market [{normalizedMarket}] SO Market is not configured.");
+                    $"Market [{marketInfo.market}] " +
+                    $"SO Market is not configured.");
             }
 
-            return NormalizeSoNumberSegment(marketInfo.so_market);
+            var plantId =
+                NormalizeSoNumberSegment(
+                    marketInfo.plant_id);
+
+            if (string.IsNullOrWhiteSpace(plantId))
+            {
+                throw new AppException(
+                    $"Market [{marketInfo.market}] " +
+                    $"Plant ID is not configured.");
+            }
+
+            return (
+                soMarket,
+                plantId
+            );
         }
-
-        private static bool IsMarketOrVendorChanged(
-            string currentSoNumber,
-            string marketCode,
-            string shipperCode)
-        {
-            var newMarket = NormalizeSoNumberSegment(marketCode);
-
-            if (string.IsNullOrWhiteSpace(newMarket))
-            {
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(currentSoNumber))
-            {
-                return true;
-            }
-
-            var vendorCode = GetVendorCodeByShipperCode(shipperCode);
-
-            if (string.IsNullOrWhiteSpace(vendorCode))
-            {
-                return true;
-            }
-
-            var oldMarket = TryGetMarketFromSoNumber(currentSoNumber);
-
-            if (string.IsNullOrWhiteSpace(oldMarket))
-            {
-                return true;
-            }
-
-            return !string.Equals(oldMarket, newMarket, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private async Task<bool> IsMarketOrVendorChangedAsync(string currentSoNumber, string marketCode, string shipperCode)
-        {
-            // 查询 WHS_MARKET 后得到 so_market，比如 EU
-            var newMarket = await GetMarketSoPrefixAsync(marketCode);
-
-            if (string.IsNullOrWhiteSpace(newMarket))
-            {
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(currentSoNumber))
-            {
-                return true;
-            }
-
-            var vendorCode = GetVendorCodeByShipperCode(shipperCode);
-
-            if (string.IsNullOrWhiteSpace(vendorCode))
-            {
-                return true;
-            }
-
-            // 旧 SO Number 里面已经存的是 SO Market，
-            // 所以这里直接从号码里面解析即可，不需要再查 WHS_MARKET。
-            var oldMarket = TryGetMarketFromSoNumber(currentSoNumber);
-
-            if (string.IsNullOrWhiteSpace(oldMarket))
-            {
-                return true;
-            }
-
-            return !string.Equals(
-                oldMarket,
-                newMarket,
-                StringComparison.OrdinalIgnoreCase);
-        }
-
+         
         private static string GetWhsSoNumberPrefix(string warehouseCode)
         {
             warehouseCode =
@@ -448,71 +604,6 @@ namespace SjcEBooking.Application.WhsOrder
 
             return $"{TemporarySoNumberTypePrefix}{warehouseCode}";
         }
-
-        private async Task<bool> IsMarketChangedAsync(string currentSoNumber, string marketCode)
-        {
-            var newMarket = await GetMarketSoPrefixAsync(marketCode);
-
-            if (string.IsNullOrWhiteSpace(newMarket))
-            {
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(currentSoNumber))
-            {
-                return true;
-            }
-
-            var oldMarket = TryGetMarketFromSoNumber(currentSoNumber);
-
-            if (string.IsNullOrWhiteSpace(oldMarket))
-            {
-                return true;
-            }
-
-            return !string.Equals(oldMarket, newMarket, StringComparison.OrdinalIgnoreCase);
-        }
-
-        //private static string TryGetMarketFromSoNumber(string soNumber, string vendorCode)
-        //{
-        //    if (string.IsNullOrWhiteSpace(soNumber)
-        //        || string.IsNullOrWhiteSpace(vendorCode))
-        //    {
-        //        return string.Empty;
-        //    }
-
-        //    var parts = soNumber.Split(
-        //        '-',
-        //        StringSplitOptions.RemoveEmptyEntries);
-
-        //    if (parts.Length < 3)
-        //    {
-        //        return string.Empty;
-        //    }
-
-        //    var body = parts[1];
-
-        //    if (!body.StartsWith(
-        //            vendorCode,
-        //            StringComparison.OrdinalIgnoreCase))
-        //    {
-        //        return string.Empty;
-        //    }
-
-        //    var marketStartIndex =
-        //        vendorCode.Length
-        //        + DefaultTradeDi.Length
-        //        + 4;
-
-        //    if (body.Length <= marketStartIndex)
-        //    {
-        //        return string.Empty;
-        //    }
-
-        //    var oldMarket = body.Substring(marketStartIndex);
-
-        //    return NormalizeSoNumberSegment(oldMarket);
-        //}
 
         private static string TryGetMarketFromSoNumber(string soNumber)
         {
@@ -545,5 +636,84 @@ namespace SjcEBooking.Application.WhsOrder
             return string.Empty;
         }
 
+        private static bool TryParseWhsSoNumberKey(string soNumber,out string soMarket,out string plantId)
+        {
+            soMarket = string.Empty;
+            plantId = string.Empty;
+
+            if (string.IsNullOrWhiteSpace(
+                    soNumber))
+            {
+                return false;
+            }
+
+            var parts =
+                soNumber
+                    .Trim()
+                    .ToUpperInvariant()
+                    .Split('-',StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length < 4)
+            {
+                return false;
+            }
+
+            var body =NormalizeSoNumberSegment(parts[1]);
+
+            plantId = NormalizeSoNumberSegment( parts[^2]);
+
+            if (string.IsNullOrWhiteSpace( plantId))
+            {
+                return false;
+            }
+
+            /*
+             * 最后一段必须是 Sequence。
+             */
+            if (!int.TryParse(parts[^1],out _))
+            {
+                return false;
+            }
+ 
+            var yearMonthIndex = -1;
+
+            for (var i = 0;i <= body.Length - 4;i++)
+            {
+                var temp =
+                    body.Substring(
+                        i,
+                        4);
+
+                if (int.TryParse(
+                        temp,
+                        out _))
+                {
+                    yearMonthIndex = i;
+                    break;
+                }
+            }
+
+            if (yearMonthIndex < 0)
+            {
+                return false;
+            }
+
+            var marketStartIndex =
+                yearMonthIndex + 4;
+
+            if (body.Length <= marketStartIndex)
+            {
+                return false;
+            }
+
+            soMarket =
+                NormalizeSoNumberSegment(
+                    body.Substring(
+                        marketStartIndex));
+
+            return
+                !string.IsNullOrWhiteSpace(
+                    soMarket);
+        }
     }
 }
