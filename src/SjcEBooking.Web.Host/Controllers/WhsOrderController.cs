@@ -178,7 +178,7 @@ namespace SjcEBooking.Web.Host.Controllers
             return await _whsOrderApplication.SaveItemWithFiles(data, uploadFiles);
         }
 
-        [HttpPost("/apis/parse-ebooking-whs-order-items-excel")]
+        [HttpPost("parse-ebooking-whs-order-items-excel")]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(32L * 1024 * 1024)]
         [RequestFormLimits(MultipartBodyLengthLimit = 32L * 1024 * 1024)]
