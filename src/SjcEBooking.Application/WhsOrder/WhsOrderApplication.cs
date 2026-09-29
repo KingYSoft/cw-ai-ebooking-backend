@@ -4,6 +4,7 @@ using Dapper;
 using Facade;
 using Facade.AutoMapper;
 using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
 using OfficeOpenXml.FormulaParsing.Excel.Functions.Math;
 using Sjc.Application.WhsMarket.Dto;
 using Sjc.Application.WhsOrder.Dto;
@@ -22,6 +23,7 @@ using SjcEBooking.DomainService.Share.App;
 using SjcEBooking.DomainService.Share.Po;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -5643,6 +5645,434 @@ WHERE t.add_is_active = 1
         }
 
         #endregion
+
+        #endregion
+
+
+
+
+        #region Parse Order Item Excel
+
+        public async Task<EbookingWhsOrderItemExcelParseOutput> ParseEbookingWhsOrderItemsExcelAsync(EbookingWhsOrderItemExcelParseInput input, string fileName, byte[] fileBytes, CancellationToken cancellationToken = default)
+        {
+            if (input == null)
+                throw new AppException("Input cannot be empty.");
+            if (string.IsNullOrWhiteSpace(input.whs_market_pk))
+                throw new AppException("WHS Market PK is required.");
+            if (string.IsNullOrWhiteSpace(fileName) ||
+                !string.Equals(Path.GetExtension(fileName), ".xlsx",
+                    StringComparison.OrdinalIgnoreCase))
+                throw new AppException("Only .xlsx files are supported.");
+            if (fileBytes == null || fileBytes.Length == 0)
+                throw new AppException("Upload file cannot be empty.");
+            if (fileBytes.LongLength > 30L * 1024 * 1024)
+                throw new AppException("The uploaded file cannot exceed 30 MB.");
+
+            cancellationToken.ThrowIfCancellationRequested();
+            var orderPk = input.ebooking_whs_order_pk?.Trim();
+            var marketPk = input.whs_market_pk.Trim();
+
+            // 必须查询数据库。不能只相信前端 Market 名称或 PK。
+            var market = await _repositoryService.WhsMarketRepository.GetAllReadonly()
+                .FirstOrDefaultAsync(x => x.pk == marketPk && x.is_active == 1,
+                    cancellationToken);
+            if (market == null)
+                throw new AppException("WHS Market does not exist or is inactive.");
+
+            var allowedMarkets = SplitItemImportMarkets(market.market);
+            if (allowedMarkets.Count == 0)
+                throw new AppException("The selected WHS Market has an empty Market code.");
+
+            if (!string.IsNullOrWhiteSpace(input.whs_market) &&
+                !allowedMarkets.SetEquals(SplitItemImportMarkets(input.whs_market)))
+                throw new AppException(
+                    $"Submitted Market [{input.whs_market}] does not match " +
+                    $"Market PK [{market.pk}], whose Market is [{market.market}].");
+
+            // 新增场景也必须已登录并具有客户组织身份。
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            var isSubmitted = false;
+            var existingItems = new List<EBOOKING_WHS_ORDER_ITEM>();
+
+            if (!string.IsNullOrWhiteSpace(orderPk))
+            {
+                var order = await _repositoryService.EbookingWhsOrderRepository
+                    .GetAllReadonly().FirstOrDefaultAsync(x =>
+                        x.pk == orderPk && x.wso_org_header_pk == orgHeaderPk,
+                        cancellationToken);
+                if (order == null)
+                    throw new AppException("EBooking Order does not exist or access is denied.");
+                if (order.wso_is_cancelled == 1 ||
+                    string.Equals(order.wso_shipment_status?.Trim(), "Cancelled",
+                        StringComparison.OrdinalIgnoreCase))
+                    throw new AppException("Cancelled EBooking Order cannot import items.");
+
+                // 即使 WMS 尚未同步状态，只要任一侧显示已收货/后续出库状态，都阻止导入。
+                var ebookingStatus = order.wso_shipment_status?.Trim();
+                if (new[] { "Received", "Receiced", "PartialGeneratedOB", "GeneratedOB" }
+                    .Contains(ebookingStatus, StringComparer.OrdinalIgnoreCase))
+                    throw new AppException("EBooking Order has been received and cannot import items.");
+
+                // 附件 Submit / Save 都使用 WMS.pk == EBooking.pk 关联。
+                var wmsOrder = await _repositoryService.WhsOrderRepository.GetAllReadonly()
+                    .FirstOrDefaultAsync(x => x.pk == order.pk, cancellationToken);
+                if (wmsOrder?.wso_is_cancelled == 1)
+                    throw new AppException("The linked WMS Order has been cancelled.");
+                EnsureWmsOrderLineEditable(wmsOrder);
+
+                isSubmitted = IsSubmittedOrder(order) || wmsOrder != null;
+                if (isSubmitted && wmsOrder == null)
+                    throw new AppException("Submitted WMS Order does not exist. Please check order synchronization.");
+
+                if (string.IsNullOrWhiteSpace(order.wso_market_pk) ||
+                    !string.Equals(order.wso_market_pk.Trim(), market.pk?.Trim(),
+                        StringComparison.OrdinalIgnoreCase))
+                    throw new AppException(
+                        $"Submitted Market [{market.market}] does not match EBooking Order Market [{order.wso_market}].");
+                if (wmsOrder != null &&
+                    !string.Equals(wmsOrder.wso_market_pk?.Trim(), market.pk?.Trim(),
+                        StringComparison.OrdinalIgnoreCase))
+                    throw new AppException("EBooking and WMS Order Market PKs are inconsistent.");
+
+                existingItems = await _repositoryService.EbookingWhsOrderItemRepository
+                    .GetAllReadonly().Where(x =>
+                        x.woi_parent_id == order.pk &&
+                        x.woi_parent_table == WhsOrderParentTable &&
+                        x.woi_org_header_pk == orgHeaderPk)
+                    .ToListAsync(cancellationToken);
+            }
+
+            using var stream = new MemoryStream(fileBytes);
+            ExcelPackage package;
+            try
+            {
+                package = new ExcelPackage(stream);
+            }
+            catch (InvalidDataException)
+            {
+                throw new AppException("Invalid XLSX file. Please upload a valid Excel workbook.");
+            }
+
+            using (package)
+            {
+                var sheet = package.Workbook.Worksheets.FirstOrDefault(x =>
+                    string.Equals(x.Name.Trim(), "Shipping Order",
+                        StringComparison.OrdinalIgnoreCase));
+                if (sheet?.Dimension == null)
+                    throw new AppException("Worksheet [Shipping Order] is missing or empty.");
+                if (sheet.Dimension.End.Row > 20001 || sheet.Dimension.End.Column > 256)
+                    throw new AppException(
+                        "Template exceeds 20000 data rows or 256 columns. " +
+                        "Please remove excess rows/columns, including unused formatting.");
+
+                // 表头规范化只处理大小写、空格、换行和标点，不改变明细内容。
+                var headers = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                for (var col = 1; col <= sheet.Dimension.End.Column; col++)
+                {
+                    var key = NormalizeItemImportHeader(sheet.Cells[1, col].Text);
+                    if (key.Length == 0) continue;
+                    if (headers.ContainsKey(key))
+                        throw new AppException($"Duplicate Excel header: {sheet.Cells[1, col].Text}.");
+                    headers.Add(key, col);
+                }
+
+                int Column(params string[] names)
+                {
+                    var matches = names.Select(NormalizeItemImportHeader)
+                        .Where(headers.ContainsKey).Select(x => headers[x]).Distinct().ToList();
+                    if (matches.Count == 0)
+                        throw new AppException($"Missing Excel column: {names[0]}.");
+                    if (matches.Count > 1)
+                        throw new AppException($"Ambiguous Excel columns for: {names[0]}.");
+                    return matches[0];
+                }
+
+                var cMarket = Column("Market");
+                var cInvoice = Column("Invoice number");
+                var cPacking = Column("Packing list number");
+                var cDesc = Column("Description of goods");
+                var cItem = Column("ITEM CODE (with Dash)", "ITEM CODE");
+                var cPcs = Column("Number of PCS");
+                var cCtn = Column("Number of Cartons");
+                var cGross = Column("Gross Weight (KG)");
+                var cNet = Column("Net Weight (KG)");
+                var cVolume = Column("Measurement (CBM)");
+                // 兼容附件中的 Palletiztion 拼写，以及修正后的 Palletization。
+                var cPallet = Column("Palletiztion? (Y/N)", "Palletization? (Y/N)");
+                var cBattery = Column("Battery included? (If yes, please provide MSDS)",
+                    "Battery included? (Y/N)", "Battery included?");
+                var cHs = Column("HS CODE");
+                var importColumns = new[] { cMarket, cInvoice, cPacking, cDesc, cItem,
+            cPcs, cCtn, cGross, cNet, cVolume, cPallet, cBattery, cHs };
+
+                var output = new EbookingWhsOrderItemExcelParseOutput
+                {
+                    ebooking_whs_order_pk = string.IsNullOrWhiteSpace(orderPk) ? null : orderPk,
+                    whs_market_pk = market.pk,
+                    whs_market = market.market,
+                    is_edit = !string.IsNullOrWhiteSpace(orderPk)
+                };
+
+                for (var row = 2; row <= sheet.Dimension.End.Row; row++)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    bool hasData = importColumns.Any(col =>
+                        (sheet.Cells[row, col].Value != null &&
+                         (!(sheet.Cells[row, col].Value is string text) ||
+                          !string.IsNullOrWhiteSpace(text))) ||
+                        !string.IsNullOrWhiteSpace(sheet.Cells[row, col].Formula));
+                    if (!hasData) continue;
+
+                    foreach (var col in importColumns)
+                    {
+                        var cell = sheet.Cells[row, col];
+                        if (cell.Merge)
+                            throw new AppException(
+                                $"Shipping Order!{cell.Address}: merged detail cells are not supported.");
+                        if (!string.IsNullOrWhiteSpace(cell.Formula))
+                            throw new AppException(
+                                $"Shipping Order!{cell.Address}: please paste formulas as values before importing.");
+                        if (cell.Value is ExcelErrorValue)
+                            throw new AppException(
+                                $"Shipping Order!{cell.Address}: Excel error value [{cell.Text}].");
+                    }
+
+                    var itemMarket = ReadItemImportText(sheet, row, cMarket, true);
+                    var itemMarkets = SplitItemImportMarkets(itemMarket);
+                    if (itemMarkets.Count == 0 || !itemMarkets.IsSubsetOf(allowedMarkets))
+                        throw new AppException(
+                            $"Excel row {row}: Item Market [{itemMarket}] is not in " +
+                            $"Order Market [{market.market}].");
+
+                    var itemCode = ReadItemImportText(sheet, row, cItem, true);
+                    output.item_list.Add(new WhsOrderItemCreateUpdateInput
+                    {
+                        // 先解析为临时行，随后按完整业务键回填唯一匹配的旧行 Id/PK。
+                        Id = 0,
+                        pk = null,
+                        upload_key = Guid.NewGuid().ToString("N"),
+                        woi_parent_id = output.ebooking_whs_order_pk,
+                        woi_parent_table = WhsOrderParentTable,
+                        woi_market = itemMarket,
+                        woi_market_pk = market.pk,
+                        woi_plant_id = market.plant_id,
+                        woi_item = itemCode,
+                        woi_item_code = itemCode,
+                        woi_invoice_no = ReadItemImportText(sheet, row, cInvoice),
+                        woi_packlist_no = ReadItemImportText(sheet, row, cPacking),
+                        woi_desc = ReadItemImportText(sheet, row, cDesc, false, null),
+                        woi_hs_code = ReadItemImportText(sheet, row, cHs),
+                        woi_pieces = ReadItemImportInteger(sheet, row, cPcs),
+                        woi_outer_pack = ReadItemImportInteger(sheet, row, cCtn),
+                        woi_gross_wt = ReadItemImportMeasure(sheet, row, cGross, true),
+                        woi_net_wt = ReadItemImportMeasure(sheet, row, cNet, false),
+                        woi_volume = ReadItemImportMeasure(sheet, row, cVolume, true),
+                        woi_gw_unit = "KG",
+                        woi_nw_unit = "KG",
+                        woi_vol_unit = "CBM",
+                        woi_outpack_unit = "CTN",
+                        woi_is_palletization = ReadItemImportFlag(sheet, row, cPallet),
+                        woi_is_battery_included = ReadItemImportFlag(sheet, row, cBattery),
+                        woi_is_dg = 0
+                    });
+                }
+
+                if (output.item_list.Count == 0)
+                    throw new AppException("No Order Item rows found in [Shipping Order].");
+
+                // 复用旧行身份以兼容 Submitted 仅修改已有明细的保存规则。
+                BindEbookingImportedItemIdentities(output.item_list, existingItems, isSubmitted);
+
+                output.item_count = output.item_list.Count;
+                output.total_pieces = output.item_list.Sum(x => (long)(x.woi_pieces ?? 0));
+                output.total_cartons = output.item_list.Sum(x => (long)(x.woi_outer_pack ?? 0));
+                output.total_gross_weight = output.item_list.Sum(x => x.woi_gross_wt ?? 0m);
+                // 有任意明细缺净重，则汇总也未知，避免把部分净重误当完整总净重。
+                output.total_net_weight = output.item_list.All(x => x.woi_net_wt.HasValue)
+                    ? output.item_list.Sum(x => x.woi_net_wt.Value)
+                    : (decimal?)null;
+                output.total_volume = output.item_list.Sum(x => x.woi_volume ?? 0m);
+                return output;
+            }
+        }
+
+        private static HashSet<string> SplitItemImportMarkets(string value)
+        {
+            return new HashSet<string>(
+                (value ?? string.Empty).Replace('／', '/')
+                    .Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(x => x.Trim()).Where(x => x.Length > 0),
+                StringComparer.OrdinalIgnoreCase);
+        }
+
+        private static string NormalizeItemImportHeader(string value)
+        {
+            return Regex.Replace((value ?? string.Empty).Trim().ToUpperInvariant(),
+                @"[^\p{L}\p{N}]", string.Empty);
+        }
+
+        private static string ReadItemImportText(
+            ExcelWorksheet sheet, int row, int col,
+            bool required = false, int? maxLength = 200)
+        {
+            // Text 保留如 Packing List/HS Code 的 Excel 显示格式和前导零。
+            var value = sheet.Cells[row, col].Text?.Trim();
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                if (required)
+                    throw new AppException(
+                        $"Excel row {row}, [{sheet.Cells[1, col].Text}]: value is required.");
+                return null;
+            }
+            if (maxLength.HasValue && value.Length > maxLength.Value)
+                throw new AppException(
+                    $"Excel row {row}, [{sheet.Cells[1, col].Text}]: " +
+                    $"maximum length is {maxLength.Value}.");
+            return value;
+        }
+
+        private static decimal? ReadItemImportNumber(
+            ExcelWorksheet sheet, int row, int col, bool required)
+        {
+            var cell = sheet.Cells[row, col];
+            var raw = cell.Value;
+            var label = $"Excel row {row}, [{sheet.Cells[1, col].Text}]";
+            if (raw == null || (raw is string blank && string.IsNullOrWhiteSpace(blank)))
+            {
+                if (required) throw new AppException($"{label}: value is required.");
+                return null;
+            }
+
+            decimal number;
+            if (raw is string text)
+            {
+                text = text.Trim();
+                if (!Regex.IsMatch(text, @"^[+-]?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?$") ||
+                    !decimal.TryParse(text, NumberStyles.AllowLeadingSign |
+                        NumberStyles.AllowDecimalPoint | NumberStyles.AllowThousands,
+                        CultureInfo.InvariantCulture, out number))
+                    throw new AppException($"{label}: invalid number [{text}].");
+            }
+            else
+            {
+                if (!(raw is byte || raw is short || raw is int || raw is long ||
+                      raw is float || raw is double || raw is decimal))
+                    throw new AppException($"{label}: a numeric value is required.");
+                try { number = Convert.ToDecimal(raw, CultureInfo.InvariantCulture); }
+                catch (OverflowException)
+                { throw new AppException($"{label}: number is out of range."); }
+            }
+
+            if (number < 0)
+                throw new AppException($"{label}: negative values are not allowed.");
+            return number;
+        }
+
+        private static int ReadItemImportInteger(ExcelWorksheet sheet, int row, int col)
+        {
+            var number = ReadItemImportNumber(sheet, row, col, true).Value;
+            if (number != decimal.Truncate(number) || number > int.MaxValue)
+                throw new AppException(
+                    $"Excel row {row}, [{sheet.Cells[1, col].Text}]: " +
+                    $"a whole number from 0 to {int.MaxValue} is required.");
+            return (int)number;
+        }
+
+        private static decimal? ReadItemImportMeasure(
+            ExcelWorksheet sheet, int row, int col, bool required)
+        {
+            var number = ReadItemImportNumber(sheet, row, col, required);
+            if (!number.HasValue) return null;
+            var rounded = decimal.Round(number.Value, 5, MidpointRounding.AwayFromZero);
+            if (rounded > 9999999999999.99999m)
+                throw new AppException(
+                    $"Excel row {row}, [{sheet.Cells[1, col].Text}]: exceeds decimal(18,5).");
+            return rounded;
+        }
+
+        private static int ReadItemImportFlag(ExcelWorksheet sheet, int row, int col)
+        {
+            var text = ReadItemImportText(sheet, row, col)?.ToUpperInvariant();
+            switch (text)
+            {
+                case null: case "N": case "NO": case "0": case "FALSE": return 0;
+                case "Y": case "YES": case "1": case "TRUE": return 1;
+                default:
+                    throw new AppException(
+                        $"Excel row {row}, [{sheet.Cells[1, col].Text}]: " +
+                        $"invalid flag [{text}], please use Y or N.");
+            }
+        }
+
+
+
+        // 模板没有数据库 PK。仅用完整业务键唯一匹配，不只凭 Item Code 猜测。
+        private static string EbookingImportItemKey(
+            string market, string invoice, string packing, string itemCode)
+        {
+            string Key(string value) => (value ?? string.Empty).Trim().ToUpperInvariant();
+            var normalizedMarket = string.Join("/",
+                SplitItemImportMarkets(market).Select(x => x.ToUpperInvariant())
+                    .OrderBy(x => x, StringComparer.Ordinal));
+            // JSON 数组避免分隔符碰撞。
+            return JsonSerializer.Serialize(new[]
+            {
+        normalizedMarket, Key(invoice), Key(packing), Key(itemCode)
+    });
+        }
+
+        private static void BindEbookingImportedItemIdentities(
+            List<WhsOrderItemCreateUpdateInput> imported,
+            List<EBOOKING_WHS_ORDER_ITEM> existing,
+            bool isSubmitted)
+        {
+            var byKey = existing.GroupBy(x => EbookingImportItemKey(
+                    x.woi_market, x.woi_invoice_no, x.woi_packlist_no, x.woi_item))
+                .ToDictionary(x => x.Key, x => x.ToList());
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+
+            for (var index = 0; index < imported.Count; index++)
+            {
+                var item = imported[index];
+                var key = EbookingImportItemKey(item.woi_market, item.woi_invoice_no,
+                    item.woi_packlist_no, item.woi_item);
+                if (!seen.Add(key))
+                    throw new AppException(
+                        $"Imported detail {index + 1}, Item [{item.woi_item}]: " +
+                        "duplicate Market + Invoice + Packing List + Item Code. " +
+                        "Please resolve duplicate rows before importing.");
+
+                if (!byKey.TryGetValue(key, out var matches))
+                {
+                    if (isSubmitted)
+                        throw new AppException(
+                            $"Imported detail {index + 1}, Item [{item.woi_item}]: " +
+                            "no matching existing line. Submitted orders cannot add lines. " +
+                            "Market, Invoice, Packing List and Item Code must match.");
+                    continue; // Draft / 新增订单允许新增明细
+                }
+                if (matches.Count != 1)
+                    throw new AppException(
+                        $"Item [{item.woi_item}] matches multiple existing lines. " +
+                        "Import cannot determine which line to update.");
+                var old = matches[0];
+                item.Id = old.Id;
+                item.pk = old.pk;
+                // Excel 未提供的字段保留，避免导入时清空 DG/附件/采购信息。
+                item.woi_buyer = old.woi_buyer;
+                item.woi_seller = old.woi_seller;
+                item.woi_po_number = old.woi_po_number;
+                item.woi_inner_pack = old.woi_inner_pack;
+                item.woi_innerpack_unit = old.woi_innerpack_unit;
+                item.woi_is_dg = old.woi_is_dg;
+                item.woi_dg_type = old.woi_dg_type;
+                item.woi_dg_desc = old.woi_dg_desc;
+                item.whs_doc_pk = old.whs_doc_pk;
+                item.create_user = old.create_user;
+                item.sync_status = old.sync_status;
+                item.sync_time = old.sync_time;
+            }
+        }
 
         #endregion
 

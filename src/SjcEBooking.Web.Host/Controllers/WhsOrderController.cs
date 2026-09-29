@@ -1,4 +1,5 @@
 using Facade;
+using Facade.AspNetCore.Mvc.Authorization;
 using Facade.Core.Web;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -175,6 +176,32 @@ namespace SjcEBooking.Web.Host.Controllers
             }
 
             return await _whsOrderApplication.SaveItemWithFiles(data, uploadFiles);
+        }
+
+        [HttpPost("/apis/parse-ebooking-whs-order-items-excel")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(32L * 1024 * 1024)]
+        [RequestFormLimits(MultipartBodyLengthLimit = 32L * 1024 * 1024)]
+        [NoToken]
+        public async Task<EbookingWhsOrderItemExcelParseOutput> ParseEbookingWhsOrderItemsExcel(EbookingWhsOrderItemExcelUploadForm form, CancellationToken cancellationToken)
+        {
+            if (form?.file == null || form.file.Length == 0)
+                throw new AppException("Upload file cannot be empty.");
+            if (form.file.Length > 30L * 1024 * 1024)
+                throw new AppException("The uploaded file cannot exceed 30 MB.");
+            if (string.IsNullOrWhiteSpace(form.whs_market_pk))
+                throw new AppException("WHS Market PK is required.");
+
+            using var stream = new MemoryStream();
+            await form.file.CopyToAsync(stream, cancellationToken);
+            return await _whsOrderApplication.ParseEbookingWhsOrderItemsExcelAsync(
+                new EbookingWhsOrderItemExcelParseInput
+                {
+                    ebooking_whs_order_pk = form.ebooking_whs_order_pk,
+                    whs_market_pk = form.whs_market_pk,
+                    whs_market = form.whs_market
+                },
+                form.file.FileName, stream.ToArray(), cancellationToken);
         }
     }
 }
