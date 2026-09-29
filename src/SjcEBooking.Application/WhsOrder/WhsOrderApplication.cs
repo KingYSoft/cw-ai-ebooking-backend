@@ -978,8 +978,7 @@ WHERE add_parent_id = @pk
             {
                 Id = entity.Id,
                 pk = entity.pk,
-                wso_consign_no =
-                    entity.wso_consign_no
+                wso_consign_no =string.IsNullOrEmpty(entity.wso_consign_no)?entity.wso_temp_number:entity.wso_consign_no,
             };
         }
 
