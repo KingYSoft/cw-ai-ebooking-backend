@@ -1031,45 +1031,64 @@ WHERE add_parent_id = @pk
 
             #region Submit 时生成正式 SO Number
 
-            var warehouse = await _repositoryService
-                .WhsWarehouseRepository
-                .GetAllReadonly()
-                .FirstOrDefaultAsync(
-                    x => x.pk == ebookingOrder.wso_warehouse_pk);
-
-            if (warehouse == null ||
-                string.IsNullOrWhiteSpace(warehouse.warehouse_code))
+            if (string.IsNullOrWhiteSpace(
+                    ebookingOrder.wso_market_pk))
             {
                 throw new AppException(
-                    $"Warehouse [{ebookingOrder.wso_warehouse_pk}] code can not be empty.");
+                    "Market PK can not be empty when generate SO Number.");
             }
 
+            var warehouse =
+                await _repositoryService
+                    .WhsWarehouseRepository
+                    .GetAllReadonly()
+                    .FirstOrDefaultAsync(
+                        x =>
+                            x.pk ==
+                            ebookingOrder.wso_warehouse_pk);
 
-            var shipper = await _repositoryService
-                .AddJobAddressRepository
-                .GetAllReadonly()
-                .FirstOrDefaultAsync(x =>
-                    x.add_parent_id == ebookingOrder.pk
-                    &&
-                    x.add_parent_table_code == EbookingWhsAddressTable
-                    &&
-                    x.add_address_type == "SHIPPER"
-                    &&
-                    x.add_is_active == 1);
+            if (warehouse == null ||
+                string.IsNullOrWhiteSpace(
+                    warehouse.warehouse_code))
+            {
+                throw new AppException(
+                    $"Warehouse [{ebookingOrder.wso_warehouse_pk}] " +
+                    $"code can not be empty.");
+            }
+
+            var shipper =
+                await _repositoryService
+                    .AddJobAddressRepository
+                    .GetAllReadonly()
+                    .FirstOrDefaultAsync(x =>
+                        x.add_parent_id ==
+                            ebookingOrder.pk
+                        &&
+                        x.add_parent_table_code ==
+                            EbookingWhsAddressTable
+                        &&
+                        x.add_address_type ==
+                            "SHIPPER"
+                        &&
+                        x.add_is_active == 1);
 
             if (shipper == null ||
-                string.IsNullOrWhiteSpace(shipper.add_address_code))
+                string.IsNullOrWhiteSpace(
+                    shipper.add_address_code))
             {
                 throw new AppException(
                     "Shipper Code can not be empty when generate SO Number.");
             }
 
-
-            // Submit 时才正式生成 SOVCC
+            // Submit 时生成正式 SO Number
+            // 新格式：
+            // SO{WarehouseCode}-{VendorCode}T{yyMM}{SoMarket}-{PlantID}-{Sequence}
+            // SoMarket / PlantID
+            // 均根据 wso_market_pk 查询 WHS_MARKET。
             ebookingOrder.wso_consign_no =
                 await _whsSoNumberGenerateHelper
                     .GenerateAsync(
-                        ebookingOrder.wso_market,
+                        ebookingOrder.wso_market_pk,
                         shipper.add_address_code,
                         warehouse.warehouse_code,
                         ebookingOrder.pk);
