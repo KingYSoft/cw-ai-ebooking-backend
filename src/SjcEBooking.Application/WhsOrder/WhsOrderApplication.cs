@@ -3,7 +3,9 @@ using Abp.Timing;
 using Dapper;
 using Facade;
 using Facade.AutoMapper;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 using OfficeOpenXml;
 using OfficeOpenXml.FormulaParsing.Excel.Functions.Math;
 using Sjc.Application.WhsMarket.Dto;
@@ -71,6 +73,7 @@ namespace SjcEBooking.Application.WhsOrder
         private readonly WhsSoNumberGenerateHelper _whsSoNumberGenerateHelper;
         private readonly IOrganizationApplication _organizationApplication;
         private readonly IAppFileStorage _appFileStorage;
+        private readonly IWebHostEnvironment _webHostEnvironment;
 
         public WhsOrderApplication(
             IRepositoryService repositoryService,
@@ -82,7 +85,8 @@ namespace SjcEBooking.Application.WhsOrder
             WhsBookingImportNormalizeHelper bookingImportNormalizeHelper,
             WhsSoNumberGenerateHelper whsSoNumberGenerateHelper,
             IOrganizationApplication organizationApplication,
-            IAppFileStorage appFileStorage)
+            IAppFileStorage appFileStorage,
+            IWebHostEnvironment webHostEnvironment)
         {
             _repositoryService = repositoryService;
             _sessionManager = sessionManager;
@@ -94,6 +98,7 @@ namespace SjcEBooking.Application.WhsOrder
             _whsSoNumberGenerateHelper = whsSoNumberGenerateHelper;
             _organizationApplication = organizationApplication;
             _appFileStorage = appFileStorage;
+            _webHostEnvironment = webHostEnvironment;
         }
 
         private static class WhsTableCode
@@ -978,7 +983,7 @@ WHERE add_parent_id = @pk
             {
                 Id = entity.Id,
                 pk = entity.pk,
-                wso_consign_no =string.IsNullOrEmpty(entity.wso_consign_no)?entity.wso_temp_number:entity.wso_consign_no,
+                wso_consign_no = string.IsNullOrEmpty(entity.wso_consign_no) ? entity.wso_temp_number : entity.wso_consign_no,
             };
         }
 
@@ -6090,6 +6095,222 @@ WHERE t.add_is_active = 1
                 item.sync_status = old.sync_status;
                 item.sync_time = old.sync_time;
             }
+        }
+
+        #endregion
+
+
+
+        #region Download Order Line Template
+
+        /// <summary>
+        /// 下载 Shipper Order - Order Line 模板
+        /// 1，读取路径找物理模板
+        /// 2，物理模板没读到，记录日志取容灾版本
+        /// </summary>
+        public async Task<byte[]> DownloadOrderLineTemplateAsync()
+        {
+            var templatePath = GetOrderLineTemplatePath();
+
+            //使用物理模板
+            if (System.IO.File.Exists(templatePath))
+            {
+                return await System.IO.File.ReadAllBytesAsync(templatePath);
+            }
+
+            //模板不存在，只记录日志，不影响用户下载
+            Logger.Warn(
+                $"Shipper Order Line Excel template does not exist. " +
+                $"Fallback to dynamically generated template. " +
+                $"Environment: [{_webHostEnvironment.EnvironmentName}], " +
+                $"Template path: [{templatePath}]"
+            );
+
+            //动态生成一个同样的模板
+            return BuildOrderLineTemplate();
+        }
+
+        /// <summary>
+        /// 物理主模版
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="AppException"></exception>
+        private string GetOrderLineTemplatePath()
+        {
+            const string fileName = "_SHIPPER_ORDER_LINE_FORMAT_v1.xlsx";
+
+            string templatePath;
+
+            if (_webHostEnvironment.IsDevelopment())
+            {
+                templatePath = Path.Combine(
+                    Directory.GetCurrentDirectory(), "WarehouseTemplate", "ShipperOrder", "OrderLine", fileName
+                );
+            }
+            else
+            {
+                templatePath = Path.Combine(
+                    _webHostEnvironment.ContentRootPath, "wwwroot", "WarehouseTemplate", "ShipperOrder", "OrderLine", fileName
+                );
+            }
+
+            templatePath = Path.GetFullPath(templatePath);
+
+            if (!System.IO.File.Exists(templatePath))
+            {
+                //throw new AppException(
+                //    $"Shipper Order Line Excel template does not exist. " +
+                //    $"Environment: [{_webHostEnvironment.EnvironmentName}], " +
+                //    $"Template path: [{templatePath}]"
+                //);
+            }
+
+            return templatePath;
+        }
+
+        /// <summary>
+        /// 容灾
+        /// </summary>
+        /// <returns></returns>
+        private byte[] BuildOrderLineTemplate()
+        {
+            using var package = new ExcelPackage();
+
+            var ws = package.Workbook.Worksheets.Add("Shipping Order");
+
+            #region Header
+
+            var headers = new[]
+            {
+                "Market",
+                "Invoice number",
+                "Packing list number",
+                "Description of goods",
+                "ITEM CODE\n(with Dash)",
+                "Number of PCS",
+                "Number of Cartons",
+                "Gross Weight (KG)",
+                "Net Weight (KG)",
+                "Measurement\n(CBM)",
+                "Palletiztion?\n(Y/N)",
+                "Battery included? (If yes, please provide MSDS)",
+                "HS CODE"
+            };
+
+            for (var i = 0; i < headers.Length; i++)
+            {
+                ws.Cells[1, i + 1].Value = headers[i];
+            }
+
+            #endregion
+
+            #region Column Width
+
+            // 按你上传的 Excel 实际列宽设置
+            ws.Column(1).Width = 15.3984375; // A Market
+            ws.Column(2).Width = 12;         // B Invoice
+            ws.Column(3).Width = 16;         // C Packing list
+            ws.Column(4).Width = 20.8984375; // D Description
+            ws.Column(5).Width = 14.3984375; // E Item Code
+            ws.Column(6).Width = 17.09765625;// F PCS
+            ws.Column(7).Width = 16.5;       // G Cartons
+            ws.Column(8).Width = 13.8984375; // H GW
+            ws.Column(9).Width = 15.5;       // I NW
+            ws.Column(10).Width = 14.3984375;// J CBM
+            ws.Column(11).Width = 13.69921875;// K Palletization
+            ws.Column(12).Width = 17.59765625;// L Battery
+            ws.Column(13).Width = 17.59765625;// M HS Code
+
+            #endregion
+
+            #region Row Height
+
+            // 原始模板第一行高度约 51.9
+            ws.Row(1).Height = 51.9;
+
+            // Excel 默认行高
+            for (var row = 2; row <= 21; row++)
+            {
+                ws.Row(row).Height = 15.6;
+            }
+
+            #endregion
+
+            #region Template Range Style
+
+            // 原模板主要填写区域
+            const int firstRow = 1;
+            const int lastRow = 21;
+            const int firstCol = 1;
+            const int lastCol = 13;
+
+            var range = ws.Cells[firstRow, firstCol, lastRow, lastCol];
+
+            // 黄色背景
+            range.Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+            range.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.Yellow);
+
+            // 黑色细边框
+            range.Style.Border.Top.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+            range.Style.Border.Bottom.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+            range.Style.Border.Left.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+            range.Style.Border.Right.Style = OfficeOpenXml.Style.ExcelBorderStyle.Thin;
+            range.Style.Border.Top.Color.SetColor(System.Drawing.Color.Black);
+            range.Style.Border.Bottom.Color.SetColor(System.Drawing.Color.Black);
+            range.Style.Border.Left.Color.SetColor(System.Drawing.Color.Black);
+            range.Style.Border.Right.Color.SetColor(System.Drawing.Color.Black);
+
+            // 垂直居中
+            range.Style.VerticalAlignment = OfficeOpenXml.Style.ExcelVerticalAlignment.Center;
+
+            #endregion
+
+            #region Header Style
+
+            var headerRange = ws.Cells[1, 1, 1, 13];
+
+            headerRange.Style.Font.Name = "Calibri";
+            headerRange.Style.Font.Size = 11;
+            headerRange.Style.Font.Bold = true;
+
+            headerRange.Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+
+            headerRange.Style.VerticalAlignment = OfficeOpenXml.Style.ExcelVerticalAlignment.Center;
+
+            headerRange.Style.WrapText = true;
+
+            #endregion
+
+            #region Detail Style
+
+            var detailRange = ws.Cells[2, 1, 21, 13];
+
+            detailRange.Style.Font.Name = "Calibri";
+            detailRange.Style.Font.Size = 11;
+
+            detailRange.Style.VerticalAlignment = OfficeOpenXml.Style.ExcelVerticalAlignment.Center;
+
+            #endregion
+
+            #region Print Settings
+
+            ws.PrinterSettings.PrintArea = ws.Cells["A1:M21"];
+            ws.PrinterSettings.HorizontalCentered = true;
+            ws.PrinterSettings.Orientation = OfficeOpenXml.eOrientation.Portrait;
+            ws.PrinterSettings.PaperSize = OfficeOpenXml.ePaperSize.A4;
+            ws.PrinterSettings.LeftMargin = 0.31496062992125984m;
+            ws.PrinterSettings.RightMargin = 0.19685039370078741m;
+            ws.PrinterSettings.TopMargin = 0.39370078740157483m;
+            ws.PrinterSettings.BottomMargin = 0.39370078740157483m;
+            ws.PrinterSettings.HeaderMargin = 0.31496062992125984m;
+            ws.PrinterSettings.FooterMargin = 0.31496062992125984m;
+
+            #endregion
+
+            // 默认打开 Shipping Order
+            ws.View.SetTabSelected();
+
+            return package.GetAsByteArray();
         }
 
         #endregion

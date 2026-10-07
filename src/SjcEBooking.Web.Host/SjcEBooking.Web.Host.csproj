@@ -51,6 +51,10 @@
     <Content Remove="PdfTemplates\Billing\PDF_INV_000002\v1\Template.cshtml" />
     <Content Remove="PdfTemplates\Consol\PDF_CON_000003\v1\Template.cshtml" />
   </ItemGroup>
+ 
+  <ItemGroup>
+    <Folder Include="WarehouseTemplate\ShipperOrder\OrderHeader\" />
+  </ItemGroup>
 </Project>
 
 
