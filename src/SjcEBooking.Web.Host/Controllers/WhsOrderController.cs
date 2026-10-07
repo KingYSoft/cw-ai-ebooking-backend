@@ -203,5 +203,23 @@ namespace SjcEBooking.Web.Host.Controllers
                 },
                 form.file.FileName, stream.ToArray(), cancellationToken);
         }
+
+        /// <summary>
+        /// 下载order line导出模板
+        /// </summary>
+        [Route("download-order-line-template")]
+        [HttpGet]
+        public async Task<IActionResult> DownloadOrderLineTemplate()
+        {
+            var bytes = await _whsOrderApplication.DownloadOrderLineTemplateAsync();
+
+            var fileName = $"_SHIPPER_ORDER_LINE_FORMAT_v1_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
+
+            return File(
+                bytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                fileName
+            );
+        }
     }
 }
