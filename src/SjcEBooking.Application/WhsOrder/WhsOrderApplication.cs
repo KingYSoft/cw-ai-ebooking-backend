@@ -2009,6 +2009,28 @@ WHERE t.add_is_active = 1
                 order.wso_trade_type = NormalizeBookingTradeType(recognizedTradeType);
 
                 order.item_list ??= new List<EbookingWhsOrderItemOutput>();
+                #region Booking SO Item 明细合并
+
+                // 与 WMS 的 SO OCR 解析使用相同规则：
+                // Market + Invoice No + Packing List No + Desc + Item Code
+                //
+                // 五个字段相同的 Item 合并为一条。
+                // 数量、重量、体积进行累加。
+                // Battery / DG / Palletization 任意为 1，结果为 1。
+                // 其他字段保留第一条。
+
+                var originalItemCount = order.item_list.Count;
+
+                order.item_list = MergeEbookingBookingItems(order.item_list);
+
+                Logger.Info(
+                    $"EBooking SO Item merge completed. " +
+                    $"Booking Reference: [{order.wso_booking_reference}], " +
+                    $"Original Count: {originalItemCount}, " +
+                    $"Merged Count: {order.item_list.Count}, " +
+                    $"Reduced Count: {originalItemCount - order.item_list.Count}");
+
+                #endregion
 
                 var shipper = ReadThirdPartyAddress(orderElement, "shipper", jsonOptions);
 
@@ -2271,6 +2293,121 @@ WHERE t.add_is_active = 1
                     .ToList()
             };
         }
+
+        #region EBooking SO Item Merge
+
+        /// <summary>
+        /// EBooking Booking OCR 明细合并。
+        ///
+        /// 合并条件：
+        /// 1. Market 相同；
+        /// 2. Invoice No 相同；
+        /// 3. Packing List No 相同；
+        /// 4. Description 相同；
+        /// 5. Item Code 相同。
+        ///
+        /// 合并规则：
+        /// 1. Gross Weight 累加；
+        /// 2. Net Weight 累加；
+        /// 3. Outer Pack 累加；
+        /// 4. Pieces 累加；
+        /// 5. Volume 累加；
+        /// 6. Battery / DG / Palletization 任意为 1，合并后为 1；
+        /// 7. 其他字段保留第一条数据。
+        ///
+        /// 注意：完全相同的重复行也会累加，不会直接删除。
+        /// </summary>
+        private static List<EbookingWhsOrderItemOutput> MergeEbookingBookingItems(List<EbookingWhsOrderItemOutput> items)
+        {
+            if (items == null || items.Count == 0)
+            {
+                return new List<EbookingWhsOrderItemOutput>();
+            }
+
+            var validItems = items.Where(x => x != null).ToList();
+
+            if (validItems.Count <= 1)
+            {
+                return validItems;
+            }
+
+            #region 根据五个字段分组
+
+            var groupedItems = validItems
+                .GroupBy(x => new
+                {
+                    Market = NormalizeEbookingItemMergeKey(x.woi_market),
+                    InvoiceNo = NormalizeEbookingItemMergeKey(x.woi_invoice_no),
+                    PackListNo = NormalizeEbookingItemMergeKey(x.woi_packlist_no),
+                    Desc = NormalizeEbookingItemMergeKey(x.woi_desc),
+                    ItemCode = NormalizeEbookingItemMergeKey(x.woi_item_code)
+                })
+                .ToList();
+
+            #endregion
+
+            var result = new List<EbookingWhsOrderItemOutput>();
+
+            foreach (var group in groupedItems)
+            {
+                var mergedItem = group.First();
+
+                // 只有一条，不需要合并。
+                if (group.Count() == 1)
+                {
+                    result.Add(mergedItem);
+                    continue;
+                }
+
+                #region 数量 / 重量 / 体积累加
+                mergedItem.woi_gross_wt = group.Sum(x => x.woi_gross_wt);
+                mergedItem.woi_net_wt = group.Sum(x => x.woi_net_wt);
+                mergedItem.woi_outer_pack = group.Sum(x => x.woi_outer_pack);
+                mergedItem.woi_pieces = group.Sum(x => x.woi_pieces);
+                mergedItem.woi_volume = group.Sum(x => x.woi_volume);
+                #endregion
+
+                #region 布尔字段处理
+
+                // 任意一条包含 Battery，则合并后包含 Battery。
+                mergedItem.woi_is_battery_included =group.Any(x => x.woi_is_battery_included == 1) ? 1 : 0;
+
+                // 任意一条为 Dangerous Goods，则合并后为 1。
+                mergedItem.woi_is_dg = group.Any(x => x.woi_is_dg == 1) ? 1 : 0;
+
+                // 任意一条需要 Palletization，则合并后为 1。
+                mergedItem.woi_is_palletization =group.Any(x => x.woi_is_palletization == 1) ? 1 : 0;
+
+                #endregion
+
+                // 其余字段保留第一条明细。
+                result.Add(mergedItem);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// EBooking SO Item 合并 Key 标准化。
+        /// 1. null / 空字符串统一为空；
+        /// 2. 去除首尾空白；
+        /// 3. 连续空白统一成一个空格；
+        /// 4. 忽略大小写；
+        /// 5. 不修改实际返回字段的原始内容。
+        /// </summary>
+        private static string NormalizeEbookingItemMergeKey(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return string.Empty;
+            }
+
+            var normalizedValue = Regex.Replace(value.Trim(),@"\s+"," ");
+
+            return normalizedValue.ToUpperInvariant();
+        }
+
+        #endregion
 
         #region 统一处理 Booking 识别 JSON 中的数字精度。
         /// <summary>
@@ -5671,9 +5808,6 @@ WHERE t.add_is_active = 1
 
         #endregion
 
-
-
-
         #region Parse Order Item Excel
 
         public async Task<EbookingWhsOrderItemExcelParseOutput> ParseEbookingWhsOrderItemsExcelAsync(EbookingWhsOrderItemExcelParseInput input, string fileName, byte[] fileBytes, CancellationToken cancellationToken = default)
@@ -5901,10 +6035,30 @@ WHERE t.add_is_active = 1
                 }
 
                 if (output.item_list.Count == 0)
+                {
                     throw new AppException("No Order Item rows found in [Shipping Order].");
+                }
 
-                // 复用旧行身份以兼容 Submitted 仅修改已有明细的保存规则。
-                BindEbookingImportedItemIdentities(output.item_list, existingItems, isSubmitted);
+                #region SO Item 五字段合并
+
+                var originalItemCount = output.item_list.Count;
+
+                output.item_list = MergeEbookingImportedItems(output.item_list);
+
+                Logger.Info(
+                    $"EBooking SO Item Excel merge completed. " +
+                    $"Original Count: {originalItemCount}, " +
+                    $"Merged Count: {output.item_list.Count}, " +
+                    $"Reduced Count: {originalItemCount - output.item_list.Count}");
+
+                #endregion
+
+                // 必须在合并后匹配旧行身份。
+                // 避免重复 Excel 行分别匹配同一个数据库 PK。
+                BindEbookingImportedItemIdentities(
+                    output.item_list,
+                    existingItems,
+                    isSubmitted);
 
                 output.item_count = output.item_list.Count;
                 output.total_pieces = output.item_list.Sum(x => (long)(x.woi_pieces ?? 0));
@@ -6030,58 +6184,166 @@ WHERE t.add_is_active = 1
 
 
         // 模板没有数据库 PK。仅用完整业务键唯一匹配，不只凭 Item Code 猜测。
-        private static string EbookingImportItemKey(
-            string market, string invoice, string packing, string itemCode)
+        private static string EbookingImportItemKey(string market,string invoice,string packing,string desc,string itemCode)
         {
-            string Key(string value) => (value ?? string.Empty).Trim().ToUpperInvariant();
             var normalizedMarket = string.Join("/",
-                SplitItemImportMarkets(market).Select(x => x.ToUpperInvariant())
+                SplitItemImportMarkets(market)
+                    .Select(x => x.ToUpperInvariant())
                     .OrderBy(x => x, StringComparer.Ordinal));
-            // JSON 数组避免分隔符碰撞。
+
             return JsonSerializer.Serialize(new[]
-            {
-        normalizedMarket, Key(invoice), Key(packing), Key(itemCode)
-    });
+                      {
+                  normalizedMarket,
+                  NormalizeEbookingItemMergeKey(invoice),
+                  NormalizeEbookingItemMergeKey(packing),
+                  NormalizeEbookingItemMergeKey(desc),
+                  NormalizeEbookingItemMergeKey(itemCode)
+                        });
         }
 
-        private static void BindEbookingImportedItemIdentities(
-            List<WhsOrderItemCreateUpdateInput> imported,
-            List<EBOOKING_WHS_ORDER_ITEM> existing,
-            bool isSubmitted)
+        #region EBooking Excel SO Item Merge
+
+        /// <summary>
+        /// Excel SO 明细五字段合并。
+        /// 与 OCR 的 MergeEbookingBookingItems 保持相同规则。
+        /// </summary>
+        private static List<WhsOrderItemCreateUpdateInput> MergeEbookingImportedItems(List<WhsOrderItemCreateUpdateInput> items)
         {
-            var byKey = existing.GroupBy(x => EbookingImportItemKey(
-                    x.woi_market, x.woi_invoice_no, x.woi_packlist_no, x.woi_item))
+            if (items == null || items.Count == 0)
+            {
+                return new List<WhsOrderItemCreateUpdateInput>();
+            }
+
+            var validItems = items
+                .Where(x => x != null)
+                .ToList();
+
+            if (validItems.Count <= 1)
+            {
+                return validItems;
+            }
+
+            var groups = validItems
+                .GroupBy(x => new
+                {
+                    Market = NormalizeEbookingItemMergeKey(x.woi_market),
+                    InvoiceNo = NormalizeEbookingItemMergeKey(x.woi_invoice_no),
+                    PackListNo = NormalizeEbookingItemMergeKey(x.woi_packlist_no),
+                    Desc = NormalizeEbookingItemMergeKey(x.woi_desc),
+                    ItemCode = NormalizeEbookingItemMergeKey(x.woi_item_code)
+                })
+                .ToList();
+
+            var result = new List<WhsOrderItemCreateUpdateInput>();
+
+            foreach (var group in groups)
+            {
+                var item = group.First();
+
+                if (group.Count() == 1)
+                {
+                    result.Add(item);
+                    continue;
+                }
+
+                // 数量累计。
+                // checked 防止 int 数量累加溢出。
+                item.woi_outer_pack = checked(
+                    group.Sum(x => (long)(x.woi_outer_pack ?? 0))
+                        is var cartons && cartons <= int.MaxValue
+                        ? (int)cartons
+                        : throw new AppException(
+                            "Merged cartons exceed the maximum integer value."));
+
+                item.woi_pieces = checked(
+                    group.Sum(x => (long)(x.woi_pieces ?? 0))
+                        is var pieces && pieces <= int.MaxValue
+                        ? (int)pieces
+                        : throw new AppException(
+                            "Merged pieces exceed the maximum integer value."));
+
+                // 重量、体积累计。
+                item.woi_gross_wt = group.Sum(x => x.woi_gross_wt);
+                item.woi_net_wt = group.Sum(x => x.woi_net_wt);
+                item.woi_volume = group.Sum(x => x.woi_volume);
+
+                // 任意一行为 1，则合并后为 1。
+                item.woi_is_battery_included =group.Any(x => x.woi_is_battery_included == 1) ? 1 : 0;
+
+                item.woi_is_dg = group.Any(x => x.woi_is_dg == 1) ? 1 : 0;
+
+                item.woi_is_palletization = group.Any(x => x.woi_is_palletization == 1) ? 1 : 0;
+
+                // 其他字段保留第一条。
+                result.Add(item);
+            }
+
+            return result;
+        }
+
+        #endregion
+
+        private static void BindEbookingImportedItemIdentities(List<WhsOrderItemCreateUpdateInput> imported,List<EBOOKING_WHS_ORDER_ITEM> existing,bool isSubmitted)
+        {
+            var byKey = existing
+                .GroupBy(x => EbookingImportItemKey(
+                    x.woi_market,
+                    x.woi_invoice_no,
+                    x.woi_packlist_no,
+                    x.woi_desc,
+                    x.woi_item))
                 .ToDictionary(x => x.Key, x => x.ToList());
+
             var seen = new HashSet<string>(StringComparer.Ordinal);
 
             for (var index = 0; index < imported.Count; index++)
             {
                 var item = imported[index];
-                var key = EbookingImportItemKey(item.woi_market, item.woi_invoice_no,
-                    item.woi_packlist_no, item.woi_item);
+
+                var key = EbookingImportItemKey(
+                    item.woi_market,
+                    item.woi_invoice_no,
+                    item.woi_packlist_no,
+                    item.woi_desc,
+                    item.woi_item);
+
                 if (!seen.Add(key))
+                {
                     throw new AppException(
                         $"Imported detail {index + 1}, Item [{item.woi_item}]: " +
-                        "duplicate Market + Invoice + Packing List + Item Code. " +
-                        "Please resolve duplicate rows before importing.");
+                        "duplicate Market + Invoice + Packing List + " +
+                        "Description + Item Code after merging.");
+                }
 
                 if (!byKey.TryGetValue(key, out var matches))
                 {
                     if (isSubmitted)
+                    {
                         throw new AppException(
-                            $"Imported detail {index + 1}, Item [{item.woi_item}]: " +
-                            "no matching existing line. Submitted orders cannot add lines. " +
-                            "Market, Invoice, Packing List and Item Code must match.");
-                    continue; // Draft / 新增订单允许新增明细
+                            $"Imported detail {index + 1}, " +
+                            $"Item [{item.woi_item}]: " +
+                            "no matching existing line. " +
+                            "Submitted orders cannot add lines. " +
+                            "Market, Invoice, Packing List, Description " +
+                            "and Item Code must match.");
+                    }
+
+                    continue;
                 }
+
                 if (matches.Count != 1)
+                {
                     throw new AppException(
                         $"Item [{item.woi_item}] matches multiple existing lines. " +
                         "Import cannot determine which line to update.");
+                }
+
                 var old = matches[0];
+
                 item.Id = old.Id;
                 item.pk = old.pk;
-                // Excel 未提供的字段保留，避免导入时清空 DG/附件/采购信息。
+
+                // Excel 未提供的字段继续保留。
                 item.woi_buyer = old.woi_buyer;
                 item.woi_seller = old.woi_seller;
                 item.woi_po_number = old.woi_po_number;
@@ -6098,8 +6360,6 @@ WHERE t.add_is_active = 1
         }
 
         #endregion
-
-
 
         #region Download Order Line Template
 
