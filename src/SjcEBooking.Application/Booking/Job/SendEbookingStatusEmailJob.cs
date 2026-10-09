@@ -148,16 +148,17 @@ namespace SjcEBooking.Application.Booking.Job
                 sb.Append(tracking);
             }
             sb.Append("</p>");
-            sb.Append("<div style=\"margin:16px 0;line-height:1.45;\">");
-            AppendDataLine(sb, text.sjRef, FirstNonEmpty(data.sj_ref, data.booking_no, data.ebooking_no));
-            AppendDataLine(sb, text.shipper, data.shipper);
-            AppendDataLine(sb, text.consignee, data.consignee);
-            AppendDataLine(sb, text.po, data.po_number);
-            AppendDataLine(sb, text.pol, data.port_of_loading);
-            AppendDataLine(sb, text.pod, data.port_of_discharge);
-            AppendDataLine(sb, text.cargoReady, data.cargo_ready_date);
-            AppendDataLine(sb, text.containers, data.container_quantity_and_type);
-            sb.Append("</div>");
+            sb.Append("<table align=\"center\" border=\"1\" bordercolor=\"#4190de\" cellpadding=\"5\" cellspacing=\"0\" width=\"600\" bgcolor=\"#e9e9e9\" style=\"border-collapse:collapse;margin:20px 0;\">");
+            AppendTitleRow(sb, text.title);
+            AppendDataRow(sb, text.sjRef, FirstNonEmpty(data.sj_ref, data.booking_no, data.ebooking_no));
+            AppendDataRow(sb, text.shipper, data.shipper);
+            AppendDataRow(sb, text.consignee, data.consignee);
+            AppendDataRow(sb, text.po, data.po_number);
+            AppendDataRow(sb, text.pol, data.port_of_loading);
+            AppendDataRow(sb, text.pod, data.port_of_discharge);
+            AppendDataRow(sb, text.cargoReady, data.cargo_ready_date);
+            AppendDataRow(sb, text.containers, data.container_quantity_and_type);
+            sb.Append("</table>");
             sb.Append("<p>");
             sb.Append(HtmlEncode(string.Format(text.enquiries, CustomerServiceEmail)));
             sb.Append("</p>");
@@ -172,13 +173,26 @@ namespace SjcEBooking.Application.Booking.Job
             return sb.ToString();
         }
 
-        private static void AppendDataLine(StringBuilder sb, string label, string value)
+        private static void AppendTitleRow(StringBuilder sb, string title)
         {
-            sb.Append("<div><b>");
+            sb.Append("<tr>");
+            sb.Append("<th style=\"background-color: #4190de; height: 50px;color: #fff; font-size: 1.25rem\">");
+            sb.Append("<b>");
+            sb.Append(HtmlEncode(title));
+            sb.Append("</b>");
+            sb.Append("</th>");
+            sb.Append("</tr>");
+        }
+
+        private static void AppendDataRow(StringBuilder sb, string label, string value)
+        {
+            sb.Append("<tr>");
+            sb.Append("<td style=\"font-size: 0.875rem;\"><b>");
             sb.Append(HtmlEncode(label));
-            sb.Append(":</b> ");
+            sb.Append(":</b>&nbsp;&nbsp;");
             sb.Append(HtmlEncode(value));
-            sb.Append("</div>");
+            sb.Append("</td>");
+            sb.Append("</tr>");
         }
 
         private static string NormalizeLanguage(string language)
