@@ -20,6 +20,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IBaiwangInvoiceRepository BaiwangInvoiceRepository => IocManager.Instance.Resolve<IBaiwangInvoiceRepository>();
         /// <summary>
         /// </summary>
+        public ISysUserRecentItemRepository SysUserRecentItemRepository => IocManager.Instance.Resolve<ISysUserRecentItemRepository>();
+        /// <summary>
+        /// </summary>
         public IWhsOutboundItemRepository WhsOutboundItemRepository => IocManager.Instance.Resolve<IWhsOutboundItemRepository>();
         /// <summary>
         /// </summary>

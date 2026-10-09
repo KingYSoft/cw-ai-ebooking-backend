@@ -22,6 +22,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// user recent item
+    /// SysUserRecentItemRepository
+    /// </summary>
+    public partial class SysUserRecentItemRepository : SqlServerEfCoreRepositoryBase<SYS_USER_RECENT_ITEM, long>, ISysUserRecentItemRepository
+    {
+        public SysUserRecentItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// whs outbound item
     /// WhsOutboundItemRepository
     /// </summary>

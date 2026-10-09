@@ -24,6 +24,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// SysUserRecentItemMapProfile
+    /// </summary>
+    public partial class SysUserRecentItemMapProfile : Profile
+    {
+        public SysUserRecentItemMapProfile()
+        {
+            CreateMap<SysUserRecentItemCreateUpdateDtoInput, SYS_USER_RECENT_ITEM>();
+            CreateMap<SYS_USER_RECENT_ITEM, SysUserRecentItemDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// WhsOutboundItemMapProfile
     /// </summary>
     public partial class WhsOutboundItemMapProfile : Profile
