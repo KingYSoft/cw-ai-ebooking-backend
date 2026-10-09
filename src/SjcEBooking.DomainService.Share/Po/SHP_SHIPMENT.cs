@@ -55,6 +55,9 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         public int shp_is_forward_registered { get; set; }
 
+        /// <summary>
+        /// shipperRef
+        /// </summary>
         [MaxLength(200)]
         public string shp_booking_reference { get; set; }
 
@@ -242,7 +245,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string shp_supplier_booking { get; set; }
 
-        [MaxLength(200)]
+        [MaxLength(1000)]
         public string shp_commodity { get; set; }
 
         [MaxLength(200)]
@@ -322,6 +325,11 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         [Comment("cargowise booking number")]
         public string shp_agent_system_no { get; set; }
+        /// <summary>
+        /// carrier service line
+        /// </summary>
+        [MaxLength(200)]
+        public string shp_carrier_line { get; set; }
     }
 }
 
