@@ -18,6 +18,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// user recent item
+    /// ISysUserRecentItemRepository
+    /// </summary>
+    public partial interface ISysUserRecentItemRepository : IRepository<SYS_USER_RECENT_ITEM, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// whs outbound item
     /// IWhsOutboundItemRepository
     /// </summary>

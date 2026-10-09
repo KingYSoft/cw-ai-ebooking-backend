@@ -19,6 +19,9 @@ namespace SjcEBooking.DomainService.Repositories
         IBaiwangInvoiceRepository BaiwangInvoiceRepository { get; }
         /// <summary>
         /// </summary>
+        ISysUserRecentItemRepository SysUserRecentItemRepository { get; }
+        /// <summary>
+        /// </summary>
         IWhsOutboundItemRepository WhsOutboundItemRepository { get; }
         /// <summary>
         /// </summary>
