@@ -1238,6 +1238,12 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 a.HasComment("background job");
               });
 
+        t.HasIndex(a => new { a.exec_env });
+        t.HasIndex(a => new { a.next_try_time });
+        t.HasIndex(a => new { a.try_count });
+        t.HasIndex(a => new { a.is_abandoned });
+        t.HasIndex(a => new { a.priority });
+
         t.Property(a => a.is_abandoned).HasDefaultValue(0);
         t.Property(a => a.next_try_time).HasDefaultValueSql("getutcdate()");
         t.Property(a => a.priority).HasDefaultValue(15);
@@ -2870,6 +2876,41 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
       });
 
+      builder.Entity<SYS_USER_RECENT_ITEM>(t =>
+      {
+        var t_table_name = nameof(SYS_USER_RECENT_ITEM).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("user recent item");
+              });
+        t.HasIndex(a => new { a.pk });
+
+        // 数据库最终保证三字段唯一。
+        t.HasIndex(x => new { x.user_key, x.related_key, x.parent_table })
+            .HasDatabaseName("UX_sys_user_recent_item_user_related_parent");
+
+        // 与每类最近十条的过滤及排序对应。
+        t.HasIndex(x => new
+        {
+          x.user_key,
+          x.parent_table,
+          x.last_visited_time,
+          x.Id
+        })
+            .IsDescending(false, false, true, true)
+            .IncludeProperties(x => new { x.pk, x.related_key })
+            .HasDatabaseName("IX_sys_user_recent_item_user_parent_visited");
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(x => x.last_visited_time).HasColumnType("datetime2");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
 
 
     }

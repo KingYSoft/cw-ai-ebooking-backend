@@ -88,6 +88,30 @@ namespace SjcEBooking.DomainService.Share.Po
         /// <summary>
         /// ttl_template_lines pk / con_template_lines pk
         /// </summary>
+        [MaxLength(200)]
         public string ttl_pk { get; set; }
+        // /// <summary>
+        // /// AP / AR
+        // /// use by non-shipment / periodic
+        // /// </summary>
+        // [MaxLength(200)]
+        // public string ttl_line_type { get; set; }
+        // /// <summary>
+        // /// invoice number
+        // /// AR = ttl_invoice number
+        // /// AP = ttl_consolidated_invoice_ref
+        // /// use by non-shipment / periodic
+        // /// </summary>
+        // [MaxLength(200)]
+        // public string ttl_invoice_number { get; set; }
+
+        /// <summary>
+        /// 1 = gen edi
+        /// </summary>
+        public int is_gen_edi { get; set; }
+        /// <summary>
+        /// 生成 edi 的时间
+        /// </summary>
+        public DateTime? gen_edi_time { get; set; }
     }
 }

@@ -131,7 +131,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string con_allocation_line { get; set; }
 
-        [MaxLength(200)]
+        [MaxLength(1000)]
         public string con_consol_commodity { get; set; }
 
         [MaxLength(200)]

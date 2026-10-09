@@ -259,7 +259,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string bkg_supplier_booking { get; set; }
 
-        [MaxLength(200)]
+        [MaxLength(1000)]
         public string bkg_commodity { get; set; }
 
         [MaxLength(200)]
