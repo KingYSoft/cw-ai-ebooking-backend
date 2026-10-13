@@ -151,5 +151,192 @@ namespace SjcEBooking.Application.WhsOrder
             target.woi_parent_id = parentPk;
             target.woi_parent_table = "WHS";
         }
+
+        /// <summary>
+        /// EBooking Unlock 后重新 Submit：
+        /// 仅将 Portal 维护的 Shipping Order Header 同步到 WMS。
+        ///
+        /// 保留 WMS：
+        /// Id / PK / 正式 SO Number / Shipment Status / Cancelled
+        /// Carrier SO 及其关联字段
+        /// WMS 审计字段
+        /// 不修改 WMS Item 和 Address。
+        /// </summary>
+        public static void UpdateOrderForResubmit(EBOOKING_WHS_ORDER source,WHS_ORDER target)
+        {
+            if (source == null)
+                throw new ArgumentNullException(nameof(source));
+
+            if (target == null)
+                throw new ArgumentNullException(nameof(target));
+
+            if (string.IsNullOrWhiteSpace(source.pk) ||
+                string.IsNullOrWhiteSpace(target.pk) ||
+                !string.Equals(
+                    source.pk.Trim(),
+                    target.pk.Trim(),
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    "EBooking and WMS Shipping Order PK do not match.");
+            }
+
+            #region 1. Shipping Order Basic Information
+
+            target.wso_transport_mode = source.wso_transport_mode;
+            target.wso_shipment_type = source.wso_shipment_type;
+            target.wso_booking_reference = source.wso_booking_reference;
+            target.wso_trade_type = source.wso_trade_type;
+
+            target.wso_po_number = source.wso_po_number;
+            target.wso_supplier_booking = source.wso_supplier_booking;
+            target.wso_booking_party = source.wso_booking_party;
+
+            #endregion
+
+            #region 2. Market / Warehouse
+
+            target.wso_market_pk = source.wso_market_pk;
+            target.wso_market = source.wso_market;
+            target.wso_warehouse_pk = source.wso_warehouse_pk;
+
+            #endregion
+
+            #region 3. Goods Information
+
+            target.wso_goods_description = source.wso_goods_description;
+            target.wso_marks_nos = source.wso_marks_nos;
+
+            target.wso_goods_value = source.wso_goods_value;
+            target.wso_goods_value_currency = source.wso_goods_value_currency;
+
+            target.wso_insurance_value = source.wso_insurance_value;
+            target.wso_insurance_currency = source.wso_insurance_currency;
+
+            target.wso_commodity = source.wso_commodity;
+
+            #endregion
+
+            #region 4. Shipping Terms
+
+            target.wso_release_type = source.wso_release_type;
+            target.wso_freight_terms = source.wso_freight_terms;
+            target.wso_service_level = source.wso_service_level;
+            target.wso_inco = source.wso_inco;
+            target.wso_additional_terms = source.wso_additional_terms;
+
+            #endregion
+
+            #region 5. Packing Information
+
+            target.wso_packing_mode = source.wso_packing_mode;
+            target.wso_total_package_count = source.wso_total_package_count;
+            target.wso_outer_packs = source.wso_outer_packs;
+            target.wso_pack_type = source.wso_pack_type;
+            target.wso_pack_type_desc = source.wso_pack_type_desc;
+
+            target.wso_is_split = source.wso_is_split;
+
+            #endregion
+
+            #region 6. Weight / Volume
+
+            target.wso_actual_volume = source.wso_actual_volume;
+            target.wso_unit_of_volume = source.wso_unit_of_volume;
+
+            target.wso_actual_weight = source.wso_actual_weight;
+            target.wso_unit_of_weight = source.wso_unit_of_weight;
+
+            target.wso_actual_chargeable = source.wso_actual_chargeable;
+            target.wso_actual_chargeable_unit = source.wso_actual_chargeable_unit;
+
+            target.wso_volume_weight = source.wso_volume_weight;
+            target.wso_volume_weight_unit = source.wso_volume_weight_unit;
+            target.wso_volume_factor = source.wso_volume_factor;
+
+            #endregion
+
+            #region 7. Cargo / Delivery Information
+
+            target.wso_cargo_ready = source.wso_cargo_ready;
+            target.wso_est_pickup = source.wso_est_pickup;
+            target.wso_est_delivery = source.wso_est_delivery;
+            target.wso_delivery_due_date = source.wso_delivery_due_date;
+
+            target.wso_client_requested_eta = source.wso_client_requested_eta;
+
+            // Delivery Mode 由 Portal 用户维护。
+            target.wso_delivery_mode = source.wso_delivery_mode;
+
+            #endregion
+
+            #region 8. Origin / Destination
+
+            target.wso_origin = source.wso_origin;
+            target.wso_origin_name = source.wso_origin_name;
+
+            target.wso_destination = source.wso_destination;
+            target.wso_destination_name = source.wso_destination_name;
+
+            target.wso_place_of_receipt = source.wso_place_of_receipt;
+            target.wso_place_of_receipt_name = source.wso_place_of_receipt_name;
+
+            #endregion
+
+            #region 9. Warehouse / Factory
+
+            target.wso_warehouse_location = source.wso_warehouse_location;
+            target.factory_short_code = source.factory_short_code;
+
+            #endregion
+
+            #region 10. 不覆盖的字段
+
+            // WMS 核心身份 / 状态
+            // ----------------------------
+            // Id
+            // pk
+            // wso_consign_no
+            // wso_shipment_status
+            // wso_is_cancelled
+            // wso_ebooking_pk
+            // wso_temp_number
+
+            // WMS 内部业务字段
+            // ----------------------------
+            // wso_cargo_receipt
+            // wso_house_bill
+            // wso_so_confirm_date
+
+            // Carrier SO 及其字段
+            // ----------------------------
+            // wso_so_number
+            // wso_load_port
+            // wso_load_port_name
+            // wso_discharge_port
+            // wso_discharge_port_name
+            // wso_etd
+            // wso_eta
+            // wso_si_cut_off
+            // wso_cfs_cut_off
+            // wso_vgm_cut_off_date
+            // wso_doc_cut_off_date
+            // wso_port_cargo_cut_off_date
+            // wso_intended_vessel
+            // wso_place_of_delivery
+            // wso_place_of_delivery_name
+
+            // 审计字段
+            // ----------------------------
+            // create_user
+            // last_modify_user
+            // CreationTime
+            // CreatorUserId
+            // LastModificationTime
+            // LastModifierUserId
+
+            #endregion
+        }
+
     }
 }
