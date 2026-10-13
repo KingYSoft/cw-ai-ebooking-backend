@@ -1,3 +1,4 @@
+using Abp.Auditing;
 using Facade;
 using Facade.AspNetCore.Mvc.Authorization;
 using Facade.Core.Web;
@@ -9,6 +10,7 @@ using SjcEBooking.Application.WhsOrder.Dto;
 using SjcEBooking.Web.Core.Controllers;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -220,6 +222,16 @@ namespace SjcEBooking.Web.Host.Controllers
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 fileName
             );
+        }
+
+
+        [HttpGet]
+        [Route("whs-ebooking-order-request-unlock")]
+        [DisableAuditing]
+        public async Task ApproveUnlock( string orderPk)
+        {
+
+            await _whsOrderApplication.RequestUnlockAsync(orderPk);
         }
     }
 }
