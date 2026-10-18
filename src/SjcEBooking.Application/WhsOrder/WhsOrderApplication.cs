@@ -1277,8 +1277,10 @@ WHERE add_parent_id = @pk
             else
             {
                 // Unlock 后重新 Submit：
-                // 更新、新增，并安全识别删除差异。
-                await SyncUnlockedOrderItemsToWmsAsync(ebookingOrder.pk,orgHeaderPk);
+                // 根据 PK 同步更新、新增、删除。
+                await SyncUnlockedOrderItemsToWmsAsync(
+                    ebookingOrder.pk,
+                    orgHeaderPk);
             }
 
             #endregion
@@ -1352,28 +1354,8 @@ WHERE t.add_is_active = 1
 
             #endregion
 
-            #region 14. 清理本轮删除记录
 
-            if (!isFirstSubmit)
-            {
-                const string clearDeleteLogSql = @"
-DELETE FROM dbo.EBOOKING_WHS_ITEM_DELETE_LOG
-WHERE order_pk = @orderPk
-  AND org_header_pk = @orgHeaderPk;
-";
-
-                await _appSqlServerRepository.ExecuteAsync(
-                    clearDeleteLogSql,
-                    new
-                    {
-                        orderPk = ebookingOrder.pk,
-                        orgHeaderPk
-                    });
-            }
-
-            #endregion
-
-            #region 15. 返回
+            #region 14. 返回
 
             return new WhsOrderSaveOutput
             {
@@ -1482,27 +1464,27 @@ WHERE order_pk = @orderPk
         /// 将 EBooking 最新 Order Line 同步到 WMS。
         ///
         /// 规则：
-        /// 1. 相同 PK：更新；
-        /// 2. EBooking 新增 PK：新增 WMS Item；
-        /// 3. Portal 明确删除并记录的 PK：删除 WMS Item；
-        /// 4. WMS 独立存在的 Item：不删除；
-        /// 5. WMS 必须为 Ordered；
-        /// 6. 存在 Inbound 禁止同步。
+        /// 1. 相同 PK：更新 WMS Item；
+        /// 2. EBooking 有、WMS 没有：新增 WMS Item；
+        /// 3. WMS 有、EBooking 没有：删除 WMS Item；
+        /// 4. WMS 必须为 Ordered；
+        /// 5. 存在 Inbound 时禁止同步；
+        /// 6. 删除前检查 Inbound Item 引用。
         /// </summary>
-        private async Task SyncUnlockedOrderItemsToWmsAsync(string orderPk,string orgHeaderPk)
+        private async Task SyncUnlockedOrderItemsToWmsAsync(
+            string orderPk,
+            string orgHeaderPk)
         {
             #region 1. 参数校验
 
             if (string.IsNullOrWhiteSpace(orderPk))
             {
-                throw new AppException(
-                    "Order PK cannot be empty.");
+                throw new AppException("Order PK cannot be empty.");
             }
 
             if (string.IsNullOrWhiteSpace(orgHeaderPk))
             {
-                throw new AppException(
-                    "Organization PK cannot be empty.");
+                throw new AppException("Organization PK cannot be empty.");
             }
 
             orderPk = orderPk.Trim();
@@ -1510,7 +1492,7 @@ WHERE order_pk = @orderPk
 
             #endregion
 
-            #region 2. 查询 WMS Order
+            #region 2. 查询并校验 WMS Order
 
             var wmsOrder = await _repositoryService
                 .WhsOrderRepository
@@ -1571,7 +1553,7 @@ WHERE order_pk = @orderPk
 
             #endregion
 
-            #region 6. PK 合法性检查
+            #region 6. PK 合法性及重复检查
 
             if (ebookingItems.Any(x =>
                     string.IsNullOrWhiteSpace(x.pk)) ||
@@ -1608,7 +1590,7 @@ WHERE order_pk = @orderPk
 
             #endregion
 
-            #region 7. 建立 PK 集合
+            #region 7. 建立 PK 映射
 
             var ebookingPkSet = new HashSet<string>(
                 ebookingPks,
@@ -1621,107 +1603,18 @@ WHERE order_pk = @orderPk
 
             #endregion
 
-            #region 8. 查询 Portal 明确删除的 Item PK
-
-            const string deleteLogSql = @"
-SELECT item_pk
-FROM dbo.EBOOKING_WHS_ITEM_DELETE_LOG
-WHERE order_pk = @orderPk
-  AND org_header_pk = @orgHeaderPk;
-";
-
-            var deletedItemPks = new List<string>();
-
-            using (var multi = await _appSqlServerRepository
-                .QueryMultipleAsync(
-                    deleteLogSql,
-                    new
-                    {
-                        orderPk,
-                        orgHeaderPk
-                    }))
-            {
-                deletedItemPks = (await multi
-                    .ReadAsync<string>())
-                    .Where(x => !string.IsNullOrWhiteSpace(x))
-                    .Select(x => x.Trim())
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .ToList();
-            }
-
-            #endregion
-
-            #region 9. 验证删除记录
-
-            var itemsToDelete = new List<WHS_ORDER_ITEM>();
-
-            foreach (var deletedPk in deletedItemPks)
-            {
-                // 删除记录中的 Item 不允许仍存在于 Portal。
-                // 避免错误删除当前有效的 Portal Item。
-                if (ebookingPkSet.Contains(deletedPk))
-                {
-                    throw new AppException(
-                        "Order Item deletion conflict detected. " +
-                        $"Item PK: {deletedPk}");
-                }
-
-                // WMS 中不存在的 PK，可能是历史记录或已经删除。
-                // 不根据 Item Code 猜测其他 WMS Item。
-                if (!wmsItemMap.TryGetValue(
-                    deletedPk,
-                    out var wmsItem))
-                {
-                    continue;
-                }
-
-                if (wmsItem.woi_parent_id != orderPk ||
-                    wmsItem.woi_parent_table != WhsTableCode.Whs)
-                {
-                    throw new AppException(
-                        "WMS Order Item parent mismatch. " +
-                        $"Item PK: {deletedPk}");
-                }
-
-                itemsToDelete.Add(wmsItem);
-            }
-
-            #endregion
-
-            #region 10. 校验其他 WMS Item
-
-            var deletionPkSet = new HashSet<string>(
-                deletedItemPks,
-                StringComparer.OrdinalIgnoreCase);
-
-            var wmsOnlyItems = wmsItems
-                .Where(x =>
-                    !ebookingPkSet.Contains(x.pk.Trim()) &&
-                    !deletionPkSet.Contains(x.pk.Trim()))
-                .ToList();
-
-            // WMS 独立 Item 不自动删除。
-            // 如果存在历史 PK 不一致，
-            // 需先处理映射关系，不能靠 Item Code 自动删除。
-            //
-            // 这里不执行 DeleteAsync。
-            // 如需禁止历史映射异常继续提交，
-            // 应增加独立的映射一致性检查。
-
-            #endregion
-
-            #region 11. 更新 / 新增 WMS Item
+            #region 8. 更新 / 新增 WMS Item
 
             foreach (var ebookingItem in ebookingItems)
             {
                 var itemPk = ebookingItem.pk.Trim();
 
                 if (wmsItemMap.TryGetValue(
-                    itemPk,
-                    out var wmsItem))
+                        itemPk,
+                        out var wmsItem))
                 {
-                    // 同一个 PK：更新已有 WMS Item。
-                    // Mapper 会保留 Id、PK 和 Parent。
+                    // 已存在：更新原 WMS Item。
+                    // 保留现有 PK、Id 及 Parent 关系。
                     WhsOrderSubmitMapper.UpdateItem(
                         ebookingItem,
                         wmsItem,
@@ -1733,8 +1626,8 @@ WHERE order_pk = @orderPk
                 }
                 else
                 {
-                    // Portal 新增 Item：
-                    // WMS 使用同一个 PK。
+                    // EBooking 新增的 Item：
+                    // 同步新增到 WMS，并沿用 EBooking PK。
                     var newWmsItem =
                         WhsOrderSubmitMapper.CopyItem(
                             ebookingItem,
@@ -1750,11 +1643,15 @@ WHERE order_pk = @orderPk
 
             #endregion
 
-            #region 12. 删除 Portal 明确删除的 WMS Item
+            #region 9. 删除 EBooking 已不存在的 WMS Item
 
-            foreach (var wmsItem in itemsToDelete)
+            var wmsItemsToDelete = wmsItems
+                .Where(x => !ebookingPkSet.Contains(x.pk.Trim()))
+                .ToList();
+
+            foreach (var wmsItem in wmsItemsToDelete)
             {
-                // 再次核对所属 SO。
+                // 再次确认所属订单，防止误删其他订单的 Item。
                 if (wmsItem.woi_parent_id != orderPk ||
                     wmsItem.woi_parent_table != WhsTableCode.Whs)
                 {
@@ -1763,11 +1660,13 @@ WHERE order_pk = @orderPk
                         "to another Shipping Order.");
                 }
 
-                //如果其他模块已经引用被删除的 WMS Item，即使没有查到 whs_order_pk，也不应该直接删除。
-                var hasInboundItemReference = await _repositoryService
-    .WhsInboundItemRepository
-    .GetAllReadonly()
-    .AnyAsync(x => x.whs_order_item_pk == wmsItem.pk);
+                // 检查是否已有 Inbound Item 引用。
+                var hasInboundItemReference =
+                    await _repositoryService
+                        .WhsInboundItemRepository
+                        .GetAllReadonly()
+                        .AnyAsync(x =>
+                            x.whs_order_item_pk == wmsItem.pk);
 
                 if (hasInboundItemReference)
                 {
@@ -1777,19 +1676,11 @@ WHERE order_pk = @orderPk
                         $"Item PK: {wmsItem.pk}");
                 }
 
-                await _repositoryService
-                    .WhsOrderItemRepository
-                    .DeleteAsync(wmsItem);
+                await _repositoryService.WhsOrderItemRepository.DeleteAsync(wmsItem);
             }
 
             #endregion
-
-            // 注意：
-            // 不在这个方法里清空删除日志。
-            // 要在 Submit 的 Header、Item、Address、
-            // Portal Status 全部处理成功后统一清理。
         }
-
         #endregion
 
         #region
@@ -1910,7 +1801,7 @@ WHERE order_pk = @orderPk
 
         private async Task<string> GetRequiredOrgHeaderPkForQueryPage()
         {
-            //return "4B219B13-51A6-42FB-8EB9-A818C00B9279";
+            //return "3FC3D4B8-E335-4B98-B3D0-205B71AAB7D3";
             var session = await _sessionManager.UserSession();
             return session?.org_header_pk;
         }
@@ -6126,59 +6017,18 @@ WHERE order_pk = @orderPk
 
                     var itemPk = existingItem.pk.Trim();
 
+                    // 前端仍然传回来的 Item 不删除。
                     if (incomingPkSet.Contains(itemPk))
                     {
                         continue;
                     }
 
-                    // 判断被删除的 Portal Item 是否已经同步到 WMS。
-                    // 尚未同步到 WMS 的新增 Item，可以直接删除，
-                    // 不需要记录 WMS 删除操作。
-                    var existsInWms = await _repositoryService
-                        .WhsOrderItemRepository
-                        .GetAllReadonly()
-                        .AnyAsync(x =>
-                            x.pk == itemPk &&
-                            x.woi_parent_id == orderPk &&
-                            x.woi_parent_table == WhsTableCode.Whs);
-
-                    if (existsInWms)
-                    {
-                        // Portal 明确删除的 WMS Item：
-                        // 记录其 PK，等待重新 Submit 时同步删除。
-                        const string insertDeleteLogSql = @"
-INSERT INTO dbo.EBOOKING_WHS_ITEM_DELETE_LOG
-(
-    order_pk,
-    item_pk,
-    org_header_pk
-)
-SELECT
-    @orderPk,
-    @itemPk,
-    @orgHeaderPk
-WHERE NOT EXISTS
-(
-    SELECT 1
-    FROM dbo.EBOOKING_WHS_ITEM_DELETE_LOG
-    WHERE order_pk = @orderPk
-      AND item_pk = @itemPk
-);";
-
-                        await _appSqlServerRepository.ExecuteAsync(
-                            insertDeleteLogSql,
-                            new
-                            {
-                                orderPk,
-                                itemPk,
-                                orgHeaderPk
-                            });
-                    }
-
                     // 删除 EBooking Item。
-                    await _repositoryService
-                        .EbookingWhsOrderItemRepository
-                        .DeleteAsync(existingItem);
+                    // 不写入任何删除记录表。
+                    // 后续重新 Submit 时，由
+                    // SyncUnlockedOrderItemsToWmsAsync
+                    // 根据 PK 差异同步 WMS 删除。
+                    await _repositoryService.EbookingWhsOrderItemRepository.DeleteAsync(existingItem);
                 }
             }
 
