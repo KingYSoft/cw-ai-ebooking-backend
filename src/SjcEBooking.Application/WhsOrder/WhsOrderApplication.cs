@@ -1035,8 +1035,7 @@ WHERE add_parent_id = @pk
         }
 
 
-        public async Task<WhsOrderSaveOutput> Submit(
-            WhsOrderSubmitInput input)
+        public async Task<WhsOrderSaveOutput> Submit(WhsOrderSubmitInput input)
         {
             #region 1. 参数校验
 
@@ -1141,6 +1140,45 @@ WHERE add_parent_id = @pk
 
             #endregion
 
+            #region Market / Plant ID 变化判断
+
+            // 1. 校验当前 Market
+            var marketEntity = await _repositoryService
+                .WhsMarketRepository
+                .GetAllReadonly()
+                .FirstOrDefaultAsync(x =>
+                    x.pk == ebookingOrder.wso_market_pk &&
+                    x.is_active == 1);
+
+            if (marketEntity == null ||
+                string.IsNullOrWhiteSpace(marketEntity.so_market) ||
+                string.IsNullOrWhiteSpace(marketEntity.plant_id))
+            {
+                throw new AppException(
+                    "The selected Market is invalid, or its SO Market / Plant ID is empty.");
+            }
+
+            // 2. 首次 Submit 一定生成正式 SO Number
+            var mustRegenerateSoNumber = isFirstSubmit;
+
+            if (!isFirstSubmit)
+            {
+                // 3. 比较 EBooking 和 WMS 保存的 Market PK
+                var marketPkChanged = !string.Equals(
+                    ebookingOrder.wso_market_pk?.Trim(),
+                    whsOrder.wso_market_pk?.Trim(),
+                    StringComparison.OrdinalIgnoreCase);
+
+                // 4. 调用 Helper 严格比较旧编号中的
+                // SoMarket / Plant ID 与最新 WHS_MARKET 配置
+                var soNumberKeyChanged =await _whsSoNumberGenerateHelper.IsSoNumberKeyChangedAsync(whsOrder.wso_consign_no,ebookingOrder.wso_market_pk);
+
+                // 5. 任意条件变化都需要重新生成
+                mustRegenerateSoNumber =marketPkChanged || soNumberKeyChanged;
+            }
+
+            #endregion
+
             #region 7. 查询 Warehouse
 
             var warehouse = await _repositoryService
@@ -1160,11 +1198,11 @@ WHERE add_parent_id = @pk
 
             #endregion
 
-            #region 8. 首次 Submit 检查 Shipper
+            #region 8. 需要生成新单号时检查 Shipper
 
             ADD_JOB_ADDRESS shipper = null;
 
-            if (isFirstSubmit)
+            if (mustRegenerateSoNumber)
             {
                 shipper = await _repositoryService
                     .AddJobAddressRepository
@@ -1190,7 +1228,7 @@ WHERE add_parent_id = @pk
 
             #region 9. 正式 SO Number
 
-            if (isFirstSubmit)
+            if (mustRegenerateSoNumber)
             {
                 ebookingOrder.wso_consign_no =
                     await _whsSoNumberGenerateHelper
@@ -1202,9 +1240,7 @@ WHERE add_parent_id = @pk
             }
             else
             {
-                // Unlock 后重新 Submit：
-                // 无论 Header Market、Shipper、Warehouse
-                // 是否发生改变，都保留原来的正式 SO Number。
+                // 只有 Market PK 与 Plant ID 均未改变，才保留 WMS 原正式单号。
                 ebookingOrder.wso_consign_no =
                     whsOrder.wso_consign_no;
             }
@@ -1225,6 +1261,8 @@ WHERE add_parent_id = @pk
 
                 // 记录 WMS Order 对应的 EBooking Order
                 whsOrder.wso_ebooking_pk = ebookingOrder.pk;
+                whsOrder.wso_market_pk = ebookingOrder.wso_market_pk;
+                whsOrder.wso_consign_no = ebookingOrder.wso_consign_no;
 
                 whsOrder.wso_shipment_status =
                     WhsOrderStatus.Ordered;
@@ -1238,6 +1276,11 @@ WHERE add_parent_id = @pk
                 WhsOrderSubmitMapper.UpdateOrderForResubmit(
                     ebookingOrder,
                     whsOrder);
+
+                // 不依赖 Mapper 对 Market PK 和 SO Number 的映射配置；
+                // 二次提交时强制 WMS 与 EBooking 统一为最新权威值。
+                whsOrder.wso_market_pk = ebookingOrder.wso_market_pk;
+                whsOrder.wso_consign_no = ebookingOrder.wso_consign_no;
 
                 await _repositoryService
                     .WhsOrderRepository
@@ -1366,6 +1409,9 @@ WHERE t.add_is_active = 1
 
             #endregion
         }
+
+
+
 
         public async Task<WhsOrderImportJsonOutput> ImportWhsBookingJsonAsync(WhsOrderImportJsonInput input)
         {
@@ -4974,7 +5020,7 @@ WHERE t.add_is_active = 1
 
             if (input.Id > 0)
             {
-                var currentOrgHeaderPk =await GetRequiredOrgHeaderPk();
+                var currentOrgHeaderPk = await GetRequiredOrgHeaderPk();
 
                 oldOrder = await _repositoryService
                         .EbookingWhsOrderRepository
@@ -6045,7 +6091,7 @@ WHERE t.add_is_active = 1
         /// 3. WMS Received 后禁止同步。
         /// </summary>
 
-        private async Task SyncSubmittedOrderItemsToWmsAsync(string orderPk,string orgHeaderPk)
+        private async Task SyncSubmittedOrderItemsToWmsAsync(string orderPk, string orgHeaderPk)
         {
             #region 1. 参数校验
 
@@ -6287,12 +6333,12 @@ WHERE t.add_is_active = 1
 
 
                 // Pending Approve 禁止 Excel 解析/导入。
-                if (string.Equals(order.wso_status,EbookingOrderStatus.PendingApprove,StringComparison.OrdinalIgnoreCase))
+                if (string.Equals(order.wso_status, EbookingOrderStatus.PendingApprove, StringComparison.OrdinalIgnoreCase))
                 {
-                    throw new AppException( "Shipping Order is pending unlock approval.");
+                    throw new AppException("Shipping Order is pending unlock approval.");
                 }
 
-                var isDraft = string.Equals(order.wso_status,EbookingOrderStatus.Draft,StringComparison.OrdinalIgnoreCase);
+                var isDraft = string.Equals(order.wso_status, EbookingOrderStatus.Draft, StringComparison.OrdinalIgnoreCase);
 
                 if (!isDraft && !IsSubmittedOrder(order))
                 {
