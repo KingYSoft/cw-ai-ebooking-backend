@@ -2444,6 +2444,7 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.ref_no });
         t.HasIndex(a => new { a.edi_number });
         t.HasIndex(a => new { a.is_auto });
+        t.HasIndex(a => new { a.from_docs_edi });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.is_auto).HasDefaultValue(0);

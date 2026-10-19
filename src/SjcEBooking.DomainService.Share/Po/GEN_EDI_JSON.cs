@@ -52,5 +52,12 @@ namespace SjcEBooking.DomainService.Share.Po
         /// 1= auto gen edi
         /// </summary>
         public int is_auto { get; set; }
+
+        /// <summary>
+        /// 勾选 docs 生成 EDI
+        /// SHP / CON
+        /// </summary>
+        [MaxLength(200)]
+        public string from_docs_edi { get; set; }
     }
 }
