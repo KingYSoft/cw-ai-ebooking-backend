@@ -271,7 +271,7 @@ namespace SjcEBooking.Application.WhsOrder
                 excludePk);
         }
 
-        private async Task<bool> IsSoNumberKeyChangedAsync(
+        public async Task<bool> IsSoNumberKeyChangedAsync(
     string currentSoNumber,
     string marketPk)
         {
