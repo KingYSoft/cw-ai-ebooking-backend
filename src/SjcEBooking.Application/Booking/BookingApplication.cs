@@ -155,6 +155,28 @@ namespace SjcEBooking.Application.Booking
                 dto.active_status = GetActiveStatus(dto.bkg_status);
             }
 
+            var pendingApprovalNumbers = items
+                .Where(x => IsBookingStatus(x.bkg_status, "Pending Approve")
+                    && !string.IsNullOrWhiteSpace(x.bkg_consign_no))
+                .Select(x => x.bkg_consign_no.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (pendingApprovalNumbers.Count > 0)
+            {
+                var linkedStatuses = await _repositoryService.BkgBookingRepository.GetAllReadonly()
+                    .Where(x => x.bkg_is_ebooking == 1
+                        && x.bkg_is_cancelled == 0
+                        && pendingApprovalNumbers.Contains(x.bkg_ebooking_number))
+                    .Select(x => new { x.bkg_ebooking_number, x.bkg_status })
+                    .ToListAsync();
+                foreach (var dto in dtos.Where(x => IsBookingStatus(x.bkg_status, "Pending Approve")))
+                {
+                    var linked = linkedStatuses.FirstOrDefault(x =>
+                        string.Equals(x.bkg_ebooking_number, dto.bkg_consign_no, StringComparison.OrdinalIgnoreCase));
+                    dto.active_status = GetActiveStatus(linked?.bkg_status ?? "Submit");
+                }
+            }
+
             var bookingPks = items
                 .Select(x => x.pk)
                 .Where(x => !string.IsNullOrWhiteSpace(x))
@@ -233,6 +255,16 @@ namespace SjcEBooking.Application.Booking
             }
             var output = ObjectMapper.Map<BookingDetailOutput>(entity);
             output.active_status = GetActiveStatus(entity.bkg_status);
+            if (IsBookingStatus(entity.bkg_status, "Pending Approve"))
+            {
+                var linked = await _repositoryService.BkgBookingRepository.GetAllReadonly()
+                    .Where(x => x.bkg_is_ebooking == 1
+                        && x.bkg_is_cancelled == 0
+                        && x.bkg_ebooking_number == entity.bkg_consign_no)
+                    .Select(x => new { x.bkg_status })
+                    .FirstOrDefaultAsync();
+                output.active_status = GetActiveStatus(linked?.bkg_status ?? "Submit");
+            }
             var docData = await _repositoryService.EbookingJobDocDataRepository.GetAllReadonly()
                 .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING" && x.related_key == entity.pk);
             if (docData != null)
