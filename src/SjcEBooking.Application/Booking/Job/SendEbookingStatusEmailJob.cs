@@ -14,6 +14,13 @@ namespace SjcEBooking.Application.Booking.Job
     public class SendEbookingStatusEmailJob : AsyncBackgroundJob<SendEbookingStatusEmailJobArgs>, ITransientDependency
     {
         private const string Recipient = "helpdesk@sjclemenger.com";
+        private const string BookingSender = "noreply@sjclemenger.com";
+        private static readonly string[] BookingCcRecipients =
+        {
+            "joseph.cheung@sjclemenger.com",
+            "ct.huang@sjclemenger.com",
+            "wallace.leung@sjclemenger.com",
+        };
         private const string CustomerServiceEmail = "1st-horizon.notification.schsha@sjclemenger.com";
         private const string BookingVersion = "Version1";
         private readonly IEmailSender _emailSender;
@@ -28,6 +35,14 @@ namespace SjcEBooking.Application.Booking.Job
             args ??= new SendEbookingStatusEmailJobArgs();
             using var message = new MailMessage();
             message.To.Add(Recipient);
+            if (string.Equals(args.action, "Submit", StringComparison.OrdinalIgnoreCase))
+            {
+                message.From = new MailAddress(BookingSender);
+                foreach (var ccRecipient in BookingCcRecipients)
+                {
+                    message.CC.Add(ccRecipient);
+                }
+            }
             message.Subject = BuildSubject(args);
             message.Body = BuildBody(args);
             message.BodyEncoding = Encoding.UTF8;
@@ -75,10 +90,12 @@ namespace SjcEBooking.Application.Booking.Job
                     shipper = "发货人",
                     consignee = "收货人",
                     po = "采购订单",
-                    pol = "装货港",
-                    pod = "卸货港",
+                    pol = isSiSubmit ? "装货港" : "起运地",
+                    pod = isSiSubmit ? "卸货港" : "目的地",
                     cargoReady = "货物备妥日期",
-                    containers = "集装箱数量及类型",
+                    etd = "ETD",
+                    eta = "ETA",
+                    containers = isSiSubmit ? "集装箱数量及类型" : "集装箱类型及数量",
                     enquiries = "如有任何疑问，请随时联系我们的客户服务（电子邮件：{0}）。谢谢！",
                     generated = "此邮件由系统自动生成，请勿直接回复。",
                     regards = "此致",
@@ -95,10 +112,12 @@ namespace SjcEBooking.Application.Booking.Job
                     shipper = "發貨人",
                     consignee = "收貨人",
                     po = "採購訂單",
-                    pol = "裝貨港",
-                    pod = "卸貨港",
+                    pol = isSiSubmit ? "裝貨港" : "起運地",
+                    pod = isSiSubmit ? "卸貨港" : "目的地",
                     cargoReady = "貨物備妥日期",
-                    containers = "貨櫃數量及類型",
+                    etd = "ETD",
+                    eta = "ETA",
+                    containers = isSiSubmit ? "貨櫃數量及類型" : "貨櫃類型及數量",
                     enquiries = "如有任何疑問，請隨時聯絡我們的客戶服務（電子郵件：{0}）。謝謝！",
                     generated = "此郵件由系統自動產生，請勿直接回覆。",
                     regards = "此致",
@@ -115,10 +134,12 @@ namespace SjcEBooking.Application.Booking.Job
                     shipper = "SHIPPER",
                     consignee = "CONSIGNEE",
                     po = "PO",
-                    pol = "POL",
-                    pod = "POD",
+                    pol = isSiSubmit ? "POL" : "ORIGIN",
+                    pod = isSiSubmit ? "POD" : "DESTINATION",
                     cargoReady = "CARGO READY DATE",
-                    containers = "CONTAINER QUANTITY AND CONTAINER TYPE",
+                    etd = "ETD",
+                    eta = "ETA",
+                    containers = isSiSubmit ? "CONTAINER QUANTITY AND CONTAINER TYPE" : "CONTAINER TYPE & QTY",
                     enquiries = "If you have any enquiries, please do not hesitate to contact our customer service (e-mail: {0}). Thank you!",
                     generated = "This is a system generated email. Please do not reply it.",
                     regards = "Best Regards,",
@@ -154,9 +175,14 @@ namespace SjcEBooking.Application.Booking.Job
             AppendDataRow(sb, text.shipper, data.shipper);
             AppendDataRow(sb, text.consignee, data.consignee);
             AppendDataRow(sb, text.po, data.po_number);
-            AppendDataRow(sb, text.pol, data.port_of_loading);
-            AppendDataRow(sb, text.pod, data.port_of_discharge);
+            AppendDataRow(sb, text.pol, isSiSubmit ? data.port_of_loading : data.origin);
+            AppendDataRow(sb, text.pod, isSiSubmit ? data.port_of_discharge : data.destination);
             AppendDataRow(sb, text.cargoReady, data.cargo_ready_date);
+            if (!isSiSubmit)
+            {
+                AppendDataRow(sb, text.etd, data.etd);
+                AppendDataRow(sb, text.eta, data.eta);
+            }
             AppendDataRow(sb, text.containers, data.container_quantity_and_type);
             sb.Append("</table>");
             sb.Append("<p>");
