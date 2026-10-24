@@ -78,6 +78,16 @@ namespace SjcEBooking.Web.Host.Controllers
         }
 
         [HttpPost]
+        [Route("request-modification")]
+        public async Task<JsonResponse<BookingSubmitOutput>> RequestModification([FromBody] BookingRequestModificationInput input)
+        {
+            return new JsonResponse<BookingSubmitOutput>
+            {
+                Data = await _bookingApplication.RequestModification(input),
+            };
+        }
+
+        [HttpPost]
         [Route("si-submit")]
         public async Task<JsonResponse<BookingSiSubmitOutput>> SiSubmit([FromBody] BookingSubmitInput input)
         {

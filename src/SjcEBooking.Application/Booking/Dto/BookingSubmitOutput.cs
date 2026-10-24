@@ -12,5 +12,7 @@ namespace SjcEBooking.Application.Booking.Dto
         public string bkg_consign_no { get; set; }
 
         public string bkg_status { get; set; }
+
+        public string active_status { get; set; }
     }
 }
