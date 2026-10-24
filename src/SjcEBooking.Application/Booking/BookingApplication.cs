@@ -21,7 +21,9 @@ using SjcEBooking.DomainService.Share.App;
 using Dapper;
 using Abp.BackgroundJobs;
 using Abp.Configuration;
+using Abp.Domain.Uow;
 using SjcEBooking.Application.Booking.Job;
+using System.Transactions;
 
 namespace SjcEBooking.Application.Booking
 {
@@ -50,6 +52,9 @@ namespace SjcEBooking.Application.Booking
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             {
                 ["Saved"] = "Draft",
+                ["Submitted"] = "Submit",
+                ["Processing"] = "Accept",
+                ["Pending Approve"] = "Pending Approve",
                 ["Request for Approve"] = "Submit",
                 ["Approved"] = "Accept",
                 ["Booking Released"] = "Release",
@@ -152,6 +157,28 @@ namespace SjcEBooking.Application.Booking
                 dto.active_status = GetActiveStatus(dto.bkg_status);
             }
 
+            var pendingApprovalNumbers = items
+                .Where(x => IsBookingStatus(x.bkg_status, "Pending Approve")
+                    && !string.IsNullOrWhiteSpace(x.bkg_consign_no))
+                .Select(x => x.bkg_consign_no.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (pendingApprovalNumbers.Count > 0)
+            {
+                var linkedStatuses = await _repositoryService.BkgBookingRepository.GetAllReadonly()
+                    .Where(x => x.bkg_is_ebooking == 1
+                        && x.bkg_is_cancelled == 0
+                        && pendingApprovalNumbers.Contains(x.bkg_ebooking_number))
+                    .Select(x => new { x.bkg_ebooking_number, x.bkg_status })
+                    .ToListAsync();
+                foreach (var dto in dtos.Where(x => IsBookingStatus(x.bkg_status, "Pending Approve")))
+                {
+                    var linked = linkedStatuses.FirstOrDefault(x =>
+                        string.Equals(x.bkg_ebooking_number, dto.bkg_consign_no, StringComparison.OrdinalIgnoreCase));
+                    dto.active_status = GetActiveStatus(linked?.bkg_status ?? "Submit");
+                }
+            }
+
             var bookingPks = items
                 .Select(x => x.pk)
                 .Where(x => !string.IsNullOrWhiteSpace(x))
@@ -230,6 +257,16 @@ namespace SjcEBooking.Application.Booking
             }
             var output = ObjectMapper.Map<BookingDetailOutput>(entity);
             output.active_status = GetActiveStatus(entity.bkg_status);
+            if (IsBookingStatus(entity.bkg_status, "Pending Approve"))
+            {
+                var linked = await _repositoryService.BkgBookingRepository.GetAllReadonly()
+                    .Where(x => x.bkg_is_ebooking == 1
+                        && x.bkg_is_cancelled == 0
+                        && x.bkg_ebooking_number == entity.bkg_consign_no)
+                    .Select(x => new { x.bkg_status })
+                    .FirstOrDefaultAsync();
+                output.active_status = GetActiveStatus(linked?.bkg_status ?? "Submit");
+            }
             var docData = await _repositoryService.EbookingJobDocDataRepository.GetAllReadonly()
                 .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING" && x.related_key == entity.pk);
             if (docData != null)
@@ -298,8 +335,9 @@ where 1 = 1
             return status?.Trim() switch
             {
                 "Draft" => "Saved",
-                "Submit" => "Request for Approve",
-                "Accept" => "Approved",
+                "Submit" => "Submitted",
+                "Accept" => "Processing",
+                "Pending Approve" => "Pending Approve",
                 "Release" => "Booking Released",
                 "SI_Submit" => "SI Submitted",
                 "Booking Completed" => "Booking Completed",
@@ -320,6 +358,39 @@ where 1 = 1
 
             var session = await _sessionManager.UserSession();
             var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            using var uow = BeginBookingTransaction();
+
+            EBOOKING_BKG_BOOKING entity = null;
+            if (input.Id > 0)
+            {
+                entity = await _repositoryService.EbookingBkgBookingRepository.GetAll()
+                    .FirstOrDefaultAsync(x => x.Id == input.Id
+                        && x.bkg_org_header_pk == orgHeaderPk && x.bkg_is_cancelled == 0);
+                if (entity == null)
+                {
+                    throw new AppException(L("RecordNotFound"));
+                }
+                if (IsBookingStatus(entity.bkg_status, "Release"))
+                {
+                    await SaveSiDocData(entity, input.doc_data);
+                    await uow.CompleteAsync();
+                    return new BookingSaveOutput
+                    {
+                        Id = entity.Id,
+                        pk = entity.pk,
+                        bkg_consign_no = entity.bkg_consign_no,
+                    };
+                }
+                if (IsBookingStatus(entity.bkg_status, "Pending Approve"))
+                {
+                    throw new AppException("The booking is pending modification approval.");
+                }
+                if (!IsBookingStatus(entity.bkg_status, "Draft"))
+                {
+                    throw new AppException("The booking cannot be edited. Request for Modification before changing booking details.");
+                }
+                await EnsureBookingNotConverted(entity);
+            }
 
             if (input.bkg_transport_mode == "SEA" && input.bkg_packing_mode == "FCL")
             {
@@ -356,20 +427,8 @@ where 1 = 1
                 }
             }
 
-            EBOOKING_BKG_BOOKING entity;
             if (input.Id > 0)
             {
-                entity = await _repositoryService.EbookingBkgBookingRepository.GetAll()
-                    .FirstOrDefaultAsync(x =>
-                        x.Id == input.Id &&
-                        x.bkg_org_header_pk == orgHeaderPk &&
-                        x.bkg_is_cancelled == 0);
-
-                if (entity == null)
-                {
-                    throw new AppException(L("RecordNotFound"));
-                }
-
                 // 更新字段，确保基础字段和隔离字段不被输入覆盖。
                 entity = ObjectMapper.Map(input, entity, opt =>
                 {
@@ -378,6 +437,7 @@ where 1 = 1
                         .ForMember(d => d.bkg_consign_no, opt => opt.Ignore())
                         .ForMember(d => d.bkg_org_header_pk, opt => opt.Ignore())
                         .ForMember(d => d.bkg_is_cancelled, opt => opt.Ignore())
+                        .ForMember(d => d.bkg_is_forward_registered, opt => opt.Ignore())
                         .ForMember(d => d.bkg_status, opt => opt.Ignore())
                         .ForMember(d => d.create_user, opt => opt.Ignore())
                         .ForMember(d => d.CreatorUserId, opt => opt.Ignore())
@@ -419,6 +479,7 @@ where 1 = 1
                 entity.pk = Guid.NewGuid().ToString();
                 entity.bkg_org_header_pk = orgHeaderPk;
                 entity.bkg_is_cancelled = 0;
+                entity.bkg_is_forward_registered = 0;
                 entity.bkg_consign_no = await _sequenceService.GenerateAsync("BKG");
                 entity.bkg_status = "Draft";
 
@@ -519,17 +580,8 @@ WHERE add_parent_id = @pk
             }
             #endregion
 
-            if (input.doc_data != null)
-            {
-                // Doc Data 由 SJC Booking Release 创建；Save 只更新已有记录中的 SI 可编辑字段，不在 Release 前新建本地 Doc Data。
-                var docData = await _repositoryService.EbookingJobDocDataRepository.GetAll()
-                    .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING" && x.related_key == entity.pk);
-                if (docData != null)
-                {
-                    BookingSiEditableDocDataHelper.Apply(docData, input.doc_data);
-                    await _repositoryService.EbookingJobDocDataRepository.UpdateAsync(docData);
-                }
-            }
+            await SaveSiDocData(entity, input.doc_data);
+            await uow.CompleteAsync();
 
             return new BookingSaveOutput
             {
@@ -585,7 +637,7 @@ WHERE add_parent_id = @pk
         }
 
         /// <summary>
-        /// 查询 eBooking 的 Submit 与 SI Submit 状态日志。
+        /// 查询 eBooking 的状态操作日志。
         /// </summary>
         public async Task<List<BookingStatusLogOutput>> QueryStatusLogs(string pk)
         {
@@ -636,18 +688,11 @@ WHERE add_parent_id = @pk
             }
 
             var currentStatus = ebooking.bkg_status?.Trim();
-            if (string.Equals(currentStatus, "Accept", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(currentStatus, "Release", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(currentStatus, "SI_Submit", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(currentStatus, "Cancel", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(currentStatus, "Request for Approve", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(currentStatus, "Approved", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(currentStatus, "Booking Released", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(currentStatus, "SI Submitted", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(currentStatus, "Booking Completed", StringComparison.OrdinalIgnoreCase))
+            if (!IsBookingStatus(currentStatus, "Draft") && !IsBookingStatus(currentStatus, "Submit"))
             {
                 throw new AppException($"The current eBooking status is {currentStatus} and cannot be submitted.");
             }
+            await EnsureBookingNotConverted(ebooking);
 
             var comboboxConfig = await _appComboboxService.ComboboxConfig();
             var deptPk = comboboxConfig.originTypes
@@ -826,8 +871,7 @@ WHERE d.pk = @dept_pk
                 }
             }
 
-            ebooking.bkg_status = "Submit";
-            await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
+            await MarkBookingSubmitted(ebooking, orgHeaderPk);
             await RecordStatusActionAndQueueEmail(ebooking, "Submit");
 
             return new BookingSubmitOutput
@@ -836,6 +880,7 @@ WHERE d.pk = @dept_pk
                 pk = ebooking.pk,
                 bkg_consign_no = ebooking.bkg_consign_no,
                 bkg_status = "Submit",
+                active_status = GetActiveStatus("Submit"),
             };
         }
 
@@ -1069,7 +1114,125 @@ WHERE Id = @id
                 pk = ebooking.pk,
                 bkg_consign_no = ebooking.bkg_consign_no,
                 bkg_status = ebooking.bkg_status,
+                active_status = GetActiveStatus(ebooking.bkg_status),
             };
+        }
+
+        public async Task<BookingSubmitOutput> RequestModification(BookingRequestModificationInput input)
+        {
+            if (input == null || input.Id <= 0 || string.IsNullOrWhiteSpace(input.pk))
+                throw new AppException("Booking id and pk are required.");
+
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            using var uow = BeginBookingTransaction();
+            var ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
+                .FirstOrDefaultAsync(x => x.Id == input.Id && x.pk == input.pk
+                    && x.bkg_org_header_pk == orgHeaderPk && x.bkg_is_cancelled == 0);
+            if (ebooking == null)
+                throw new AppException("Booking does not exist or access denied.");
+
+            var linked = await GetLinkedSjcBooking(ebooking);
+            if (linked == null)
+                throw new AppException("The booking has not been synchronized to SJC.");
+            if (ebooking.bkg_is_forward_registered != 0 || linked.bkg_is_forward_registered != 0)
+                throw new AppException("Bookings converted to Shipment cannot request modification.");
+            if (linked.bkg_is_cancelled != 0 || !CanRequestModification(ebooking.bkg_status)
+                || !CanRequestModification(linked.bkg_status))
+                throw new AppException("Only submitted or processing bookings can request modification.");
+
+            ebooking.bkg_status = "Pending Approve";
+            await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
+            var eventTime = DateTime.UtcNow;
+            await _repositoryService.JobLogsRepository.InsertAsync(new JOB_LOGS
+            {
+                pk = Guid.NewGuid().ToString(),
+                parent_table = "EBOOKING",
+                related_key = ebooking.pk,
+                event_code = "EBOOKING_REQUEST_MODIFICATION",
+                event_name = "Request for Modification",
+                event_time = eventTime,
+                posted_time = eventTime,
+                reference = ebooking.bkg_consign_no,
+                event_details = $"eBooking {ebooking.bkg_consign_no} requested modification approval.",
+                create_user = AbpSession.UserId?.ToString(),
+            });
+            await uow.CompleteAsync();
+            return new BookingSubmitOutput
+            {
+                Id = ebooking.Id,
+                pk = ebooking.pk,
+                bkg_consign_no = ebooking.bkg_consign_no,
+                bkg_status = "Pending Approve",
+                active_status = GetActiveStatus("Pending Approve"),
+            };
+        }
+
+        private static bool IsBookingStatus(string status, string expected) =>
+            string.Equals(status?.Trim(), expected, StringComparison.OrdinalIgnoreCase);
+
+        private static bool CanRequestModification(string status) =>
+            IsBookingStatus(status, "Submit") || IsBookingStatus(status, "Accept");
+
+        private IUnitOfWorkCompleteHandle BeginBookingTransaction() =>
+            UnitOfWorkManager.Begin(new UnitOfWorkOptions
+            {
+                Scope = TransactionScopeOption.RequiresNew,
+                IsTransactional = true,
+                IsolationLevel = IsolationLevel.Serializable,
+            });
+
+        private async Task<BKG_BOOKING> GetLinkedSjcBooking(EBOOKING_BKG_BOOKING ebooking)
+        {
+            var linked = await _repositoryService.BkgBookingRepository.GetAll()
+                .Where(x => x.bkg_is_ebooking == 1 && x.bkg_ebooking_number == ebooking.bkg_consign_no)
+                .Take(2).ToListAsync();
+            if (linked.Count > 1)
+                throw new AppException("Multiple SJC bookings are linked to this eBooking.");
+            return linked.SingleOrDefault();
+        }
+
+        private async Task EnsureBookingNotConverted(EBOOKING_BKG_BOOKING ebooking)
+        {
+            var linked = await GetLinkedSjcBooking(ebooking);
+            if (ebooking.bkg_is_forward_registered != 0
+                || linked != null && linked.bkg_is_forward_registered != 0)
+                throw new AppException("Booking details cannot be changed after conversion to Shipment.");
+            if (linked != null && (linked.bkg_is_cancelled != 0
+                || !IsBookingStatus(linked.bkg_status, "Draft")
+                    && !IsBookingStatus(linked.bkg_status, "Submit")
+                    && !(IsBookingStatus(ebooking.bkg_status, "Draft")
+                        && IsBookingStatus(linked.bkg_status, "Accept"))))
+                throw new AppException("The SJC booking cannot be edited. Request for Modification first.");
+        }
+
+        private async Task MarkBookingSubmitted(EBOOKING_BKG_BOOKING ebooking, string orgHeaderPk)
+        {
+            var linked = _repositoryService.BkgBookingRepository.GetAllReadonly()
+                .Where(x => x.bkg_is_ebooking == 1 && x.bkg_ebooking_number == ebooking.bkg_consign_no);
+            // Recheck in the UPDATE so an SJC conversion/acceptance during HTTP import cannot be overwritten.
+            var updated = await _repositoryService.EbookingBkgBookingRepository.GetAll()
+                .Where(x => x.Id == ebooking.Id && x.pk == ebooking.pk
+                    && x.bkg_org_header_pk == orgHeaderPk && x.bkg_is_cancelled == 0
+                    && x.bkg_is_forward_registered == 0
+                    && (x.bkg_status.Trim().ToUpper() == "DRAFT" || x.bkg_status.Trim().ToUpper() == "SUBMIT")
+                    && linked.Count() == 1
+                    && linked.Any(b => b.bkg_is_cancelled == 0 && b.bkg_is_forward_registered == 0
+                        && (b.bkg_status.Trim().ToUpper() == "DRAFT" || b.bkg_status.Trim().ToUpper() == "SUBMIT")))
+                .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.bkg_status, "Submit"));
+            if (updated != 1)
+                throw new AppException("The booking changed in SJC during submission. Reload the booking before continuing.");
+        }
+
+        private async Task SaveSiDocData(EBOOKING_BKG_BOOKING ebooking, JobDocDataCreateUpdateDtoInput input)
+        {
+            if (input == null)
+                return;
+            var docData = await _repositoryService.EbookingJobDocDataRepository.GetAll()
+                .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING" && x.related_key == ebooking.pk);
+            if (docData == null)
+                return;
+            BookingSiEditableDocDataHelper.Apply(docData, input);
+            await _repositoryService.EbookingJobDocDataRepository.UpdateAsync(docData);
         }
 
         private AddJobAddressCreateUpdateDtoInput MapAddress(
