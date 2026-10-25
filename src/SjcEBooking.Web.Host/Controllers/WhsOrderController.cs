@@ -230,7 +230,6 @@ namespace SjcEBooking.Web.Host.Controllers
         [DisableAuditing]
         public async Task ApproveUnlock( string orderPk)
         {
-
             await _whsOrderApplication.RequestUnlockAsync(orderPk);
         }
     }

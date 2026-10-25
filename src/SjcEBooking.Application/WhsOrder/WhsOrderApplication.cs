@@ -35,6 +35,8 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Abp.BackgroundJobs;
+using SjcEBooking.Application.WhsOrder.Job;
 
 namespace SjcEBooking.Application.WhsOrder
 {
@@ -74,6 +76,7 @@ namespace SjcEBooking.Application.WhsOrder
         private readonly IOrganizationApplication _organizationApplication;
         private readonly IAppFileStorage _appFileStorage;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly IBackgroundJobManager _backgroundJobManager;
 
         public WhsOrderApplication(
             IRepositoryService repositoryService,
@@ -86,7 +89,8 @@ namespace SjcEBooking.Application.WhsOrder
             WhsSoNumberGenerateHelper whsSoNumberGenerateHelper,
             IOrganizationApplication organizationApplication,
             IAppFileStorage appFileStorage,
-            IWebHostEnvironment webHostEnvironment)
+            IWebHostEnvironment webHostEnvironment,
+            IBackgroundJobManager backgroundJobManager)
         {
             _repositoryService = repositoryService;
             _sessionManager = sessionManager;
@@ -99,6 +103,7 @@ namespace SjcEBooking.Application.WhsOrder
             _organizationApplication = organizationApplication;
             _appFileStorage = appFileStorage;
             _webHostEnvironment = webHostEnvironment;
+            _backgroundJobManager = backgroundJobManager;
         }
 
         private static class WhsTableCode
@@ -1171,10 +1176,10 @@ WHERE add_parent_id = @pk
 
                 // 4. 调用 Helper 严格比较旧编号中的
                 // SoMarket / Plant ID 与最新 WHS_MARKET 配置
-                var soNumberKeyChanged =await _whsSoNumberGenerateHelper.IsSoNumberKeyChangedAsync(whsOrder.wso_consign_no,ebookingOrder.wso_market_pk);
+                var soNumberKeyChanged = await _whsSoNumberGenerateHelper.IsSoNumberKeyChangedAsync(whsOrder.wso_consign_no, ebookingOrder.wso_market_pk);
 
                 // 5. 任意条件变化都需要重新生成
-                mustRegenerateSoNumber =marketPkChanged || soNumberKeyChanged;
+                mustRegenerateSoNumber = marketPkChanged || soNumberKeyChanged;
             }
 
             #endregion
@@ -1847,9 +1852,9 @@ WHERE t.add_is_active = 1
 
         private async Task<string> GetRequiredOrgHeaderPkForQueryPage()
         {
-            //return "3FC3D4B8-E335-4B98-B3D0-205B71AAB7D3";
-            var session = await _sessionManager.UserSession();
-            return session?.org_header_pk;
+            return "3FC3D4B8-E335-4B98-B3D0-205B71AAB7D3";
+            //var session = await _sessionManager.UserSession();
+            //return session?.org_header_pk;
         }
         private async Task<string> GetRequiredOrgHeaderPk()
         {
@@ -7191,6 +7196,22 @@ WHERE t.add_is_active = 1
             await _repositoryService
                 .EbookingWhsOrderRepository
                 .UpdateAsync(order);
+
+            #endregion
+
+            #region 8. 发送 Request Unlock 邮件通知
+
+            await _backgroundJobManager.EnqueueAsync<
+            SendWhsOrderUnlockEmailJob,
+            SendWhsOrderUnlockEmailJobArgs>(
+            new SendWhsOrderUnlockEmailJobArgs
+            {
+                order_pk = order.pk,
+                user_id = AbpSession.UserId,
+                // 记录用户申请解锁的时间
+                request_time = Clock.Now,
+                request_id = Guid.NewGuid().ToString("N")
+            });
 
             #endregion
         }
