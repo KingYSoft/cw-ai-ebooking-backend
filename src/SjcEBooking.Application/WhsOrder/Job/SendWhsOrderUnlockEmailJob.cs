@@ -183,8 +183,6 @@ namespace SjcEBooking.Application.WhsOrder.Job
                     $"RequestId={args?.request_id}, " +
                     $"Error={ex.Message}",
                     ex);
-
-                throw;
             }
         }
 
