@@ -53,7 +53,7 @@ namespace SjcEBooking.Application.ThirdPartyClient
                     response.EnsureSuccessStatusCode();
 
                     // 读取返回JSON字符串
-                    return await response.Content.ReadAsStringAsync(cancellationTokenSource.Token);
+                    return await response.Content.ReadAsStringAsync(cancellationTokenSource?.Token ?? CancellationToken.None);
                 }
             }
         }

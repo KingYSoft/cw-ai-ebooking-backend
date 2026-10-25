@@ -22,5 +22,7 @@ namespace SjcEBooking.Application.Booking
         Task<BookingSiSubmitOutput> SiSubmit(BookingSubmitInput input);
 
         Task<BookingSubmitOutput> Cancel(BookingCancelInput input);
+
+        Task<BookingOcrNewBookingOutput> OcrNewBooking(string fileName, byte[] fileBytes);
     }
 }

@@ -1,4 +1,5 @@
 using Abp.Application.Services.Dto;
+using Abp.Json;
 using Facade.AutoMapper;
 using Facade;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,8 @@ using Abp.BackgroundJobs;
 using Abp.Configuration;
 using Abp.Domain.Uow;
 using SjcEBooking.Application.Booking.Job;
+using SjcEBooking.Application.ThirdPartyClient;
+using SjcEBooking.DomainService.Share;
 using System.Transactions;
 
 namespace SjcEBooking.Application.Booking
@@ -71,6 +74,8 @@ namespace SjcEBooking.Application.Booking
         private readonly IAppComboboxService _appComboboxService;
         private readonly IBackgroundJobManager _backgroundJobManager;
         private readonly ISettingManager _settingManager;
+        private readonly ThirdPartyOCRApiClient _thirdPartyOCRApiClient;
+        private readonly IFacadeConfiguration _facadeConfiguration;
 
         public BookingApplication(
             IRepositoryService repositoryService,
@@ -80,7 +85,9 @@ namespace SjcEBooking.Application.Booking
             FreightBookingImportClient freightBookingImportClient,
             IAppComboboxService appComboboxService,
             IBackgroundJobManager backgroundJobManager,
-            ISettingManager settingManager)
+            ISettingManager settingManager,
+            ThirdPartyOCRApiClient thirdPartyOCRApiClient,
+            IFacadeConfiguration facadeConfiguration)
         {
             _repositoryService = repositoryService;
             _sessionManager = sessionManager;
@@ -90,6 +97,8 @@ namespace SjcEBooking.Application.Booking
             _appComboboxService = appComboboxService;
             _backgroundJobManager = backgroundJobManager;
             _settingManager = settingManager;
+            _thirdPartyOCRApiClient = thirdPartyOCRApiClient;
+            _facadeConfiguration = facadeConfiguration;
         }
 
         public static IQueryable<EBOOKING_BKG_BOOKING> ApplyBookings(
@@ -1333,6 +1342,176 @@ WHERE Id = @id
                     cargo_ready_date = ebooking.bkg_cargo_ready,
                     container_quantity_and_type = containerQuantityAndType,
                 });
+        }
+
+        public async Task<BookingOcrNewBookingOutput> OcrNewBooking(string fileName, byte[] fileBytes)
+        {
+            var output = new BookingOcrNewBookingOutput();
+            if (string.IsNullOrWhiteSpace(_facadeConfiguration.OCRUrl))
+            {
+                Logger.Warn("OCR API Not Configure.");
+                throw new AppException("OCR Fail.");
+            }
+
+            var response = await _thirdPartyOCRApiClient.OCRAsync(_facadeConfiguration.OCRUrl, fileBytes, fileName);
+            if (string.IsNullOrWhiteSpace(response))
+            {
+                throw new AppException("OCR Fail.");
+            }
+
+            var recognized = response.FromJsonString<BookingOcrNewBookingResponse>();
+            if (recognized?.BookingSea == null)
+            {
+                throw new AppException("OCR Fail.");
+            }
+
+            var booking = recognized.BookingSea;
+            if (booking.Shipper != null)
+            {
+                output.shipper = new AddJobAddressDtoOutput
+                {
+                    add_address_name = booking.Shipper.Name,
+                    add_address1 = booking.Shipper.Address1,
+                    add_address2 = booking.Shipper.Address2,
+                    add_address3 = booking.Shipper.Address3,
+                    add_city = booking.Shipper.City,
+                    add_country_code = booking.Shipper.CountryCode,
+                    add_email = booking.Shipper.Email,
+                    add_fax = booking.Shipper.Fax,
+                    add_phone = booking.Shipper.Phone,
+                    add_postal_code = booking.Shipper.PostalCode,
+                    add_state = booking.Shipper.State,
+                    add_address_type = "SHIPPER",
+                };
+            }
+
+            if (booking.Consignee != null)
+            {
+                output.consignee = new AddJobAddressDtoOutput
+                {
+                    add_address_name = booking.Consignee.Name,
+                    add_address1 = booking.Consignee.Address1,
+                    add_address2 = booking.Consignee.Address2,
+                    add_address3 = booking.Consignee.Address3,
+                    add_city = booking.Consignee.City,
+                    add_country_code = booking.Consignee.CountryCode,
+                    add_email = booking.Consignee.Email,
+                    add_fax = booking.Consignee.Fax,
+                    add_phone = booking.Consignee.Phone,
+                    add_postal_code = booking.Consignee.PostalCode,
+                    add_state = booking.Consignee.State,
+                    add_address_type = "CONSIGNEE",
+                };
+            }
+
+            if (booking.NotifyParty != null)
+            {
+                output.notify_party = new AddJobAddressDtoOutput
+                {
+                    add_address_name = booking.NotifyParty.Name,
+                    add_address1 = booking.NotifyParty.Address1,
+                    add_address2 = booking.NotifyParty.Address2,
+                    add_address3 = booking.NotifyParty.Address3,
+                    add_city = booking.NotifyParty.City,
+                    add_country_code = booking.NotifyParty.CountryCode,
+                    add_email = booking.NotifyParty.Email,
+                    add_fax = booking.NotifyParty.Fax,
+                    add_phone = booking.NotifyParty.Phone,
+                    add_postal_code = booking.NotifyParty.PostalCode,
+                    add_state = booking.NotifyParty.State,
+                    add_address_type = "NOTIFY_PARTY",
+                };
+            }
+
+            if (int.TryParse(booking.NoOfPkgs, out var packageCount))
+            {
+                output.bkg_total_package_count = packageCount;
+            }
+
+            output.bkg_transport_mode = "SEA";
+            if (!string.IsNullOrWhiteSpace(booking.FreightTerms))
+            {
+                output.bkg_freight_terms = booking.FreightTerms.Equals("prepaid", StringComparison.OrdinalIgnoreCase)
+                    ? "PP"
+                    : "CC";
+            }
+
+            output.bkg_goods_description = booking.DescriptionOfGoods;
+            if (booking.PlaceOfReceipt != null)
+            {
+                output.bkg_place_of_receipt = booking.PlaceOfReceipt.UnlocCode;
+                output.bkg_place_of_receipt_name = booking.PlaceOfReceipt.Name;
+                output.bkg_origin = booking.PlaceOfReceipt.UnlocCode;
+                output.bkg_origin_name = booking.PlaceOfReceipt.Name;
+            }
+
+            if (booking.PortOfLoading != null)
+            {
+                output.bkg_load_port = booking.PortOfLoading.UnlocCode;
+                output.bkg_load_port_name = booking.PortOfLoading.Name;
+                if (string.IsNullOrWhiteSpace(output.bkg_origin))
+                {
+                    output.bkg_origin = booking.PortOfLoading.UnlocCode;
+                    output.bkg_origin_name = booking.PortOfLoading.Name;
+                }
+            }
+
+            if (booking.PortOfDischarge != null)
+            {
+                output.bkg_discharge_port = booking.PortOfDischarge.UnlocCode;
+                output.bkg_discharge_port_name = booking.PortOfDischarge.Name;
+                output.bkg_destination = booking.PortOfDischarge.UnlocCode;
+                output.bkg_destination_name = booking.PortOfDischarge.Name;
+            }
+
+            if (booking.PortOfDelivery != null)
+            {
+                output.bkg_place_of_delivery = booking.PortOfDelivery.UnlocCode;
+                output.bkg_place_of_delivery_name = booking.PortOfDelivery.Name;
+                if (string.IsNullOrWhiteSpace(output.bkg_destination))
+                {
+                    output.bkg_destination = booking.PortOfDelivery.UnlocCode;
+                    output.bkg_destination_name = booking.PortOfDelivery.Name;
+                }
+            }
+
+            if (decimal.TryParse(booking.Cbm, out var cbm))
+            {
+                output.bkg_actual_volume = cbm;
+            }
+
+            output.bkg_unit_of_volume = "M3";
+            if (decimal.TryParse(booking.GrossWeight, out var grossWeight))
+            {
+                output.bkg_actual_weight = grossWeight;
+            }
+
+            output.bkg_unit_of_weight = booking.GrossWeightUnit;
+            if (booking.CargoDetails != null && booking.CargoDetails.Any())
+            {
+                output.bkg_packing_mode = "LCL";
+                var index = 0;
+                foreach (var cargo in booking.CargoDetails)
+                {
+                    index++;
+                    output.pac_list.Add(new PacJobPackingDtoOutput
+                    {
+                        Id = index,
+                        pac_description = cargo.Description,
+                        pac_gross_weight = decimal.TryParse(cargo.GrossWeight, out var cargoWeight) ? cargoWeight : null,
+                        pac_weight_unit = cargo.GrossWeightUnit,
+                        pac_marks_and_numbers = cargo.MarksAndNumbers,
+                        pac_actual_volume = decimal.TryParse(cargo.MeasurementCbm, out var cargoVolume) ? cargoVolume : null,
+                        pac_uom = "M3",
+                        pac_pack_type = string.IsNullOrWhiteSpace(cargo.PackageType)
+                            ? null
+                            : cargo.PackageType.ToUpperInvariant().Replace("(S)", string.Empty),
+                        pac_package_count = int.TryParse(cargo.Quantity, out var cargoCount) ? cargoCount : null,
+                    });
+                }
+            }
+
+            return output;
         }
 
         private async Task<string> GetRequiredOrgHeaderPkForQueryPage()
