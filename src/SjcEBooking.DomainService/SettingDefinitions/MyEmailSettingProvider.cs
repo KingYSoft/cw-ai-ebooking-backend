@@ -14,6 +14,13 @@ namespace SjcEBooking.DomainService.SettingDefinitions
 {
     public class MyEmailSettingProvider : SettingProvider
     {
+        private readonly IFacadeConfiguration _configuration;
+
+        public MyEmailSettingProvider(IFacadeConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
         public override IEnumerable<SettingDefinition> GetSettingDefinitions(SettingDefinitionProviderContext context)
         {
             var config = IocManager.Instance.Resolve<IFacadeConfiguration>();
@@ -31,7 +38,7 @@ namespace SjcEBooking.DomainService.SettingDefinitions
                        new SettingDefinition(EmailSettingNames.Smtp.EnableSsl, "false", L("UseSSL")),
                        new SettingDefinition(EmailSettingNames.Smtp.UseDefaultCredentials, "false", L("UseDefaultCredentials")),
                        new SettingDefinition(EmailSettingNames.DefaultFromAddress, smtpUser, L("DefaultFromSenderEmailAddress")),
-                       new SettingDefinition(EmailSettingNames.DefaultFromDisplayName, "FirstCargo Freight", L("DefaultFromSenderDisplayName"))
+                       new SettingDefinition(EmailSettingNames.DefaultFromDisplayName, "Ebooking", L("DefaultFromSenderDisplayName"))
                    };
             // return new[]
             //        {
