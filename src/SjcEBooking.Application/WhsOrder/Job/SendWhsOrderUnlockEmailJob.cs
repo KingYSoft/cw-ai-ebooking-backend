@@ -32,141 +32,160 @@ namespace SjcEBooking.Application.WhsOrder.Job
 
         public override async Task ExecuteAsync(SendWhsOrderUnlockEmailJobArgs args)
         {
-            #region 1. 参数校验
-
-            if (args == null || string.IsNullOrWhiteSpace(args.order_pk))
+            try
             {
-                throw new AppException("Order PK cannot be empty.");
-            }
+                Logger.Info(
+                    $"[WHS Unlock Email] Job started. " +
+                    $"OrderPk={args?.order_pk}, " +
+                    $"RequestId={args?.request_id}");
 
-            #endregion
+                #region 1. 参数校验
 
-            #region 2. 查询 EBooking Order
+                if (args == null || string.IsNullOrWhiteSpace(args.order_pk))
+                {
+                    throw new AppException("Order PK cannot be empty.");
+                }
 
-            var order = await _repositoryService
-                .EbookingWhsOrderRepository
-                .GetAllReadonly()
-                .FirstOrDefaultAsync(x => x.pk == args.order_pk);
+                #endregion
 
-            if (order == null)
-            {
-                throw new AppException($"EBooking Shipping Order not found: {args.order_pk}");
-            }
+                #region 2. 查询 EBooking Order
 
-            #endregion
-
-            #region 3. 查询 Warehouse
-
-            string warehouseCode = string.Empty;
-
-            if (!string.IsNullOrWhiteSpace(order.wso_warehouse_pk))
-            {
-                var warehouse = await _repositoryService
-                    .WhsWarehouseRepository
+                var order = await _repositoryService
+                    .EbookingWhsOrderRepository
                     .GetAllReadonly()
-                    .FirstOrDefaultAsync(x => x.pk == order.wso_warehouse_pk);
+                    .FirstOrDefaultAsync(x => x.pk == args.order_pk);
 
-                warehouseCode = warehouse?.warehouse_code ?? string.Empty;
-            }
-
-            #endregion
-
-            #region 4. 查询申请人
-
-            string requestUserName = string.Empty;
-
-            if (args.user_id.HasValue)
-            {
-                var user = await _repositoryService
-                    .SysUserRepository
-                    .GetAllReadonly()
-                    .FirstOrDefaultAsync(x => x.Id == args.user_id.Value);
-
-                requestUserName = user?.full_name ?? string.Empty;
-            }
-
-            #endregion
-
-            #region 5. 收件人配置
-            const string defaultRecipient = "y19529885706@163.com";
-
-            var recipients = _configuration[
-                "WhsOrderUnlockEmail:Recipients"];
-
-            if (string.IsNullOrWhiteSpace(recipients))
-            {
-                recipients = defaultRecipient;
-            }
-
-
-            #endregion
-
-            #region 6. 生成邮件
-
-            var orderNo = !string.IsNullOrWhiteSpace(order.wso_consign_no)
-                    ? order.wso_consign_no
-                    : order.wso_temp_number;
-
-            using (var message = new MailMessage())
-            {
-                // 支持多个邮箱，用逗号或分号分隔
-                foreach (var email in recipients.Split(new[] { ',', ';' },StringSplitOptions.RemoveEmptyEntries))
+                if (order == null)
                 {
-                    message.To.Add(email.Trim());
+                    throw new AppException($"EBooking Shipping Order not found: {args.order_pk}");
                 }
 
-                if (message.To.Count == 0)
+                #endregion
+
+                #region 3. 查询 Warehouse
+
+                string warehouseCode = string.Empty;
+
+                if (!string.IsNullOrWhiteSpace(order.wso_warehouse_pk))
                 {
-                    throw new AppException(  "WHS Order Unlock email recipients are empty.");
+                    var warehouse = await _repositoryService
+                        .WhsWarehouseRepository
+                        .GetAllReadonly()
+                        .FirstOrDefaultAsync(x => x.pk == order.wso_warehouse_pk);
+
+                    warehouseCode = warehouse?.warehouse_code ?? string.Empty;
                 }
 
-                message.Subject = $"[EBooking] Shipping Order Unlock Request - {orderNo}";
+                #endregion
 
-                message.Body = BuildEmailBody(
-                    orderNo,
-                    order.wso_booking_reference,
-                    warehouseCode,
-                    order.wso_market,
-                    requestUserName,
-                    "Pending Approve",
-                      args.request_time);
+                #region 4. 查询申请人
 
-                message.SubjectEncoding = Encoding.UTF8;
-                message.BodyEncoding = Encoding.UTF8;
-                message.IsBodyHtml = true;
+                string requestUserName = string.Empty;
 
-                #region 发送邮件并记录日志
-
-                try
+                if (args.user_id.HasValue)
                 {
-                    Logger.Info(
-                        $"[WHS Unlock Email] Sending email. " +
-                        $"OrderPk={args.order_pk}, " +
-                        $"To={string.Join(";", message.To.Select(x => x.Address))}, " +
-                        $"Subject={message.Subject}");
+                    var user = await _repositoryService
+                        .SysUserRepository
+                        .GetAllReadonly()
+                        .FirstOrDefaultAsync(x => x.Id == args.user_id.Value);
 
-                    await _emailSender.SendAsync(message);
-
-                    Logger.Info(
-                        $"[WHS Unlock Email] SMTP send completed. " +
-                        $"OrderPk={args.order_pk}, " +
-                        $"RequestId={args.request_id}");
+                    requestUserName = user?.full_name ?? string.Empty;
                 }
-                catch (Exception ex)
-                {
-                    Logger.Error(
-                        $"[WHS Unlock Email] Send failed. " +
-                        $"OrderPk={args.order_pk}, " +
-                        $"RequestId={args.request_id}",
-                        ex);
 
-                    throw;
+                #endregion
+
+                #region 5. 收件人配置
+                const string defaultRecipient = "y19529885706@163.com";
+
+                var recipients = _configuration[
+                    "WhsOrderUnlockEmail:Recipients"];
+
+                if (string.IsNullOrWhiteSpace(recipients))
+                {
+                    recipients = defaultRecipient;
+                }
+
+
+                #endregion
+
+                #region 6. 生成邮件
+
+                var orderNo = !string.IsNullOrWhiteSpace(order.wso_consign_no)
+                        ? order.wso_consign_no
+                        : order.wso_temp_number;
+
+                using (var message = new MailMessage())
+                {
+                    // 支持多个邮箱，用逗号或分号分隔
+                    foreach (var email in recipients.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        message.To.Add(email.Trim());
+                    }
+
+                    if (message.To.Count == 0)
+                    {
+                        throw new AppException("WHS Order Unlock email recipients are empty.");
+                    }
+
+                    message.Subject = $"[EBooking] Shipping Order Unlock Request - {orderNo}";
+
+                    message.Body = BuildEmailBody(
+                        orderNo,
+                        order.wso_booking_reference,
+                        warehouseCode,
+                        order.wso_market,
+                        requestUserName,
+                        "Pending Approve",
+                          args.request_time);
+
+                    message.SubjectEncoding = Encoding.UTF8;
+                    message.BodyEncoding = Encoding.UTF8;
+                    message.IsBodyHtml = true;
+
+                    #region 发送邮件并记录日志
+
+                    try
+                    {
+                        Logger.Info(
+                            $"[WHS Unlock Email] Sending email. " +
+                            $"OrderPk={args.order_pk}, " +
+                            $"To={string.Join(";", message.To.Select(x => x.Address))}, " +
+                            $"Subject={message.Subject}");
+
+                        await _emailSender.SendAsync(message);
+
+                        Logger.Info(
+                            $"[WHS Unlock Email] SMTP send completed. " +
+                            $"OrderPk={args.order_pk}, " +
+                            $"RequestId={args.request_id}");
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Error(
+                            $"[WHS Unlock Email] Send failed. " +
+                            $"OrderPk={args.order_pk}, " +
+                            $"RequestId={args.request_id}",
+                            ex);
+
+                        throw;
+                    }
+
+                    #endregion
                 }
 
                 #endregion
             }
+            catch (Exception ex)
+            {
+                Logger.Error(
+                    $"[WHS Unlock Email] Job failed. " +
+                    $"OrderPk={args?.order_pk}, " +
+                    $"RequestId={args?.request_id}, " +
+                    $"Error={ex.Message}",
+                    ex);
 
-            #endregion
+                throw;
+            }
         }
 
         /// <summary>
@@ -214,7 +233,7 @@ namespace SjcEBooking.Application.WhsOrder.Job
             AppendRow(sb, "Warehouse", warehouseCode);
             AppendRow(sb, "Market", market);
             AppendRow(sb, "Requested By", requestUserName);
-            AppendRow(sb,"Request Time",requestTime.ToString("yyyy-MM-dd HH:mm:ss"));
+            AppendRow(sb, "Request Time", requestTime.ToString("yyyy-MM-dd HH:mm:ss"));
             //AppendRow(sb, "Request Status", status);
 
             sb.Append("</table>");
