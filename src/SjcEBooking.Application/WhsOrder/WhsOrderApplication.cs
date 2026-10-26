@@ -1852,9 +1852,9 @@ WHERE t.add_is_active = 1
 
         private async Task<string> GetRequiredOrgHeaderPkForQueryPage()
         {
-            return "3FC3D4B8-E335-4B98-B3D0-205B71AAB7D3";
-            //var session = await _sessionManager.UserSession();
-            //return session?.org_header_pk;
+            //return "3FC3D4B8-E335-4B98-B3D0-205B71AAB7D3";
+            var session = await _sessionManager.UserSession();
+            return session?.org_header_pk;
         }
         private async Task<string> GetRequiredOrgHeaderPk()
         {
