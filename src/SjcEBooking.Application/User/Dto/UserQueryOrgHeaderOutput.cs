@@ -16,5 +16,6 @@ namespace SjcEBooking.Application.User.Dto
         public string pk { get; set; }
         public string org_code { get; set; }
         public string org_full_name { get; set; }
+        public int org_is_active { get; set; }
     }
 }

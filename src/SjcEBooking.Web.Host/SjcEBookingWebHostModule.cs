@@ -52,6 +52,12 @@ namespace SjcEBooking.Web.Host
             {
                 options.Licence = "fc_vC4Fod/3q1pRA8AJuAKONYC5n0ctI15tOOk6KMMSIet5dr8JWvIZH5hmLhVw1AEg";
             });
+
+            Configuration.BackgroundJobs.MaxWaitingJobToProcessPerPeriod = 5;
+            Configuration.Caching.ConfigureAll(option =>
+            {
+                option.DefaultSlidingExpireTime = TimeSpan.FromMinutes(5);
+            });
         }
 
         public override void Initialize()

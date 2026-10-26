@@ -24,6 +24,10 @@ namespace InfinityPortal.DomainService.Authorization.Session
     public class MyUserSessionCacheItemInvalidator :
         IEventHandler<EntityChangedEventData<ORG_HEADER>>,
         IEventHandler<EntityChangedEventData<EBOOKING_SYS_USER>>,
+        IEventHandler<EntityChangedEventData<EBOOKING_SYS_USER_PARTY_GROUP>>,
+        IEventHandler<EntityChangedEventData<EBOOKING_SYS_USER_WAREHOUSE>>,
+        IEventHandler<EntityChangedEventData<EBOOKING_PARTY_GROUP>>,
+        IEventHandler<EntityChangedEventData<EBOOKING_PARTY_GROUP_ORG>>,
         ITransientDependency
     {
 
@@ -46,6 +50,22 @@ namespace InfinityPortal.DomainService.Authorization.Session
         }
 
         public void HandleEvent(EntityChangedEventData<ORG_HEADER> eventData)
+        {
+            _cacheManager.GetUserSessionInfoCache().Clear();
+        }
+        public void HandleEvent(EntityChangedEventData<EBOOKING_SYS_USER_PARTY_GROUP> eventData)
+        {
+            _cacheManager.GetUserSessionInfoCache().Clear();
+        }
+        public void HandleEvent(EntityChangedEventData<EBOOKING_PARTY_GROUP> eventData)
+        {
+            _cacheManager.GetUserSessionInfoCache().Clear();
+        }
+        public void HandleEvent(EntityChangedEventData<EBOOKING_PARTY_GROUP_ORG> eventData)
+        {
+            _cacheManager.GetUserSessionInfoCache().Clear();
+        }
+        public void HandleEvent(EntityChangedEventData<EBOOKING_SYS_USER_WAREHOUSE> eventData)
         {
             _cacheManager.GetUserSessionInfoCache().Clear();
         }

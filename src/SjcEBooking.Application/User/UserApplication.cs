@@ -228,13 +228,25 @@ select count(1) from org_header t
                     whereIf += " AND (t.org_code LIKE @query OR t.org_full_name LIKE @query) ";
                     dp.Add("query", $"{input.query.Trim()}%");
                 }
-
+                if (input.address_type == "SHIPPER")
+                {
+                    whereIf += " AND t.org_is_consignor = 1 ";
+                }
+                else if (input.address_type == "CONSIGNEE")
+                {
+                    whereIf += " AND t.org_is_consignee = 1 ";
+                }
+                else
+                {
+                    // ALL
+                }
                 var sql = @$"
 SELECT
     t.id,
     t.pk,
     t.org_full_name,
-    t.org_code
+    t.org_code,
+    t.org_is_active
 FROM org_header t
 WHERE 1 = 1
     AND t.org_is_active = 1
