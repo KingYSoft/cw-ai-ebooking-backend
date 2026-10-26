@@ -20,6 +20,7 @@ using Abp.Json;
 using Abp.Extensions;
 using Abp.Collections.Extensions;
 using System.Linq.Dynamic.Core;
+using SjcEBooking.DomainService.Authorization.Session;
 
 namespace SjcEBooking.Application.Organization
 {
@@ -35,6 +36,7 @@ namespace SjcEBooking.Application.Organization
         private readonly IAppSqlServerRepository _appSqlServerRepository;
         private readonly ICacheManager _cacheManager;
         private readonly IBackgroundJobManager _backgroundJobManager;
+        private readonly ISessionManager _sessionManager;
 
         public OrganizationApplication(
             IOrgHeaderRepository orgHeaderRepository,
@@ -43,7 +45,8 @@ namespace SjcEBooking.Application.Organization
             IOrgAddressRepository orgAddressRepository,
             IAppSqlServerRepository appSqlServerRepository,
             ICacheManager cacheManager,
-            IBackgroundJobManager backgroundJobManager)
+            IBackgroundJobManager backgroundJobManager,
+            ISessionManager sessionManager)
         {
             _orgHeaderRepository = orgHeaderRepository;
             _orgDetailRepository = orgDetailRepository;
@@ -52,6 +55,7 @@ namespace SjcEBooking.Application.Organization
             _appSqlServerRepository = appSqlServerRepository;
             _cacheManager = cacheManager;
             _backgroundJobManager = backgroundJobManager;
+            _sessionManager = sessionManager;
         }
 
         /// <summary>
@@ -452,6 +456,7 @@ in @pks;
         public async Task<OrganizationQueryOrgAddressOutput> QueryOrgAddress(OrganizationQueryOrgAddressInput input)
         {
             input ??= new OrganizationQueryOrgAddressInput();
+            var userSession = await _sessionManager.UserSession();
             var skipCount = Math.Max(input.SkipCount, 0);
             var maxResultCount = input.MaxResultCount <= 0
                 ? 10
@@ -472,10 +477,24 @@ in @pks;
                 if (input.address_type == "SHIPPER")
                 {
                     whereIf += " AND t.org_is_consignor = 1 ";
+                    var d = userSession.shipper_org_header_pk_list;
+                    if (d == null || d.Count <= 0)
+                    {
+                        d = new List<string>();
+                    }
+                    whereIf += " AND t.pk in @ccc_org_header_pk ";
+                    dp.Add("ccc_org_header_pk", d);
                 }
                 else if (input.address_type == "CONSIGNEE")
                 {
                     whereIf += " AND t.org_is_consignee = 1 ";
+                    var d = userSession.consignee_org_header_pk_list;
+                    if (d == null || d.Count <= 0)
+                    {
+                        d = new List<string>();
+                    }
+                    whereIf += " AND t.pk in @ccc_org_header_pk ";
+                    dp.Add("ccc_org_header_pk", d);
                 }
                 else if (input.address_type == "DELIVERY")
                 {
@@ -488,6 +507,13 @@ in @pks;
                 else if (input.address_type == "AGENT")
                 {
                     // ALL
+                    var d = userSession.agent_org_header_pk_list;
+                    if (d == null || d.Count <= 0)
+                    {
+                        d = new List<string>();
+                    }
+                    whereIf += " AND t.pk in @ccc_org_header_pk ";
+                    dp.Add("ccc_org_header_pk", d);
                 }
                 else if (input.address_type == "LOCAL_AGENT")
                 {

@@ -25,7 +25,7 @@ namespace SjcEBooking.DomainService.BackJobs
             _backgroundJobRepository = backgroundJobRepository;
             _unitOfWorkManager = unitOfWorkManager;
             _configuration = configuration;
-            _execEnv = Environment.MachineName + "_" + _configuration.AppName;
+            _execEnv = "EBOOKING" + "_" + _configuration.AppName;
         }
         public async Task<BackgroundJobInfo> GetAsync(long jobId)
         {
