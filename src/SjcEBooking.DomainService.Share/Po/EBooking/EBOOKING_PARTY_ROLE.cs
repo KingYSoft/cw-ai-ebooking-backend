@@ -7,6 +7,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
+  /// <summary>
+  /// 暂停使用，不用了
+  /// </summary>
+  [Obsolete]
   public class EBOOKING_PARTY_ROLE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
   {
     [Comment("GUID PK")]

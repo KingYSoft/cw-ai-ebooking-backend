@@ -3,10 +3,12 @@ using System.Linq;
 using System.Threading.Tasks;
 using Abp.Dependency;
 using Abp.Domain.Entities;
+using Abp.Domain.Entities.Auditing;
 using Abp.EntityFrameworkCore;
 using Abp.EntityFrameworkCore.Repositories;
 using Abp.Extensions;
 using Abp.Runtime.Session;
+using Abp.Timing;
 using Microsoft.EntityFrameworkCore;
 using SjcEBooking.DomainService.Share.Po;
 
@@ -68,6 +70,11 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
 
         public override TEntity Insert(TEntity entity)
         {
+            if (entity is IEntity<long>)
+            {
+                var record = entity.As<IEntity<long>>();
+                record.Id = 0;
+            }
             if (entity is IPk)
             {
                 var record = entity.As<IPk>();
@@ -84,18 +91,25 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
                     record.create_user = GetCurrentUserName();
                 }
             }
-            if (entity is ILastModifyUser)
+            if (entity is ICreationAudited)
             {
-                var record = entity.As<ILastModifyUser>();
-                if (string.IsNullOrWhiteSpace(record.last_modify_user))
-                {
-                    record.last_modify_user = GetCurrentUserName();
-                }
+                var record = entity.As<ICreationAudited>();
+                record.CreatorUserId = AbpSession.UserId;
+            }
+            if (entity is IHasCreationTime)
+            {
+                var record = entity.As<IHasCreationTime>();
+                record.CreationTime = Clock.Now;
             }
             return base.Insert(entity);
         }
         public override Task<TEntity> InsertAsync(TEntity entity)
         {
+            if (entity is IEntity<long>)
+            {
+                var record = entity.As<IEntity<long>>();
+                record.Id = 0;
+            }
             if (entity is IPk)
             {
                 var record = entity.As<IPk>();
@@ -112,13 +126,15 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
                     record.create_user = GetCurrentUserName();
                 }
             }
-            if (entity is ILastModifyUser)
+            if (entity is ICreationAudited)
             {
-                var record = entity.As<ILastModifyUser>();
-                if (string.IsNullOrWhiteSpace(record.last_modify_user))
-                {
-                    record.last_modify_user = GetCurrentUserName();
-                }
+                var record = entity.As<ICreationAudited>();
+                record.CreatorUserId = AbpSession.UserId;
+            }
+            if (entity is IHasCreationTime)
+            {
+                var record = entity.As<IHasCreationTime>();
+                record.CreationTime = Clock.Now;
             }
             return base.InsertAsync(entity);
         }
@@ -132,14 +148,6 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
                     record.pk = Guid.NewGuid().ToString();
                 }
             }
-            if (entity is ICreateUser)
-            {
-                var record = entity.As<ICreateUser>();
-                if (string.IsNullOrWhiteSpace(record.create_user))
-                {
-                    record.create_user = GetCurrentUserName();
-                }
-            }
             if (entity is ILastModifyUser)
             {
                 var record = entity.As<ILastModifyUser>();
@@ -147,6 +155,16 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
                 {
                     record.last_modify_user = GetCurrentUserName();
                 }
+            }
+            if (entity is IModificationAudited)
+            {
+                var record = entity.As<IModificationAudited>();
+                record.LastModifierUserId = AbpSession.UserId;
+            }
+            if (entity is IHasModificationTime)
+            {
+                var record = entity.As<IHasModificationTime>();
+                record.LastModificationTime = Clock.Now;
             }
             return base.Update(entity);
         }
@@ -160,14 +178,6 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
                     record.pk = Guid.NewGuid().ToString();
                 }
             }
-            if (entity is ICreateUser)
-            {
-                var record = entity.As<ICreateUser>();
-                if (string.IsNullOrWhiteSpace(record.create_user))
-                {
-                    record.create_user = GetCurrentUserName();
-                }
-            }
             if (entity is ILastModifyUser)
             {
                 var record = entity.As<ILastModifyUser>();
@@ -175,6 +185,16 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
                 {
                     record.last_modify_user = GetCurrentUserName();
                 }
+            }
+            if (entity is IModificationAudited)
+            {
+                var record = entity.As<IModificationAudited>();
+                record.LastModifierUserId = AbpSession.UserId;
+            }
+            if (entity is IHasModificationTime)
+            {
+                var record = entity.As<IHasModificationTime>();
+                record.LastModificationTime = Clock.Now;
             }
             return base.UpdateAsync(entity);
         }
