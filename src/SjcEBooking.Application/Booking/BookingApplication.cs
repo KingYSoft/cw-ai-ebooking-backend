@@ -27,6 +27,7 @@ using SjcEBooking.Application.Booking.Job;
 using SjcEBooking.Application.ThirdPartyClient;
 using SjcEBooking.DomainService.Share;
 using System.Transactions;
+using SjcEBooking.DomainService.Authorization.Session.Dto;
 
 namespace SjcEBooking.Application.Booking
 {
@@ -104,6 +105,7 @@ namespace SjcEBooking.Application.Booking
         public static IQueryable<EBOOKING_BKG_BOOKING> ApplyBookings(
             IQueryable<EBOOKING_BKG_BOOKING> query,
             BookingQueryPageInput input,
+            UserSessionInfoDto userSession,
             string orgHeaderPk)
         {
             if (string.IsNullOrWhiteSpace(orgHeaderPk))
@@ -137,7 +139,12 @@ namespace SjcEBooking.Application.Booking
             }
 
             return query
-                .Where(x => x.bkg_org_header_pk == orgHeaderPk && x.bkg_is_cancelled == 0)
+                .Where(x => (x.bkg_org_header_pk == orgHeaderPk
+                    || userSession.agent_org_header_pk_list.Contains(x.bkg_agent_org_header_pk)
+                    || userSession.shipper_org_header_pk_list.Contains(x.bkg_shipper_org_header_pk)
+                    || userSession.consignee_org_header_pk_list.Contains(x.bkg_consignee_org_header_pk)
+                )
+                 && x.bkg_is_cancelled == 0)
                 .ApplyFilters(filters, BookingAllowedKeys);
         }
 
@@ -149,9 +156,9 @@ namespace SjcEBooking.Application.Booking
             {
                 return new BookingQueryPageOutput(0, new List<EbookingBkgBookingDtoOutput>());
             }
-
+            var userSession = await _sessionManager.UserSession();
             var query = _repositoryService.EbookingBkgBookingRepository.GetAllReadonly();
-            query = ApplyBookings(query, input, orgHeaderPk);
+            query = ApplyBookings(query, input, userSession, orgHeaderPk);
 
             var totalCount = await query.CountAsync();
             query = !string.IsNullOrWhiteSpace(input.Sorting) &&

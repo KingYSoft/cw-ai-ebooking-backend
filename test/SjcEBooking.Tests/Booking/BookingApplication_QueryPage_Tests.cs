@@ -1,5 +1,6 @@
 using SjcEBooking.Application.Booking;
 using SjcEBooking.Application.Booking.Dto;
+using SjcEBooking.DomainService.Authorization.Session.Dto;
 using SjcEBooking.DomainService.Share.Po;
 using Shouldly;
 using System.Linq;
@@ -52,7 +53,7 @@ namespace SjcEBooking.Tests.Booking
                     new BookingQueryPageInputDto { key = "bkg_booking_reference", op = "Contain", val = "REF" },
                     new BookingQueryPageInputDto { key = "bkg_org_header_pk", op = "=", val = "org-2" },
                 },
-            }, "org-1").ToList();
+            }, new UserSessionInfoDto(), "org-1").ToList();
 
             result.Count.ShouldBe(1);
             result.Single().Id.ShouldBe(1);
@@ -100,7 +101,7 @@ namespace SjcEBooking.Tests.Booking
                         val = "Saved,Request for Approve",
                     },
                 },
-            }, "org-1").ToList();
+            }, new UserSessionInfoDto(), "org-1").ToList();
 
             result.Select(x => x.bkg_status).ShouldBe(new[] { "Draft", "Submit" });
         }
