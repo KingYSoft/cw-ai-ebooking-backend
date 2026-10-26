@@ -90,20 +90,23 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string ttl_pk { get; set; }
-        // /// <summary>
-        // /// AP / AR
-        // /// use by non-shipment / periodic
-        // /// </summary>
-        // [MaxLength(200)]
-        // public string ttl_line_type { get; set; }
-        // /// <summary>
-        // /// invoice number
-        // /// AR = ttl_invoice number
-        // /// AP = ttl_consolidated_invoice_ref
-        // /// use by non-shipment / periodic
-        // /// </summary>
-        // [MaxLength(200)]
-        // public string ttl_invoice_number { get; set; }
+        /// <summary>
+        /// AP / AR
+        /// </summary>
+        [MaxLength(200)]
+        public string ttl_line_type { get; set; }
+        /// <summary>
+        /// invoice number
+        /// AR = ttl_invoice number
+        /// AP = ttl_consolidated_invoice_ref
+        /// </summary>
+        [MaxLength(200)]
+        public string ttl_invoice_number { get; set; }
+        /// <summary>
+        /// SHP / CON / NON-SHP / NON-SHP-FIN / PERIODIC
+        /// </summary>
+        [MaxLength(200)]
+        public string ttl_invoice_type { get; set; }
 
         /// <summary>
         /// 1 = gen edi

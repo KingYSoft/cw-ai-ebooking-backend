@@ -1396,6 +1396,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 a.HasComment("edoc");
               });
         t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.ttl_invoice_type, a.ttl_line_type, a.ttl_invoice_number, a.department_pk, a.branch_pk })
+          .HasDatabaseName("ix_job_e_docs_invoice_lookup");
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.received_time).HasDefaultValue(null);
@@ -2076,6 +2078,30 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.is_cancelled).HasDefaultValue(0);
         t.Property(a => a.is_merged).HasDefaultValue(0);
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+      builder.Entity<BAIWANG_INVOICE_TRANSPORT>(t =>
+      {
+        var t_table_name = nameof(BAIWANG_INVOICE_TRANSPORT).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("baiwang invoice transport");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.is_cancelled });
+        t.HasIndex(a => new { a.baiwang_invoice_pk });
+        t.HasIndex(a => new { a.transport_sequence });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(a => a.is_cancelled).HasDefaultValue(0);
+        t.Property(a => a.transport_sequence).HasDefaultValue(1);
 
         t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
         t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
@@ -2913,6 +2939,141 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
       });
 
+      builder.Entity<WHS_SYS_DICTIONARY_TYPE>(t =>
+      {
+        var t_table_name = nameof(WHS_SYS_DICTIONARY_TYPE).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("sys dictionary type");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.is_system });
+        t.HasIndex(a => new { a.allow_disable });
+        t.HasIndex(a => new { a.allow_custom_item });
+        t.HasIndex(a => new { a.is_active });
+        t.HasIndex(a => new { a.sort_order });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(x => x.is_system).HasDefaultValue(0);
+        t.Property(x => x.allow_disable).HasDefaultValue(0);
+        t.Property(x => x.allow_custom_item).HasDefaultValue(0);
+        t.Property(x => x.is_active).HasDefaultValue(1);
+        t.Property(x => x.sort_order).HasDefaultValue(1);
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+      builder.Entity<WHS_SYS_DICTIONARY_ITEM>(t =>
+      {
+        var t_table_name = nameof(WHS_SYS_DICTIONARY_ITEM).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+              {
+                a.HasComment("sys dictionary type item");
+              });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.is_system });
+        t.HasIndex(a => new { a.is_active });
+        t.HasIndex(a => new { a.is_default });
+        t.HasIndex(a => new { a.is_editable });
+        t.HasIndex(a => new { a.is_deletable });
+        t.HasIndex(a => new { a.is_selectable });
+        t.HasIndex(a => new { a.sort_order });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(x => x.is_system).HasDefaultValue(0);
+        t.Property(x => x.is_active).HasDefaultValue(1);
+        t.Property(x => x.is_default).HasDefaultValue(0);
+        t.Property(x => x.is_editable).HasDefaultValue(0);
+        t.Property(x => x.is_deletable).HasDefaultValue(0);
+        t.Property(x => x.is_selectable).HasDefaultValue(0);
+        t.Property(x => x.sort_order).HasDefaultValue(1);
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+      builder.Entity<SYS_EMAIL>(t =>
+      {
+        var t_table_name = nameof(SYS_EMAIL).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+        {
+          a.HasComment("system email");
+        });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.status, a.scheduled_at, a.Id })
+          .HasDatabaseName("IX_sys_email_status_scheduled_at_id");
+        t.HasIndex(a => new { a.company_pk, a.branch_pk, a.dept_pk, a.CreationTime })
+          .HasDatabaseName("IX_sys_email_company_branch_dept_creation");
+        t.HasIndex(a => new { a.parent_code, a.related_key, a.ref_no })
+          .HasDatabaseName("IX_sys_email_parent_code_related_key_ref_no");
+        t.HasIndex(a => new { a.parent_code, a.related_key, a.ref_no, a.ref_type })
+          .HasDatabaseName("IX_sys_email_parent_code_related_key_ref_no_ref_type");
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(a => a.status).HasDefaultValue("DRAFT");
+        t.Property(a => a.scheduled_at).HasColumnType("datetime2");
+        t.Property(a => a.sent_at).HasColumnType("datetime2");
+        t.Property(a => a.failed_at).HasColumnType("datetime2");
+        t.Property(a => a.last_attempt_at).HasColumnType("datetime2");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+      builder.Entity<SYS_EMAIL_RECIPIENT>(t =>
+      {
+        var t_table_name = nameof(SYS_EMAIL_RECIPIENT).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+        {
+          a.HasComment("system email recipient");
+        });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.email_pk, a.recipient_type });
+        t.HasIndex(a => new { a.email_address });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+      builder.Entity<SYS_EMAIL_ATTACHMENT>(t =>
+      {
+        var t_table_name = nameof(SYS_EMAIL_ATTACHMENT).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+        {
+          a.HasComment("system email attachment");
+        });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.email_pk });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(a => a.is_default_file).HasDefaultValue(0);
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
 
     }
   }

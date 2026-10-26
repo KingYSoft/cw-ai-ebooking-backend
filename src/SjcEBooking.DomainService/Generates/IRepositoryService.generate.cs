@@ -82,6 +82,9 @@ namespace SjcEBooking.DomainService.Repositories
         IShippingLinesRepository ShippingLinesRepository { get; }
         /// <summary>
         /// </summary>
+        IWhsSysDictionaryItemRepository WhsSysDictionaryItemRepository { get; }
+        /// <summary>
+        /// </summary>
         IDicNoticeTypeKindRepository DicNoticeTypeKindRepository { get; }
         /// <summary>
         /// </summary>
@@ -118,6 +121,9 @@ namespace SjcEBooking.DomainService.Repositories
         IOrgBankMappingRepository OrgBankMappingRepository { get; }
         /// <summary>
         /// </summary>
+        IWhsSysDictionaryTypeRepository WhsSysDictionaryTypeRepository { get; }
+        /// <summary>
+        /// </summary>
         IVesselListRepository VesselListRepository { get; }
         /// <summary>
         /// </summary>
@@ -140,6 +146,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         IPdfRenderTaskRepository PdfRenderTaskRepository { get; }
+        /// <summary>
+        /// </summary>
+        IBaiwangInvoiceTransportRepository BaiwangInvoiceTransportRepository { get; }
         /// <summary>
         /// </summary>
         IJobEventTaskRepository JobEventTaskRepository { get; }
@@ -181,6 +190,9 @@ namespace SjcEBooking.DomainService.Repositories
         IJchConChargeRepository JchConChargeRepository { get; }
         /// <summary>
         /// </summary>
+        ISysEmailRepository SysEmailRepository { get; }
+        /// <summary>
+        /// </summary>
         IJobNotesRepository JobNotesRepository { get; }
         /// <summary>
         /// </summary>
@@ -199,6 +211,9 @@ namespace SjcEBooking.DomainService.Repositories
         IJobDocDataRepository JobDocDataRepository { get; }
         /// <summary>
         /// </summary>
+        ISysEmailAttachmentRepository SysEmailAttachmentRepository { get; }
+        /// <summary>
+        /// </summary>
         IEbookingWhsOrderAddressRepository EbookingWhsOrderAddressRepository { get; }
         /// <summary>
         /// </summary>
@@ -215,6 +230,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         IRoutingRepository RoutingRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISysEmailRecipientRepository SysEmailRecipientRepository { get; }
         /// <summary>
         /// </summary>
         ISysGroupPermissionRepository SysGroupPermissionRepository { get; }

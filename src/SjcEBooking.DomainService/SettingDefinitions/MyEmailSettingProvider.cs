@@ -20,14 +20,13 @@ namespace SjcEBooking.DomainService.SettingDefinitions
         {
             _configuration = configuration;
         }
-
         public override IEnumerable<SettingDefinition> GetSettingDefinitions(SettingDefinitionProviderContext context)
         {
-            var config = IocManager.Instance.Resolve<IFacadeConfiguration>();
-            var smtpHost = config.SmtpHost;
-            var smtpPort = config.SmtpPort;
-            var smtpUser = config.SmtpUserName;
-            var smtpPwd = string.IsNullOrWhiteSpace(config.SmtpPassword) ? "nopwd" : config.SmtpPassword;
+            var smtpHost = _configuration.SmtpHost;
+            var smtpPort = _configuration.SmtpPort;
+            var smtpUser = _configuration.SmtpUserName;
+            var smtpPwd = string.IsNullOrWhiteSpace(_configuration.SmtpPassword) ? "nopwd" : _configuration.SmtpPassword;
+            var credentials = smtpPwd == "nopwd" ? "true" : "false";
             return new[]
                    {
                        new SettingDefinition(EmailSettingNames.Smtp.Host, smtpHost, L("SmtpHost")),
@@ -36,7 +35,7 @@ namespace SjcEBooking.DomainService.SettingDefinitions
                        new SettingDefinition(EmailSettingNames.Smtp.Password, smtpPwd, L("Password")),
                        new SettingDefinition(EmailSettingNames.Smtp.Domain, "", L("DomainName")),
                        new SettingDefinition(EmailSettingNames.Smtp.EnableSsl, "false", L("UseSSL")),
-                       new SettingDefinition(EmailSettingNames.Smtp.UseDefaultCredentials, "false", L("UseDefaultCredentials")),
+                       new SettingDefinition(EmailSettingNames.Smtp.UseDefaultCredentials, credentials, L("UseDefaultCredentials")),
                        new SettingDefinition(EmailSettingNames.DefaultFromAddress, smtpUser, L("DefaultFromSenderEmailAddress")),
                        new SettingDefinition(EmailSettingNames.DefaultFromDisplayName, "Ebooking", L("DefaultFromSenderDisplayName"))
                    };

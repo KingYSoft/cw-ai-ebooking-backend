@@ -83,6 +83,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IShippingLinesRepository ShippingLinesRepository => IocManager.Instance.Resolve<IShippingLinesRepository>();
         /// <summary>
         /// </summary>
+        public IWhsSysDictionaryItemRepository WhsSysDictionaryItemRepository => IocManager.Instance.Resolve<IWhsSysDictionaryItemRepository>();
+        /// <summary>
+        /// </summary>
         public IDicNoticeTypeKindRepository DicNoticeTypeKindRepository => IocManager.Instance.Resolve<IDicNoticeTypeKindRepository>();
         /// <summary>
         /// </summary>
@@ -119,6 +122,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IOrgBankMappingRepository OrgBankMappingRepository => IocManager.Instance.Resolve<IOrgBankMappingRepository>();
         /// <summary>
         /// </summary>
+        public IWhsSysDictionaryTypeRepository WhsSysDictionaryTypeRepository => IocManager.Instance.Resolve<IWhsSysDictionaryTypeRepository>();
+        /// <summary>
+        /// </summary>
         public IVesselListRepository VesselListRepository => IocManager.Instance.Resolve<IVesselListRepository>();
         /// <summary>
         /// </summary>
@@ -141,6 +147,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         public IPdfRenderTaskRepository PdfRenderTaskRepository => IocManager.Instance.Resolve<IPdfRenderTaskRepository>();
+        /// <summary>
+        /// </summary>
+        public IBaiwangInvoiceTransportRepository BaiwangInvoiceTransportRepository => IocManager.Instance.Resolve<IBaiwangInvoiceTransportRepository>();
         /// <summary>
         /// </summary>
         public IJobEventTaskRepository JobEventTaskRepository => IocManager.Instance.Resolve<IJobEventTaskRepository>();
@@ -182,6 +191,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IJchConChargeRepository JchConChargeRepository => IocManager.Instance.Resolve<IJchConChargeRepository>();
         /// <summary>
         /// </summary>
+        public ISysEmailRepository SysEmailRepository => IocManager.Instance.Resolve<ISysEmailRepository>();
+        /// <summary>
+        /// </summary>
         public IJobNotesRepository JobNotesRepository => IocManager.Instance.Resolve<IJobNotesRepository>();
         /// <summary>
         /// </summary>
@@ -200,6 +212,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IJobDocDataRepository JobDocDataRepository => IocManager.Instance.Resolve<IJobDocDataRepository>();
         /// <summary>
         /// </summary>
+        public ISysEmailAttachmentRepository SysEmailAttachmentRepository => IocManager.Instance.Resolve<ISysEmailAttachmentRepository>();
+        /// <summary>
+        /// </summary>
         public IEbookingWhsOrderAddressRepository EbookingWhsOrderAddressRepository => IocManager.Instance.Resolve<IEbookingWhsOrderAddressRepository>();
         /// <summary>
         /// </summary>
@@ -216,6 +231,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         public IRoutingRepository RoutingRepository => IocManager.Instance.Resolve<IRoutingRepository>();
+        /// <summary>
+        /// </summary>
+        public ISysEmailRecipientRepository SysEmailRecipientRepository => IocManager.Instance.Resolve<ISysEmailRecipientRepository>();
         /// <summary>
         /// </summary>
         public ISysGroupPermissionRepository SysGroupPermissionRepository => IocManager.Instance.Resolve<ISysGroupPermissionRepository>();

@@ -32,23 +32,30 @@ namespace SjcEBooking.Application.Booking.Job
 
         public override async Task ExecuteAsync(SendEbookingStatusEmailJobArgs args)
         {
-            args ??= new SendEbookingStatusEmailJobArgs();
-            using var message = new MailMessage();
-            message.To.Add(Recipient);
-            if (string.Equals(args.action, "Submit", StringComparison.OrdinalIgnoreCase))
+            try
             {
-                message.From = new MailAddress(BookingSender);
-                foreach (var ccRecipient in BookingCcRecipients)
+                args ??= new SendEbookingStatusEmailJobArgs();
+                using var message = new MailMessage();
+                message.To.Add(Recipient);
+                if (string.Equals(args.action, "Submit", StringComparison.OrdinalIgnoreCase))
                 {
-                    message.CC.Add(ccRecipient);
+                    message.From = new MailAddress(BookingSender);
+                    foreach (var ccRecipient in BookingCcRecipients)
+                    {
+                        message.CC.Add(ccRecipient);
+                    }
                 }
+                message.Subject = BuildSubject(args);
+                message.Body = BuildBody(args);
+                message.BodyEncoding = Encoding.UTF8;
+                message.SubjectEncoding = Encoding.UTF8;
+                message.IsBodyHtml = true;
+                await _emailSender.SendAsync(message);
             }
-            message.Subject = BuildSubject(args);
-            message.Body = BuildBody(args);
-            message.BodyEncoding = Encoding.UTF8;
-            message.SubjectEncoding = Encoding.UTF8;
-            message.IsBodyHtml = true;
-            await _emailSender.SendAsync(message);
+            catch (System.Exception ex)
+            {
+                Logger.Error(ex.Message, ex);
+            }
         }
 
         private static string BuildSubject(SendEbookingStatusEmailJobArgs data)

@@ -157,6 +157,23 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string ap_tax_invoice_number { get; set; }
 
+        /// <summary>
+        /// non-shipment remarks
+        /// </summary>
+        [Column(TypeName = "ntext")]
+        public string ttl_remarks { get; set; }
+
+        /// <summary>
+        /// NON-SHP / NON-SHP-FIN
+        /// </summary>
+        [MaxLength(200)]
+        public string non_shipment_type { get; set; }
+
+        /// <summary>
+        /// PERIODIC
+        /// </summary>
+        [MaxLength(200)]
+        public string ttl_periodic_type { get; set; }
 
         [MaxLength(200)]
         public string create_user { get; set; }
@@ -175,6 +192,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string ttl_sub_type { get; set; }
 
+        /// <summary>
+        /// 1 = 请求财务付款，并锁住。锁住后只能更新 ap_tax_invoice_number，财务可以解锁，解锁后，才能编辑其他。
+        /// </summary>
         public int ttl_ap_is_request_pay_lock { get; set; }
     }
 }

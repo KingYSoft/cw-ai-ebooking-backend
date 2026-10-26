@@ -209,6 +209,19 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string ctr_chargeable_weight_uom { get; set; }
+
+        [MaxLength(200)]
+        public string ctr_empty_pickup { get; set; }
+        [MaxLength(200)]
+        public string ctr_full_return { get; set; }
+        [MaxLength(200)]
+        public string ctr_full_pickup { get; set; }
+        [MaxLength(200)]
+        public string ctr_empty_return { get; set; }
+        [MaxLength(200)]
+        public string ctr_origin_last_free_date { get; set; }
+        [MaxLength(200)]
+        public string ctr_dest_last_free_date { get; set; }
     }
 }
 

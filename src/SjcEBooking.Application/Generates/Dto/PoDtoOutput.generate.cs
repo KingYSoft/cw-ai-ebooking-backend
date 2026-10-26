@@ -2202,6 +2202,18 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public int is_gen_edi { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ttl_invoice_number { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ttl_invoice_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ttl_line_type { get; set; }
     }
 
     /// <summary>
@@ -2646,6 +2658,127 @@ namespace SjcEBooking.Application.Po.Dto
         /// Y = eManifest
         /// </summary>
         public string e_manifest { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
+    /// WhsSysDictionaryItemDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class WhsSysDictionaryItemDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string dict_type_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string item_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string item_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string item_name_en { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string item_name_local { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string short_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string description { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string parent_item_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int sort_order { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_active { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_system { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_default { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_editable { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_deletable { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_selectable { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string applicable_module { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string applicable_trade_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string warehouse_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string org_header_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string effective_from { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string effective_to { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string external_system_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string external_system_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string extra_json { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string remarks { get; set; }
         /// <summary>
         ///
         /// </summary>
@@ -3531,6 +3664,30 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public string ctr_pack_type_desc { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ctr_dest_last_free_date { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ctr_empty_pickup { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ctr_empty_return { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ctr_full_pickup { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ctr_full_return { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ctr_origin_last_free_date { get; set; }
     }
 
     /// <summary>
@@ -3722,6 +3879,79 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public string bank_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
+    /// WhsSysDictionaryTypeDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class WhsSysDictionaryTypeDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string dict_type_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string dict_type_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string module_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string description { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string data_source { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_system { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int allow_custom_item { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int allow_disable { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_active { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string validation_config { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string extra_json { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int sort_order { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string remarks { get; set; }
         /// <summary>
         ///
         /// </summary>
@@ -4826,6 +5056,59 @@ namespace SjcEBooking.Application.Po.Dto
 
     /// <summary>
     /// 实体输出（AutoMapper）
+    /// BaiwangInvoiceTransportDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class BaiwangInvoiceTransportDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string baiwang_invoice_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int transport_sequence { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string transport_departure { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string transport_arrive { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string transport_tool_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string transport_tool_num { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string transport_goods_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_cancelled { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
     /// JobEventTaskDtoOutput
     /// </summary>
     [Serializable]
@@ -5267,6 +5550,18 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public System.DateTime? edi_generated_time { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ttl_invoice_number { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ttl_invoice_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ttl_line_type { get; set; }
     }
 
     /// <summary>
@@ -5585,6 +5880,18 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public int ttl_ap_is_request_pay_lock { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string non_shipment_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ttl_periodic_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ttl_remarks { get; set; }
     }
 
     /// <summary>
@@ -6627,6 +6934,107 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public int auto_adj { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string jch_periodic_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string non_shipment_type { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
+    /// SysEmailDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class SysEmailDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string company_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string branch_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string dept_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string org_code_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string org_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string org_code_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string subject { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string body_html { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string status { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public System.DateTime? scheduled_at { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public System.DateTime? sent_at { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public System.DateTime? failed_at { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string failure_reason { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public System.DateTime? last_attempt_at { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string parent_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ref_no { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ref_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string related_key { get; set; }
     }
 
     /// <summary>
@@ -7833,6 +8241,43 @@ namespace SjcEBooking.Application.Po.Dto
 
     /// <summary>
     /// 实体输出（AutoMapper）
+    /// SysEmailAttachmentDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class SysEmailAttachmentDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string email_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string file_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string file_path { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_default_file { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
     /// EbookingWhsOrderAddressDtoOutput
     /// </summary>
     [Serializable]
@@ -8503,6 +8948,43 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public string routing_load_port_name { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
+    /// SysEmailRecipientDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class SysEmailRecipientDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string email_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string email_address { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string display_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string recipient_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
     }
 
     /// <summary>
@@ -12809,6 +13291,10 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public int is_auto { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string from_docs_edi { get; set; }
     }
 
     /// <summary>

@@ -253,6 +253,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// sys dictionary type item
+    /// WhsSysDictionaryItemRepository
+    /// </summary>
+    public partial class WhsSysDictionaryItemRepository : SqlServerEfCoreRepositoryBase<WHS_SYS_DICTIONARY_ITEM, long>, IWhsSysDictionaryItemRepository
+    {
+        public WhsSysDictionaryItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// dic notice type kind
     /// DicNoticeTypeKindRepository
     /// </summary>
@@ -385,6 +396,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// sys dictionary type
+    /// WhsSysDictionaryTypeRepository
+    /// </summary>
+    public partial class WhsSysDictionaryTypeRepository : SqlServerEfCoreRepositoryBase<WHS_SYS_DICTIONARY_TYPE, long>, IWhsSysDictionaryTypeRepository
+    {
+        public WhsSysDictionaryTypeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// vessel
     /// VesselListRepository
     /// </summary>
@@ -468,6 +490,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class PdfRenderTaskRepository : SqlServerEfCoreRepositoryBase<PDF_RENDER_TASK, long>, IPdfRenderTaskRepository
     {
         public PdfRenderTaskRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// baiwang invoice transport
+    /// BaiwangInvoiceTransportRepository
+    /// </summary>
+    public partial class BaiwangInvoiceTransportRepository : SqlServerEfCoreRepositoryBase<BAIWANG_INVOICE_TRANSPORT, long>, IBaiwangInvoiceTransportRepository
+    {
+        public BaiwangInvoiceTransportRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -616,6 +649,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// system email
+    /// SysEmailRepository
+    /// </summary>
+    public partial class SysEmailRepository : SqlServerEfCoreRepositoryBase<SYS_EMAIL, long>, ISysEmailRepository
+    {
+        public SysEmailRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// notes
     /// JobNotesRepository
     /// </summary>
@@ -682,6 +726,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// system email attachment
+    /// SysEmailAttachmentRepository
+    /// </summary>
+    public partial class SysEmailAttachmentRepository : SqlServerEfCoreRepositoryBase<SYS_EMAIL_ATTACHMENT, long>, ISysEmailAttachmentRepository
+    {
+        public SysEmailAttachmentRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// whs order address
     /// EbookingWhsOrderAddressRepository
     /// </summary>
@@ -743,6 +798,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class RoutingRepository : SqlServerEfCoreRepositoryBase<ROUTING, long>, IRoutingRepository
     {
         public RoutingRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// system email recipient
+    /// SysEmailRecipientRepository
+    /// </summary>
+    public partial class SysEmailRecipientRepository : SqlServerEfCoreRepositoryBase<SYS_EMAIL_RECIPIENT, long>, ISysEmailRecipientRepository
+    {
+        public SysEmailRecipientRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }

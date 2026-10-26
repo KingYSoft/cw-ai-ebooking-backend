@@ -276,6 +276,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsSysDictionaryItemMapProfile
+    /// </summary>
+    public partial class WhsSysDictionaryItemMapProfile : Profile
+    {
+        public WhsSysDictionaryItemMapProfile()
+        {
+            CreateMap<WhsSysDictionaryItemCreateUpdateDtoInput, WHS_SYS_DICTIONARY_ITEM>();
+            CreateMap<WHS_SYS_DICTIONARY_ITEM, WhsSysDictionaryItemDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// DicNoticeTypeKindMapProfile
     /// </summary>
     public partial class DicNoticeTypeKindMapProfile : Profile
@@ -420,6 +432,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsSysDictionaryTypeMapProfile
+    /// </summary>
+    public partial class WhsSysDictionaryTypeMapProfile : Profile
+    {
+        public WhsSysDictionaryTypeMapProfile()
+        {
+            CreateMap<WhsSysDictionaryTypeCreateUpdateDtoInput, WHS_SYS_DICTIONARY_TYPE>();
+            CreateMap<WHS_SYS_DICTIONARY_TYPE, WhsSysDictionaryTypeDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// VesselListMapProfile
     /// </summary>
     public partial class VesselListMapProfile : Profile
@@ -512,6 +536,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<PdfRenderTaskCreateUpdateDtoInput, PDF_RENDER_TASK>();
             CreateMap<PDF_RENDER_TASK, PdfRenderTaskDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// BaiwangInvoiceTransportMapProfile
+    /// </summary>
+    public partial class BaiwangInvoiceTransportMapProfile : Profile
+    {
+        public BaiwangInvoiceTransportMapProfile()
+        {
+            CreateMap<BaiwangInvoiceTransportCreateUpdateDtoInput, BAIWANG_INVOICE_TRANSPORT>();
+            CreateMap<BAIWANG_INVOICE_TRANSPORT, BaiwangInvoiceTransportDtoOutput>();
         }
     }
     /// <summary>
@@ -672,6 +708,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// SysEmailMapProfile
+    /// </summary>
+    public partial class SysEmailMapProfile : Profile
+    {
+        public SysEmailMapProfile()
+        {
+            CreateMap<SysEmailCreateUpdateDtoInput, SYS_EMAIL>();
+            CreateMap<SYS_EMAIL, SysEmailDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// JobNotesMapProfile
     /// </summary>
     public partial class JobNotesMapProfile : Profile
@@ -744,6 +792,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// SysEmailAttachmentMapProfile
+    /// </summary>
+    public partial class SysEmailAttachmentMapProfile : Profile
+    {
+        public SysEmailAttachmentMapProfile()
+        {
+            CreateMap<SysEmailAttachmentCreateUpdateDtoInput, SYS_EMAIL_ATTACHMENT>();
+            CreateMap<SYS_EMAIL_ATTACHMENT, SysEmailAttachmentDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// EbookingWhsOrderAddressMapProfile
     /// </summary>
     public partial class EbookingWhsOrderAddressMapProfile : Profile
@@ -812,6 +872,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<RoutingCreateUpdateDtoInput, ROUTING>();
             CreateMap<ROUTING, RoutingDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// SysEmailRecipientMapProfile
+    /// </summary>
+    public partial class SysEmailRecipientMapProfile : Profile
+    {
+        public SysEmailRecipientMapProfile()
+        {
+            CreateMap<SysEmailRecipientCreateUpdateDtoInput, SYS_EMAIL_RECIPIENT>();
+            CreateMap<SYS_EMAIL_RECIPIENT, SysEmailRecipientDtoOutput>();
         }
     }
     /// <summary>

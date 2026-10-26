@@ -310,6 +310,18 @@ namespace SjcEBooking.DomainService.Share.Po
         /// 自动调整分摊
         /// </summary>
         public int auto_adj { get; set; }
+
+        /// <summary>
+        /// NON-SHP / NON-SHP-FIN
+        /// </summary>
+        [MaxLength(200)]
+        public string non_shipment_type { get; set; }
+        /// <summary>
+        /// PERIODIC
+        /// </summary>
+        [MaxLength(200)]
+        public string jch_periodic_type { get; set; }
+
     }
 }
 

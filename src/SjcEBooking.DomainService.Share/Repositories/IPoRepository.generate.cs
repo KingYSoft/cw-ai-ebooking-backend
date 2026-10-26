@@ -186,6 +186,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// sys dictionary type item
+    /// IWhsSysDictionaryItemRepository
+    /// </summary>
+    public partial interface IWhsSysDictionaryItemRepository : IRepository<WHS_SYS_DICTIONARY_ITEM, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// dic notice type kind
     /// IDicNoticeTypeKindRepository
     /// </summary>
@@ -282,6 +290,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// sys dictionary type
+    /// IWhsSysDictionaryTypeRepository
+    /// </summary>
+    public partial interface IWhsSysDictionaryTypeRepository : IRepository<WHS_SYS_DICTIONARY_TYPE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// vessel
     /// IVesselListRepository
     /// </summary>
@@ -342,6 +358,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IPdfRenderTaskRepository
     /// </summary>
     public partial interface IPdfRenderTaskRepository : IRepository<PDF_RENDER_TASK, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// baiwang invoice transport
+    /// IBaiwangInvoiceTransportRepository
+    /// </summary>
+    public partial interface IBaiwangInvoiceTransportRepository : IRepository<BAIWANG_INVOICE_TRANSPORT, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -450,6 +474,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// system email
+    /// ISysEmailRepository
+    /// </summary>
+    public partial interface ISysEmailRepository : IRepository<SYS_EMAIL, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// notes
     /// IJobNotesRepository
     /// </summary>
@@ -498,6 +530,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// system email attachment
+    /// ISysEmailAttachmentRepository
+    /// </summary>
+    public partial interface ISysEmailAttachmentRepository : IRepository<SYS_EMAIL_ATTACHMENT, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// whs order address
     /// IEbookingWhsOrderAddressRepository
     /// </summary>
@@ -542,6 +582,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IRoutingRepository
     /// </summary>
     public partial interface IRoutingRepository : IRepository<ROUTING, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// system email recipient
+    /// ISysEmailRecipientRepository
+    /// </summary>
+    public partial interface ISysEmailRecipientRepository : IRepository<SYS_EMAIL_RECIPIENT, long>, Abp.Dependency.ITransientDependency
     {
     }
 
