@@ -33,6 +33,17 @@ namespace SjcEBooking.DomainService.Authorization.Session.Dto
         ///AGENT / CONSIGNEE / SHIPPER
         ///</summary>
         public string role_type { get; set; }
-
+        /// <summary>
+        /// 当前拥有 agent org header pk 集合
+        /// </summary>
+        public List<string> agent_org_header_pk_list { get; set; } = new();
+        /// <summary>
+        /// 当前拥有 consignee org header pk 集合
+        /// </summary>
+        public List<string> consignee_org_header_pk_list { get; set; } = new();
+        /// <summary>
+        /// 当前拥有 shipper org header pk 集合
+        /// </summary>
+        public List<string> shipper_org_header_pk_list { get; set; } = new();
     }
 }
