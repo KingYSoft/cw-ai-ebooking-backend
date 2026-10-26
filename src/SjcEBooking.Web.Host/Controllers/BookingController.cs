@@ -1,8 +1,11 @@
+using Facade;
 using Facade.Core.Web;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SjcEBooking.Application.Booking;
 using SjcEBooking.Application.Booking.Dto;
 using SjcEBooking.Web.Core.Controllers;
+using System.IO;
 using System.Threading.Tasks;
 
 namespace SjcEBooking.Web.Host.Controllers
@@ -104,6 +107,28 @@ namespace SjcEBooking.Web.Host.Controllers
             return new JsonResponse<BookingSubmitOutput>
             {
                 Data = await _bookingApplication.Cancel(input),
+            };
+        }
+
+        [HttpPost]
+        [Route("ocr-new-booking")]
+        public async Task<JsonResponse<BookingOcrNewBookingOutput>> OcrNewBooking(IFormFile file)
+        {
+            if (file == null)
+            {
+                throw new AppException("file can not null.");
+            }
+
+            if (!string.Equals(file.ContentType, "application/pdf", System.StringComparison.OrdinalIgnoreCase))
+            {
+                throw new AppException("file type incorrect.");
+            }
+
+            await using var stream = new MemoryStream();
+            await file.CopyToAsync(stream);
+            return new JsonResponse<BookingOcrNewBookingOutput>
+            {
+                Data = await _bookingApplication.OcrNewBooking(file.FileName, stream.ToArray()),
             };
         }
     }
