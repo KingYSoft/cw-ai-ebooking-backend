@@ -260,11 +260,9 @@ namespace SjcEBooking.Application.Booking
                 throw new AppException(L("RecordNotFound"));
             }
 
-            var orgHeaderPk = await GetRequiredOrgHeaderPk();
             var entity = await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
                 .FirstOrDefaultAsync(x =>
                     x.pk == pk &&
-                    x.bkg_org_header_pk == orgHeaderPk &&
                     x.bkg_is_cancelled == 0);
 
             if (entity == null)
@@ -373,15 +371,14 @@ where 1 = 1
             input.pickup ??= new AddJobAddressCreateUpdateDtoInput();
 
             var session = await _sessionManager.UserSession();
-            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+            var orgHeaderPk = session.org_header_pk;
             using var uow = BeginBookingTransaction();
 
             EBOOKING_BKG_BOOKING entity = null;
             if (input.Id > 0)
             {
                 entity = await _repositoryService.EbookingBkgBookingRepository.GetAll()
-                    .FirstOrDefaultAsync(x => x.Id == input.Id
-                        && x.bkg_org_header_pk == orgHeaderPk && x.bkg_is_cancelled == 0);
+                    .FirstOrDefaultAsync(x => x.Id == input.Id && x.bkg_is_cancelled == 0);
                 if (entity == null)
                 {
                     throw new AppException(L("RecordNotFound"));
@@ -617,9 +614,8 @@ WHERE add_parent_id = @pk
                 throw new AppException("Source booking pk is required.");
             }
 
-            var orgHeaderPk = await GetRequiredOrgHeaderPk();
             var source = await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
-                .FirstOrDefaultAsync(x => x.pk == input.pk && x.bkg_org_header_pk == orgHeaderPk);
+                .FirstOrDefaultAsync(x => x.pk == input.pk);
             if (source == null)
             {
                 throw new AppException(L("RecordNotFound"));
@@ -662,9 +658,8 @@ WHERE add_parent_id = @pk
                 throw new AppException("Booking pk is required.");
             }
 
-            var orgHeaderPk = await GetRequiredOrgHeaderPk();
             var booking = await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
-                .FirstOrDefaultAsync(x => x.pk == pk && x.bkg_org_header_pk == orgHeaderPk);
+                .FirstOrDefaultAsync(x => x.pk == pk);
             if (booking == null)
             {
                 throw new AppException(L("RecordNotFound"));
@@ -690,12 +685,10 @@ WHERE add_parent_id = @pk
                 throw new AppException("Booking id and pk are required.");
             }
 
-            var orgHeaderPk = await GetRequiredOrgHeaderPk();
             var ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
                 .FirstOrDefaultAsync(x =>
                     x.Id == input.Id &&
                     x.pk == input.pk &&
-                    x.bkg_org_header_pk == orgHeaderPk &&
                     x.bkg_is_cancelled == 0);
 
             if (ebooking == null)
@@ -887,7 +880,7 @@ WHERE d.pk = @dept_pk
                 }
             }
 
-            await MarkBookingSubmitted(ebooking, orgHeaderPk);
+            await MarkBookingSubmitted(ebooking);
             await RecordStatusActionAndQueueEmail(ebooking, "Submit");
 
             return new BookingSubmitOutput
@@ -907,12 +900,10 @@ WHERE d.pk = @dept_pk
                 throw new AppException("Booking id and pk are required.");
             }
 
-            var orgHeaderPk = await GetRequiredOrgHeaderPk();
             var ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
                 .FirstOrDefaultAsync(x =>
                     x.Id == input.Id &&
                     x.pk == input.pk &&
-                    x.bkg_org_header_pk == orgHeaderPk &&
                     x.bkg_is_cancelled == 0);
 
             if (ebooking == null)
@@ -1082,11 +1073,9 @@ WHERE d.pk = @dept_pk
                 throw new AppException("Cancellation reason is required.");
             }
 
-            var orgHeaderPk = await GetRequiredOrgHeaderPk();
             var ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
                 .FirstOrDefaultAsync(x => x.Id == input.Id
                     && x.pk == input.pk
-                    && x.bkg_org_header_pk == orgHeaderPk
                     && x.bkg_is_cancelled == 0);
 
             if (ebooking == null)
@@ -1112,14 +1101,12 @@ SET bkg_status = @status,
     LastModificationTime = GETUTCDATE()
 WHERE Id = @id
   AND pk = @pk
-  AND bkg_org_header_pk = @org_header_pk
   AND bkg_is_cancelled = 0;", new
             {
                 status = "Cancel",
                 cancel_reason = input.cancel_reason.Trim(),
                 id = ebooking.Id,
                 pk = ebooking.pk,
-                org_header_pk = orgHeaderPk,
             });
 
             ebooking.bkg_status = "Cancel";
@@ -1139,11 +1126,10 @@ WHERE Id = @id
             if (input == null || input.Id <= 0 || string.IsNullOrWhiteSpace(input.pk))
                 throw new AppException("Booking id and pk are required.");
 
-            var orgHeaderPk = await GetRequiredOrgHeaderPk();
             using var uow = BeginBookingTransaction();
             var ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
                 .FirstOrDefaultAsync(x => x.Id == input.Id && x.pk == input.pk
-                    && x.bkg_org_header_pk == orgHeaderPk && x.bkg_is_cancelled == 0);
+                    && x.bkg_is_cancelled == 0);
             if (ebooking == null)
                 throw new AppException("Booking does not exist or access denied.");
 
@@ -1221,14 +1207,14 @@ WHERE Id = @id
                 throw new AppException("The SJC booking cannot be edited. Request for Modification first.");
         }
 
-        private async Task MarkBookingSubmitted(EBOOKING_BKG_BOOKING ebooking, string orgHeaderPk)
+        private async Task MarkBookingSubmitted(EBOOKING_BKG_BOOKING ebooking)
         {
             var linked = _repositoryService.BkgBookingRepository.GetAllReadonly()
                 .Where(x => x.bkg_is_ebooking == 1 && x.bkg_ebooking_number == ebooking.bkg_consign_no);
             // Recheck in the UPDATE so an SJC conversion/acceptance during HTTP import cannot be overwritten.
             var updated = await _repositoryService.EbookingBkgBookingRepository.GetAll()
                 .Where(x => x.Id == ebooking.Id && x.pk == ebooking.pk
-                    && x.bkg_org_header_pk == orgHeaderPk && x.bkg_is_cancelled == 0
+                    && x.bkg_is_cancelled == 0
                     && x.bkg_is_forward_registered == 0
                     && (x.bkg_status.Trim().ToUpper() == "DRAFT" || x.bkg_status.Trim().ToUpper() == "SUBMIT")
                     && linked.Count() == 1
@@ -1525,17 +1511,6 @@ WHERE Id = @id
         {
             var session = await _sessionManager.UserSession();
             return session?.org_header_pk;
-        }
-
-        private async Task<string> GetRequiredOrgHeaderPk()
-        {
-            var orgHeaderPk = await GetRequiredOrgHeaderPkForQueryPage();
-            if (string.IsNullOrWhiteSpace(orgHeaderPk))
-            {
-                throw new AppException("User organization not found.");
-            }
-
-            return orgHeaderPk;
         }
     }
 }
