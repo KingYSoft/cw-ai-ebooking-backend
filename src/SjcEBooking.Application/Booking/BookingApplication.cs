@@ -270,7 +270,7 @@ namespace SjcEBooking.Application.Booking
                 throw new AppException(L("RecordNotFound"));
             }
             var output = ObjectMapper.Map<BookingDetailOutput>(entity);
-            output.active_status = GetActiveStatus(entity.bkg_status);
+            output.active_status = GetActiveStatus(output.bkg_status);
             if (IsBookingStatus(entity.bkg_status, "Pending Approve"))
             {
                 var linked = await _repositoryService.BkgBookingRepository.GetAllReadonly()
@@ -346,7 +346,7 @@ where 1 = 1
 
         private static string GetActiveStatus(string status)
         {
-            return status?.Trim() switch
+            return NormalizeBookingStatus(status) switch
             {
                 "Draft" => "Saved",
                 "Submit" => "Submitted",
@@ -358,6 +358,14 @@ where 1 = 1
                 "Cancel" => "Cancel",
                 _ => "Saved",
             };
+        }
+
+        private static string NormalizeBookingStatus(string status)
+        {
+            var normalizedStatus = status?.Trim();
+            return string.Equals(normalizedStatus, "Request for Approve", StringComparison.OrdinalIgnoreCase)
+                ? "Submit"
+                : normalizedStatus;
         }
 
         public async Task<BookingSaveOutput> Save(BookingSaveInput input)
