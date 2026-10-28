@@ -94,7 +94,40 @@ namespace Sjc.Application.Pdf.Warehouse
         public override string GenFileName(PdfBusinessIdentity identity)
         {
             var dd = Sanitize(string.IsNullOrWhiteSpace(identity.BusinessNo) ? "WSO" : identity.BusinessNo);
-            var fileName = $"SO_{dd}_{DateTime.Now.ToString("yyyyMMddHHmmss")}.pdf";
+
+            var existingFiles = _repositoryService.WhsEDocsRepository
+                .GetAllReadonly()
+                .Where(x => x.related_key == identity.BusinessPk && x.file_type == TemplateCode)
+                .Select(x => x.file_name)
+                .ToList();
+
+            // 从历史文件名解析版本号，取最大值
+            var maxVersion = existingFiles
+                .Select(fileName =>
+                {
+                    if (string.IsNullOrWhiteSpace(fileName))
+                        return 0;
+
+                    var match = System.Text.RegularExpressions.Regex.Match(
+                        fileName,
+                        @"_v(\d+)_\d{14}\.pdf$",
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+                    if (match.Success &&
+                        int.TryParse(match.Groups[1].Value, out var version))
+                    {
+                        return version;
+                    }
+
+                    return 0;
+                })
+                .DefaultIfEmpty(0)
+                .Max();
+
+            var nextVersion = maxVersion + 1;
+
+            var fileName = $"SO_{dd}_v{nextVersion}_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+
             return SanitizeBlobSegment(fileName);
         }
         public override async Task<string> SaveEDocsAsync(PdfBusinessIdentity identity,string templateCode, string templateName, string pdfUrl, string fileName, UserSessionInfoDto userSession)
