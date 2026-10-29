@@ -920,6 +920,12 @@ WHERE d.pk = @dept_pk
                 BookingSiEditableDocDataHelper.Apply(docData, input.doc_data);
             }
 
+            var packings = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+                .Where(x => x.pac_bkg == ebooking.pk)
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+            var isContainerMode = ebooking.bkg_transport_mode == "SEA" && ebooking.bkg_packing_mode == "FCL";
+
             var comboboxConfig = await _appComboboxService.ComboboxConfig();
             var deptPk = comboboxConfig.originTypes
                 .FirstOrDefault(x => string.Equals(x.rl_code, ebooking.bkg_origin?.Trim(), StringComparison.OrdinalIgnoreCase))
@@ -953,6 +959,30 @@ WHERE d.pk = @dept_pk
                         booking_reference = ebooking.bkg_booking_reference,
                         house_bill_of_lading = ebooking.bkg_house_bill,
                         container_mode = ebooking.bkg_packing_mode,
+                        containers = isContainerMode
+                            ? packings.Select(x => (object)new
+                            {
+                                equipment_type = x.pac_container_type,
+                                quantity = x.pac_container_count?.ToString(CultureInfo.InvariantCulture),
+                                container_number = x.pac_container_num,
+                                packages = x.pac_package_count,
+                                gross_weight = x.pac_gross_weight,
+                                cbm = x.pac_actual_volume,
+                            }).ToArray()
+                            : Array.Empty<object>(),
+                        cargo_items = !isContainerMode
+                            ? packings.Select(x => (object)new
+                            {
+                                container_no = x.pac_container_num,
+                                marks = x.pac_marks_and_numbers,
+                                description = x.pac_description,
+                                hs_code = x.pac_harmonised_code,
+                                packages = x.pac_package_count,
+                                gross_weight = x.pac_gross_weight,
+                                cbm = x.pac_actual_volume,
+                                package_type = x.pac_pack_type,
+                            }).ToArray()
+                            : Array.Empty<object>(),
                         packages = ebooking.bkg_total_package_count,
                         package_type = ebooking.bkg_pack_type,
                         delivery_mode = ebooking.bkg_delivery_mode,
@@ -1218,7 +1248,8 @@ WHERE Id = @id
                     && linked.Count() == 1
                     && linked.Any(b => b.bkg_is_cancelled == 0 && b.bkg_is_forward_registered == 0
                         && (b.bkg_status.Trim().ToUpper() == "DRAFT" || b.bkg_status.Trim().ToUpper() == "SUBMIT")))
-                .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.bkg_status, "Submit"));
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(x => x.bkg_status, "Submit"));
             if (updated != 1)
                 throw new AppException("The booking changed in SJC during submission. Reload the booking before continuing.");
         }
