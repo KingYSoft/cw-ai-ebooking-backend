@@ -5626,6 +5626,29 @@ WHERE t.add_is_active = 1
                 throw new AppException("WHS Order Item PK can not be empty.");
             }
 
+            #region
+
+            // 查询当前附件所属的 Order Item
+            var orderItem = await _repositoryService.WhsOrderItemRepository
+                .GetAllReadonly()
+                .Where(x => x.pk == orderItemPk && x.woi_parent_id == orderPk && x.woi_parent_table == WhsTableCode.Whs)
+                .Select(x => new
+                {
+                    x.woi_market,
+                    x.woi_item
+                })
+                .FirstOrDefaultAsync();
+
+            if (orderItem == null)
+            {
+                throw new AppException($"WHS Order Item does not exist. ItemPK={orderItemPk}");
+            }
+
+            var market = orderItem.woi_market?.Trim() ?? "";
+            var itemCode = orderItem.woi_item?.Trim() ?? "";
+
+            #endregion
+
             var originalFileName = Path.GetFileName(file.file_name);
 
             if (string.IsNullOrWhiteSpace(originalFileName))
@@ -5656,9 +5679,7 @@ WHERE t.add_is_active = 1
                 ref_no = soNumber,
                 file_type_code = "WSO",
                 file_type_name = "Shipper Order Upload",
-                remarks =
-                    $"Order Item Battery Document; " +
-                    $"OrderItemPK={orderItemPk}",
+                remarks = $"Market={market}; Item Code={itemCode}",
                 received_time = Clock.Now,
                 //company_pk = session?.company_pk,
                 //department_pk = session?.dept_pk,
