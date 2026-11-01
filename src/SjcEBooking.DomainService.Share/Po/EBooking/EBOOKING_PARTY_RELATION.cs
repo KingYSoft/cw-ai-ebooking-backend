@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace SjcEBooking.DomainService.Share.Po
 {
-
   /// <summary>
   /// 不用了
   /// </summary>

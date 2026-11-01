@@ -44,6 +44,10 @@ namespace SjcEBooking.DomainService.Share.Po
         public int is_warehouse { get; set; }
         [Column(TypeName = "ntext")]
         public string logo_base64 { get; set; }
+        /// <summary>
+        /// 语言
+        /// </summary>
+        public string language { get; set; }
     }
 }
 

@@ -329,7 +329,11 @@ namespace SjcEBooking.DomainService.Share.Po
         /// carrier service line
         /// </summary>
         [MaxLength(200)]
+        [Comment("carrier service line")]
         public string shp_carrier_line { get; set; }
+
+        [MaxLength(200)]
+        public string shp_receiving_agent_code { get; set; }
     }
 }
 

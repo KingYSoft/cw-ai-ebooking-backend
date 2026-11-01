@@ -193,7 +193,10 @@ namespace SjcEBooking.DomainService.Share.Po
         public new long? LastModifierUserId { get; set; }
 
         [MaxLength(200)]
-        public string tth_matching_date { get; set; }
+        public string ttl_matching_date { get; set; }
+
+        [MaxLength(200)]
+        public string ttl_account_period { get; set; }
     }
 }
 

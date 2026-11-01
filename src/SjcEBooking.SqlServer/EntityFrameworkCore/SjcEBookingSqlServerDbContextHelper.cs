@@ -3075,6 +3075,76 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
       });
 
+
+      builder.Entity<WHS_SO_RELEASE_HISTORY>(t =>
+      {
+        var t_table_name = nameof(WHS_SO_RELEASE_HISTORY).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+        {
+          a.HasComment("system email attachment");
+        });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.whs_order_pk });
+        t.HasIndex(a => new { a.document_pk });
+        t.HasIndex(a => new { a.release_version });
+        t.HasIndex(a => new { a.is_latest });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(a => a.is_latest).HasDefaultValue(0);
+        t.Property(a => a.release_version).HasDefaultValue(1);
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+
+      builder.Entity<WHS_DELIVERY_PORT>(t =>
+      {
+        var t_table_name = nameof(WHS_DELIVERY_PORT).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+        {
+          a.HasComment("delivery port");
+        });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.is_active });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(a => a.is_active).HasDefaultValue(1);
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+      builder.Entity<WHS_DELIVERY_DOCK>(t =>
+      {
+        var t_table_name = nameof(WHS_DELIVERY_DOCK).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+        {
+          a.HasComment("delivery dock");
+        });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.is_active });
+        t.HasIndex(a => new { a.delivery_port_pk });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(a => a.is_active).HasDefaultValue(1);
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+
     }
   }
 }
