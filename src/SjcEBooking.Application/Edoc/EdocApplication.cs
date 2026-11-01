@@ -125,7 +125,7 @@ namespace SjcEBooking.Application.Edoc
                         department_pk = bookingJob?.job_department,
                         create_user = session.login_name,
                         is_ebooking_visible = 1,
-                        is_forward = 1,
+                        is_forward = 0,
                     });
 
                     var shipment = await _repositoryService.ShpShipmentRepository.GetAllReadonly()
@@ -156,7 +156,7 @@ namespace SjcEBooking.Application.Edoc
                             department_pk = shipmentJob?.job_department,
                             create_user = session.login_name,
                             is_ebooking_visible = 1,
-                            is_forward = 1,
+                            is_forward = 0,
                         });
                     }
                 }
