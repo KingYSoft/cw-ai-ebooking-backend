@@ -883,7 +883,7 @@ WHERE d.pk = @dept_pk
                         department_pk = deptPk,
                         create_user = source.create_user,
                         is_ebooking_visible = 1,
-                        is_forward = 1,
+                        is_forward = 0,
                     });
                 }
             }
