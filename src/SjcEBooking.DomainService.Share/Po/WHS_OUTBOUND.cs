@@ -77,9 +77,16 @@ namespace SjcEBooking.DomainService.Share.Po
         public string container_type { get; set; }
         [Precision(18, 5)]
         public decimal? tare_weight { get; set; }
-
-
         [Column(TypeName = "ntext")]
         public string remark { get; set; }
+
+        [MaxLength(200)]
+        public string whs_delivery_port_pk { get; set; }
+        [MaxLength(200)]
+        public string whs_delivery_port { get; set; }
+        [MaxLength(200)]
+        public string whs_delivery_type { get; set; }
+        [MaxLength(200)]
+        public string whs_delivery_dock { get; set; }
     }
 }

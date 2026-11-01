@@ -292,6 +292,9 @@ namespace SjcEBooking.DomainService.Share.Po
         public string tth_periodic_type { get; set; }
         [MaxLength(200)]
         public string tth_transaction_date { get; set; }
+
+        [MaxLength(200)]
+        public string tth_account_period { get; set; }
     }
 }
 

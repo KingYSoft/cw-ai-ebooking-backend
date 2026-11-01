@@ -336,6 +336,8 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         [Comment("cargowise booking number")]
         public string bkg_agent_system_no { get; set; }
+        [MaxLength(200)]
+        public string bkg_receiving_agent_code { get; set; }
     }
 }
 
