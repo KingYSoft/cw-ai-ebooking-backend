@@ -7,6 +7,8 @@ using SjcEBooking.Application.Edoc;
 using SjcEBooking.Application.Edoc.Dto;
 using SjcEBooking.Application.Po.Dto;
 using SjcEBooking.Web.Core.Controllers;
+using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -49,7 +51,7 @@ namespace SjcEBooking.Web.Host.Controllers
                 throw new AppException("File can not be empty.");
             }
 
-            var allowedTypes = new[]
+            var allowedContentTypes = new[]
             {
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 "application/vnd.ms-excel",
@@ -63,7 +65,13 @@ namespace SjcEBooking.Web.Host.Controllers
                 "message/rfc822",
                 "application/vnd.ms-outlook",
             };
-            if (!allowedTypes.Contains(file.ContentType))
+            var extension = Path.GetExtension(file.FileName);
+            var contentTypeAllowed = allowedContentTypes.Contains(
+                file.ContentType,
+                StringComparer.OrdinalIgnoreCase);
+            var extensionFallbackAllowed = string.Equals(extension, ".eml", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(extension, ".msg", StringComparison.OrdinalIgnoreCase);
+            if (!contentTypeAllowed && !extensionFallbackAllowed)
             {
                 throw new AppException("File type incorrect. Allowed: word, excel, pdf, jpeg, png, zip, eml, msg.");
             }
