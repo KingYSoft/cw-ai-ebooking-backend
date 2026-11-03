@@ -16,8 +16,7 @@ namespace SjcEBooking.DomainService.Share.Po
     [Comment("GUID PK")]
     [MaxLength(36)]
     public string pk { get; set; }
-    [MaxLength(200)]
-    public string delivery_port_pk { get; set; }
+
     [MaxLength(200)]
     public string dock_code { get; set; }
     [MaxLength(200)]
@@ -36,6 +35,19 @@ namespace SjcEBooking.DomainService.Share.Po
     /// </summary>
     public int is_active { get; set; }
 
+    /// <summary>
+    /// LH / NLH
+    /// </summary>
+    [MaxLength(200)]
+    public string dock_type { get; set; }
+    [MaxLength(200)]
+    public string warehouse_pk { get; set; }
+    [MaxLength(200)]
+    public string company_pk { get; set; }
+    [MaxLength(200)]
+    public string branch_pk { get; set; }
+    [MaxLength(200)]
+    public string dept_pk { get; set; }
 
     [MaxLength(200)]
     public string create_user { get; set; }
