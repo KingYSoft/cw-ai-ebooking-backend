@@ -3113,6 +3113,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         });
         t.HasIndex(a => new { a.pk });
         t.HasIndex(a => new { a.is_active });
+        t.HasIndex(a => new { a.delivery_dock_pk });
+        t.HasIndex(a => new { a.warehouse_pk });
+        t.HasIndex(a => new { a.delivery_dock_pk, a.port_code }).IsUnique();
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.is_active).HasDefaultValue(1);
@@ -3133,10 +3136,36 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         });
         t.HasIndex(a => new { a.pk });
         t.HasIndex(a => new { a.is_active });
-        t.HasIndex(a => new { a.delivery_port_pk });
+        t.HasIndex(a => new { a.warehouse_pk });
+        t.HasIndex(a => new { a.company_pk });
+        t.HasIndex(a => new { a.dept_pk });
+        t.HasIndex(a => new { a.branch_pk });
+
+        t.HasIndex(a => new { a.warehouse_pk, a.dock_code }).IsUnique();
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.is_active).HasDefaultValue(1);
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+      builder.Entity<SYS_USER_HEADER_TEMPLATE>(t =>
+      {
+        var t_table_name = nameof(SYS_USER_HEADER_TEMPLATE).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+        {
+          a.HasComment("user table header template");
+        });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.user_pk });
+        t.HasIndex(a => new { a.header_table_name });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
 
         t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
         t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
