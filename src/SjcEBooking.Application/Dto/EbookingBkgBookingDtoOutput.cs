@@ -39,6 +39,26 @@ namespace SjcEBooking.Application.Po.Dto
         /// Booking 的集装箱信息，用于 Dashboard 最新交易展示。
         /// </summary>
         public List<EbookingBkgContainerSummaryDto> container_summary { get; set; } = new();
+
+        /// <summary>
+        /// Booking 列表的集装箱总数。
+        /// </summary>
+        public int? container_count { get; set; }
+
+        /// <summary>
+        /// Booking 列表的集装箱类型；多种类型使用逗号分隔。
+        /// </summary>
+        public string container_type { get; set; }
+
+        /// <summary>
+        /// Booking 关联 DocData 中的船名。
+        /// </summary>
+        public string vessel_name { get; set; }
+
+        /// <summary>
+        /// Booking 关联 DocData 中的航次。
+        /// </summary>
+        public string voyage_number { get; set; }
     }
 
     /// <summary>
