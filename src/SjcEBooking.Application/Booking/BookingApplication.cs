@@ -862,7 +862,7 @@ WHERE d.pk = @dept_pk
                 .OrderBy(x => x.Id)
                 .ToListAsync();
             var isContainerMode = ebooking.bkg_transport_mode == "SEA" && ebooking.bkg_packing_mode == "FCL";
-            Logger.Info($"eBooking Submit started. BookingNo={ebooking.bkg_consign_no}, Status={currentStatus}, Origin={ebooking.bkg_origin}, DeptPk={deptPk}, BranchPk={branchPk}, CompanyPk={companyPk}, PackingRows={packings.Count}");
+            Logger.Info($"eBooking Submit started. BookingNo={ebooking.bkg_consign_no}, Status={currentStatus}, Origin={ebooking.bkg_origin}, DeptPk={deptPk}, BranchPk={branchPk}, CompanyPk={companyPk}, PackingRows={packings.Count}, ContainerIdentityDeferred=true");
             object BuildParty(string addressType)
             {
                 var address = addresses.FirstOrDefault(x => x.add_address_type == addressType);
@@ -897,8 +897,6 @@ WHERE d.pk = @dept_pk
                             {
                                 equipment_type = x.pac_container_type,
                                 quantity = x.pac_container_count?.ToString(CultureInfo.InvariantCulture),
-                                container_number = x.pac_container_num,
-                                seal_number = x.pac_seal_num,
                                 is_soc = x.pac_is_soc,
                                 packages = x.pac_package_count,
                                 gross_weight = x.pac_gross_weight,
@@ -1085,10 +1083,42 @@ WHERE d.pk = @dept_pk
                 BookingSiEditableDocDataHelper.Apply(docData, input.doc_data);
             }
 
-            var packings = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
-                .Where(x => x.pac_bkg == ebooking.pk)
-                .OrderBy(x => x.Id)
-                .ToListAsync();
+            // SI Submit 才允许把 Container No / Seal No 回传到 SJC；普通 Booking Submit 只同步柜型、数量、SOC、件毛体等基础资料。
+            // 这里仅更新已有 eBooking packing 的两个 SI 字段，避免 SI 页面其它只读字段被反向覆盖。
+            var containerIdentityUpdateCount = 0;
+            List<PAC_JOB_PACKING> packings;
+            if (input.pac_list?.Count > 0)
+            {
+                var currentPackings = await _repositoryService.PacJobPackingRepository.GetAll()
+                    .Where(x => x.pac_bkg == ebooking.pk)
+                    .ToListAsync();
+
+                foreach (var packing in currentPackings)
+                {
+                    var inputPacking = input.pac_list.FirstOrDefault(x =>
+                        (!string.IsNullOrWhiteSpace(x.pk) && string.Equals(x.pk, packing.pk, StringComparison.OrdinalIgnoreCase))
+                        || (x.Id > 0 && x.Id == packing.Id));
+                    if (inputPacking == null)
+                    {
+                        continue;
+                    }
+
+                    packing.pac_container_num = inputPacking.pac_container_num;
+                    packing.pac_seal_num = inputPacking.pac_seal_num;
+                    await _repositoryService.PacJobPackingRepository.UpdateAsync(packing);
+                    containerIdentityUpdateCount++;
+                }
+
+                // 使用本次请求已更新的实体继续生成导入报文，避免 UnitOfWork 尚未提交时再次查询读到旧值。
+                packings = currentPackings.OrderBy(x => x.Id).ToList();
+            }
+            else
+            {
+                packings = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+                    .Where(x => x.pac_bkg == ebooking.pk)
+                    .OrderBy(x => x.Id)
+                    .ToListAsync();
+            }
             var isContainerMode = ebooking.bkg_transport_mode == "SEA" && ebooking.bkg_packing_mode == "FCL";
 
             var comboboxConfig = await _appComboboxService.ComboboxConfig();
@@ -1120,7 +1150,7 @@ WHERE d.pk = @dept_pk
             {
                 throw new AppException($"No valid department mapping is configured for origin {ebooking.bkg_origin}.");
             }
-            Logger.Info($"eBooking SI Submit started. BookingNo={ebooking.bkg_consign_no}, PackingRows={packings.Count}, DocDataPresent=true");
+            Logger.Info($"eBooking SI Submit started. BookingNo={ebooking.bkg_consign_no}, PackingRows={packings.Count}, ContainerIdentityRows={containerIdentityUpdateCount}, DocDataPresent=true");
 
             await _freightBookingImportClient.ImportAsync(new
             {
