@@ -1172,7 +1172,14 @@ WHERE d.pk = @dept_pk
                                 is_soc = x.pac_is_soc,
                                 packages = x.pac_package_count,
                                 gross_weight = x.pac_gross_weight,
+                                gross_weight_uom = x.pac_weight_unit,
                                 cbm = x.pac_actual_volume,
+                                cbm_uom = x.pac_actual_volume_uom,
+                                marks = x.pac_marks_and_numbers,
+                                description = x.pac_description,
+                                hs_code = x.pac_harmonised_code,
+                                commodity = x.pac_commodity,
+                                package_type = x.pac_pack_type,
                             }).ToArray()
                             : Array.Empty<object>(),
                         cargo_items = !isContainerMode
