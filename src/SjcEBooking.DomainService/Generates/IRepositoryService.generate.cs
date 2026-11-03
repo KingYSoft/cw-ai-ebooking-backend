@@ -235,6 +235,9 @@ namespace SjcEBooking.DomainService.Repositories
         ISysEmailRecipientRepository SysEmailRecipientRepository { get; }
         /// <summary>
         /// </summary>
+        IWhsSoReleaseHistoryRepository WhsSoReleaseHistoryRepository { get; }
+        /// <summary>
+        /// </summary>
         ISysGroupPermissionRepository SysGroupPermissionRepository { get; }
         /// <summary>
         /// </summary>
@@ -253,6 +256,9 @@ namespace SjcEBooking.DomainService.Repositories
         ISysGroupPermissionNameRepository SysGroupPermissionNameRepository { get; }
         /// <summary>
         /// </summary>
+        IWhsDeliveryDockRepository WhsDeliveryDockRepository { get; }
+        /// <summary>
+        /// </summary>
         ISysGroupUserRepository SysGroupUserRepository { get; }
         /// <summary>
         /// </summary>
@@ -265,6 +271,9 @@ namespace SjcEBooking.DomainService.Repositories
         ITtlTempLinesRepository TtlTempLinesRepository { get; }
         /// <summary>
         /// </summary>
+        IWhsDeliveryPortRepository WhsDeliveryPortRepository { get; }
+        /// <summary>
+        /// </summary>
         ITaxIdRepository TaxIdRepository { get; }
         /// <summary>
         /// </summary>
@@ -272,6 +281,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         ISysCompanyAnnouncementRepository SysCompanyAnnouncementRepository { get; }
+        /// <summary>
+        /// </summary>
+        ISysUserHeaderTemplateRepository SysUserHeaderTemplateRepository { get; }
         /// <summary>
         /// </summary>
         IAuditLogRepository AuditLogRepository { get; }

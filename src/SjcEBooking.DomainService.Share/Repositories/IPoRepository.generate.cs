@@ -594,6 +594,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// system email attachment
+    /// IWhsSoReleaseHistoryRepository
+    /// </summary>
+    public partial interface IWhsSoReleaseHistoryRepository : IRepository<WHS_SO_RELEASE_HISTORY, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// group permission
     /// ISysGroupPermissionRepository
     /// </summary>
@@ -642,6 +650,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// delivery dock
+    /// IWhsDeliveryDockRepository
+    /// </summary>
+    public partial interface IWhsDeliveryDockRepository : IRepository<WHS_DELIVERY_DOCK, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// group user
     /// ISysGroupUserRepository
     /// </summary>
@@ -674,6 +690,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// delivery port
+    /// IWhsDeliveryPortRepository
+    /// </summary>
+    public partial interface IWhsDeliveryPortRepository : IRepository<WHS_DELIVERY_PORT, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// tax id
     /// ITaxIdRepository
     /// </summary>
@@ -694,6 +718,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// ISysCompanyAnnouncementRepository
     /// </summary>
     public partial interface ISysCompanyAnnouncementRepository : IRepository<SYS_COMPANY_ANNOUNCEMENT, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// user table header template
+    /// ISysUserHeaderTemplateRepository
+    /// </summary>
+    public partial interface ISysUserHeaderTemplateRepository : IRepository<SYS_USER_HEADER_TEMPLATE, long>, Abp.Dependency.ITransientDependency
     {
     }
 

@@ -814,6 +814,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// system email attachment
+    /// WhsSoReleaseHistoryRepository
+    /// </summary>
+    public partial class WhsSoReleaseHistoryRepository : SqlServerEfCoreRepositoryBase<WHS_SO_RELEASE_HISTORY, long>, IWhsSoReleaseHistoryRepository
+    {
+        public WhsSoReleaseHistoryRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// group permission
     /// SysGroupPermissionRepository
     /// </summary>
@@ -880,6 +891,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// delivery dock
+    /// WhsDeliveryDockRepository
+    /// </summary>
+    public partial class WhsDeliveryDockRepository : SqlServerEfCoreRepositoryBase<WHS_DELIVERY_DOCK, long>, IWhsDeliveryDockRepository
+    {
+        public WhsDeliveryDockRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// group user
     /// SysGroupUserRepository
     /// </summary>
@@ -924,6 +946,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// delivery port
+    /// WhsDeliveryPortRepository
+    /// </summary>
+    public partial class WhsDeliveryPortRepository : SqlServerEfCoreRepositoryBase<WHS_DELIVERY_PORT, long>, IWhsDeliveryPortRepository
+    {
+        public WhsDeliveryPortRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// tax id
     /// TaxIdRepository
     /// </summary>
@@ -952,6 +985,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class SysCompanyAnnouncementRepository : SqlServerEfCoreRepositoryBase<SYS_COMPANY_ANNOUNCEMENT, long>, ISysCompanyAnnouncementRepository
     {
         public SysCompanyAnnouncementRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// user table header template
+    /// SysUserHeaderTemplateRepository
+    /// </summary>
+    public partial class SysUserHeaderTemplateRepository : SqlServerEfCoreRepositoryBase<SYS_USER_HEADER_TEMPLATE, long>, ISysUserHeaderTemplateRepository
+    {
+        public SysUserHeaderTemplateRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }

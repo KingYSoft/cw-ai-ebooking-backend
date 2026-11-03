@@ -888,6 +888,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsSoReleaseHistoryMapProfile
+    /// </summary>
+    public partial class WhsSoReleaseHistoryMapProfile : Profile
+    {
+        public WhsSoReleaseHistoryMapProfile()
+        {
+            CreateMap<WhsSoReleaseHistoryCreateUpdateDtoInput, WHS_SO_RELEASE_HISTORY>();
+            CreateMap<WHS_SO_RELEASE_HISTORY, WhsSoReleaseHistoryDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// SysGroupPermissionMapProfile
     /// </summary>
     public partial class SysGroupPermissionMapProfile : Profile
@@ -960,6 +972,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsDeliveryDockMapProfile
+    /// </summary>
+    public partial class WhsDeliveryDockMapProfile : Profile
+    {
+        public WhsDeliveryDockMapProfile()
+        {
+            CreateMap<WhsDeliveryDockCreateUpdateDtoInput, WHS_DELIVERY_DOCK>();
+            CreateMap<WHS_DELIVERY_DOCK, WhsDeliveryDockDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// SysGroupUserMapProfile
     /// </summary>
     public partial class SysGroupUserMapProfile : Profile
@@ -1008,6 +1032,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsDeliveryPortMapProfile
+    /// </summary>
+    public partial class WhsDeliveryPortMapProfile : Profile
+    {
+        public WhsDeliveryPortMapProfile()
+        {
+            CreateMap<WhsDeliveryPortCreateUpdateDtoInput, WHS_DELIVERY_PORT>();
+            CreateMap<WHS_DELIVERY_PORT, WhsDeliveryPortDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// TaxIdMapProfile
     /// </summary>
     public partial class TaxIdMapProfile : Profile
@@ -1040,6 +1076,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<SysCompanyAnnouncementCreateUpdateDtoInput, SYS_COMPANY_ANNOUNCEMENT>();
             CreateMap<SYS_COMPANY_ANNOUNCEMENT, SysCompanyAnnouncementDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// SysUserHeaderTemplateMapProfile
+    /// </summary>
+    public partial class SysUserHeaderTemplateMapProfile : Profile
+    {
+        public SysUserHeaderTemplateMapProfile()
+        {
+            CreateMap<SysUserHeaderTemplateCreateUpdateDtoInput, SYS_USER_HEADER_TEMPLATE>();
+            CreateMap<SYS_USER_HEADER_TEMPLATE, SysUserHeaderTemplateDtoOutput>();
         }
     }
     /// <summary>

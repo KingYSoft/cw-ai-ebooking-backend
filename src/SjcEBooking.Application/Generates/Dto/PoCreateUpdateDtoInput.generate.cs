@@ -860,6 +860,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// Creator User
         /// </summary>
         public string tth_transaction_date { get; set; }
+        /// <summary>
+        /// Last Modification Time
+        /// </summary>
+        public string tth_account_period { get; set; }
     }
 
     /// <summary>
@@ -1687,7 +1691,11 @@ namespace SjcEBooking.Application.Po.Dto
         /// <summary>
         /// LastModifier User
         /// </summary>
-        public string tth_matching_date { get; set; }
+        public string ttl_matching_date { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string ttl_account_period { get; set; }
     }
 
     /// <summary>
@@ -2196,6 +2204,18 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public string ttl_line_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_published { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string published_by { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public System.DateTime? published_time { get; set; }
     }
 
     /// <summary>
@@ -5512,6 +5532,18 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public string ttl_line_type { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_published { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string published_by { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public System.DateTime? published_time { get; set; }
     }
 
     /// <summary>
@@ -6332,6 +6364,10 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public string bkg_agent_system_no { get; set; }
+        /// <summary>
+        /// cargowise booking number
+        /// </summary>
+        public string bkg_receiving_agent_code { get; set; }
     }
 
     /// <summary>
@@ -8915,6 +8951,54 @@ namespace SjcEBooking.Application.Po.Dto
     }
 
     /// <summary>
+    /// WhsSoReleaseHistoryCreateUpdateDtoInput
+    /// </summary>
+    [Serializable]
+    public partial class WhsSoReleaseHistoryCreateUpdateDtoInput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string whs_order_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int release_version { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string document_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public System.DateTime? release_time { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string release_by { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_latest { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string release_reason { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
     /// SysGroupPermissionCreateUpdateDtoInput
     /// </summary>
     [Serializable]
@@ -9347,6 +9431,74 @@ namespace SjcEBooking.Application.Po.Dto
     }
 
     /// <summary>
+    /// WhsDeliveryDockCreateUpdateDtoInput
+    /// </summary>
+    [Serializable]
+    public partial class WhsDeliveryDockCreateUpdateDtoInput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string warehouse_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string dock_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string dock_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string address { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string contact { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string phone { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string remarks { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_active { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string branch_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string company_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string dept_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string dock_type { get; set; }
+    }
+
+    /// <summary>
     /// SysGroupUserCreateUpdateDtoInput
     /// </summary>
     [Serializable]
@@ -9691,6 +9843,54 @@ namespace SjcEBooking.Application.Po.Dto
     }
 
     /// <summary>
+    /// WhsDeliveryPortCreateUpdateDtoInput
+    /// </summary>
+    [Serializable]
+    public partial class WhsDeliveryPortCreateUpdateDtoInput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string port_code { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string port_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string remarks { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public int is_active { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string delivery_dock_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string warehouse_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
+        /// <summary>
+        /// Creation Time
+        /// </summary>
+        public string port_type { get; set; }
+    }
+
+    /// <summary>
     /// TaxIdCreateUpdateDtoInput
     /// </summary>
     [Serializable]
@@ -9872,6 +10072,46 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public string an_cover_image { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
+    /// SysUserHeaderTemplateCreateUpdateDtoInput
+    /// </summary>
+    [Serializable]
+    public partial class SysUserHeaderTemplateCreateUpdateDtoInput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string user_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string header_table_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string template_name { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string remarks { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string header_json { get; set; }
         /// <summary>
         ///
         /// </summary>
@@ -11068,6 +11308,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// cargowise booking number
         /// </summary>
         public string shp_carrier_line { get; set; }
+        /// <summary>
+        /// carrier service line
+        /// </summary>
+        public string shp_receiving_agent_code { get; set; }
     }
 
     /// <summary>
@@ -11976,6 +12220,10 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public string bkg_agent_system_no { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string bkg_receiving_agent_code { get; set; }
     }
 
     /// <summary>
@@ -13496,6 +13744,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// is warehouse
         /// </summary>
         public string logo_base64 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string language { get; set; }
     }
 
     /// <summary>
@@ -14300,6 +14552,22 @@ namespace SjcEBooking.Application.Po.Dto
         ///
         /// </summary>
         public string remark { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string whs_delivery_dock { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string whs_delivery_port { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string whs_delivery_port_pk { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string whs_delivery_type { get; set; }
     }
 
     /// <summary>
