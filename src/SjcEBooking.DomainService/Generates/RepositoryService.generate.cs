@@ -236,6 +236,9 @@ namespace SjcEBooking.DomainService.Repositories
         public ISysEmailRecipientRepository SysEmailRecipientRepository => IocManager.Instance.Resolve<ISysEmailRecipientRepository>();
         /// <summary>
         /// </summary>
+        public IWhsSoReleaseHistoryRepository WhsSoReleaseHistoryRepository => IocManager.Instance.Resolve<IWhsSoReleaseHistoryRepository>();
+        /// <summary>
+        /// </summary>
         public ISysGroupPermissionRepository SysGroupPermissionRepository => IocManager.Instance.Resolve<ISysGroupPermissionRepository>();
         /// <summary>
         /// </summary>
@@ -254,6 +257,9 @@ namespace SjcEBooking.DomainService.Repositories
         public ISysGroupPermissionNameRepository SysGroupPermissionNameRepository => IocManager.Instance.Resolve<ISysGroupPermissionNameRepository>();
         /// <summary>
         /// </summary>
+        public IWhsDeliveryDockRepository WhsDeliveryDockRepository => IocManager.Instance.Resolve<IWhsDeliveryDockRepository>();
+        /// <summary>
+        /// </summary>
         public ISysGroupUserRepository SysGroupUserRepository => IocManager.Instance.Resolve<ISysGroupUserRepository>();
         /// <summary>
         /// </summary>
@@ -266,6 +272,9 @@ namespace SjcEBooking.DomainService.Repositories
         public ITtlTempLinesRepository TtlTempLinesRepository => IocManager.Instance.Resolve<ITtlTempLinesRepository>();
         /// <summary>
         /// </summary>
+        public IWhsDeliveryPortRepository WhsDeliveryPortRepository => IocManager.Instance.Resolve<IWhsDeliveryPortRepository>();
+        /// <summary>
+        /// </summary>
         public ITaxIdRepository TaxIdRepository => IocManager.Instance.Resolve<ITaxIdRepository>();
         /// <summary>
         /// </summary>
@@ -273,6 +282,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         public ISysCompanyAnnouncementRepository SysCompanyAnnouncementRepository => IocManager.Instance.Resolve<ISysCompanyAnnouncementRepository>();
+        /// <summary>
+        /// </summary>
+        public ISysUserHeaderTemplateRepository SysUserHeaderTemplateRepository => IocManager.Instance.Resolve<ISysUserHeaderTemplateRepository>();
         /// <summary>
         /// </summary>
         public IAuditLogRepository AuditLogRepository => IocManager.Instance.Resolve<IAuditLogRepository>();
