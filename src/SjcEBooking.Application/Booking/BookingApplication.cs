@@ -228,6 +228,26 @@ namespace SjcEBooking.Application.Booking
                     })
                     .ToListAsync();
 
+                var packingRows = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+                    .Where(x => bookingPks.Contains(x.pac_bkg) && x.pac_is_active == 1)
+                    .Select(x => new
+                    {
+                        x.pac_bkg,
+                        x.pac_container_count,
+                        x.pac_container_type,
+                    })
+                    .ToListAsync();
+
+                var docDataRows = await _repositoryService.EbookingJobDocDataRepository.GetAllReadonly()
+                    .Where(x => x.parent_table == "EBOOKING" && bookingPks.Contains(x.related_key))
+                    .Select(x => new
+                    {
+                        x.related_key,
+                        x.vessel_name,
+                        x.voyage_number,
+                    })
+                    .ToListAsync();
+
                 var shipperNames = addressNames
                     .Where(x => x.add_address_type == "SHIPPER")
                     .GroupBy(x => x.add_parent_id)
@@ -242,6 +262,27 @@ namespace SjcEBooking.Application.Booking
                         x => x.Key,
                         x => x.Select(a => a.add_address_name)
                             .FirstOrDefault(a => !string.IsNullOrWhiteSpace(a))?.Trim());
+
+                var packingSummary = packingRows
+                    .Where(x => !string.IsNullOrWhiteSpace(x.pac_bkg))
+                    .GroupBy(x => x.pac_bkg)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => new
+                        {
+                            container_count = x.Any(row => row.pac_container_count.HasValue)
+                                ? x.Sum(row => row.pac_container_count ?? 0)
+                                : (int?)null,
+                            container_type = string.Join(", ", x
+                                .Select(row => row.pac_container_type?.Trim())
+                                .Where(type => !string.IsNullOrWhiteSpace(type))
+                                .Distinct(StringComparer.OrdinalIgnoreCase)),
+                        });
+
+                var docDataByBooking = docDataRows
+                    .Where(x => !string.IsNullOrWhiteSpace(x.related_key))
+                    .GroupBy(x => x.related_key)
+                    .ToDictionary(x => x.Key, x => x.First());
 
                 foreach (var dto in dtos)
                 {
@@ -258,6 +299,20 @@ namespace SjcEBooking.Application.Booking
                     if (consigneeNames.TryGetValue(dto.pk, out var consigneeName))
                     {
                         dto.consignee_name = consigneeName;
+                    }
+
+                    if (packingSummary.TryGetValue(dto.pk, out var summary))
+                    {
+                        dto.container_count = summary.container_count;
+                        dto.container_type = string.IsNullOrWhiteSpace(summary.container_type)
+                            ? null
+                            : summary.container_type;
+                    }
+
+                    if (docDataByBooking.TryGetValue(dto.pk, out var docData))
+                    {
+                        dto.vessel_name = docData.vessel_name?.Trim();
+                        dto.voyage_number = docData.voyage_number?.Trim();
                     }
                 }
             }
@@ -392,7 +447,12 @@ where 1 = 1
                 : normalizedStatus;
         }
 
-        public async Task<BookingSaveOutput> Save(BookingSaveInput input)
+        public Task<BookingSaveOutput> Save(BookingSaveInput input)
+        {
+            return SaveInternal(input, allowSubmitUpdate: false);
+        }
+
+        private async Task<BookingSaveOutput> SaveInternal(BookingSaveInput input, bool allowSubmitUpdate)
         {
             input ??= new BookingSaveInput();
             input.pac_list ??= new List<PacJobPackingCreateUpdateDtoInput>();
@@ -432,8 +492,9 @@ where 1 = 1
                 {
                     throw new AppException("The booking is pending modification approval.");
                 }
-                // Submit 后仅允许再次 Submit；Save 只允许 Draft 阶段。
-                if (!IsBookingStatus(entity.bkg_status, "Draft"))
+                // Submit 后仅允许再次 Submit；外部 Save 只允许 Draft 阶段。
+                if (!IsBookingStatus(entity.bkg_status, "Draft")
+                    && !(allowSubmitUpdate && IsBookingStatus(entity.bkg_status, "Submit")))
                 {
                     throw new AppException("The booking cannot be edited. Request for Modification before changing booking details.");
                 }
@@ -635,7 +696,7 @@ WHERE add_parent_id = @pk
 
             await SaveSiDocData(entity, input.doc_data);
             await uow.CompleteAsync();
-            Logger.Info($"eBooking Save completed. BookingNo={entity.bkg_consign_no}, Status={entity.bkg_status}, PackingRows={input.pac_list.Count}");
+            Logger.Info($"eBooking Save completed. BookingNo={entity.bkg_consign_no}, Status={entity.bkg_status}, PackingRows={input.pac_list.Count}, InternalSubmitUpdate={allowSubmitUpdate}");
 
             return new BookingSaveOutput
             {
@@ -750,6 +811,16 @@ WHERE add_parent_id = @pk
             }
             await EnsureBookingNotConverted(ebooking);
 
+            if (HasSubmitFormData(input))
+            {
+                await SaveInternal(input, allowSubmitUpdate: true);
+                ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
+                    .FirstOrDefaultAsync(x =>
+                        x.Id == input.Id &&
+                        x.pk == input.pk &&
+                        x.bkg_is_cancelled == 0);
+            }
+
             var comboboxConfig = await _appComboboxService.ComboboxConfig();
             var deptPk = comboboxConfig.originTypes
                 .FirstOrDefault(x => string.Equals(x.rl_code, ebooking.bkg_origin?.Trim(), StringComparison.OrdinalIgnoreCase))
@@ -828,9 +899,17 @@ WHERE d.pk = @dept_pk
                                 quantity = x.pac_container_count?.ToString(CultureInfo.InvariantCulture),
                                 container_number = x.pac_container_num,
                                 seal_number = x.pac_seal_num,
+                                is_soc = x.pac_is_soc,
                                 packages = x.pac_package_count,
                                 gross_weight = x.pac_gross_weight,
+                                gross_weight_uom = x.pac_weight_unit,
                                 cbm = x.pac_actual_volume,
+                                cbm_uom = x.pac_actual_volume_uom,
+                                marks = x.pac_marks_and_numbers,
+                                description = x.pac_description,
+                                hs_code = x.pac_harmonised_code,
+                                commodity = x.pac_commodity,
+                                package_type = x.pac_pack_type,
                             }).ToArray()
                             : Array.Empty<object>(),
                         cargo_items = !isContainerMode
@@ -842,7 +921,9 @@ WHERE d.pk = @dept_pk
                                 hs_code = x.pac_harmonised_code,
                                 packages = x.pac_package_count,
                                 gross_weight = x.pac_gross_weight,
+                                gross_weight_uom = x.pac_weight_unit,
                                 cbm = x.pac_actual_volume,
+                                cbm_uom = x.pac_actual_volume_uom,
                                 package_type = x.pac_pack_type,
                             }).ToArray()
                             : Array.Empty<object>(),
@@ -856,6 +937,12 @@ WHERE d.pk = @dept_pk
                         contract_number = ebooking.bkg_carrier_contract_number,
                         good_desc = ebooking.bkg_goods_description,
                         mark_no = ebooking.bkg_marks_nos,
+                        service_level = ebooking.bkg_service_level,
+                        additional_terms = ebooking.bkg_additional_terms,
+                        goods_value = ebooking.bkg_goods_value,
+                        goods_value_currency = ebooking.bkg_goods_value_currency,
+                        insurance_value = ebooking.bkg_insurance_value,
+                        insurance_currency = ebooking.bkg_insurance_currency,
                         origin = ebooking.bkg_origin,
                         destination = ebooking.bkg_destination,
                         port_of_load = new
@@ -886,6 +973,8 @@ WHERE d.pk = @dept_pk
                         consignee = BuildParty("CONSIGNEE"),
                         notify_party = BuildParty("NOTIFY_PARTY"),
                         notify_party2 = BuildParty("NOTIFY_PARTY2"),
+                        pickup = BuildParty("PICKUP"),
+                        delivery = BuildParty("DELIVERY"),
                         bkg_allow_bcn = ebooking.bkg_allow_bcn,
                         org_header_pk = ebooking.bkg_org_header_pk,
                         dept_pk = deptPk,
@@ -953,6 +1042,13 @@ WHERE d.pk = @dept_pk
                 can_save = false,
                 can_submit = true,
             };
+        }
+
+        private static bool HasSubmitFormData(BookingSubmitInput input)
+        {
+            return !string.IsNullOrWhiteSpace(input?.bkg_transport_mode)
+                || !string.IsNullOrWhiteSpace(input?.bkg_cargo_ready)
+                || input?.pac_list?.Count > 0;
         }
 
         public async Task<BookingSiSubmitOutput> SiSubmit(BookingSubmitInput input)
@@ -1043,6 +1139,7 @@ WHERE d.pk = @dept_pk
                                 quantity = x.pac_container_count?.ToString(CultureInfo.InvariantCulture),
                                 container_number = x.pac_container_num,
                                 seal_number = x.pac_seal_num,
+                                is_soc = x.pac_is_soc,
                                 packages = x.pac_package_count,
                                 gross_weight = x.pac_gross_weight,
                                 cbm = x.pac_actual_volume,
