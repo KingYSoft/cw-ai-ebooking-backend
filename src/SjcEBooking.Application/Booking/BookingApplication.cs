@@ -173,25 +173,37 @@ namespace SjcEBooking.Application.Booking
                 dto.active_status = GetActiveStatus(dto.bkg_status);
             }
 
-            var pendingApprovalNumbers = items
-                .Where(x => IsBookingStatus(x.bkg_status, "Pending Approve")
-                    && !string.IsNullOrWhiteSpace(x.bkg_consign_no))
+            var linkedBookingNumbers = items
+                .Where(x => !string.IsNullOrWhiteSpace(x.bkg_consign_no))
                 .Select(x => x.bkg_consign_no.Trim())
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
-            if (pendingApprovalNumbers.Count > 0)
-            {
-                var linkedStatuses = await _repositoryService.BkgBookingRepository.GetAllReadonly()
+            var linkedStatuses = linkedBookingNumbers.Count > 0
+                ? await _repositoryService.BkgBookingRepository.GetAllReadonly()
                     .Where(x => x.bkg_is_ebooking == 1
                         && x.bkg_is_cancelled == 0
-                        && pendingApprovalNumbers.Contains(x.bkg_ebooking_number))
+                        && linkedBookingNumbers.Contains(x.bkg_ebooking_number))
                     .Select(x => new { x.bkg_ebooking_number, x.bkg_status })
-                    .ToListAsync();
-                foreach (var dto in dtos.Where(x => IsBookingStatus(x.bkg_status, "Pending Approve")))
+                    .ToListAsync()
+                : null;
+            if (linkedBookingNumbers.Count > 0)
+            {
+                foreach (var dto in dtos)
                 {
                     var linked = linkedStatuses.FirstOrDefault(x =>
                         string.Equals(x.bkg_ebooking_number, dto.bkg_consign_no, StringComparison.OrdinalIgnoreCase));
-                    dto.active_status = GetActiveStatus(linked?.bkg_status ?? "Submit");
+                    if (IsBookingStatus(dto.bkg_status, "Pending Approve"))
+                    {
+                        dto.active_status = GetActiveStatus(linked?.bkg_status ?? "Submit");
+                    }
+                    ApplyActionPermissions(dto, linked?.bkg_status);
+                }
+            }
+            else
+            {
+                foreach (var dto in dtos)
+                {
+                    ApplyActionPermissions(dto, null);
                 }
             }
 
@@ -271,6 +283,7 @@ namespace SjcEBooking.Application.Booking
             }
             var output = ObjectMapper.Map<BookingDetailOutput>(entity);
             output.active_status = GetActiveStatus(output.bkg_status);
+            string linkedSjcStatus = null;
             if (IsBookingStatus(entity.bkg_status, "Pending Approve"))
             {
                 var linked = await _repositoryService.BkgBookingRepository.GetAllReadonly()
@@ -279,8 +292,19 @@ namespace SjcEBooking.Application.Booking
                         && x.bkg_ebooking_number == entity.bkg_consign_no)
                     .Select(x => new { x.bkg_status })
                     .FirstOrDefaultAsync();
-                output.active_status = GetActiveStatus(linked?.bkg_status ?? "Submit");
+                linkedSjcStatus = linked?.bkg_status;
+                output.active_status = GetActiveStatus(linkedSjcStatus ?? "Submit");
             }
+            else
+            {
+                linkedSjcStatus = await _repositoryService.BkgBookingRepository.GetAllReadonly()
+                    .Where(x => x.bkg_is_ebooking == 1
+                        && x.bkg_is_cancelled == 0
+                        && x.bkg_ebooking_number == entity.bkg_consign_no)
+                    .Select(x => x.bkg_status)
+                    .FirstOrDefaultAsync();
+            }
+            ApplyActionPermissions(output, linkedSjcStatus);
             var docData = await _repositoryService.EbookingJobDocDataRepository.GetAllReadonly()
                 .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING" && x.related_key == entity.pk);
             if (docData != null)
@@ -400,17 +424,25 @@ where 1 = 1
                         Id = entity.Id,
                         pk = entity.pk,
                         bkg_consign_no = entity.bkg_consign_no,
+                        can_save = false,
+                        can_submit = false,
                     };
                 }
                 if (IsBookingStatus(entity.bkg_status, "Pending Approve"))
                 {
                     throw new AppException("The booking is pending modification approval.");
                 }
+                // Submit 后仅允许再次 Submit；Save 只允许 Draft 阶段。
                 if (!IsBookingStatus(entity.bkg_status, "Draft"))
                 {
                     throw new AppException("The booking cannot be edited. Request for Modification before changing booking details.");
                 }
                 await EnsureBookingNotConverted(entity);
+            }
+
+            if (string.IsNullOrWhiteSpace(input.bkg_cargo_ready))
+            {
+                throw new AppException("Cargo Ready Date is required.");
             }
 
             if (input.bkg_transport_mode == "SEA" && input.bkg_packing_mode == "FCL")
@@ -603,12 +635,15 @@ WHERE add_parent_id = @pk
 
             await SaveSiDocData(entity, input.doc_data);
             await uow.CompleteAsync();
+            Logger.Info($"eBooking Save completed. BookingNo={entity.bkg_consign_no}, Status={entity.bkg_status}, PackingRows={input.pac_list.Count}");
 
             return new BookingSaveOutput
             {
                 Id = entity.Id,
                 pk = entity.pk,
                 bkg_consign_no = entity.bkg_consign_no,
+                can_save = true,
+                can_submit = true,
             };
         }
 
@@ -709,12 +744,20 @@ WHERE add_parent_id = @pk
             {
                 throw new AppException($"The current eBooking status is {currentStatus} and cannot be submitted.");
             }
+            if (string.IsNullOrWhiteSpace(ebooking.bkg_cargo_ready))
+            {
+                throw new AppException("Cargo Ready Date is required.");
+            }
             await EnsureBookingNotConverted(ebooking);
 
             var comboboxConfig = await _appComboboxService.ComboboxConfig();
             var deptPk = comboboxConfig.originTypes
                 .FirstOrDefault(x => string.Equals(x.rl_code, ebooking.bkg_origin?.Trim(), StringComparison.OrdinalIgnoreCase))
                 ?.dept_pk;
+            if (string.IsNullOrWhiteSpace(deptPk))
+            {
+                throw new AppException($"No department mapping is configured for origin {ebooking.bkg_origin}.");
+            }
             const string organizationSql = @"
 SELECT TOP 1
     c.pk AS company_pk,
@@ -733,6 +776,10 @@ WHERE d.pk = @dept_pk
             var organization = await _appSqlServerRepository.QueryFirstOrDefaultAsync<dynamic>(organizationSql, new { dept_pk = deptPk });
             string companyPk = organization?.company_pk;
             string branchPk = organization?.branch_pk;
+            if (string.IsNullOrWhiteSpace(companyPk) || string.IsNullOrWhiteSpace(branchPk))
+            {
+                throw new AppException($"The department mapping for origin {ebooking.bkg_origin} is invalid.");
+            }
 
             var addresses = await _repositoryService.AddJobAddressRepository.GetAllReadonly()
                 .Where(x => x.add_parent_id == ebooking.pk
@@ -744,6 +791,7 @@ WHERE d.pk = @dept_pk
                 .OrderBy(x => x.Id)
                 .ToListAsync();
             var isContainerMode = ebooking.bkg_transport_mode == "SEA" && ebooking.bkg_packing_mode == "FCL";
+            Logger.Info($"eBooking Submit started. BookingNo={ebooking.bkg_consign_no}, Status={currentStatus}, Origin={ebooking.bkg_origin}, DeptPk={deptPk}, BranchPk={branchPk}, CompanyPk={companyPk}, PackingRows={packings.Count}");
             object BuildParty(string addressType)
             {
                 var address = addresses.FirstOrDefault(x => x.add_address_type == addressType);
@@ -779,6 +827,7 @@ WHERE d.pk = @dept_pk
                                 equipment_type = x.pac_container_type,
                                 quantity = x.pac_container_count?.ToString(CultureInfo.InvariantCulture),
                                 container_number = x.pac_container_num,
+                                seal_number = x.pac_seal_num,
                                 packages = x.pac_package_count,
                                 gross_weight = x.pac_gross_weight,
                                 cbm = x.pac_actual_volume,
@@ -827,8 +876,10 @@ WHERE d.pk = @dept_pk
                         gross_weight = ebooking.bkg_actual_weight,
                         gross_weight_uom = ebooking.bkg_unit_of_weight,
                         cbm = ebooking.bkg_actual_volume,
+                        cbm_uom = ebooking.bkg_unit_of_volume,
                         chargeable_weight = ebooking.bkg_actual_chargeable,
                         volume_weight = ebooking.bkg_volume_weight,
+                        volume_weight_uom = ebooking.bkg_volume_weight_unit,
                         commodity = ebooking.bkg_commodity,
                         cargo_ready_date = ebooking.bkg_cargo_ready,
                         shipper = BuildParty("SHIPPER"),
@@ -890,6 +941,7 @@ WHERE d.pk = @dept_pk
 
             await MarkBookingSubmitted(ebooking);
             await RecordStatusActionAndQueueEmail(ebooking, "Submit");
+            Logger.Info($"eBooking Submit completed. BookingNo={ebooking.bkg_consign_no}, Status=Submit");
 
             return new BookingSubmitOutput
             {
@@ -898,6 +950,8 @@ WHERE d.pk = @dept_pk
                 bkg_consign_no = ebooking.bkg_consign_no,
                 bkg_status = "Submit",
                 active_status = GetActiveStatus("Submit"),
+                can_save = false,
+                can_submit = true,
             };
         }
 
@@ -964,6 +1018,14 @@ WHERE d.pk = @dept_pk
             string companyPk = organization?.company_pk;
             string branchPk = organization?.branch_pk;
 
+            if (string.IsNullOrWhiteSpace(deptPk)
+                || string.IsNullOrWhiteSpace(companyPk)
+                || string.IsNullOrWhiteSpace(branchPk))
+            {
+                throw new AppException($"No valid department mapping is configured for origin {ebooking.bkg_origin}.");
+            }
+            Logger.Info($"eBooking SI Submit started. BookingNo={ebooking.bkg_consign_no}, PackingRows={packings.Count}, DocDataPresent=true");
+
             await _freightBookingImportClient.ImportAsync(new
             {
                 ebookings = new[]
@@ -980,6 +1042,7 @@ WHERE d.pk = @dept_pk
                                 equipment_type = x.pac_container_type,
                                 quantity = x.pac_container_count?.ToString(CultureInfo.InvariantCulture),
                                 container_number = x.pac_container_num,
+                                seal_number = x.pac_seal_num,
                                 packages = x.pac_package_count,
                                 gross_weight = x.pac_gross_weight,
                                 cbm = x.pac_actual_volume,
@@ -1006,8 +1069,8 @@ WHERE d.pk = @dept_pk
                         so_number = ebooking.bkg_so_number,
                         po_number = ebooking.bkg_po_number,
                         contract_number = ebooking.bkg_carrier_contract_number,
-                        good_desc = ebooking.bkg_goods_description,
-                        mark_no = ebooking.bkg_marks_nos,
+                        good_desc = docData.goods_description,
+                        mark_no = docData.marks_nos,
                         origin = ebooking.bkg_origin,
                         destination = ebooking.bkg_destination,
                         carrier = ebooking.bkg_preferred_carrier,
@@ -1018,7 +1081,10 @@ WHERE d.pk = @dept_pk
                         gross_weight = ebooking.bkg_actual_weight,
                         gross_weight_uom = ebooking.bkg_unit_of_weight,
                         cbm = ebooking.bkg_actual_volume,
+                        cbm_uom = ebooking.bkg_unit_of_volume,
                         chargeable_weight = ebooking.bkg_actual_chargeable,
+                        volume_weight = ebooking.bkg_volume_weight,
+                        volume_weight_uom = ebooking.bkg_volume_weight_unit,
                         bkg_allow_bcn = ebooking.bkg_allow_bcn,
                         org_header_pk = ebooking.bkg_org_header_pk,
                         dept_pk = deptPk,
@@ -1089,6 +1155,7 @@ WHERE d.pk = @dept_pk
             ebooking.bkg_status = "Booking Completed";
             await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
             await RecordStatusActionAndQueueEmail(ebooking, "SI Submit");
+            Logger.Info($"eBooking SI Submit completed. BookingNo={ebooking.bkg_consign_no}, Status=Booking Completed");
 
             return new BookingSiSubmitOutput
             {
@@ -1096,6 +1163,8 @@ WHERE d.pk = @dept_pk
                 pk = ebooking.pk,
                 bkg_consign_no = ebooking.bkg_consign_no,
                 bkg_status = ebooking.bkg_status,
+                can_save = false,
+                can_submit = false,
             };
         }
 
@@ -1210,6 +1279,21 @@ WHERE Id = @id
         private static bool IsBookingStatus(string status, string expected) =>
             string.Equals(status?.Trim(), expected, StringComparison.OrdinalIgnoreCase);
 
+        private static bool IsSjcBookingBeforeAccept(string status) =>
+            string.IsNullOrWhiteSpace(status)
+            || IsBookingStatus(status, "Draft")
+            || IsBookingStatus(status, "Submit");
+
+        private static void ApplyActionPermissions(EbookingBkgBookingDtoOutput output, string linkedSjcStatus)
+        {
+            var canEdit = output.bkg_is_cancelled == 0
+                && output.bkg_is_forward_registered == 0
+                && IsSjcBookingBeforeAccept(linkedSjcStatus);
+            output.can_save = canEdit && IsBookingStatus(output.bkg_status, "Draft");
+            output.can_submit = canEdit
+                && (IsBookingStatus(output.bkg_status, "Draft") || IsBookingStatus(output.bkg_status, "Submit"));
+        }
+
         private static bool CanRequestModification(string status) =>
             IsBookingStatus(status, "Submit") || IsBookingStatus(status, "Accept");
 
@@ -1239,9 +1323,7 @@ WHERE Id = @id
                 throw new AppException("Booking details cannot be changed after conversion to Shipment.");
             if (linked != null && (linked.bkg_is_cancelled != 0
                 || !IsBookingStatus(linked.bkg_status, "Draft")
-                    && !IsBookingStatus(linked.bkg_status, "Submit")
-                    && !(IsBookingStatus(ebooking.bkg_status, "Draft")
-                        && IsBookingStatus(linked.bkg_status, "Accept"))))
+                    && !IsBookingStatus(linked.bkg_status, "Submit")))
                 throw new AppException("The SJC booking cannot be edited. Request for Modification first.");
         }
 

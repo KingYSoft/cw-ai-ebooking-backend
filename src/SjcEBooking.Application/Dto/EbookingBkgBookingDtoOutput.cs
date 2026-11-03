@@ -26,6 +26,16 @@ namespace SjcEBooking.Application.Po.Dto
         public string active_status { get; set; }
 
         /// <summary>
+        /// 当前 Booking 是否允许保存编辑内容。
+        /// </summary>
+        public bool can_save { get; set; }
+
+        /// <summary>
+        /// 当前 Booking 是否允许提交；由 eBooking 与关联 SJC Booking 状态共同决定。
+        /// </summary>
+        public bool can_submit { get; set; }
+
+        /// <summary>
         /// Booking 的集装箱信息，用于 Dashboard 最新交易展示。
         /// </summary>
         public List<EbookingBkgContainerSummaryDto> container_summary { get; set; } = new();
