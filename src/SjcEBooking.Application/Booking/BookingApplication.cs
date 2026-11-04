@@ -1594,7 +1594,11 @@ WHERE Id = @id
 
         public async Task<BookingOcrNewBookingOutput> OcrNewBooking(string fileName, byte[] fileBytes)
         {
-            var output = new BookingOcrNewBookingOutput();
+            // OCR 结果用于预填充新 Booking，识别成功后允许用户直接编辑并保存。
+            var output = new BookingOcrNewBookingOutput
+            {
+                can_save = true,
+            };
             if (string.IsNullOrWhiteSpace(_facadeConfiguration.OCRUrl))
             {
                 Logger.Warn("OCR API Not Configure.");
