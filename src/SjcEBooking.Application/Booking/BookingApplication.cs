@@ -362,10 +362,18 @@ namespace SjcEBooking.Application.Booking
             ApplyActionPermissions(output, linkedSjcStatus);
             var docData = await _repositoryService.EbookingJobDocDataRepository.GetAllReadonly()
                 .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING" && x.related_key == entity.pk);
-            if (docData != null)
-            {
-                output.doc_data = ObjectMapper.Map<JobDocDataDtoOutput>(docData);
-            }
+            output.doc_data = docData == null
+                ? new JobDocDataDtoOutput()
+                : ObjectMapper.Map<JobDocDataDtoOutput>(docData);
+            output.doc_data.no_of_package_desc = string.IsNullOrWhiteSpace(output.doc_data.no_of_package_desc)
+                ? FormatDocValue(entity.bkg_total_package_count, entity.bkg_pack_type)
+                : output.doc_data.no_of_package_desc;
+            output.doc_data.gross_weight_desc = string.IsNullOrWhiteSpace(output.doc_data.gross_weight_desc)
+                ? FormatDocValue(entity.bkg_actual_weight, entity.bkg_unit_of_weight)
+                : output.doc_data.gross_weight_desc;
+            output.doc_data.cbm_desc = string.IsNullOrWhiteSpace(output.doc_data.cbm_desc)
+                ? FormatDocValue(entity.bkg_actual_volume, entity.bkg_unit_of_volume)
+                : output.doc_data.cbm_desc;
             var items = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
                .Where(x => x.pac_bkg == entity.pk)
                .OrderBy(x => x.Id)
@@ -421,6 +429,16 @@ where 1 = 1
             }
 
             return output;
+        }
+
+        private static string FormatDocValue(decimal? value, string unit)
+        {
+            return value.HasValue ? $"{value.Value.ToString(CultureInfo.InvariantCulture)} {unit}".Trim() : null;
+        }
+
+        private static string FormatDocValue(int? value, string unit)
+        {
+            return value.HasValue ? $"{value.Value} {unit}".Trim() : null;
         }
 
         private static string GetActiveStatus(string status)
@@ -811,15 +829,12 @@ WHERE add_parent_id = @pk
             }
             await EnsureBookingNotConverted(ebooking);
 
-            if (HasSubmitFormData(input))
-            {
-                await SaveInternal(input, allowSubmitUpdate: true);
-                ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
-                    .FirstOrDefaultAsync(x =>
-                        x.Id == input.Id &&
-                        x.pk == input.pk &&
-                        x.bkg_is_cancelled == 0);
-            }
+            await SaveInternal(input, allowSubmitUpdate: true);
+            ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
+                .FirstOrDefaultAsync(x =>
+                    x.Id == input.Id &&
+                    x.pk == input.pk &&
+                    x.bkg_is_cancelled == 0);
 
             var comboboxConfig = await _appComboboxService.ComboboxConfig();
             var deptPk = comboboxConfig.originTypes
@@ -963,6 +978,7 @@ WHERE d.pk = @dept_pk
                         cbm = ebooking.bkg_actual_volume,
                         cbm_uom = ebooking.bkg_unit_of_volume,
                         chargeable_weight = ebooking.bkg_actual_chargeable,
+                        chargeable_weight_uom = ebooking.bkg_actual_chargeable_unit,
                         volume_weight = ebooking.bkg_volume_weight,
                         volume_weight_uom = ebooking.bkg_volume_weight_unit,
                         commodity = ebooking.bkg_commodity,
@@ -1001,6 +1017,7 @@ WHERE d.pk = @dept_pk
                         && !existingPaths.Contains(x.file_path))
                     .ToListAsync();
 
+                var syncedDocumentCount = 0;
                 foreach (var source in ebookingDocuments)
                 {
                     await _repositoryService.JobEDocsRepository.InsertAsync(new JOB_E_DOCS
@@ -1023,7 +1040,9 @@ WHERE d.pk = @dept_pk
                         is_ebooking_visible = 1,
                         is_forward = 0,
                     });
+                    syncedDocumentCount++;
                 }
+                Logger.Info($"eBooking Submit documents synchronized. BookingNo={ebooking.bkg_consign_no}, SjcBookingNo={sjcBooking.bkg_consign_no}, DocumentCount={syncedDocumentCount}");
             }
 
             await MarkBookingSubmitted(ebooking);
@@ -1040,13 +1059,6 @@ WHERE d.pk = @dept_pk
                 can_save = false,
                 can_submit = true,
             };
-        }
-
-        private static bool HasSubmitFormData(BookingSubmitInput input)
-        {
-            return !string.IsNullOrWhiteSpace(input?.bkg_transport_mode)
-                || !string.IsNullOrWhiteSpace(input?.bkg_cargo_ready)
-                || input?.pac_list?.Count > 0;
         }
 
         public async Task<BookingSiSubmitOutput> SiSubmit(BookingSubmitInput input)
@@ -1081,36 +1093,53 @@ WHERE d.pk = @dept_pk
             if (input.doc_data != null)
             {
                 BookingSiEditableDocDataHelper.Apply(docData, input.doc_data);
+                await _repositoryService.EbookingJobDocDataRepository.UpdateAsync(docData);
             }
 
-            // SI Submit 才允许把 Container No / Seal No 回传到 SJC；普通 Booking Submit 只同步柜型、数量、SOC、件毛体等基础资料。
-            // 这里仅更新已有 eBooking packing 的两个 SI 字段，避免 SI 页面其它只读字段被反向覆盖。
-            var containerIdentityUpdateCount = 0;
+            ebooking.bkg_actual_weight = input.bkg_actual_weight;
+            ebooking.bkg_unit_of_weight = input.bkg_unit_of_weight;
+            ebooking.bkg_actual_volume = input.bkg_actual_volume;
+            ebooking.bkg_unit_of_volume = input.bkg_unit_of_volume;
+            ebooking.bkg_volume_weight = input.bkg_volume_weight;
+            ebooking.bkg_volume_weight_unit = input.bkg_volume_weight_unit;
+            ebooking.bkg_actual_chargeable = input.bkg_actual_chargeable;
+            ebooking.bkg_actual_chargeable_unit = input.bkg_actual_chargeable_unit;
+            ebooking.bkg_total_package_count = input.bkg_total_package_count;
+            ebooking.bkg_pack_type = input.bkg_pack_type;
+            ebooking.bkg_pack_type_desc = input.bkg_pack_type_desc;
+            ebooking.bkg_cargo_ready = input.bkg_cargo_ready;
+            ebooking.bkg_release_type = input.bkg_release_type;
+            ebooking.bkg_service_level = input.bkg_service_level;
+            ebooking.bkg_delivery_mode = input.bkg_delivery_mode;
+            ebooking.bkg_commodity = input.bkg_commodity;
+            ebooking.bkg_po_number = input.bkg_po_number;
+            ebooking.bkg_inco = input.bkg_inco;
+            ebooking.bkg_freight_terms = input.bkg_freight_terms;
+            ebooking.bkg_goods_value = input.bkg_goods_value;
+            ebooking.bkg_goods_value_currency = input.bkg_goods_value_currency;
+            ebooking.bkg_insurance_value = input.bkg_insurance_value;
+            ebooking.bkg_insurance_currency = input.bkg_insurance_currency;
+            ebooking.bkg_booking_reference = input.bkg_booking_reference;
+            ebooking.bkg_additional_terms = input.bkg_additional_terms;
+            await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
+
+            var containerUpdateCount = 0;
             List<PAC_JOB_PACKING> packings;
             if (input.pac_list?.Count > 0)
             {
-                var currentPackings = await _repositoryService.PacJobPackingRepository.GetAll()
-                    .Where(x => x.pac_bkg == ebooking.pk)
-                    .ToListAsync();
-
-                foreach (var packing in currentPackings)
+                await _repositoryService.PacJobPackingRepository.DeleteAsync(x => x.pac_bkg == ebooking.pk);
+                packings = new List<PAC_JOB_PACKING>();
+                foreach (var item in input.pac_list)
                 {
-                    var inputPacking = input.pac_list.FirstOrDefault(x =>
-                        (!string.IsNullOrWhiteSpace(x.pk) && string.Equals(x.pk, packing.pk, StringComparison.OrdinalIgnoreCase))
-                        || (x.Id > 0 && x.Id == packing.Id));
-                    if (inputPacking == null)
-                    {
-                        continue;
-                    }
-
-                    packing.pac_container_num = inputPacking.pac_container_num;
-                    packing.pac_seal_num = inputPacking.pac_seal_num;
-                    await _repositoryService.PacJobPackingRepository.UpdateAsync(packing);
-                    containerIdentityUpdateCount++;
+                    var packing = ObjectMapper.Map<PAC_JOB_PACKING>(item);
+                    packing.Id = 0;
+                    packing.pk = Guid.NewGuid().ToString();
+                    packing.pac_bkg = ebooking.pk;
+                    packing.pac_is_active = 1;
+                    await _repositoryService.PacJobPackingRepository.InsertAsync(packing);
+                    packings.Add(packing);
+                    containerUpdateCount++;
                 }
-
-                // 使用本次请求已更新的实体继续生成导入报文，避免 UnitOfWork 尚未提交时再次查询读到旧值。
-                packings = currentPackings.OrderBy(x => x.Id).ToList();
             }
             else
             {
@@ -1150,7 +1179,7 @@ WHERE d.pk = @dept_pk
             {
                 throw new AppException($"No valid department mapping is configured for origin {ebooking.bkg_origin}.");
             }
-            Logger.Info($"eBooking SI Submit started. BookingNo={ebooking.bkg_consign_no}, PackingRows={packings.Count}, ContainerIdentityRows={containerIdentityUpdateCount}, DocDataPresent=true");
+            Logger.Info($"eBooking SI Submit started. BookingNo={ebooking.bkg_consign_no}, PackingRows={packings.Count}, ContainerRowsSynchronized={containerUpdateCount}, DocDataPresent=true");
 
             await _freightBookingImportClient.ImportAsync(new
             {
@@ -1191,7 +1220,17 @@ WHERE d.pk = @dept_pk
                                 hs_code = x.pac_harmonised_code,
                                 packages = x.pac_package_count,
                                 gross_weight = x.pac_gross_weight,
+                                gross_weight_uom = x.pac_weight_unit,
                                 cbm = x.pac_actual_volume,
+                                cbm_uom = x.pac_actual_volume_uom,
+                                volume_weight = x.pac_volume_weight,
+                                volume_weight_uom = x.pac_volume_weight_unit,
+                                chargeable_weight = x.pac_chargeable_weight,
+                                chargeable_weight_uom = x.pac_chargeable_weight_unit,
+                                length = x.pac_length,
+                                width = x.pac_width,
+                                height = x.pac_height,
+                                uom = x.pac_uom,
                                 package_type = x.pac_pack_type,
                             }).ToArray()
                             : Array.Empty<object>(),
@@ -1203,6 +1242,14 @@ WHERE d.pk = @dept_pk
                         so_number = ebooking.bkg_so_number,
                         po_number = ebooking.bkg_po_number,
                         contract_number = ebooking.bkg_carrier_contract_number,
+                        service_level = ebooking.bkg_service_level,
+                        additional_terms = ebooking.bkg_additional_terms,
+                        goods_value = ebooking.bkg_goods_value,
+                        goods_value_currency = ebooking.bkg_goods_value_currency,
+                        insurance_value = ebooking.bkg_insurance_value,
+                        insurance_currency = ebooking.bkg_insurance_currency,
+                        commodity = ebooking.bkg_commodity,
+                        cargo_ready_date = ebooking.bkg_cargo_ready,
                         good_desc = docData.goods_description,
                         mark_no = docData.marks_nos,
                         origin = ebooking.bkg_origin,
