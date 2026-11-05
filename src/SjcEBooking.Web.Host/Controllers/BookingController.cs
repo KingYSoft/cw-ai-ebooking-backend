@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using SjcEBooking.Application.Booking;
 using SjcEBooking.Application.Booking.Dto;
 using SjcEBooking.Web.Core.Controllers;
+using System;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -14,10 +15,12 @@ namespace SjcEBooking.Web.Host.Controllers
     public class BookingController : SjcEBookingControllerBase
     {
         private readonly IBookingApplication _bookingApplication;
+        private readonly ExcelOcrPdfConverter _excelOcrPdfConverter;
 
-        public BookingController(IBookingApplication bookingApplication)
+        public BookingController(IBookingApplication bookingApplication, ExcelOcrPdfConverter excelOcrPdfConverter)
         {
             _bookingApplication = bookingApplication;
+            _excelOcrPdfConverter = excelOcrPdfConverter;
         }
 
         [HttpPost]
@@ -119,16 +122,28 @@ namespace SjcEBooking.Web.Host.Controllers
                 throw new AppException("file can not null.");
             }
 
-            if (!string.Equals(file.ContentType, "application/pdf", System.StringComparison.OrdinalIgnoreCase))
+            var extension = Path.GetExtension(file.FileName);
+            if (!string.Equals(extension, ".pdf", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(extension, ".xls", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(extension, ".xlsx", StringComparison.OrdinalIgnoreCase))
             {
                 throw new AppException("file type incorrect.");
             }
 
             await using var stream = new MemoryStream();
             await file.CopyToAsync(stream);
+            var fileName = Path.GetFileName(file.FileName);
+            var fileBytes = stream.ToArray();
+            if (string.Equals(extension, ".xls", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(extension, ".xlsx", StringComparison.OrdinalIgnoreCase))
+            {
+                fileBytes = await _excelOcrPdfConverter.ConvertAsync(fileName, fileBytes);
+                fileName = Path.ChangeExtension(fileName, ".pdf");
+            }
+
             return new JsonResponse<BookingOcrNewBookingOutput>
             {
-                Data = await _bookingApplication.OcrNewBooking(file.FileName, stream.ToArray()),
+                Data = await _bookingApplication.OcrNewBooking(fileName, fileBytes),
             };
         }
     }
