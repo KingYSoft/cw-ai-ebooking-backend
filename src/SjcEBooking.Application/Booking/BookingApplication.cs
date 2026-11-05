@@ -379,6 +379,26 @@ namespace SjcEBooking.Application.Booking
                .OrderBy(x => x.Id)
                .ToListAsync();
             output.pac_list = ObjectMapper.Map<List<PacJobPackingDtoOutput>>(items);
+            output.si_pac_list = output.pac_list
+                .Select(x => ObjectMapper.Map<PacJobPackingDtoOutput>(x))
+                .ToList();
+
+            var shipment = await _repositoryService.ShpShipmentRepository.GetAllReadonly()
+                .Where(x => x.shp_is_cancelled == 0
+                    && x.shp_ebooking_number == entity.bkg_consign_no)
+                .OrderByDescending(x => x.Id)
+                .FirstOrDefaultAsync();
+            if (shipment != null)
+            {
+                var shipmentItems = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+                    .Where(x => x.pac_shp == shipment.pk && x.pac_is_active == 1)
+                    .OrderBy(x => x.Id)
+                    .ToListAsync();
+                if (shipmentItems.Count > 0)
+                {
+                    output.si_pac_list = ObjectMapper.Map<List<PacJobPackingDtoOutput>>(shipmentItems);
+                }
+            }
 
             var addrs = new List<AddJobAddressDtoOutput>();
             var mmSql = @"
@@ -1123,9 +1143,27 @@ WHERE d.pk = @dept_pk
             ebooking.bkg_additional_terms = input.bkg_additional_terms;
             await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
 
+            var shipment = await _repositoryService.ShpShipmentRepository.GetAllReadonly()
+                .Where(x => x.shp_is_cancelled == 0
+                    && x.shp_ebooking_number == ebooking.bkg_consign_no)
+                .OrderByDescending(x => x.Id)
+                .FirstOrDefaultAsync();
+            var shipmentPackings = shipment == null
+                ? new List<PAC_JOB_PACKING>()
+                : await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+                    .Where(x => x.pac_shp == shipment.pk && x.pac_is_active == 1)
+                    .OrderBy(x => x.Id)
+                    .ToListAsync();
+            var useShipmentPackings = shipmentPackings.Count > 0;
             var containerUpdateCount = 0;
             List<PAC_JOB_PACKING> packings;
-            if (input.pac_list?.Count > 0)
+            if (useShipmentPackings)
+            {
+                packings = input.pac_list?.Count > 0
+                    ? input.pac_list.Select(item => ObjectMapper.Map<PAC_JOB_PACKING>(item)).ToList()
+                    : shipmentPackings;
+            }
+            else if (input.pac_list?.Count > 0)
             {
                 await _repositoryService.PacJobPackingRepository.DeleteAsync(x => x.pac_bkg == ebooking.pk);
                 packings = new List<PAC_JOB_PACKING>();
@@ -1179,7 +1217,7 @@ WHERE d.pk = @dept_pk
             {
                 throw new AppException($"No valid department mapping is configured for origin {ebooking.bkg_origin}.");
             }
-            Logger.Info($"eBooking SI Submit started. BookingNo={ebooking.bkg_consign_no}, PackingRows={packings.Count}, ContainerRowsSynchronized={containerUpdateCount}, DocDataPresent=true");
+            Logger.Info($"eBooking SI Submit started. BookingNo={ebooking.bkg_consign_no}, PackingSource={(useShipmentPackings ? "Shipment" : "Booking")}, PackingRows={packings.Count}, ContainerRowsSynchronized={containerUpdateCount}, DocDataPresent=true");
 
             await _freightBookingImportClient.ImportAsync(new
             {

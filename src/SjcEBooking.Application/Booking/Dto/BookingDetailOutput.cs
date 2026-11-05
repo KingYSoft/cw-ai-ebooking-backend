@@ -9,6 +9,8 @@ namespace SjcEBooking.Application.Booking.Dto
 
         public List<PacJobPackingDtoOutput> pac_list { get; set; } = new List<PacJobPackingDtoOutput>();
 
+        public List<PacJobPackingDtoOutput> si_pac_list { get; set; } = new List<PacJobPackingDtoOutput>();
+
         public AddJobAddressDtoOutput shipper { get; set; } = new AddJobAddressDtoOutput();
         public new string shipper_name { get { return shipper?.add_address_name; } }
         public AddJobAddressDtoOutput consignee { get; set; } = new AddJobAddressDtoOutput();
