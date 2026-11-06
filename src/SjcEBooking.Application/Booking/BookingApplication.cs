@@ -379,9 +379,15 @@ namespace SjcEBooking.Application.Booking
                .OrderBy(x => x.Id)
                .ToListAsync();
             output.pac_list = ObjectMapper.Map<List<PacJobPackingDtoOutput>>(items);
-            output.si_pac_list = output.pac_list
-                .Select(x => ObjectMapper.Map<PacJobPackingDtoOutput>(x))
-                .ToList();
+            var siItems = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+                .Where(x => x.pac_e_bkg == entity.pk && x.pac_is_active == 1)
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+            output.si_pac_list = siItems.Count > 0
+                ? ObjectMapper.Map<List<PacJobPackingDtoOutput>>(siItems)
+                : output.pac_list
+                    .Select(x => ObjectMapper.Map<PacJobPackingDtoOutput>(x))
+                    .ToList();
 
             var shipment = await _repositoryService.ShpShipmentRepository.GetAllReadonly()
                 .Where(x => x.shp_is_cancelled == 0
@@ -394,7 +400,8 @@ namespace SjcEBooking.Application.Booking
                     .Where(x => x.pac_shp == shipment.pk && x.pac_is_active == 1)
                     .OrderBy(x => x.Id)
                     .ToListAsync();
-                if (shipmentItems.Count > 0)
+                if (shipmentItems.Count > 0
+                    && (siItems.Count == 0 || IsBookingStatus(entity.bkg_status, "Booking Completed")))
                 {
                     output.si_pac_list = ObjectMapper.Map<List<PacJobPackingDtoOutput>>(shipmentItems);
                 }
@@ -676,6 +683,22 @@ where 1 = 1
                 childEntity.pac_is_active = 1;
                 await _repositoryService.PacJobPackingRepository.InsertAsync(childEntity);
             }
+
+            if (input.si_pac_list?.Count > 0)
+            {
+                await _repositoryService.PacJobPackingRepository.DeleteAsync(x => x.pac_e_bkg == entity.pk);
+                foreach (var item in input.si_pac_list)
+                {
+                    var siEntity = ObjectMapper.Map<PAC_JOB_PACKING>(item);
+                    siEntity.Id = 0;
+                    siEntity.pk = Guid.NewGuid().ToString();
+                    siEntity.pac_bkg = null;
+                    siEntity.pac_shp = null;
+                    siEntity.pac_e_bkg = entity.pk;
+                    siEntity.pac_is_active = 1;
+                    await _repositoryService.PacJobPackingRepository.InsertAsync(siEntity);
+                }
+            }
             #region  JOB ADDRESS
             {
                 await _appSqlServerRepository.ExecuteAsync(@"
@@ -734,7 +757,7 @@ WHERE add_parent_id = @pk
 
             await SaveSiDocData(entity, input.doc_data);
             await uow.CompleteAsync();
-            Logger.Info($"eBooking Save completed. BookingNo={entity.bkg_consign_no}, Status={entity.bkg_status}, PackingRows={input.pac_list.Count}, InternalSubmitUpdate={allowSubmitUpdate}");
+            Logger.Info($"eBooking Save completed. BookingNo={entity.bkg_consign_no}, Status={entity.bkg_status}, PackingRows={input.pac_list.Count}, SiPackingRows={input.si_pac_list?.Count ?? 0}, InternalSubmitUpdate={allowSubmitUpdate}");
 
             return new BookingSaveOutput
             {

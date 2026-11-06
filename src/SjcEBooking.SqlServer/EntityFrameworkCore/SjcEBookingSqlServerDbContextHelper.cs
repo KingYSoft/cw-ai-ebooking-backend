@@ -605,6 +605,7 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.pk });
         t.HasIndex(a => new { a.pac_is_active });
         t.HasIndex(a => new { a.pac_bkg });
+        t.HasIndex(a => new { a.pac_e_bkg, a.pac_is_active });
         t.HasIndex(a => new { a.pac_shp });
         t.HasIndex(a => new { a.pac_shp, a.pac_is_active })
                   .HasDatabaseName("IX_pac_job_packing_shp_container")
