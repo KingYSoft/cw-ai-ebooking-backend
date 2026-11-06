@@ -20,7 +20,6 @@ namespace SjcEBooking.Application.Booking.helpers
                 return;
             }
 
-            // SJC Release 下发的其他字段保持不变；这里只同步 SI Submit 当前允许修改的提单方。
             docData.shipper_code = input.shipper_code;
             docData.shipper_name = input.shipper_name;
             docData.shipper_name_desc = input.shipper_name_desc;
@@ -81,6 +80,19 @@ namespace SjcEBooking.Application.Booking.helpers
             docData.np2_email = input.np2_email;
             docData.np2_phone = input.np2_phone;
             docData.np2_fax = input.np2_fax;
+            docData.shipper_load_and_count = input.shipper_load_and_count;
+            docData.freight_terms = input.freight_terms;
+            docData.delivery_mode = input.delivery_mode;
+            docData.pay_at = input.pay_at;
+            docData.no_of_package_desc = input.no_of_package_desc;
+            docData.gross_weight_desc = input.gross_weight_desc;
+            docData.cbm_desc = input.cbm_desc;
+            docData.marks_nos = input.marks_nos;
+            docData.goods_description = input.goods_description;
+            docData.say_total = input.say_total;
+            docData.wooden = input.wooden;
+            docData.wooden_desc = input.wooden_desc;
+            docData.number_of_original = input.number_of_original;
         }
     }
 }

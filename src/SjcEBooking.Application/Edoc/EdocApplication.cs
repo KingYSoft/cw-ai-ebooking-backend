@@ -193,7 +193,9 @@ namespace SjcEBooking.Application.Edoc
             }
 
             var documents = await _repositoryService.JobEDocsRepository.GetAllReadonly()
-                .Where(x => x.parent_table == "EBOOKING" && x.related_key == ebookingPk)
+                .Where(x => x.parent_table == "EBOOKING"
+                    && x.related_key == ebookingPk
+                    && x.is_ebooking_visible == 1)
                 .OrderByDescending(x => x.received_time)
                 .ToListAsync();
             output.list = ObjectMapper.Map<List<JobEDocsDtoOutput>>(documents);
@@ -205,14 +207,18 @@ namespace SjcEBooking.Application.Edoc
         {
             var session = await _sessionManager.UserSession();
             var document = await _repositoryService.JobEDocsRepository.GetAllReadonly()
-                .FirstOrDefaultAsync(x => x.Id == id);
+                .FirstOrDefaultAsync(x => x.Id == id
+                    && x.parent_table == "EBOOKING"
+                    && x.is_ebooking_visible == 1);
             if (document == null)
             {
                 throw new AppException("Document is not found.");
             }
 
             var ebookingDocument = await _repositoryService.JobEDocsRepository.GetAllReadonly()
-                .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING" && x.file_path == document.file_path);
+                .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING"
+                    && x.file_path == document.file_path
+                    && x.is_ebooking_visible == 1);
             var canAccess = ebookingDocument != null
                 && await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
                     .AnyAsync(x => x.pk == ebookingDocument.related_key
@@ -235,14 +241,18 @@ namespace SjcEBooking.Application.Edoc
         {
             var session = await _sessionManager.UserSession();
             var document = await _repositoryService.JobEDocsRepository.GetAll()
-                .FirstOrDefaultAsync(x => x.Id == id);
+                .FirstOrDefaultAsync(x => x.Id == id
+                    && x.parent_table == "EBOOKING"
+                    && x.is_ebooking_visible == 1);
             if (document == null)
             {
                 throw new AppException("Document is not found.");
             }
 
             var ebookingDocument = await _repositoryService.JobEDocsRepository.GetAllReadonly()
-                .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING" && x.file_path == document.file_path);
+                .FirstOrDefaultAsync(x => x.parent_table == "EBOOKING"
+                    && x.file_path == document.file_path
+                    && x.is_ebooking_visible == 1);
             var canAccess = ebookingDocument != null
                 && await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
                     .AnyAsync(x => x.pk == ebookingDocument.related_key
