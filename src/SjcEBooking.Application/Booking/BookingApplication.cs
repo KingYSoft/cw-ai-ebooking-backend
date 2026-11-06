@@ -850,7 +850,7 @@ WHERE add_parent_id = @pk
             await EnsureBookingNotConverted(ebooking);
 
             await SaveInternal(input, allowSubmitUpdate: true);
-            ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAll()
+            ebooking = await _repositoryService.EbookingBkgBookingRepository.GetAllReadonly()
                 .FirstOrDefaultAsync(x =>
                     x.Id == input.Id &&
                     x.pk == input.pk &&
@@ -1514,7 +1514,7 @@ WHERE Id = @id
         }
 
         private static bool CanRequestModification(string status) =>
-            IsBookingStatus(status, "Submit") || IsBookingStatus(status, "Accept");
+            IsBookingStatus(status, "Accept");
 
         private IUnitOfWorkCompleteHandle BeginBookingTransaction() =>
             UnitOfWorkManager.Begin(new UnitOfWorkOptions
