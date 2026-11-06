@@ -1677,7 +1677,7 @@ WHERE Id = @id
                 });
         }
 
-        public async Task<BookingOcrNewBookingOutput> OcrNewBooking(string fileName, byte[] fileBytes)
+        public async Task<BookingOcrNewBookingOutput> OcrNewBooking(string fileName, byte[] fileBytes, string contentType = null)
         {
             // OCR 结果用于预填充新 Booking，识别成功后允许用户直接编辑并保存。
             var output = new BookingOcrNewBookingOutput
@@ -1690,7 +1690,7 @@ WHERE Id = @id
                 throw new AppException("OCR Fail.");
             }
 
-            var response = await _thirdPartyOCRApiClient.OCRAsync(_facadeConfiguration.OCRUrl, fileBytes, fileName);
+            var response = await _thirdPartyOCRApiClient.OCRAsync(_facadeConfiguration.OCRUrl, fileBytes, fileName, contentType: contentType);
             if (string.IsNullOrWhiteSpace(response))
             {
                 throw new AppException("OCR Fail.");

@@ -15,12 +15,9 @@ namespace SjcEBooking.Web.Host.Controllers
     public class BookingController : SjcEBookingControllerBase
     {
         private readonly IBookingApplication _bookingApplication;
-        private readonly ExcelOcrPdfConverter _excelOcrPdfConverter;
-
-        public BookingController(IBookingApplication bookingApplication, ExcelOcrPdfConverter excelOcrPdfConverter)
+        public BookingController(IBookingApplication bookingApplication)
         {
             _bookingApplication = bookingApplication;
-            _excelOcrPdfConverter = excelOcrPdfConverter;
         }
 
         [HttpPost]
@@ -130,20 +127,19 @@ namespace SjcEBooking.Web.Host.Controllers
                 throw new AppException("file type incorrect.");
             }
 
+            var contentType = string.Equals(extension, ".xlsx", StringComparison.OrdinalIgnoreCase)
+                ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                : string.Equals(extension, ".xls", StringComparison.OrdinalIgnoreCase)
+                    ? "application/vnd.ms-excel"
+                    : "application/pdf";
+
             await using var stream = new MemoryStream();
             await file.CopyToAsync(stream);
             var fileName = Path.GetFileName(file.FileName);
             var fileBytes = stream.ToArray();
-            if (string.Equals(extension, ".xls", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(extension, ".xlsx", StringComparison.OrdinalIgnoreCase))
-            {
-                fileBytes = await _excelOcrPdfConverter.ConvertAsync(fileName, fileBytes);
-                fileName = Path.ChangeExtension(fileName, ".pdf");
-            }
-
             return new JsonResponse<BookingOcrNewBookingOutput>
             {
-                Data = await _bookingApplication.OcrNewBooking(fileName, fileBytes),
+                Data = await _bookingApplication.OcrNewBooking(fileName, fileBytes, contentType),
             };
         }
     }
