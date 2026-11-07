@@ -379,26 +379,11 @@ namespace SjcEBooking.Application.Booking
                .OrderBy(x => x.Id)
                .ToListAsync();
             output.pac_list = ObjectMapper.Map<List<PacJobPackingDtoOutput>>(items);
-            output.si_pac_list = output.pac_list
-                .Select(x => ObjectMapper.Map<PacJobPackingDtoOutput>(x))
-                .ToList();
-
-            var shipment = await _repositoryService.ShpShipmentRepository.GetAllReadonly()
-                .Where(x => x.shp_is_cancelled == 0
-                    && x.shp_ebooking_number == entity.bkg_consign_no)
-                .OrderByDescending(x => x.Id)
-                .FirstOrDefaultAsync();
-            if (shipment != null)
-            {
-                var shipmentItems = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
-                    .Where(x => x.pac_shp == shipment.pk && x.pac_is_active == 1)
-                    .OrderBy(x => x.Id)
-                    .ToListAsync();
-                if (shipmentItems.Count > 0)
-                {
-                    output.si_pac_list = ObjectMapper.Map<List<PacJobPackingDtoOutput>>(shipmentItems);
-                }
-            }
+            var siItems = await _repositoryService.PacJobPackingRepository.GetAllReadonly()
+                .Where(x => x.pac_e_bkg == entity.pk && x.pac_is_active == 1)
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+            output.si_pac_list = ObjectMapper.Map<List<PacJobPackingDtoOutput>>(siItems);
 
             var addrs = new List<AddJobAddressDtoOutput>();
             var mmSql = @"
@@ -516,13 +501,16 @@ where 1 = 1
                 if (IsBookingStatus(entity.bkg_status, "Release"))
                 {
                     await SaveSiDocData(entity, input.doc_data);
+                    await SaveEbookingSiPackings(entity.pk, input.si_pac_list);
+                    await SaveEbookingSiAddresses(entity.pk, input);
                     await uow.CompleteAsync();
+                    Logger.Info($"eBooking SI Save completed. BookingNo={entity.bkg_consign_no}, PackingRows={input.si_pac_list?.Count ?? 0}");
                     return new BookingSaveOutput
                     {
                         Id = entity.Id,
                         pk = entity.pk,
                         bkg_consign_no = entity.bkg_consign_no,
-                        can_save = false,
+                        can_save = true,
                         can_submit = false,
                     };
                 }
@@ -676,65 +664,12 @@ where 1 = 1
                 childEntity.pac_is_active = 1;
                 await _repositoryService.PacJobPackingRepository.InsertAsync(childEntity);
             }
-            #region  JOB ADDRESS
-            {
-                await _appSqlServerRepository.ExecuteAsync(@"
-DELETE FROM add_job_address
-WHERE add_parent_id = @pk
-  AND add_parent_table_code = 'EBOOKING_BKG'
-  AND add_address_type IN ('SHIPPER', 'CONSIGNEE', 'PICKUP', 'NOTIFY_PARTY', 'NOTIFY_PARTY2')
-", new { pk = entity.pk });
 
-                async Task SaveAddressRecord(string parentId, AddJobAddressCreateUpdateDtoInput addJobInput, string addressType)
-                {
-                    if (string.IsNullOrWhiteSpace(addJobInput.add_address_name)
-                            && string.IsNullOrWhiteSpace(addJobInput.add_address1)
-                            && string.IsNullOrWhiteSpace(addJobInput.add_address2)
-                            && string.IsNullOrWhiteSpace(addJobInput.add_address3))
-                    {
-                        return;
-                    }
-
-                    addJobInput.Id = 0;
-                    var addressEntity = ObjectMapper.Map<ADD_JOB_ADDRESS>(addJobInput);
-                    addressEntity.add_address_type = addressType;
-                    addressEntity.add_is_active = 1;
-                    addressEntity.add_parent_id = parentId;
-                    addressEntity.add_parent_table_code = "EBOOKING_BKG";
-                    addressEntity.add_country_code = NormalizeInput(addJobInput.add_country_code)?.ToUpperInvariant();
-                    await _repositoryService.AddJobAddressRepository.InsertAndGetIdAsync(addressEntity);
-                }
-                // shipper
-                if (!string.IsNullOrWhiteSpace(input.shipper.add_address_name))
-                {
-                    await SaveAddressRecord(entity.pk, input.shipper, "SHIPPER");
-                }
-                // consignee
-                if (!string.IsNullOrWhiteSpace(input.consignee.add_address_name))
-                {
-                    await SaveAddressRecord(entity.pk, input.consignee, "CONSIGNEE");
-                }
-                // notify_party
-                if (!string.IsNullOrWhiteSpace(input.notify_party.add_address_name))
-                {
-                    await SaveAddressRecord(entity.pk, input.notify_party, "NOTIFY_PARTY");
-                }
-                // 第二份 Notify Party 独立保存，避免覆盖第一份地址记录。
-                if (!string.IsNullOrWhiteSpace(input.notify_party2.add_address_name))
-                {
-                    await SaveAddressRecord(entity.pk, input.notify_party2, "NOTIFY_PARTY2");
-                }
-                // pickup
-                if (!string.IsNullOrWhiteSpace(input.pickup.add_address_name))
-                {
-                    await SaveAddressRecord(entity.pk, input.pickup, "PICKUP");
-                }
-            }
-            #endregion
+            await SaveEbookingSiAddresses(entity.pk, input);
 
             await SaveSiDocData(entity, input.doc_data);
             await uow.CompleteAsync();
-            Logger.Info($"eBooking Save completed. BookingNo={entity.bkg_consign_no}, Status={entity.bkg_status}, PackingRows={input.pac_list.Count}, InternalSubmitUpdate={allowSubmitUpdate}");
+            Logger.Info($"eBooking Save completed. BookingNo={entity.bkg_consign_no}, Status={entity.bkg_status}, PackingRows={input.pac_list.Count}, SiPackingRows={input.si_pac_list?.Count ?? 0}, InternalSubmitUpdate={allowSubmitUpdate}");
 
             return new BookingSaveOutput
             {
@@ -1508,7 +1443,9 @@ WHERE Id = @id
             var canEdit = output.bkg_is_cancelled == 0
                 && output.bkg_is_forward_registered == 0
                 && IsSjcBookingBeforeAccept(linkedSjcStatus);
-            output.can_save = canEdit && IsBookingStatus(output.bkg_status, "Draft");
+            var canSaveSi = output.bkg_is_cancelled == 0
+                && IsBookingStatus(output.bkg_status, "Release");
+            output.can_save = canSaveSi || canEdit && IsBookingStatus(output.bkg_status, "Draft");
             output.can_submit = canEdit
                 && (IsBookingStatus(output.bkg_status, "Draft") || IsBookingStatus(output.bkg_status, "Submit"));
         }
@@ -1563,6 +1500,63 @@ WHERE Id = @id
                     .SetProperty(x => x.bkg_status, "Submit"));
             if (updated != 1)
                 throw new AppException("The booking changed in SJC during submission. Reload the booking before continuing.");
+        }
+
+        private async Task SaveEbookingSiPackings(string ebookingPk, List<PacJobPackingCreateUpdateDtoInput> input)
+        {
+            if (input == null)
+            {
+                return;
+            }
+
+            await _repositoryService.PacJobPackingRepository.DeleteAsync(x => x.pac_e_bkg == ebookingPk);
+            foreach (var item in input)
+            {
+                var siEntity = ObjectMapper.Map<PAC_JOB_PACKING>(item);
+                siEntity.Id = 0;
+                siEntity.pk = Guid.NewGuid().ToString();
+                siEntity.pac_bkg = null;
+                siEntity.pac_shp = null;
+                siEntity.pac_e_bkg = ebookingPk;
+                siEntity.pac_is_active = 1;
+                await _repositoryService.PacJobPackingRepository.InsertAsync(siEntity);
+            }
+        }
+
+        private async Task SaveEbookingSiAddresses(string ebookingPk, BookingSaveInput input)
+        {
+            await _appSqlServerRepository.ExecuteAsync(@"
+DELETE FROM add_job_address
+WHERE add_parent_id = @pk
+  AND add_parent_table_code = 'EBOOKING_BKG'
+  AND add_address_type IN ('SHIPPER', 'CONSIGNEE', 'PICKUP', 'NOTIFY_PARTY', 'NOTIFY_PARTY2')
+", new { pk = ebookingPk });
+
+            async Task SaveAddressRecord(AddJobAddressCreateUpdateDtoInput addJobInput, string addressType)
+            {
+                if (string.IsNullOrWhiteSpace(addJobInput.add_address_name)
+                        && string.IsNullOrWhiteSpace(addJobInput.add_address1)
+                        && string.IsNullOrWhiteSpace(addJobInput.add_address2)
+                        && string.IsNullOrWhiteSpace(addJobInput.add_address3))
+                {
+                    return;
+                }
+
+                addJobInput.Id = 0;
+                var addressEntity = ObjectMapper.Map<ADD_JOB_ADDRESS>(addJobInput);
+                addressEntity.add_address_type = addressType;
+                addressEntity.add_is_active = 1;
+                addressEntity.add_parent_id = ebookingPk;
+                addressEntity.add_parent_table_code = "EBOOKING_BKG";
+                addressEntity.add_country_code = NormalizeInput(addJobInput.add_country_code)?.ToUpperInvariant();
+                await _repositoryService.AddJobAddressRepository.InsertAndGetIdAsync(addressEntity);
+            }
+
+            await SaveAddressRecord(input.shipper, "SHIPPER");
+            await SaveAddressRecord(input.consignee, "CONSIGNEE");
+            await SaveAddressRecord(input.notify_party, "NOTIFY_PARTY");
+            await SaveAddressRecord(input.notify_party2, "NOTIFY_PARTY2");
+            await SaveAddressRecord(input.pickup, "PICKUP");
         }
 
         private async Task SaveSiDocData(EBOOKING_BKG_BOOKING ebooking, JobDocDataCreateUpdateDtoInput input)

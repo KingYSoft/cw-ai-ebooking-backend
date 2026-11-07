@@ -93,6 +93,9 @@ namespace SjcEBooking.DomainService.Share.Po
         public string pac_bkg { get; set; }
 
         [MaxLength(200)]
+        public string pac_e_bkg { get; set; }
+
+        [MaxLength(200)]
         public string pac_ref_number { get; set; }
 
         [MaxLength(200)]
