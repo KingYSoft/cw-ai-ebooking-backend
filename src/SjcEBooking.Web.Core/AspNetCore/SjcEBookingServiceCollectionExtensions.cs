@@ -1,10 +1,9 @@
-using Abp.AspNetCore;
 using Abp.AspNetCore.Localization;
 using Abp.Extensions;
 using Facade.AspNetCore;
+using Facade.AspNetCore.Localization;
 using SjcEBooking.Web.Core.Authentication;
 using SjcEBooking.Web.Core.Filters;
-using SjcEBooking.Web.Core.Middlewares;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
@@ -12,6 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Linq;
 using SjcEBooking.Web.Core.AspNetCore.Builders;
+
 
 namespace SjcEBooking.Web.Core.AspNetCore
 {
@@ -100,7 +100,7 @@ namespace SjcEBooking.Web.Core.AspNetCore
             app.UseAuthentication();
             app.UseAuthorization();
 
-            app.UseAbpRequestLocalization(options =>
+            app.UseFacadeRequestLocalization(options =>
             {
                 var logger = app.ApplicationServices.GetRequiredService<Castle.Core.Logging.ILogger>();
                 var headerProvider = options.RequestCultureProviders.OfType<AbpLocalizationHeaderRequestCultureProvider>().FirstOrDefault();
@@ -114,7 +114,7 @@ namespace SjcEBooking.Web.Core.AspNetCore
                 {
                     defaultProvider.Logger = logger;
                 }
-                var userProvider = options.RequestCultureProviders.OfType<AbpUserRequestCultureProvider>().FirstOrDefault();
+                var userProvider = options.RequestCultureProviders.OfType<FacadeUserRequestCultureProvider>().FirstOrDefault();
                 if (userProvider != null)
                 {
                     userProvider.Logger = logger;
