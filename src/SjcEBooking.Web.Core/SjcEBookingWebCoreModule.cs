@@ -58,6 +58,8 @@ namespace SjcEBooking.Web.Core
             Configuration.Localization.Languages.Clear();
             Configuration.Localization.Languages.Add(new LanguageInfo("en", "English", isDefault: true));
             Configuration.Localization.Languages.Add(new LanguageInfo("zh-Hans", "中文简体"));
+            Configuration.Localization.Languages.Add(new LanguageInfo("zh-Hant", "中文繁體"));
+            Configuration.Localization.Languages.Add(new LanguageInfo("vi", "Tiếng Việt"));
             ConfigureTokenAuth();
 
         }
