@@ -5380,50 +5380,38 @@ WHERE t.add_is_active = 1
                         List<string>>(
                         StringComparer.OrdinalIgnoreCase);
 
-                foreach (var fileGroup in
-                         filesByUploadKey)
+                foreach (var fileGroup in filesByUploadKey)
                 {
-                    var uploadKey =
-                        fileGroup.Key;
+                    var uploadKey = fileGroup.Key;
 
-                    if (!itemPkByUploadKey
-                            .TryGetValue(
-                                uploadKey,
-                                out var orderItemPk))
+                    if (!itemPkByUploadKey.TryGetValue(uploadKey, out var orderItemPk))
                     {
                         throw new AppException(
                             $"Can not find saved order item. " +
                             $"UploadKey={uploadKey}");
                     }
 
-                    foreach (var file in
-                             fileGroup.Value)
+                    foreach (var file in fileGroup.Value)
                     {
-                        var fileResult =
-                            await SaveWhsOrderItemFileAsync(
-                                file,
-                                output.pk,
-                                orderItemPk,
-                                output.wso_consign_no);
+                        var fileResult = await SaveWhsOrderItemFileAsync(file, output.pk, orderItemPk, output.wso_consign_no);
 
-                        createdBlobNames.Add(
-                            fileResult.blob_name);
-
-                        if (!newDocPksByItemPk
-                                .TryGetValue(
-                                    orderItemPk,
-                                    out var itemDocPks))
+                        // Item 不存在，跳过当前附件
+                        if (!fileResult.HasValue)
                         {
-                            itemDocPks =
-                                new List<string>();
-
-                            newDocPksByItemPk[
-                                orderItemPk] =
-                                itemDocPks;
+                            continue;
                         }
 
-                        itemDocPks.Add(
-                            fileResult.doc_pk);
+                        // 记录成功保存的 Blob，供异常回滚清理
+                        createdBlobNames.Add(fileResult.Value.blob_name);
+
+                        if (!newDocPksByItemPk.TryGetValue(orderItemPk, out var itemDocPks))
+                        {
+                            itemDocPks = new List<string>();
+
+                            newDocPksByItemPk[orderItemPk] = itemDocPks;
+                        }
+
+                        itemDocPks.Add(fileResult.Value.doc_pk);
                     }
                 }
 
@@ -5521,8 +5509,7 @@ WHERE t.add_is_active = 1
                                 itemEntity);
                     }
 
-                    await CurrentUnitOfWork
-                        .SaveChangesAsync();
+                    await CurrentUnitOfWork .SaveChangesAsync();
                 }
 
                 #endregion
@@ -5609,7 +5596,7 @@ WHERE t.add_is_active = 1
                 .ToList();
         }
 
-        private async Task<(string doc_pk, string blob_name)> SaveWhsOrderItemFileAsync(WhsOrderUploadFileInput file, string orderPk, string orderItemPk, string soNumber)
+        private async Task<(string doc_pk, string blob_name)?> SaveWhsOrderItemFileAsync(WhsOrderUploadFileInput file, string orderPk, string orderItemPk, string soNumber)
         {
             if (file == null || file.file_bytes == null || file.file_bytes.Length <= 0)
             {
@@ -5628,10 +5615,17 @@ WHERE t.add_is_active = 1
 
             #region
 
-            // 查询当前附件所属的 Order Item
-            var orderItem = await _repositoryService.WhsOrderItemRepository
+            // 查询当前附件所属的 EBooking Order Item
+            var orgHeaderPk = await GetRequiredOrgHeaderPk();
+
+            var orderItem = await _repositoryService
+                .EbookingWhsOrderItemRepository
                 .GetAllReadonly()
-                .Where(x => x.pk == orderItemPk && x.woi_parent_id == orderPk && x.woi_parent_table == WhsTableCode.Whs)
+                .Where(x =>
+                    x.pk == orderItemPk
+                    && x.woi_parent_id == orderPk
+                    && x.woi_parent_table == WhsOrderParentTable
+                    && x.woi_org_header_pk == orgHeaderPk)
                 .Select(x => new
                 {
                     x.woi_market,
@@ -5641,7 +5635,12 @@ WHERE t.add_is_active = 1
 
             if (orderItem == null)
             {
-                throw new AppException($"WHS Order Item does not exist. ItemPK={orderItemPk}");
+                Logger.Warn(
+                    $"Skip WHS item attachment because Order Item does not exist. " +
+                    $"OrderPK={orderPk}, ItemPK={orderItemPk}, " +
+                    $"FileName={file.file_name}");
+
+                return null;
             }
 
             var market = orderItem.woi_market?.Trim() ?? "";
