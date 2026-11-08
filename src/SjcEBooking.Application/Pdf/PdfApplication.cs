@@ -73,7 +73,10 @@ namespace SjcEBooking.Application.Pdf
                 // ["PDF_CON_000002"] = new CoverSheetPdfDataProvider(repositoryService, webHostEnvironment),
                 // ["PDF_CON_000003"] = new CoverNotePdfDataProvider(repositoryService, webHostEnvironment),
                 // ["PDF_INV_000002"] = new ConsolInvoicePdfDataProvider(repositoryService, webHostEnvironment),
-                ["PDF_WHS_000001"] = new WhsOrderPdfDataProvider(repositoryService, webHostEnvironment),//已改
+                ["PDF_WHS_000001"] = new WhsOrderPdfDataProvider(repositoryService, webHostEnvironment),
+                ["PDF_WHS_000002"] = new WhsOrderSIPdfDataProvider(repositoryService, webHostEnvironment),
+                ["PDF_WHS_000003"] = new WhsOrderCRPdfDataProvider(repositoryService),
+                ["PDF_WHS_000004"] = new WhsDiOrderPdfDataProvider(repositoryService, webHostEnvironment),
             };
         }
 
@@ -114,8 +117,13 @@ namespace SjcEBooking.Application.Pdf
                 var stopwatch = Stopwatch.StartNew();
                 try
                 {
+
                     var renderData = await provider.BuildRenderDataAsync(identity, userSession, resolved.Version.version_no);
-                    var html = await _htmlRenderer.RenderAsync(resolved.Version.template_path, renderData.Model);
+
+                    var html = !string.IsNullOrWhiteSpace(renderData.Html)
+                        ? renderData.Html
+                        : await _htmlRenderer.RenderAsync(resolved.Version.template_path, renderData.Model);
+
                     var storage = _artifactPathService.CreatePdfStoragePath(
                         resolved.Template.template_code,
                         renderData.BusinessNo.IsNullOrWhiteSpace() ? identity.BusinessPk : renderData.BusinessNo,

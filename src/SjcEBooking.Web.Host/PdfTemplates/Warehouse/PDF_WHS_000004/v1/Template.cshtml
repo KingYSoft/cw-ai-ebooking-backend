@@ -1,0 +1,675 @@
+@model Sjc.Application.Pdf.Dto.WhsDiOrderPdfOutput
+@{
+    Layout = null;
+
+    string S(object value) => value == null ? "" : Convert.ToString(value);
+    string Or(object value, string fallback = "")
+    {
+        var text = S(value);
+        return string.IsNullOrWhiteSpace(text) ? fallback : text;
+    }
+
+    var items = Model?.Items ?? new System.Collections.Generic.List<Sjc.Application.Pdf.Dto.WhsDiOrderItemOutput>();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DI ORDER - CFS BOOKING FORM</title>
+    <style>
+        @@page {
+            size: A4 portrait;
+            margin: 7mm;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            color: #111;
+            background: #e9eeee;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 8.2pt;
+            line-height: 1.15;
+        }
+
+        body { padding: 18px 10px; }
+
+        .page {
+            width: min(100%, 196mm);
+            min-height: 283mm;
+            margin: 0 auto;
+            padding: 0;
+            position: relative;
+            background: #fff;
+            box-shadow: 0 1mm 4mm rgba(0,0,0,.18);
+        }
+
+        .mono {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 8.1pt;
+            line-height: 1.2;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            min-width: 0;
+        }
+
+        .topline {
+            min-height: 9mm;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+            align-items: center;
+            gap: 4mm;
+            padding: 1.5mm 4mm;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 8.5pt;
+            letter-spacing: .15px;
+        }
+
+        .topline > div { min-width: 0; overflow-wrap: anywhere; }
+        .topline > div:last-child { text-align: right; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+            border: 1px solid #111;
+            border-bottom: 0;
+        }
+
+        .cell {
+            min-width: 0;
+            min-height: 8mm;
+            padding: 1.1mm 1.2mm;
+            border-right: 1px solid #111;
+            border-bottom: 1px solid #111;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .cell:nth-child(2n) { border-right: 0; }
+        .label { font-weight: 700; font-size: 8.8pt; }
+        .under { text-decoration: underline; }
+        .data { padding: 2mm 3mm; }
+        .party-name { margin-bottom: 1mm; font-weight: 400; }
+
+        .shipper-cell, .brand-cell { min-height: 31mm; }
+        .brand-cell {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: center;
+            padding: 1.5mm 2mm;
+        }
+
+        .logo {
+            width: 23mm;
+            height: 13mm;
+            margin: 0 auto 1mm;
+            display: block;
+            object-fit: contain;
+            max-width: 100%;
+        }
+
+        .brand-name {
+            font-size: 11pt;
+            font-weight: 700;
+            line-height: 1.15;
+            margin-top: .5mm;
+            overflow-wrap: anywhere;
+        }
+
+        .doc-title { font-size: 17pt; font-weight: 700; margin-top: 3mm; line-height: 1.1; }
+        .doc-subtitle { font-size: 11pt; font-weight: 700; font-style: italic; margin-top: 4mm; }
+
+        .id-cell {
+            min-height: 8mm;
+            display: flex;
+            align-items: center;
+            gap: 8mm;
+        }
+
+        .customer-cell {
+            min-height: 8mm;
+            display: grid;
+            grid-template-columns: minmax(0, 26%) minmax(0, 1fr);
+            align-items: center;
+            padding: 1.1mm 1.2mm;
+        }
+
+        .customer-label {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            border-right: 1px solid #111;
+            padding-right: 2mm;
+        }
+
+        .customer-value { padding-left: 5mm; min-width: 0; }
+
+        .consignee-cell { min-height: 27mm; }
+        .factory-cell {
+            min-height: 25mm;
+            display: grid;
+            grid-template-columns: minmax(0, 27%) minmax(0, 1fr);
+            align-items: stretch;
+            padding: 0;
+        }
+
+        .factory-label {
+            display: flex;
+            align-items: flex-start;
+            border-right: 1px solid #111;
+            padding: 1.1mm 1.2mm;
+            font-size: 9pt;
+            font-weight: 700;
+        }
+
+        .factory-value { padding: 5mm; }
+
+        .notify-grid {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+            border-bottom: 1px solid #111;
+        }
+
+        .notify-title {
+            min-height: 18mm;
+            padding: 1.1mm 1.2mm;
+            border-right: 1px solid #111;
+            font-weight: 700;
+        }
+
+        .notify-right { min-width: 0; display: grid; grid-template-rows: auto 1fr; }
+        .freight-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+            min-height: 8mm;
+            border-bottom: 1px solid #111;
+        }
+
+        .freight-line {
+            min-width: 0;
+            padding: 2mm 1.2mm;
+            font-weight: 700;
+            border-right: 1px solid #111;
+            overflow-wrap: anywhere;
+        }
+
+        .freight-line:last-child { border-right: 0; }
+        .freight-value { font-family: "Courier New", Courier, monospace; font-weight: 400; padding-left: 3mm; }
+        .notify-content { padding: 2mm 3mm; min-height: 10mm; }
+
+        .route-left {
+            min-height: 11mm;
+            border-right: 1px solid #111;
+            border-bottom: 1px solid #111;
+            padding: 1.1mm 1.2mm;
+        }
+
+        .route-right {
+            display: grid;
+            grid-template-columns: minmax(0, 16fr) minmax(0, 22fr) minmax(0, 21fr) minmax(0, 21fr) minmax(0, 20fr);
+            min-width: 0;
+            border-bottom: 1px solid #111;
+        }
+
+        .route-item {
+            min-width: 0;
+            padding: 1.1mm 1.2mm;
+            border-right: 1px solid #111;
+        }
+
+        .route-item:last-child { border-right: 0; }
+        .route-label { display: block; font-weight: 700; font-size: 8.4pt; margin-bottom: 2mm; }
+        .route-value { display: block; font-family: "Courier New", Courier, monospace; font-size: 8pt; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+
+        .cargo-section { border: 1px solid #111; border-top: 0; }
+        .cargo-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 24fr) minmax(0, 5.5fr) minmax(0, 5.5fr) minmax(0, 6.5fr) minmax(0, 26fr) minmax(0, 14fr) minmax(0, 10fr) minmax(0, 8.5fr);
+        }
+
+        .cargo-head > div {
+            min-width: 0;
+            min-height: 11mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1.1mm .8mm;
+            border-right: 1px solid #111;
+            border-bottom: 1px solid #111;
+            font-size: 8.2pt;
+            line-height: 1.12;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .cargo-head > div:last-child { border-right: 0; }
+
+        .cargo-item {
+            min-width: 0;
+            min-height: 98mm;
+            display: grid;
+            grid-template-columns: minmax(0, 24fr) minmax(0, 5.5fr) minmax(0, 5.5fr) minmax(0, 6.5fr) minmax(0, 26fr) minmax(0, 14fr) minmax(0, 10fr) minmax(0, 8.5fr);
+            border-bottom: 1px solid #111;
+        }
+
+        .cargo-item:last-child { border-bottom: 0; }
+
+        .cargo-cell {
+            min-width: 0;
+            padding: 5mm 1mm;
+            border-right: 1px solid #111;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .cargo-cell:last-child { border-right: 0; }
+        .cargo-left { padding: 5mm 2.5mm; }
+        .cargo-num { text-align: center; }
+        .cargo-desc { padding: 5mm 2mm; }
+        .cargo-block { margin-bottom: 1.2mm; }
+        .cargo-mid { margin-top: 23mm; padding-left: 1mm; }
+        .cargo-center { text-align: center; }
+        .cargo-spacer { height: 15mm; }
+
+        .freight-stamp {
+            min-height: 9mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 8.5pt;
+            padding: 2mm;
+        }
+
+        .total-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 28fr) minmax(0, 24fr) minmax(0, 24fr) minmax(0, 24fr);
+            border: 1px solid #111;
+            border-top: 0;
+        }
+
+        .total-cell {
+            min-width: 0;
+            min-height: 8mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1mm 1.5mm;
+            border-right: 1px solid #111;
+            font-size: 14pt;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+            text-align: center;
+        }
+
+        .total-cell:first-child { justify-content: flex-start; }
+        .total-cell:last-child { border-right: 0; justify-content: flex-end; }
+
+        .swpm {
+            min-height: 6mm;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #111;
+            border-top: 0;
+            font-weight: 700;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+            border: 1px solid #111;
+            border-top: 0;
+        }
+
+        .legal-cell, .warehouse-cell { min-width: 0; padding: 2mm; }
+        .legal-cell { border-right: 1px solid #111; }
+        .legal { font-size: 8.2pt; font-weight: 700; line-height: 1.32; }
+        .warehouse-title { font-size: 9.5pt; font-weight: 700; text-decoration: underline; margin-bottom: 1mm; }
+        .warehouse-label { text-decoration: underline; }
+        .warehouse-text { font-size: 8.5pt; line-height: 1.3; overflow-wrap: anywhere; }
+        .terms { color: #555; font-size: 7.6pt; line-height: 1.25; margin-top: 7mm; }
+
+        @@media screen and (max-width: 900px) {
+            body { padding: 12px 8px; }
+            .page { width: 100%; min-height: 0; }
+            .form-grid { grid-template-columns: minmax(0, 1fr); }
+            .cell { border-right: 0; }
+            .brand-cell { border-top: 0; }
+            .notify-grid { grid-template-columns: minmax(0, 1fr); }
+            .notify-title { min-height: auto; border-right: 0; border-bottom: 1px solid #111; }
+            .route-left { border-right: 0; }
+            .route-right { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .route-item { border-bottom: 1px solid #111; }
+            .route-item:nth-child(2n) { border-right: 0; }
+            .cargo-head { display: none; }
+            .cargo-item {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                min-height: 0;
+            }
+            .cargo-cell {
+                border-bottom: 1px solid #111;
+                padding: 8px;
+                text-align: left;
+            }
+            .cargo-cell::before {
+                content: attr(data-label);
+                display: block;
+                margin-bottom: 4px;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 7pt;
+                font-weight: 700;
+                text-transform: uppercase;
+            }
+            .cargo-cell:nth-child(2n) { border-right: 0; }
+            .cargo-left, .cargo-desc { padding: 8px; }
+            .cargo-mid { margin-top: 8px; }
+            .cargo-spacer { height: 6px; }
+            .total-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .total-cell { font-size: 11pt; border-bottom: 1px solid #111; }
+            .total-cell:nth-child(2n) { border-right: 0; }
+            .footer-grid { grid-template-columns: minmax(0, 1fr); }
+            .legal-cell { border-right: 0; border-bottom: 1px solid #111; }
+            .terms { margin-top: 12px; }
+        }
+
+        @@media screen and (max-width: 520px) {
+            .topline { grid-template-columns: minmax(0, 1fr); gap: 2mm; }
+            .topline > div:last-child { text-align: left; }
+            .freight-grid { grid-template-columns: minmax(0, 1fr); }
+            .freight-line { border-right: 0; border-bottom: 1px solid #111; }
+            .route-right { grid-template-columns: minmax(0, 1fr); }
+            .route-item { border-right: 0; }
+            .cargo-item { grid-template-columns: minmax(0, 1fr); }
+            .cargo-cell { border-right: 0; }
+            .total-grid { grid-template-columns: minmax(0, 1fr); }
+            .total-cell { border-right: 0; justify-content: flex-start; }
+            .total-cell:last-child { justify-content: flex-start; }
+        }
+
+        @@media print {
+            html, body {
+                width: 100%;
+                min-height: 0;
+                background: #fff;
+                padding: 0;
+            }
+
+            .page {
+                width: 196mm;
+                min-height: 283mm;
+                margin: 0;
+                box-shadow: none;
+                background: #fff;
+            }
+
+            .form-grid {
+                grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+            }
+
+            .notify-grid { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); }
+            .route-right { grid-template-columns: minmax(0, 16fr) minmax(0, 22fr) minmax(0, 21fr) minmax(0, 21fr) minmax(0, 20fr); }
+            /*
+             * Chromium print pagination:
+             * use table formatting for the cargo rows instead of CSS Grid.
+             * Grid rows with a fixed minimum height and break-inside:avoid
+             * were being pushed wholesale onto the next page.
+             */
+            .cargo-head {
+                display: table;
+                width: 100%;
+                table-layout: fixed;
+                border-collapse: collapse;
+            }
+
+            .cargo-head > div {
+                display: table-cell;
+                vertical-align: middle;
+            }
+
+            .cargo-item {
+                display: table;
+                width: 100%;
+                table-layout: fixed;
+                border-collapse: collapse;
+                min-height: 0;
+                height: auto;
+                break-inside: auto;
+                page-break-inside: auto;
+            }
+
+            .cargo-item > .cargo-cell {
+                display: table-cell;
+                vertical-align: top;
+                height: auto;
+                padding: 2.5mm 1mm;
+            }
+
+            .cargo-head > div:nth-child(1),
+            .cargo-item > .cargo-cell:nth-child(1) { width: 24%; }
+            .cargo-head > div:nth-child(2),
+            .cargo-item > .cargo-cell:nth-child(2) { width: 5.5%; }
+            .cargo-head > div:nth-child(3),
+            .cargo-item > .cargo-cell:nth-child(3) { width: 5.5%; }
+            .cargo-head > div:nth-child(4),
+            .cargo-item > .cargo-cell:nth-child(4) { width: 6.5%; }
+            .cargo-head > div:nth-child(5),
+            .cargo-item > .cargo-cell:nth-child(5) { width: 26%; }
+            .cargo-head > div:nth-child(6),
+            .cargo-item > .cargo-cell:nth-child(6) { width: 14%; }
+            .cargo-head > div:nth-child(7),
+            .cargo-item > .cargo-cell:nth-child(7) { width: 10%; }
+            .cargo-head > div:nth-child(8),
+            .cargo-item > .cargo-cell:nth-child(8) { width: 8.5%; }
+
+            .cargo-cell::before { content: none; }
+            .cargo-mid { margin-top: 8mm; }
+            .cargo-spacer { height: 6mm; }
+            .total-grid { grid-template-columns: minmax(0, 28fr) minmax(0, 24fr) minmax(0, 24fr) minmax(0, 24fr); }
+            .footer-grid { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); }
+
+            .form-grid, .total-grid, .swpm, .footer-grid,
+            .route-left, .route-right, .cell {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            /* Cargo must use normal print flow; do not force an entire
+               oversized grid row to the next page. */
+            .cargo-section,
+            .cargo-item,
+            .cargo-cell {
+                break-inside: auto;
+                page-break-inside: auto;
+            }
+
+            .topline { min-height: 9mm; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <div class="topline">
+        <div>
+            <strong>@S(Model?.FactoryName)</strong>
+            <span> ( ITEM NO. @S(Model?.ItemNo) ) O/C # @S(Model?.OcNo)</span>
+        </div>
+        <div>REF NO. @S(Model?.RefNo)</div>
+    </div>
+
+    <section class="form-grid">
+        <div class="cell shipper-cell">
+            <div class="label under">Shipper:</div>
+            <div class="data mono">
+                <div class="party-name">@S(Model?.ShipperName)</div>
+                @S(Model?.ShipperAddress)
+            </div>
+            <div class="label under">E-mail:</div>
+            <div class="mono">@S(Model?.ShipperEmail)</div>
+            <div class="mono">TEL: @S(Model?.ShipperTel)</div>
+        </div>
+
+        <div class="cell brand-cell">
+            @if (!string.IsNullOrWhiteSpace(Model?.LogoDataUri))
+            {
+                <img class="logo" src="@Model.LogoDataUri" alt="Branch Logo" />
+            }
+            <div class="brand-name">@Or(Model?.CompanyName, "SJ Clemenger International Freight")<br />(Vietnam) Company Ltd</div>
+            <div class="doc-title">DI ORDER</div>
+            <div class="doc-subtitle">CFS BOOKING FORM (CFS/CY)</div>
+        </div>
+
+        <div class="cell id-cell">
+            <span class="label">SJ Ref #</span>
+            <span class="mono">@S(Model?.SjRefNo)</span>
+        </div>
+
+        <div class="cell customer-cell">
+            <div class="customer-label label">Customer:</div>
+            <div class="customer-value mono">@S(Model?.CustomerCode)&nbsp;&nbsp; @S(Model?.CustomerName)</div>
+        </div>
+
+        <div class="cell consignee-cell">
+            <div class="label">Consignee:</div>
+            <div class="data mono">
+                <div class="party-name">@S(Model?.ConsigneeName)</div>
+                @S(Model?.ConsigneeAddress)
+            </div>
+        </div>
+
+        <div class="cell factory-cell">
+            <div class="factory-label">Factory<br />address:</div>
+            <div class="factory-value mono">@S(Model?.FactoryAddress)</div>
+        </div>
+
+        <div class="notify-grid">
+            <div class="notify-title">Notify Party</div>
+            <div class="notify-right">
+                <div class="freight-grid">
+                    <div class="freight-line">Sea Freight Collect</div>
+                    <div class="freight-line">Trucker:<span class="freight-value">@S(Model?.Trucker)</span></div>
+                </div>
+                <div class="notify-content mono">@S(Model?.NotifyParty)</div>
+            </div>
+        </div>
+
+        <div class="route-left">
+            <span class="route-label">Ocean Vessel/Voy:</span>
+            <span class="route-value">@S(Model?.VesselVoyage)</span>
+        </div>
+        <div class="route-right">
+            <div class="route-item">
+                <span class="route-label">ETD:</span>
+                <span class="route-value">@S(Model?.ETD)</span>
+            </div>
+            <div class="route-item">
+                <span class="route-label">Mattel S/O No.:</span>
+                <span class="route-value">@S(Model?.MattelSONo)</span>
+            </div>
+            <div class="route-item">
+                <span class="route-label">Port of loading:</span>
+                <span class="route-value">@S(Model?.PortOfLoading)</span>
+            </div>
+            <div class="route-item">
+                <span class="route-label">Port of discharge</span>
+                <span class="route-value">@S(Model?.PortOfDischarge)</span>
+            </div>
+            <div class="route-item">
+                <span class="route-label">Place of delivery</span>
+                <span class="route-value">@S(Model?.PlaceOfDelivery)</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="cargo-section">
+        <div class="cargo-grid cargo-head">
+            <div>Marks and Numbers of Container<br /><br />(Particulars Declared by Shipper)</div>
+            <div>CTNS</div>
+            <div>STD<br />PK</div>
+            <div>PCS</div>
+            <div>Description of Goods<br />(particulars declared by shipper)</div>
+            <div>Gross Weight<br /><br />KGS</div>
+            <div>Measurement<br />CBM</div>
+            <div>Serial<br />Number</div>
+        </div>
+
+        @foreach (var item in items)
+        {
+            <div class="cargo-item">
+                <div class="cargo-cell cargo-left mono" data-label="Marks and Numbers">
+                    <div class="cargo-block">ROSS P.O. # @S(item?.PoNo)</div>
+                    <div class="cargo-block">STYLE # @S(item?.StyleNo)</div>
+                    <div class="cargo-block">SKU # @S(item?.SkuNo)</div>
+                    <div class="cargo-block">INNER PACK : @S(item?.InnerPack) PCS</div>
+                    <div class="cargo-block">MASTER PACK : @S(item?.MasterPack) PCS</div>
+                    <div class="cargo-block">@S(item?.GoodsDescription)</div>
+                    <div class="cargo-block">MADE IN @S(item?.CountryOfOrigin)</div>
+                    <div class="cargo-mid cargo-center">@S(item?.Cartons) CTNS</div>
+                    <div class="cargo-spacer"></div>
+                    <div class="cargo-center">@S(item?.Dimensions)</div>
+                </div>
+                <div class="cargo-cell cargo-num mono" data-label="CTNS">@S(item?.Cartons)</div>
+                <div class="cargo-cell cargo-num mono" data-label="STD PK">@S(item?.MasterPack)</div>
+                <div class="cargo-cell cargo-num mono" data-label="PCS">@S(item?.TotalPieces)</div>
+                <div class="cargo-cell cargo-desc mono" data-label="Description of Goods">
+                    <div class="cargo-center">DELIVERY ON @S(item?.DeliveryDate)</div>
+                    <div class="cargo-mid">
+                        VENDOR&nbsp;&nbsp; :&nbsp; @S(item?.Vendor)<br />
+                        ITEM NO. :&nbsp; @S(item?.ItemNo)<br /><br />
+                        <div class="cargo-center">( @S(item?.Description) )</div>
+                        <div class="cargo-center">@S(item?.PiecesPerCarton)PCS/CTN&nbsp; @S(item?.CbmPerCarton)/CTN&nbsp; TTL:&nbsp; @S(item?.TotalPieces)PCS</div>
+                        <div class="cargo-center">@S(item?.KgPerCarton) KG/CTN&nbsp; TTL: KGS=&nbsp; @S(item?.TotalKgs)</div>
+                        <div class="cargo-center">HARMONIZED CODE: @S(item?.HarmonizedCode)</div>
+                        <div class="cargo-center">@S(item?.CustomerCode)&nbsp; @S(item?.CustomerName)</div>
+                    </div>
+                </div>
+                <div class="cargo-cell cargo-num mono" data-label="Gross Weight KGS">@S(item?.TotalKgs)</div>
+                <div class="cargo-cell cargo-num mono" data-label="Measurement CBM">@S(item?.TotalCbm)</div>
+                <div class="cargo-cell cargo-num mono" data-label="Serial Number">@S(item?.SerialNumber)</div>
+            </div>
+        }
+
+        <div class="freight-stamp">FREIGHT COLLECT</div>
+    </section>
+
+    <section class="total-grid">
+        <div class="total-cell">TOTAL:</div>
+        <div class="total-cell">@S(Model?.TotalCtns) CTNS/</div>
+        <div class="total-cell">@S(Model?.TotalKgs) KGS /</div>
+        <div class="total-cell">@S(Model?.TotalCbm) CBM</div>
+    </section>
+
+    <div class="swpm">@Or(Model?.SwpmText, "NO SWPM")</div>
+
+    <section class="footer-grid">
+        <div class="legal-cell">
+            <div class="legal">
+                The Company received the goods or the containers or the packages said to contains the goods as specified herein for the custody and carriage of the said goods or the said containers or packages in accordance with the terms and conditions of the Carriers regular form of Bill of Lading which shall be deemed to be incorporated herein. Neither carrier nor the Company are responsible for cargo being shut out or offloaded or consequence arising therefrom.
+                <br />
+                For and on behalf of SJ Clemenger International (Vietnam) Company Ltd acknowledge receipt of the Shipper's booking.
+            </div>
+        </div>
+        <div class="warehouse-cell">
+            <div class="warehouse-title">CFS Warehouse code: @S(Model?.CfsWarehouseCode)</div>
+            <div class="warehouse-text">
+                <span class="warehouse-label">Warehouse Address:</span><br />
+                @S(Model?.WarehouseAddressVi)<br />
+                @S(Model?.WarehouseAddressEn)<br />
+                Contact person: @S(Model?.WarehouseContact)
+            </div>
+            <div class="terms">
+                @Or(Model?.TradingConditions, "All transactions are subject to the Company's Standard Trading Conditions (copy is available upon request) which in certain circumstances limit or exempt the Company's liability.")
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

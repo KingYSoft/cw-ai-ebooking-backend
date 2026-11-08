@@ -1,0 +1,728 @@
+@using System
+@using System.Collections.Generic
+@using System.Linq
+@using Sjc.Application.Pdf.Dto
+@model WhsOrderCRPdfOutput
+@{
+var rows = Model?.CargoRows?? new List<WhsOrderCRItemOutput>();
+
+    var totalPackages = Model?.TotalPackages ?? 0m;
+    var totalGrossWeight = Model?.TotalGrossWeight ?? 0m;
+    var totalMeasurement = Model?.TotalMeasurement ?? 0m;
+    }
+    <!DOCTYPE html>
+    <html>
+
+    <head>
+        <meta charset="utf-8" />
+        <style>
+            @@page {
+                size: A4 portrait;
+                margin: 10mm 9mm 8mm 9mm;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            html,
+            body {
+                margin: 0;
+                padding: 0;
+                color: #111;
+                background: #fff;
+                font-family: Arial, Helvetica, sans-serif;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            body {
+                font-size: 7.2pt;
+            }
+
+            .page {
+                width: 192mm;
+                margin: 0 auto;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+            }
+
+            .company-header {
+                height: 15mm;
+                padding: 0 1mm 2mm;
+                vertical-align: top;
+                font-size: 8.4pt;
+                line-height: 1.35;
+                font-weight: 600;
+            }
+
+            .company-subtitle {
+                font-size: 7.5pt;
+                font-weight: normal;
+            }
+
+            .document-title {
+                height: 7mm;
+                text-align: right;
+                vertical-align: bottom;
+                padding: 0 1mm 1mm;
+                font-size: 10pt;
+                font-weight: bold;
+                border-bottom: 0.35mm solid #111;
+            }
+
+            .main-grid td {
+                border-bottom: 0.25mm solid #222;
+                padding: 1.1mm 1.3mm;
+                vertical-align: top;
+                overflow-wrap: anywhere;
+            }
+
+            .main-grid .right-divider {
+                border-left: 0.25mm solid #222;
+            }
+
+            .field-label {
+                display: block;
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 6.7pt;
+                font-weight: bold;
+                line-height: 1.15;
+                margin-bottom: 1mm;
+            }
+
+            .field-value {
+                font-family: "Courier New", Courier, monospace;
+                font-size: 7.6pt;
+                line-height: 1.24;
+                white-space: pre-line;
+                overflow-wrap: anywhere;
+            }
+
+            .party-name {
+                font-weight: bold;
+            }
+
+            .shipper-row {
+                height: 27mm;
+            }
+
+            .consignee-row {
+                height: 29mm;
+            }
+
+            .notify-row {
+                height: 27mm;
+            }
+
+            .number-cell {
+                padding: 0 !important;
+            }
+
+            .number-cell .number-label {
+                padding: 1mm 1.3mm 0.5mm;
+                font-size: 6.7pt;
+                font-weight: bold;
+            }
+
+            .number-cell .number-value {
+                min-height: 8mm;
+                padding: 1.5mm;
+                text-align: center;
+                vertical-align: middle;
+                font-family: "Courier New", Courier, monospace;
+                font-size: 11pt;
+                font-weight: bold;
+                border-top: 0.25mm solid #222;
+            }
+
+            .export-cell {
+                height: 15mm;
+            }
+
+            .transport-grid td {
+                border-bottom: 0.25mm solid #222;
+                border-left: 0.25mm solid #222;
+                padding: 1mm 1.2mm;
+                vertical-align: top;
+                overflow-wrap: anywhere;
+            }
+
+            .transport-grid tr td:first-child {
+                border-left: 0;
+            }
+
+            .transport-grid .transport-value {
+                min-height: 4mm;
+                font-family: "Courier New", Courier, monospace;
+                font-size: 7.4pt;
+                line-height: 1.2;
+                white-space: pre-line;
+            }
+
+            .transport-row-1 {
+                height: 9mm;
+            }
+
+            .transport-row-2 {
+                height: 9mm;
+            }
+
+            .transport-row-3 {
+                height: 9mm;
+            }
+
+            .goods-section-title {
+                text-align: center;
+                font-size: 7.2pt;
+                font-weight: bold;
+                padding: 1.7mm 1mm;
+                border-bottom: 0.35mm solid #111;
+                letter-spacing: 0.05px;
+            }
+
+            .cargo-table {
+                margin-top: 0;
+                border-collapse: collapse;
+            }
+
+            .cargo-table thead th {
+                height: 12mm;
+                border-bottom: 0.35mm solid #111;
+                padding: 1mm 0.8mm;
+                vertical-align: middle;
+                text-align: center;
+                font-size: 6.4pt;
+                line-height: 1.18;
+                font-weight: bold;
+            }
+
+            .cargo-table td {
+                padding: 1mm 1mm;
+                vertical-align: top;
+                overflow-wrap: anywhere;
+                font-family: "Courier New", Courier, monospace;
+                font-size: 7.2pt;
+                line-height: 1.2;
+            }
+
+            .cargo-table .container-row td {
+                height: 7mm;
+                border-bottom: 0.25mm dashed #222;
+                padding: 1.5mm 2mm;
+                font-weight: bold;
+                font-size: 8pt;
+            }
+
+            .cargo-table .said-row td {
+                height: 6mm;
+                text-align: center;
+                font-family: Arial, Helvetica, sans-serif;
+                font-weight: bold;
+                font-size: 7pt;
+                border-bottom: 0.25mm dashed #222;
+            }
+
+            .cargo-table tbody tr.item-row td {
+                border-left: 0.2mm solid #222;
+                border-right: 0.2mm solid #222;
+                min-height: 7mm;
+            }
+
+            .cargo-table tbody tr.item-row td:first-child {
+                border-left: 0;
+            }
+
+            .cargo-table tbody tr.item-row td:last-child {
+                border-right: 0;
+            }
+
+            .cargo-table .market,
+            .cargo-table .qty,
+            .cargo-table .weight,
+            .cargo-table .cbm {
+                text-align: right;
+                white-space: nowrap;
+            }
+
+            .cargo-table .market {
+                text-align: left;
+            }
+
+            .cargo-table .description {
+                white-space: pre-line;
+            }
+
+            .cargo-table .item-code {
+                white-space: pre-line;
+            }
+
+            .cargo-table .blank-area td {
+                height: 42mm;
+                border-bottom: 0.25mm solid #222;
+            }
+
+            .cargo-table tfoot td {
+                height: 7mm;
+                border-top: 0.25mm solid #222;
+                border-bottom: 0.25mm solid #222;
+                padding: 1.3mm 1mm;
+                font-family: "Courier New", Courier, monospace;
+                font-size: 7.5pt;
+                font-weight: bold;
+                vertical-align: middle;
+            }
+
+            .cargo-table .total-label {
+                text-align: right;
+                padding-right: 3mm;
+            }
+
+            .cargo-total-packages {
+                text-align: center;
+                font-family: "Courier New", Courier, monospace;
+                font-size: 7.4pt;
+                font-weight: bold;
+                padding: 1.8mm 1mm;
+                border-bottom: 0.3mm solid #111;
+            }
+
+            .footer-grid {
+                margin-top: 1mm;
+            }
+
+            .footer-grid td {
+                border-bottom: 0.25mm solid #222;
+                padding: 1.5mm 1.7mm;
+                vertical-align: top;
+            }
+
+            .footer-grid .declaration {
+                width: 56%;
+                border-right: 0.25mm solid #222;
+                font-size: 6.2pt;
+                line-height: 1.22;
+            }
+
+            .footer-grid .issuer {
+                width: 44%;
+                font-size: 6.2pt;
+                line-height: 1.25;
+            }
+
+            .issuer-name {
+                font-weight: bold;
+                margin-top: 0.5mm;
+            }
+
+            .non-negotiable {
+                margin-top: 15mm;
+                text-align: center;
+                font-size: 6.7pt;
+                line-height: 1.5;
+                font-weight: bold;
+            }
+
+            .issue-row td {
+                height: 9mm;
+                padding: 2mm 1.7mm;
+                font-size: 7pt;
+                font-weight: bold;
+                vertical-align: middle;
+            }
+
+            .issue-date {
+                text-align: center;
+                font-family: "Courier New", Courier, monospace;
+            }
+
+            .standard-terms {
+                padding: 2mm 3mm 0;
+                text-align: center;
+                font-size: 5.9pt;
+                line-height: 1.2;
+            }
+
+            .no-wrap {
+                white-space: nowrap;
+            }
+
+            .page-break-avoid,
+            .main-grid,
+            .transport-grid,
+            .cargo-table,
+            .footer-grid {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="page">
+
+            <!-- Company heading -->
+            <table>
+                <tr>
+                    <td class="company-header">
+                        @Model?.CompanyName<br />
+                        @* SJ CLEMENGER INTERNATIONAL FREIGHT (VIETNAM) COMPANY LTD<br /> *@
+                        <span class="company-subtitle">(hereinafter referred to as “the Company”)</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="document-title">CARGO RECEIPT</td>
+                </tr>
+            </table>
+
+            <!-- Shipper and document references -->
+            <table class="main-grid">
+                <colgroup>
+                    <col style="width:45%">
+                    <col style="width:26%">
+                    <col style="width:29%">
+                </colgroup>
+                <tr class="shipper-row">
+                    <td rowspan="2">
+                        <span class="field-label">Shipper</span>
+                        @if (Model?.Shipper != null)
+                        {
+                        <div class="field-value party-name">
+                            @Model.Shipper.Name
+                        </div>
+
+                        <div class="field-value">
+                            @Model.Shipper.Address
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Shipper.Contact))
+                        {
+                        <div class="field-value">
+                            CONTACT: @Model.Shipper.Contact
+                        </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Shipper.Telephone))
+                        {
+                        <div class="field-value">
+                            TEL: @Model.Shipper.Telephone
+                        </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Shipper.Mobile))
+                        {
+                        <div class="field-value">
+                            MOBILE: @Model.Shipper.Mobile
+                        </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Shipper.Email))
+                        {
+                        <div class="field-value">
+                            EMAIL: @Model.Shipper.Email
+                        </div>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(Model.Shipper.Fax))
+                        {
+                        <div class="field-value">
+                            FAX: @Model.Shipper.Fax
+                        </div>
+                        }
+                        }
+                    </td>
+                    <td class="right-divider number-cell">
+                        <div class="number-label">Documentation No.</div>
+                        <div class="number-value">@Model?.DocumentationNo</div>
+                    </td>
+                    <td class="right-divider number-cell">
+                        <div class="number-label">Cargo Receipt No.</div>
+                        <div class="number-value">@Model?.CargoReceiptNo</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="2" class="right-divider export-cell">
+                        <span class="field-label">Export Reference (for reference only)</span>
+                        <div class="field-value">@Model?.ExportReference</div>
+                    </td>
+                </tr>
+
+                <!-- Consignee and origin -->
+                <tr class="consignee-row">
+                    <td>
+                        <span class="field-label">Consignee</span>
+                        @if (Model?.Consignee != null)
+                        {
+                        <div class="field-value party-name">@Model.Consignee.Name</div>
+                        <div class="field-value">@Model.Consignee.Address</div>
+                        @if (!string.IsNullOrWhiteSpace(Model.Consignee.Contact))
+                        {
+                        <div class="field-value">CONTACT: @Model.Consignee.Contact</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.Consignee.Telephone))
+                        {
+                        <div class="field-value">TEL: @Model.Consignee.Telephone</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.Consignee.Email))
+                        {
+                        <div class="field-value">EMAIL: @Model.Consignee.Email</div>
+                        }
+                        }
+                    </td>
+                    <td colspan="2" class="right-divider">
+                        <span class="field-label">Point and Country of origin of goods</span>
+                        <div class="field-value">@Model?.OriginOfGoods</div>
+                    </td>
+                </tr>
+
+                <!-- Notify parties -->
+                <tr class="notify-row">
+                    <td>
+                        <span class="field-label">Notify Party (Full Name/Address/Tel/Contact Person) (for reference
+                            only)</span>
+                        @if (Model?.NotifyParty != null)
+                        {
+                        <div class="field-value party-name">@Model.NotifyParty.Name</div>
+                        <div class="field-value">@Model.NotifyParty.Address</div>
+                        @if (!string.IsNullOrWhiteSpace(Model.NotifyParty.Contact))
+                        {
+                        <div class="field-value">CONTACT: @Model.NotifyParty.Contact</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.NotifyParty.Telephone))
+                        {
+                        <div class="field-value">TEL: @Model.NotifyParty.Telephone</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.NotifyParty.Email))
+                        {
+                        <div class="field-value">EMAIL: @Model.NotifyParty.Email</div>
+                        }
+                        }
+                    </td>
+                    <td colspan="2" class="right-divider">
+                        <span class="field-label">Also Notify Party / Delivery Agent/Door Delivery Address (for
+                            reference only)</span>
+                        @if (Model?.AlsoNotifyParty != null)
+                        {
+                        <div class="field-value party-name">@Model.AlsoNotifyParty.Name</div>
+                        <div class="field-value">@Model.AlsoNotifyParty.Address</div>
+                        @if (!string.IsNullOrWhiteSpace(Model.AlsoNotifyParty.Contact))
+                        {
+                        <div class="field-value">CONTACT: @Model.AlsoNotifyParty.Contact</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.AlsoNotifyParty.Telephone))
+                        {
+                        <div class="field-value">TEL: @Model.AlsoNotifyParty.Telephone</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.AlsoNotifyParty.Email))
+                        {
+                        <div class="field-value">EMAIL: @Model.AlsoNotifyParty.Email</div>
+                        }
+                        }
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Transport information -->
+            <table class="transport-grid">
+                <colgroup>
+                    <col style="width:23%">
+                    <col style="width:23%">
+                    <col style="width:27%">
+                    <col style="width:27%">
+                </colgroup>
+                <tr class="transport-row-1">
+                    <td colspan="2">
+                        <span class="field-label">Vessel Voyage (for reference only)</span>
+                        <div class="transport-value">@Model?.VesselVoyage</div>
+                    </td>
+                    <td>
+                        <span class="field-label">Pre-Carriage By (for reference only)</span>
+                        <div class="transport-value">@Model?.PreCarriageBy</div>
+                    </td>
+                    <td>
+                        <span class="field-label">Type of Movement (for reference only)</span>
+                        <div class="transport-value">@Model?.TypeOfMovement</div>
+                    </td>
+                </tr>
+                <tr class="transport-row-2">
+                    <td>
+                        <span class="field-label">Place of Receipt</span>
+                        <div class="transport-value">@Model?.PlaceOfReceipt</div>
+                    </td>
+                    <td>
+                        <span class="field-label">Port of Loading (for reference only)</span>
+                        <div class="transport-value">@Model?.PortOfLoading</div>
+                    </td>
+                    <td>
+                        <span class="field-label">Date Cargo Received</span>
+                        <div class="transport-value">@Model?.DateCargoReceived</div>
+                    </td>
+                    <td>
+                        <span class="field-label">Date Laden on Board (for reference only)</span>
+                        <div class="transport-value">@Model?.DateLadenOnBoard</div>
+                    </td>
+                </tr>
+                <tr class="transport-row-3">
+                    <td>
+                        <span class="field-label">Port of discharge (for reference only)</span>
+                        <div class="transport-value">@Model?.PortOfDischarge</div>
+                    </td>
+                    <td>
+                        <span class="field-label">Place of delivery (for reference only)</span>
+                        <div class="transport-value">@Model?.PlaceOfDelivery</div>
+                    </td>
+                    <td colspan="2">
+                        <span class="field-label">Loading Pier/Terminal (for reference only)</span>
+                        <div class="transport-value">@Model?.LoadingPierTerminal</div>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Cargo particulars -->
+            <div class="goods-section-title">
+                PARTICULARS OF THE GOODS FURNISHED BY SHIPPER AND ARE UNKNOWN TO THE COMPANY
+            </div>
+
+            <!-- Container / package summary heading: five columns as in the source CR -->
+            <table class="cargo-table">
+                <colgroup>
+                    <col style="width:25%">
+                    <col style="width:12%">
+                    <col style="width:30%">
+                    <col style="width:18%">
+                    <col style="width:15%">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>Container No.s w/Seal No.s<br />Marks and Numbers (for reference only)</th>
+                        <th>Quantity Packages</th>
+                        <th>Description of Packages and Goods<br />(including Hazardous Cargo Details, if any)</th>
+                        <th>Gross Weight (KGs)</th>
+                        <th>Measurement<br />(CBM)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="container-row">
+                        <td colspan="5">
+                            Container Number / Seal Number: @Model?.ContainerSummary
+                        </td>
+                    </tr>
+                    <tr class="said-row">
+                        <td colspan="5">SAID TO CONTAIN</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Cargo item detail: seven columns, matching the second header in the source CR -->
+            <table class="cargo-table cargo-detail-table">
+                <colgroup>
+                    <col style="width:12%">
+                    <col style="width:15%">
+                    <col style="width:14%">
+                    <col style="width:9%">
+                    <col style="width:30%">
+                    <col style="width:11%">
+                    <col style="width:9%">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th>Market</th>
+                        <th>Packing list<br />Number / DI PO no.</th>
+                        <th>Item Code<br />(with Dash)</th>
+                        <th>Quantity</th>
+                        <th>Description of goods</th>
+                        <th>Gross Weight (KG)</th>
+                        <th>Measurement (CBM)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (rows.Any())
+                    {
+                    @foreach (var item in rows)
+                    {
+                    <tr class="item-row">
+                        <td class="market">@item.Market</td>
+                        <td>@item.PackingListNumber</td>
+                        <td class="item-code">@item.ItemCode</td>
+                        <td class="qty">@item.Quantity.ToString("0.##")</td>
+                        <td class="description">@item.Description</td>
+                        <td class="weight">@item.GrossWeight.ToString("0.00")</td>
+                        <td class="cbm">@item.Measurement.ToString("0.00")</td>
+                    </tr>
+                    }
+                    }
+                    else
+                    {
+                    <tr class="blank-area">
+                        <td colspan="7">&nbsp;</td>
+                    </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="5" class="total-label">&nbsp;</td>
+                        <td class="weight">@totalGrossWeight.ToString("0.00") KGS</td>
+                        <td class="cbm">@totalMeasurement.ToString("0.00") CBM</td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <div class="cargo-total-packages">
+                TOTAL: (@totalPackages.ToString("0.##")) CARTON(S) ONLY.
+            </div>
+
+            <!-- Declaration and issuer -->
+            <table class="footer-grid">
+                <colgroup>
+                    <col style="width:56%">
+                    <col style="width:44%">
+                </colgroup>
+                <tr>
+                    <td class="declaration">
+                        The Company received the above goods in apparent good order and condition, unless otherwise
+                        indicated, from the shipper. The Company has no contract with the shipper. The Company acts for
+                        the consignee.<br />
+                        The Company’s receipt of the goods means the consignee’s receipt of the goods.<br />
+                        This CARGO RECEIPT is not negotiable and does not constitute title to the goods. This CARGO
+                        RECEIPT does not give any right to its holder to receive or transfer the goods. This CARGO
+                        RECEIPT is just a receipt confirming that the Company on behalf of the consignee has received
+                        the above goods from the shipper.
+                    </td>
+                    <td class="issuer">
+                        This Cargo Receipt is issued by<br />
+                        <div class="issuer-name">SJ Clemenger International Freight (Vietnam) Company Ltd</div>
+                        <div class="non-negotiable">
+                            NON-NEGOTIABLE<br />
+                            FOR VERIFICATION USE ONLY
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Issue date -->
+            <table>
+                <colgroup>
+                    <col style="width:22%">
+                    <col style="width:28%">
+                    <col style="width:50%">
+                </colgroup>
+                <tr class="issue-row">
+                    <td>Issue Date</td>
+                    <td class="issue-date">@Model?.IssueDate</td>
+                    <td>&nbsp;</td>
+                </tr>
+            </table>
+
+            <div class="standard-terms">
+                All transactions of the Company are subject to its Standard Trading Conditions (a copy is available upon
+                request), which in certain circumstances limit or exempt the Company’s liability.
+            </div>
+
+        </div>
+    </body>
+
+    </html>

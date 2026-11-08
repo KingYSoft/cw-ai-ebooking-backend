@@ -89,5 +89,12 @@ namespace SjcEBooking.Application.Pdf.Internal
         /// 获取或设置 Razor 模板模型。
         /// </summary>
         public object Model { get; set; }
+
+        /// <summary>
+        /// 获取或设置已经拼接完成的 HTML。
+        /// 如果该字段有值，则 PdfApplication 不再走 Razor 渲染。
+        /// 当前只有 consol invoice用得到
+        /// </summary>
+        public string Html { get; set; }
     }
 }

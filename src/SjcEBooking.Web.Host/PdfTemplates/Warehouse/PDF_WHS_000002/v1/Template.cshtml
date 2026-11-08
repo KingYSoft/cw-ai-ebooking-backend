@@ -1,0 +1,884 @@
+@* PDF_WHS_000002 *@
+@using System
+@using System.Collections.Generic
+@using System.Linq
+@using Sjc.Application.Pdf.Dto
+@model WhsOrderSIPdfOutput
+
+@{
+    var containerRows = Model?.ContainerRows
+        ?? new List<WhsOrderSIContainerOutput>();
+
+    var cargoRows = Model?.CargoRows
+        ?? new List<WhsOrderSICargoRowOutput>();
+
+    var visualRowCount = Math.Max(
+        1,
+        Math.Max(containerRows.Count, cargoRows.Count)
+    );
+}
+        <!DOCTYPE html>
+        <html lang="en">
+
+        <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <title>Shipping Instruction</title>
+            <style>
+                :root {
+                    --ink: #161616;
+                    --line: .28mm solid var(--ink);
+                    --thin: .18mm solid var(--ink);
+                    --dot: .16mm dotted #777;
+                    --font: Arial, Helvetica, sans-serif;
+                }
+
+                * {
+                    box-sizing: border-box;
+                }
+
+                html,
+                body {
+                    margin: 0;
+                    padding: 0;
+                    color: var(--ink);
+                    font-family: var(--font);
+                }
+
+                body {
+                    background: #e9edf1;
+                }
+
+                .page {
+                    width: 210mm;
+                    height: 297mm;
+                    margin: 12px auto;
+                    padding: 7mm 7mm 6mm;
+                    background: #fff;
+                    box-shadow: 0 2px 14px rgba(0, 0, 0, .18);
+                    display: flex;
+                    flex-direction: column;
+                }
+
+                /* A4 内容区：所有区域高度由同一套 Grid 控制 */
+                .form {
+                    width: 100%;
+                    height: 269mm;
+                    flex: 0 0 269mm;
+                    border: var(--line);
+                    display: grid;
+                    grid-template-rows: 10mm 35mm 37mm 37mm 10mm 10mm 10mm 8mm minmax(0, 1fr) 22mm;
+                    min-height: 0;
+                    font-size: 7pt;
+                    line-height: 1.18;
+                    overflow: hidden;
+                }
+
+                .section {
+                    min-width: 0;
+                    min-height: 0;
+                    display: grid;
+                    border-bottom: var(--line);
+                }
+
+                .section:last-child {
+                    border-bottom: 0;
+                }
+
+                .cell {
+                    min-width: 0;
+                    min-height: 0;
+                    padding: 1.2mm 1.5mm;
+                    overflow: hidden;
+                    overflow-wrap: anywhere;
+                }
+
+                .right-border {
+                    border-right: var(--thin);
+                }
+
+                .bottom-border {
+                    border-bottom: var(--thin);
+                }
+
+                .label {
+                    font-size: 6.4pt;
+                    line-height: 1.15;
+                }
+
+                .value {
+                    font-size: 7pt;
+                    line-height: 1.3;
+                    white-space: pre-line;
+                    overflow-wrap: anywhere;
+                }
+
+                .bold {
+                    font-weight: 700;
+                }
+
+                .title {
+                    font-size: 10pt;
+                    font-weight: 700;
+                    letter-spacing: .1px;
+                }
+
+                .muted {
+                    color: #333;
+                    font-size: 6pt;
+                }
+
+                .field-value {
+                    margin-top: 1mm;
+                    font-size: 7pt;
+                    line-height: 1.25;
+                    white-space: pre-line;
+                }
+
+                .party-content {
+                    margin-top: 1.4mm;
+                    font-size: 7pt;
+                    line-height: 1.28;
+                    white-space: pre-line;
+                }
+
+                .party-content .party-name {
+                    font-weight: 700;
+                    margin-bottom: .5mm;
+                }
+
+                .party-meta {
+                    margin-top: .5mm;
+                }
+
+                .empty-value {
+                    min-height: 2mm;
+                }
+
+                /* Header: 40 / 40 / 20 */
+                .header {
+                    grid-template-columns: 50% 30% 20%;
+                }
+
+                .header-title,
+                .header-country,
+                .header-date {
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                }
+
+                .header-title {
+                    border-right: var(--thin);
+                }
+
+                .header-country {
+                    border-right: var(--thin);
+                    font-size: 9pt;
+                    font-weight: 700;
+                }
+
+                .header-date {
+                    justify-content: space-between;
+                }
+
+                /* Shipper / Booking: 50 / 50 */
+                .shipper-booking {
+                    grid-template-columns: 50% 50%;
+                }
+
+                .shipper-box {
+                    display: flex;
+                    flex-direction: column;
+                    border-right: var(--thin);
+                }
+
+                .shipper-box .party-content {
+                    flex: 1;
+                }
+
+                .shipper-contact {
+                    margin-top: auto;
+                    padding-top: 1mm;
+                    font-size: 6.5pt;
+                    line-height: 1.25;
+                }
+
+                .booking-box {
+                    display: grid;
+                    grid-template-rows: 11mm minmax(0, 1fr);
+                    padding: 0;
+                }
+
+                .booking-number {
+                    padding: 1.2mm 1.5mm;
+                    border-bottom: var(--thin);
+                }
+
+                .bl-type {
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr) 16% 16% 16%;
+                    min-height: 0;
+                }
+
+                .bl-caption {
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    padding: 1.2mm 1.5mm;
+                }
+
+                .bl-option {
+                    border-left: var(--thin);
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: flex-start;
+                    padding: 1.5mm .5mm;
+                    text-align: center;
+                    font-size: 5.8pt;
+                }
+
+                .check {
+                    font-size: 8pt;
+                    font-weight: 700;
+                    margin-top: 1mm;
+                }
+
+                /* Party rows: left / right always 50 / 50 */
+                .party-row {
+                    grid-template-columns: 50% 50%;
+                }
+
+                .party-left {
+                    border-right: var(--thin);
+                }
+
+                .requirement {
+                    margin-top: 2mm;
+                    font-weight: 700;
+                    font-size: 7.2pt;
+                }
+
+                /* Vessel rows: left half split into 3 equal fields, right half one field */
+                .vessel-row {
+                    grid-template-columns: 50% 50%;
+                }
+
+                .vessel-left {
+                    display: grid;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    border-right: var(--thin);
+                    padding: 0;
+                }
+
+                .vessel-field {
+                    padding: 1.3mm 1.5mm;
+                    border-right: var(--thin);
+                    min-width: 0;
+                    overflow-wrap: anywhere;
+                }
+
+                .vessel-field:last-child {
+                    border-right: 0;
+                }
+
+                .vessel-right {
+                    padding: 1.3mm 1.5mm;
+                    font-weight: 700;
+                }
+
+                .vessel-mother .vessel-left {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+
+                /* Receipt row: three equal cells */
+                .receipt-row {
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                }
+
+                .receipt-cell {
+                    border-right: var(--thin);
+                }
+
+                .receipt-cell:last-child {
+                    border-right: 0;
+                }
+
+                .notice-row {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    text-align: center;
+                    font-weight: 700;
+                    font-size: 7pt;
+                    letter-spacing: .15px;
+                }
+
+                /* Cargo table: one table controls header, body and totals */
+                .cargo-section {
+                    display: block;
+                    min-height: 0;
+                    overflow: hidden;
+                }
+
+                .cargo-table {
+                    width: 100%;
+                    height: 100%;
+                    table-layout: fixed;
+                    border-collapse: collapse;
+                    border-spacing: 0;
+                    font-size: 6.2pt;
+                    line-height: 1.2;
+                }
+
+                .cargo-table col:nth-child(1) {
+                    width: 15%;
+                }
+
+                .cargo-table col:nth-child(2) {
+                    width: 7%;
+                }
+
+                .cargo-table col:nth-child(3) {
+                    width: 23%;
+                }
+
+                .cargo-table col:nth-child(4) {
+                    width: 16%;
+                }
+
+                .cargo-table col:nth-child(5) {
+                    width: 12%;
+                }
+
+                .cargo-table col:nth-child(6) {
+                    width: 10%;
+                }
+
+                .cargo-table col:nth-child(7) {
+                    width: 9%;
+                }
+
+                .cargo-table col:nth-child(8) {
+                    width: 8%;
+                }
+
+                .cargo-table th,
+                .cargo-table td {
+                    padding: .8mm .7mm;
+                    border-right: var(--thin);
+                    vertical-align: top;
+                    overflow-wrap: anywhere;
+                }
+
+                .cargo-table tr>*:last-child {
+                    border-right: 0;
+                }
+
+                .cargo-table thead {
+                    height: 13mm;
+                }
+
+                .cargo-table thead th {
+                    text-align: center;
+                    vertical-align: middle;
+                    font-weight: 400;
+                    font-size: 6pt;
+                    line-height: 1.12;
+                    border-bottom: var(--thin);
+                    padding: .7mm .4mm;
+                }
+
+                .cargo-table tbody {
+                    height: 100%;
+                }
+
+                .cargo-table tbody tr {
+                    height: @(100.0 / visualRowCount)%;
+                }
+
+                .cargo-table tbody td {
+                    border-bottom: var(--dot);
+                }
+
+                .cargo-table tbody td.marks-cell {
+                    padding: 2mm 1.3mm;
+                    white-space: pre-line;
+                    line-height: 1.45;
+                    vertical-align: top;
+                }
+
+                .cargo-table tbody td.numeric {
+                    text-align: right;
+                    white-space: nowrap;
+                }
+
+                .cargo-table tfoot {
+                    height: 6mm;
+                }
+
+                .cargo-table tfoot td {
+                    border-top: var(--line);
+                    border-bottom: 0;
+                    vertical-align: middle;
+                    text-align: center;
+                    font-size: 6.5pt;
+                    font-weight: 700;
+                    padding: .6mm;
+                }
+
+                /* Footer: four equal columns */
+                .payment-row {
+                    grid-template-columns: 25% 25% 25% 25%;
+                }
+
+                .payment-cell {
+                    border-right: var(--thin);
+                    padding: 1.2mm 1.5mm;
+                    min-width: 0;
+                }
+
+                .payment-cell:last-child {
+                    border-right: 0;
+                }
+
+                .payment-value {
+                    min-height: 4mm;
+                    margin: .7mm 0 1mm;
+                    border-bottom: .16mm solid #777;
+                    white-space: pre-line;
+                    overflow-wrap: anywhere;
+                }
+
+                .payment-text {
+                    font-size: 6.5pt;
+                    line-height: 1.3;
+                }
+
+                .footer-note {
+                    padding-top: 2.5mm;
+                    font-size: 6pt;
+                    line-height: 1.25;
+                }
+
+                .footer-note .vn {
+                    margin-top: 1mm;
+                    font-size: 5.7pt;
+                }
+
+                @@media screen and (max-width: 760px) {
+                    body {
+                        background: #fff;
+                    }
+
+                    .page {
+                        width: 100%;
+                        height: auto;
+                        min-height: 0;
+                        margin: 0;
+                        padding: 12px;
+                        box-shadow: none;
+                    }
+
+                    .form {
+                        height: auto;
+                        min-height: 1000px;
+                        flex-basis: auto;
+                        grid-template-rows: 45px 150px 150px 150px 50px 50px 50px 40px minmax(420px, 1fr) 100px;
+                    }
+
+                    .label,
+                    .muted {
+                        font-size: 8px;
+                    }
+
+                    .value,
+                    .party-content {
+                        font-size: 9px;
+                    }
+
+                    .cargo-table {
+                        font-size: 7px;
+                    }
+
+                    .cargo-table thead th {
+                        font-size: 7px;
+                    }
+
+                    .footer-note {
+                        font-size: 8px;
+                    }
+                }
+
+                @@media print {
+                    @@page {
+                        size: A4 portrait;
+                        margin: 0;
+                    }
+
+                    html,
+                    body {
+                        width: 210mm;
+                        height: 297mm;
+                        margin: 0;
+                        padding: 0;
+                        background: #fff;
+                    }
+
+                    .page {
+                        width: 210mm;
+                        height: 297mm;
+                        min-height: 297mm;
+                        margin: 0;
+                        padding: 7mm 7mm 6mm;
+                        box-shadow: none;
+                    }
+
+                    .form {
+                        height: 269mm;
+                        flex-basis: 269mm;
+                    }
+
+                    * {
+                        print-color-adjust: exact;
+                        -webkit-print-color-adjust: exact;
+                    }
+                }
+            </style>
+        </head>
+
+        <body>
+            <div class="page">
+                <main class="form">
+                    <!-- 1. Header -->
+                    <section class="section header">
+                        <div class="cell header-title">
+                            <div class="title">SHIPPING INSTRUCTION</div>
+                        </div>
+                        <div class="cell header-country">@Model?.Country</div>
+                        <div class="cell header-date">
+                            <div><span class="label">Date :</span> <span class="value">@Model?.Date</span></div>
+                            <div><span class="label">Attn :</span> <span class="value">@Model?.Attn</span></div>
+                        </div>
+                    </section>
+
+                    <!-- 2. Shipper / Booking -->
+                    <section class="section shipper-booking">
+                        <div class="cell shipper-box">
+                            <div class="label">Shipper/Exporter (complete name and address)</div>
+                            @if (Model?.Shipper != null)
+                            {
+                            <div class="party-content">
+                                <div class="party-name">@Model.Shipper.Name</div>
+                                <div>@Model.Shipper.Address</div>
+                                @if (!string.IsNullOrWhiteSpace(Model.Shipper.Contact)) { <div class="party-meta">
+                                    Contact: @Model.Shipper.Contact</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.Shipper.Email)) { <div>Email: @Model.Shipper.Email
+                                </div> }
+                            </div>
+                            <div class="shipper-contact">
+                                @if (!string.IsNullOrWhiteSpace(Model.Shipper.Telephone)) { <span>Tel:
+                                    @Model.Shipper.Telephone</span> }
+                                @if (!string.IsNullOrWhiteSpace(Model.Shipper.Mobile)) { <span>&nbsp;&nbsp;Mobile:
+                                    @Model.Shipper.Mobile</span> }
+                                @if (!string.IsNullOrWhiteSpace(Model.Shipper.Fax)) { <span>&nbsp;&nbsp;Fax:
+                                    @Model.Shipper.Fax</span> }
+                            </div>
+                            }
+                        </div>
+                        <div class="booking-box">
+                            <div class="booking-number">
+                                <div class="label">Booking no.</div>
+                                <div class="field-value">@Model?.BookingNo</div>
+                            </div>
+                            <div class="bl-type">
+                                <div class="bl-caption label">Bill of lading type<br />(Please mark which is
+                                    relevant)<br /><span class="field-value">@Model?.BillOfLadingType</span></div>
+                                <div class="bl-option">NEGOTIABLE<span class="check">@(Model?.IsNegotiable == true ? "✓"
+                                        : "")</span></div>
+                                <div class="bl-option">SEAWAY<span class="check">@(Model?.IsSeaway == true ? "✓" :
+                                        "")</span></div>
+                                <div class="bl-option">WEB<span class="check">@(Model?.IsWeb == true ? "✓" : "")</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 3. Consignee / Information Contact -->
+                    <section class="section party-row">
+                        <div class="cell party-left">
+                            <div class="label">Consignee (complete name and address)</div>
+                            @if (Model?.Consignee != null)
+                            {
+                            <div class="party-content">
+                                <div class="party-name">@Model.Consignee.Name</div>
+                                <div>@Model.Consignee.Address</div>
+                                @if (!string.IsNullOrWhiteSpace(Model.Consignee.Contact)) { <div class="party-meta">
+                                    Contact: @Model.Consignee.Contact</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.Consignee.Email)) { <div>Email:
+                                    @Model.Consignee.Email</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.Consignee.Telephone)) { <div>Phone:
+                                    @Model.Consignee.Telephone</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.Consignee.Mobile)) { <div>Mobile:
+                                    @Model.Consignee.Mobile</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.Consignee.Fax)) { <div>Fax: @Model.Consignee.Fax
+                                </div> }
+                            </div>
+                            }
+                        </div>
+                        <div class="cell">
+                            <div class="label">Information Contact</div>
+                            @if (Model?.InformationContact != null)
+                            {
+                            <div class="party-content">
+                                <div class="party-name">@Model.InformationContact.Name</div>
+                                <div>@Model.InformationContact.Address</div>
+                                @if (!string.IsNullOrWhiteSpace(Model.InformationContact.Contact)) { <div>Contact:
+                                    @Model.InformationContact.Contact</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.InformationContact.Telephone)) { <div>Phone:
+                                    @Model.InformationContact.Telephone</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.InformationContact.Email)) { <div>Email:
+                                    @Model.InformationContact.Email</div> }
+                            </div>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(Model?.InformationRequirement))
+                            {
+                            <div class="requirement">REQUIREMENT : @Model.InformationRequirement</div>
+                            }
+                        </div>
+                    </section>
+
+                    <!-- 4. Notify / Second Notify -->
+                    <section class="section party-row">
+                        <div class="cell party-left">
+                            <div class="label">Notify Party (complete name and address)</div>
+                            @if (Model?.NotifyParty != null)
+                            {
+                            <div class="party-content">
+                                <div class="party-name">@Model.NotifyParty.Name</div>
+                                <div>@Model.NotifyParty.Address</div>
+                                @if (!string.IsNullOrWhiteSpace(Model.NotifyParty.Contact)) { <div class="party-meta">
+                                    Contact: @Model.NotifyParty.Contact</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.NotifyParty.Email)) { <div>Email:
+                                    @Model.NotifyParty.Email</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.NotifyParty.Telephone)) { <div>Phone:
+                                    @Model.NotifyParty.Telephone</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.NotifyParty.Mobile)) { <div>Mobile:
+                                    @Model.NotifyParty.Mobile</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.NotifyParty.Fax)) { <div>Fax:
+                                    @Model.NotifyParty.Fax</div> }
+                            </div>
+                            }
+                        </div>
+                        <div class="cell">
+                            <div class="label">2nd Notify Party (complete name and address)</div>
+                            @if (Model?.SecondNotifyParty != null)
+                            {
+                            <div class="party-content">
+                                <div class="party-name">@Model.SecondNotifyParty.Name</div>
+                                <div>@Model.SecondNotifyParty.Address</div>
+                                @if (!string.IsNullOrWhiteSpace(Model.SecondNotifyParty.Contact)) { <div
+                                    class="party-meta">Contact: @Model.SecondNotifyParty.Contact</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.SecondNotifyParty.Email)) { <div>Email:
+                                    @Model.SecondNotifyParty.Email</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.SecondNotifyParty.Telephone)) { <div>Phone:
+                                    @Model.SecondNotifyParty.Telephone</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.SecondNotifyParty.Mobile)) { <div>Mobile:
+                                    @Model.SecondNotifyParty.Mobile</div> }
+                                @if (!string.IsNullOrWhiteSpace(Model.SecondNotifyParty.Fax)) { <div>Fax:
+                                    @Model.SecondNotifyParty.Fax</div> }
+                            </div>
+                            }
+                        </div>
+                    </section>
+
+                    <!-- 5. Feeder / Loading Port -->
+                    <section class="section vessel-row">
+                        <div class="vessel-left">
+                            <div class="vessel-field">
+                                <div class="label">Feeder Name</div>
+                                <div class="field-value">@Model?.FeederName</div>
+                            </div>
+                            <div class="vessel-field">
+                                <div class="label">Voy No</div>
+                                <div class="field-value">@Model?.FeederVoyage</div>
+                            </div>
+                            <div class="vessel-field">
+                                <div class="label">Port of Loading</div>
+                                <div class="field-value">@Model?.PortOfLoading</div>
+                            </div>
+                        </div>
+                        <div class="vessel-right">
+                            <div class="label">EXPORT LICENCE NO.</div>
+                            <div class="field-value">@Model?.ExportLicenceNo</div>
+                        </div>
+                    </section>
+
+                    <!-- 6. Mother Vessel / Discharge Port -->
+                    <section class="section vessel-row vessel-mother">
+                        <div class="vessel-left">
+                            <div class="vessel-field">
+                                <div class="label">Mother Vessel</div>
+                                <div class="field-value">@Model?.MotherVessel</div>
+                            </div>
+                            <div class="vessel-field">
+                                <div class="label">Voy No</div>
+                                <div class="field-value">@Model?.MotherVoyage</div>
+                            </div>
+                        </div>
+                        <div class="vessel-right">
+                            <div class="label">PORT OF DISCHARGE</div>
+                            <div class="field-value">@Model?.PortOfDischarge</div>
+                        </div>
+                    </section>
+
+                    <!-- 7. Receipt / Delivery / HTS -->
+                    <section class="section receipt-row">
+                        <div class="cell receipt-cell">
+                            <div class="label">PLACE OF RECEIPT</div>
+                            <div class="field-value">@Model?.PlaceOfReceipt</div>
+                        </div>
+                        <div class="cell receipt-cell">
+                            <div class="label">PLACE OF DELIVERY</div>
+                            <div class="field-value">@Model?.PlaceOfDelivery</div>
+                        </div>
+                        <div class="cell receipt-cell">
+                        </div>
+                    </section>
+
+                    <!-- 8. Notice -->
+                    <section class="section notice-row">PARTICULAR FURNISHED BY SHIPPER - CARRIER NOT RESPONSIBLE
+                    </section>
+
+                    <!-- 9. Cargo: Container and Item are independent data sets sharing only visual row alignment -->
+                    <section class="section cargo-section">
+                        <table class="cargo-table">
+                            <colgroup>
+                                <col />
+                                <col />
+                                <col />
+                                <col />
+                                <col />
+                                <col />
+                                <col />
+                                <col />
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Container/Seal No</th>
+                                    <th>Size/<br />Type</th>
+                                    <th>Shipping Marks</th>
+                                    <th>Description of goods</th>
+                                    <th>No/Kind<br />of<br />Packages</th>
+                                    <th>Gross<br />Weight Kgs</th>
+                                    <th>Nett Weight<br />Kgs</th>
+                                    <th>Measurement<br />Cbm</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var i = 0; i < visualRowCount; i++) { <tr>
+                                    <td>
+                                        @if (i < containerRows.Count) { @containerRows[i].ContainerSealNo } </td>
+                                    <td>
+                                        @if (i < containerRows.Count) { @containerRows[i].ContainerType } </td>
+                                            @if (i == 0)
+                                            {
+                                    <td class="marks-cell" rowspan="@visualRowCount">@Model?.ShippingMarks</td>
+                                    }
+                                    @if (i == 0)
+                                    {
+                                    <td class="description-cell" rowspan="@visualRowCount">
+
+                                        @if (!string.IsNullOrWhiteSpace(Model?.GoodsDescription))
+                                        {
+                                        <div class="goods-description">
+                                            @Model.GoodsDescription
+                                        </div>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(Model?.MarketGroup))
+                                        {
+                                        <div class="cargo-market-group">
+                                            MARKET GROUP: @Model.MarketGroup
+                                        </div>
+                                        }
+
+                                        @if (!string.IsNullOrWhiteSpace(Model?.HsCodes))
+                                        {
+                                        <div class="cargo-hs-codes">
+                                            HS Code No.:
+                                            @Model.HsCodes
+                                        </div>
+                                        }
+
+                                    </td>
+                                    }
+                                    <td>
+                                        @if (i < cargoRows.Count) { @cargoRows[i].PackageKind } </td>
+                                    <td class="numeric">
+                                        @if (i < cargoRows.Count) { @cargoRows[i].GrossWeight.ToString("0.00") } </td>
+                                    <td class="numeric">
+                                        @if (i < cargoRows.Count) { @cargoRows[i].NetWeight.ToString("0.00") } </td>
+                                    <td class="numeric">
+                                        @if (i < cargoRows.Count) { @cargoRows[i].Measurement.ToString("0.000") } </td>
+                                            </tr>
+                                            }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>@Model?.TotalPackages.ToString("0.##")</td>
+                                    <td>@Model?.TotalGrossWeight.ToString("0.00")</td>
+                                    <td>@Model?.TotalNetWeight.ToString("0.00")</td>
+                                    <td>@Model?.TotalMeasurement.ToString("0.000")</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </section>
+
+                    <!-- 10. Payment / Issuing / B/L / Reefer -->
+                    <section class="section payment-row">
+                        <div class="payment-cell">
+                            <div class="payment-text">Payment Terms</div>
+                            <div class="payment-value">@Model?.PaymentTerms</div>
+                            <div class="payment-text">Prepaid at</div>
+                            <div class="payment-value">@Model?.PrepaidAt</div>
+                            <div class="payment-text">Collect at : DESTINATION</div>
+                        </div>
+                        <div class="payment-cell">
+                            <div class="payment-text">Issuing location</div>
+                            <div class="payment-value">@Model?.IssuingLocation</div>
+                            <div class="payment-text">Issuing date</div>
+                            <div class="payment-value">@Model?.IssuingDate</div>
+                        </div>
+                        <div class="payment-cell">
+                            <div class="payment-text">Draft Bill of Lading Deliver</div>
+                            <div class="payment-value">@Model?.DraftBillOfLadingDeliver</div>
+                        </div>
+                        <div class="payment-cell">
+                            <div class="payment-text">Reefer Temperature Setting</div>
+                            <div class="payment-value">@Model?.ReeferTemperature</div>
+                            <div class="payment-text">Humidity</div>
+                            <div class="payment-value">@Model?.ReeferHumidity</div>
+                            <div class="payment-text">Other Requirement</div>
+                            <div class="payment-value">@Model?.OtherRequirement</div>
+                        </div>
+                    </section>
+                </main>
+
+                <footer class="footer-note">
+                    In the circumstance amendment is required for Bill of Lading, please clearly mark amendment with a
+                    ring around the<br />
+                    amendment on the copy Bill of Lading and refax to us.
+                    <div class="vn">(Trong trường hợp cần phải sửa chi tiết Vận đơn, xin khách hàng vui lòng khoanh tròn
+                        chi tiết cần sửa chữa trên bản sao<br />
+                        Vận tải đơn và FAX lại cho chúng tôi)</div>
+                </footer>
+            </div>
+        </body>
+
+        </html>
