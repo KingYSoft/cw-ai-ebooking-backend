@@ -2,6 +2,7 @@ using Abp.BackgroundJobs;
 using Abp.Dependency;
 using Abp.Domain.Uow;
 using Abp.Timing;
+using Microsoft.EntityFrameworkCore;
 using SjcEBooking.DomainService.Share;
 using SjcEBooking.DomainService.Share.Po;
 using SjcEBooking.DomainService.Share.Repositories;
@@ -136,8 +137,12 @@ namespace SjcEBooking.DomainService.BackJobs
         {
             await _unitOfWorkManager.WithUnitOfWorkAsync(async () =>
             {
-                var entity = jobInfo.ToJob();
-                entity.exec_env = _execEnv;
+                var entity = await _backgroundJobRepository.GetAll()
+                    .FirstOrDefaultAsync(x => x.Id == jobInfo.Id && x.exec_env == _execEnv);
+                if (entity == null)
+                    return;
+
+                jobInfo.ApplyToJob(entity);
                 await _backgroundJobRepository.UpdateAsync(entity);
             });
         }
@@ -145,8 +150,12 @@ namespace SjcEBooking.DomainService.BackJobs
         {
             _unitOfWorkManager.WithUnitOfWork(() =>
             {
-                var entity = jobInfo.ToJob();
-                entity.exec_env = _execEnv;
+                var entity = _backgroundJobRepository.GetAll()
+                    .FirstOrDefault(x => x.Id == jobInfo.Id && x.exec_env == _execEnv);
+                if (entity == null)
+                    return;
+
+                jobInfo.ApplyToJob(entity);
                 _backgroundJobRepository.Update(entity);
             });
         }
@@ -154,6 +163,17 @@ namespace SjcEBooking.DomainService.BackJobs
 
     public static class BackgroundJobConvert
     {
+        public static void ApplyToJob(this BackgroundJobInfo info, T_BACKGROUND_JOB_INFO job)
+        {
+            job.is_abandoned = info.IsAbandoned ? 1 : 0;
+            job.job_args = info.JobArgs;
+            job.job_type = info.JobType;
+            job.last_try_time = info.LastTryTime;
+            job.next_try_time = info.NextTryTime;
+            job.priority = (int)info.Priority;
+            job.try_count = info.TryCount;
+        }
+
         public static T_BACKGROUND_JOB_INFO ToJob(this BackgroundJobInfo info)
         {
             return new T_BACKGROUND_JOB_INFO
