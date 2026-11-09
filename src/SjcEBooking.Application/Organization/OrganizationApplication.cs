@@ -469,6 +469,7 @@ in @pks;
                 dp.Add("skipCount", skipCount);
                 dp.Add("maxResultCount", maxResultCount);
                 var whereIf = string.Empty;
+                var ownerOrgHeaderPk = string.Empty;
                 if (!string.IsNullOrWhiteSpace(input.query))
                 {
                     whereIf += " AND (t.org_code LIKE @query OR t.org_full_name LIKE @query) ";
@@ -477,13 +478,18 @@ in @pks;
                 if (input.address_type == "SHIPPER")
                 {
                     whereIf += " AND t.org_is_consignor = 1 ";
-                    var d = userSession.shipper_org_header_pk_list;
-                    if (d == null || d.Count <= 0)
+                    ownerOrgHeaderPk = userSession.org_header_pk;
+                    var d = userSession.shipper_org_header_pk_list?
+                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                        .Distinct()
+                        .ToList() ?? new List<string>();
+                    if (!string.IsNullOrWhiteSpace(ownerOrgHeaderPk) && !d.Contains(ownerOrgHeaderPk))
                     {
-                        d = new List<string>();
+                        d.Add(ownerOrgHeaderPk);
                     }
                     whereIf += " AND t.pk in @ccc_org_header_pk ";
                     dp.Add("ccc_org_header_pk", d);
+                    dp.Add("ownerOrgHeaderPk", ownerOrgHeaderPk);
                 }
                 else if (input.address_type == "CONSIGNEE")
                 {
@@ -550,9 +556,15 @@ WHERE 1 = 1
     {whereIf}
 ";
                 var orderBy = "ORDER BY t.org_code ASC";
+                if (input.address_type == "SHIPPER" && !string.IsNullOrWhiteSpace(ownerOrgHeaderPk))
+                {
+                    orderBy = "ORDER BY (CASE WHEN t.pk = @ownerOrgHeaderPk THEN 1 ELSE 0 END) DESC, t.org_code ASC";
+                }
                 if (!string.IsNullOrWhiteSpace(input.query))
                 {
-                    orderBy = @"ORDER BY (CASE WHEN t.org_code = @queryCode THEN 1 ELSE 0 END) DESC, t.org_code ASC";
+                    orderBy = input.address_type == "SHIPPER" && !string.IsNullOrWhiteSpace(ownerOrgHeaderPk)
+                        ? @"ORDER BY (CASE WHEN t.pk = @ownerOrgHeaderPk THEN 1 ELSE 0 END) DESC, (CASE WHEN t.org_code = @queryCode THEN 1 ELSE 0 END) DESC, t.org_code ASC"
+                        : @"ORDER BY (CASE WHEN t.org_code = @queryCode THEN 1 ELSE 0 END) DESC, t.org_code ASC";
                     dp.Add("queryCode", input.query);
                 }
                 var totalSql = @$"
