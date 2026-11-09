@@ -840,13 +840,16 @@ WHERE d.pk = @dept_pk
                 {
                     code = address?.add_address_code,
                     name = address?.add_address_name,
+                    contact = address?.add_contact,
                     address1 = address?.add_address1,
                     address2 = address?.add_address2,
                     address3 = address?.add_address3,
                     city = address?.add_city,
+                    state = address?.add_state,
                     postal_code = address?.add_postal_code,
                     country = address?.add_country_code,
                     phone = address?.add_phone,
+                    mobile = address?.add_mobile,
                     fax = address?.add_fax,
                     email = address?.add_email,
                 };
@@ -871,8 +874,16 @@ WHERE d.pk = @dept_pk
                                 packages = x.pac_package_count,
                                 gross_weight = x.pac_gross_weight,
                                 gross_weight_uom = x.pac_weight_unit,
+                                volume_weight = x.pac_volume_weight,
+                                volume_weight_uom = x.pac_volume_weight_unit,
+                                chargeable_weight = x.pac_chargeable_weight,
+                                chargeable_weight_uom = x.pac_chargeable_weight_unit,
                                 cbm = x.pac_actual_volume,
                                 cbm_uom = x.pac_actual_volume_uom,
+                                length = x.pac_length,
+                                width = x.pac_width,
+                                height = x.pac_height,
+                                uom = x.pac_uom,
                                 marks = x.pac_marks_and_numbers,
                                 description = x.pac_description,
                                 hs_code = x.pac_harmonised_code,
@@ -892,6 +903,16 @@ WHERE d.pk = @dept_pk
                                 gross_weight_uom = x.pac_weight_unit,
                                 cbm = x.pac_actual_volume,
                                 cbm_uom = x.pac_actual_volume_uom,
+                                volume_weight = x.pac_volume_weight,
+                                volume_weight_uom = x.pac_volume_weight_unit,
+                                chargeable_weight = x.pac_chargeable_weight,
+                                chargeable_weight_uom = x.pac_chargeable_weight_unit,
+                                length = x.pac_length,
+                                width = x.pac_width,
+                                height = x.pac_height,
+                                uom = x.pac_uom,
+                                container_count = x.pac_container_count,
+                                container_type = x.pac_container_type,
                                 package_type = x.pac_pack_type,
                             }).ToArray()
                             : Array.Empty<object>(),
@@ -1045,6 +1066,34 @@ WHERE d.pk = @dept_pk
             {
                 throw new AppException("Released Doc Data is required before submitting SI.");
             }
+            var ebookingPartyAddresses = await _repositoryService.AddJobAddressRepository.GetAllReadonly()
+                .Where(x => x.add_parent_id == ebooking.pk
+                    && x.add_parent_table_code == "EBOOKING_BKG"
+                    && x.add_is_active == 1)
+                .ToListAsync();
+            ADD_JOB_ADDRESS FindPartyAddress(string addressType) => ebookingPartyAddresses
+                .FirstOrDefault(x => x.add_address_type == addressType);
+            object BuildPartyFromAddress(string addressType)
+            {
+                var address = FindPartyAddress(addressType);
+                return new
+                {
+                    code = address?.add_address_code,
+                    name = address?.add_address_name,
+                    contact = address?.add_contact,
+                    address1 = address?.add_address1,
+                    address2 = address?.add_address2,
+                    address3 = address?.add_address3,
+                    city = address?.add_city,
+                    state = address?.add_state,
+                    postal_code = address?.add_postal_code,
+                    country = address?.add_country_code,
+                    phone = address?.add_phone,
+                    mobile = address?.add_mobile,
+                    fax = address?.add_fax,
+                    email = address?.add_email,
+                };
+            }
             if (input.doc_data != null)
             {
                 BookingSiEditableDocDataHelper.Apply(docData, input.doc_data);
@@ -1175,8 +1224,16 @@ WHERE d.pk = @dept_pk
                                 packages = x.pac_package_count,
                                 gross_weight = x.pac_gross_weight,
                                 gross_weight_uom = x.pac_weight_unit,
+                                volume_weight = x.pac_volume_weight,
+                                volume_weight_uom = x.pac_volume_weight_unit,
+                                chargeable_weight = x.pac_chargeable_weight,
+                                chargeable_weight_uom = x.pac_chargeable_weight_unit,
                                 cbm = x.pac_actual_volume,
                                 cbm_uom = x.pac_actual_volume_uom,
+                                length = x.pac_length,
+                                width = x.pac_width,
+                                height = x.pac_height,
+                                uom = x.pac_uom,
                                 marks = x.pac_marks_and_numbers,
                                 description = x.pac_description,
                                 hs_code = x.pac_harmonised_code,
@@ -1237,6 +1294,7 @@ WHERE d.pk = @dept_pk
                         cbm = ebooking.bkg_actual_volume,
                         cbm_uom = ebooking.bkg_unit_of_volume,
                         chargeable_weight = ebooking.bkg_actual_chargeable,
+                        chargeable_weight_uom = ebooking.bkg_actual_chargeable_unit,
                         volume_weight = ebooking.bkg_volume_weight,
                         volume_weight_uom = ebooking.bkg_volume_weight_unit,
                         bkg_allow_bcn = ebooking.bkg_allow_bcn,
@@ -1248,13 +1306,16 @@ WHERE d.pk = @dept_pk
                         {
                             code = docData.shipper_code,
                             name = docData.shipper_name,
+                            contact = docData.shipper_contact,
                             address1 = docData.shipper_address1,
                             address2 = docData.shipper_address2,
                             address3 = docData.shipper_address3,
                             city = docData.shipper_city,
+                            state = docData.shipper_state,
                             postal_code = docData.shipper_postal,
                             country = docData.shipper_country,
                             phone = docData.shipper_phone,
+                            mobile = FindPartyAddress("SHIPPER")?.add_mobile,
                             fax = docData.shipper_fax,
                             email = docData.shipper_email,
                         },
@@ -1262,13 +1323,16 @@ WHERE d.pk = @dept_pk
                         {
                             code = docData.consignee_code,
                             name = docData.consignee_name,
+                            contact = docData.consignee_contact,
                             address1 = docData.consignee_address1,
                             address2 = docData.consignee_address2,
                             address3 = docData.consignee_address3,
                             city = docData.consignee_city,
+                            state = docData.consignee_state,
                             postal_code = docData.consignee_postal,
                             country = docData.consignee_country,
                             phone = docData.consignee_phone,
+                            mobile = FindPartyAddress("CONSIGNEE")?.add_mobile,
                             fax = docData.consignee_fax,
                             email = docData.consignee_email,
                         },
@@ -1276,13 +1340,16 @@ WHERE d.pk = @dept_pk
                         {
                             code = docData.np1_code,
                             name = docData.np1_name,
+                            contact = docData.np1_contact,
                             address1 = docData.np1_address1,
                             address2 = docData.np1_address2,
                             address3 = docData.np1_address3,
                             city = docData.np1_city,
+                            state = docData.np1_state,
                             postal_code = docData.np1_postal,
                             country = docData.np1_country,
                             phone = docData.np1_phone,
+                            mobile = FindPartyAddress("NOTIFY_PARTY")?.add_mobile,
                             fax = docData.np1_fax,
                             email = docData.np1_email,
                         },
@@ -1290,16 +1357,21 @@ WHERE d.pk = @dept_pk
                         {
                             code = docData.np2_code,
                             name = docData.np2_name,
+                            contact = docData.np2_contact,
                             address1 = docData.np2_address1,
                             address2 = docData.np2_address2,
                             address3 = docData.np2_address3,
                             city = docData.np2_city,
+                            state = docData.np2_state,
                             postal_code = docData.np2_postal,
                             country = docData.np2_country,
                             phone = docData.np2_phone,
+                            mobile = FindPartyAddress("NOTIFY_PARTY2")?.add_mobile,
                             fax = docData.np2_fax,
                             email = docData.np2_email,
                         },
+                        pickup = BuildPartyFromAddress("PICKUP"),
+                        delivery = BuildPartyFromAddress("DELIVERY"),
                         status = "SI_Submit",
                         doc_data = ObjectMapper.Map<JobDocDataDtoOutput>(docData)
                     }
