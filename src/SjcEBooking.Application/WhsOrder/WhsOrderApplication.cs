@@ -1,5 +1,4 @@
 using Abp.BackgroundJobs;
-using Abp.Domain.Entities;
 using Abp.EntityFrameworkCore.Repositories;
 using Abp.Timing;
 using Dapper;
@@ -9,7 +8,6 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using OfficeOpenXml;
-using OfficeOpenXml.FormulaParsing.Excel.Functions.Math;
 using Sjc.Application.WhsMarket.Dto;
 using Sjc.Application.WhsOrder.Dto;
 using SjcEBooking.Application.Common;
@@ -233,6 +231,92 @@ namespace SjcEBooking.Application.WhsOrder
 
             #endregion
 
+            #region Carrier SO
+
+            // 当前分页已 Release 的 SO Number
+            var soNumbers = items
+                .Where(x => !string.IsNullOrWhiteSpace(x.wso_so_number))
+                .Select(x => x.wso_so_number.Trim())
+                .Distinct()
+                .ToArray();
+
+            // 初始化映射
+            var carrierSoMap = new Dictionary<string, EbookingCarrierSoPageDto>(
+                StringComparer.OrdinalIgnoreCase);
+
+            if (soNumbers.Length > 0)
+            {
+                var carrierSoList = await _repositoryService
+                    .WhsCarrierSoRepository
+                    .GetAllReadonly()
+                    .Where(x => soNumbers.Contains(x.carrier_so_number))
+                    .Select(x => new EbookingCarrierSoPageDto
+                    {
+                        carrier_so_number = x.carrier_so_number,
+                        booking_number = x.booking_number,
+                        carrier = x.carrier,
+                        shipping_mode = x.shipping_mode,
+                        container_number = x.container_number,
+                        container_type = x.container_type,
+                        seal_number = x.seal_number,
+                        vessel = x.vessel,
+                        voyage = x.voyage,
+
+                        port_of_load = x.port_of_load,
+                        port_of_load_name = x.port_of_load_name,
+                        port_of_discharge = x.port_of_discharge,
+                        port_of_discharge_name = x.port_of_discharge_name,
+
+                        final_destination = x.final_destination,
+                        final_destination_name = x.final_destination_name,
+
+                        etd = x.etd,
+                        eta = x.eta,
+                        cy_cut_off = x.cy_cut_off,
+                        si_cut_off = x.si_cut_off,
+                        vgm_cut_off = x.vgm_cut_off,
+                        doc_cut_off = x.doc_cut_off,
+                        final_destination_eta = x.final_destination_eta,
+
+                        b_l_number = x.b_l_number,
+                        transport = x.transport,
+                        bol = x.bol,
+                        status = x.status,
+                        factory_name = x.factory_name,
+                        forwarder = x.forwarder,
+                        whs_market = x.whs_market
+                    })
+                    .ToListAsync();
+
+                carrierSoMap = carrierSoList
+                    .Where(x => !string.IsNullOrWhiteSpace(x.carrier_so_number))
+                    .GroupBy(
+                        x => x.carrier_so_number.Trim(),
+                        StringComparer.OrdinalIgnoreCase)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x.First(),
+                        StringComparer.OrdinalIgnoreCase);
+            }
+
+            // 绑定 Carrier SO
+            foreach (var dto in dtos)
+            {
+                dto.carrier_so = null;
+
+                if (string.IsNullOrWhiteSpace(dto.wso_so_number))
+                    continue;
+
+                if (carrierSoMap.TryGetValue(
+                    dto.wso_so_number.Trim(),
+                    out var carrierSo))
+                {
+                    dto.carrier_so = carrierSo;
+                }
+            }
+
+            #endregion
+
             var pk_list = dtos
                 .Select(a => a.pk)
                 .Distinct()
@@ -325,6 +409,8 @@ namespace SjcEBooking.Application.WhsOrder
                         && a.add_address_type == "NOTIFY_PARTY");
                 }
             }
+
+
 
             return new WhsOrderQueryPageOutput()
             {
@@ -524,7 +610,7 @@ namespace SjcEBooking.Application.WhsOrder
                     .GetAllReadonly()
                     .FirstOrDefaultAsync(x => x.pk == entity.wso_market_pk);
             }
-
+            output.wso_plant_id = marketEntity.plant_id ?? String.Empty;
             #endregion
 
             #region 查询 Warehouse
@@ -1128,6 +1214,15 @@ namespace SjcEBooking.Application.WhsOrder
 
             #endregion
 
+            #region 绑定 Booking OCR 附件
+
+            if (!string.IsNullOrWhiteSpace(input.document_pk))
+            {
+                await BindBookingUploadDocumentAsync(input.document_pk, entity.pk, entity.wso_consign_no, entity.wso_warehouse_pk);
+            }
+
+            #endregion
+
             #region Submit 后同步 Item 到 WMS
 
             if (isSubmitted)
@@ -1159,8 +1254,7 @@ namespace SjcEBooking.Application.WhsOrder
         {
             #region 1. 参数校验
 
-            if (input == null ||
-                string.IsNullOrWhiteSpace(input.pk))
+            if (input == null || string.IsNullOrWhiteSpace(input.pk))
             {
                 throw new AppException(L("RecordNotFound"));
             }
@@ -1190,13 +1284,9 @@ namespace SjcEBooking.Application.WhsOrder
 
             #region 3. 只有 Draft 可以 Submit
 
-            if (!string.Equals(
-                ebookingOrder.wso_status,
-                EbookingOrderStatus.Draft,
-                StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(ebookingOrder.wso_status, EbookingOrderStatus.Draft, StringComparison.OrdinalIgnoreCase))
             {
-                throw new AppException(
-                    "Only Draft Shipping Orders can be submitted.");
+                throw new AppException("Only Draft Shipping Orders can be submitted.");
             }
 
             #endregion
@@ -1206,8 +1296,7 @@ namespace SjcEBooking.Application.WhsOrder
             var whsOrder = await _repositoryService
                 .WhsOrderRepository
                 .GetAll()
-                .FirstOrDefaultAsync(x =>
-                    x.pk == ebookingOrder.pk);
+                .FirstOrDefaultAsync(x => x.pk == ebookingOrder.pk);
 
             var isFirstSubmit = whsOrder == null;
 
@@ -1219,14 +1308,10 @@ namespace SjcEBooking.Application.WhsOrder
             {
                 if (whsOrder.wso_is_cancelled == 1)
                 {
-                    throw new AppException(
-                        "Cancelled WMS Shipping Orders cannot be resubmitted.");
+                    throw new AppException("Cancelled WMS Shipping Orders cannot be resubmitted.");
                 }
 
-                if (!string.Equals(
-                    whsOrder.wso_shipment_status,
-                    WhsOrderStatus.Ordered,
-                    StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(whsOrder.wso_shipment_status, WhsOrderStatus.Ordered, StringComparison.OrdinalIgnoreCase))
                 {
                     throw new AppException(
                         $"SO: {whsOrder.wso_consign_no} cannot be resubmitted. " +
@@ -1235,15 +1320,12 @@ namespace SjcEBooking.Application.WhsOrder
 
                 if (await HasRelatedInboundAsync(ebookingOrder.pk))
                 {
-                    throw new AppException(
-                        "Cannot resubmit because an Inbound Order exists.");
+                    throw new AppException("Cannot resubmit because an Inbound Order exists.");
                 }
 
-                if (string.IsNullOrWhiteSpace(
-                    whsOrder.wso_consign_no))
+                if (string.IsNullOrWhiteSpace(whsOrder.wso_consign_no))
                 {
-                    throw new AppException(
-                        "Existing WMS SO Number cannot be empty.");
+                    throw new AppException("Existing WMS SO Number cannot be empty.");
                 }
             }
 
@@ -1251,11 +1333,9 @@ namespace SjcEBooking.Application.WhsOrder
 
             #region 6. Market 校验
 
-            if (string.IsNullOrWhiteSpace(
-                ebookingOrder.wso_market_pk))
+            if (string.IsNullOrWhiteSpace(ebookingOrder.wso_market_pk))
             {
-                throw new AppException(
-                    "Market PK cannot be empty when submitting.");
+                throw new AppException("Market PK cannot be empty when submitting.");
             }
 
             #endregion
@@ -1270,12 +1350,10 @@ namespace SjcEBooking.Application.WhsOrder
                     x.pk == ebookingOrder.wso_market_pk &&
                     x.is_active == 1);
 
-            if (marketEntity == null ||
-                string.IsNullOrWhiteSpace(marketEntity.so_market) ||
+            if (marketEntity == null || string.IsNullOrWhiteSpace(marketEntity.so_market) ||
                 string.IsNullOrWhiteSpace(marketEntity.plant_id))
             {
-                throw new AppException(
-                    "The selected Market is invalid, or its SO Market / Plant ID is empty.");
+                throw new AppException("The selected Market is invalid, or its SO Market / Plant ID is empty.");
             }
 
             // 2. 首次 Submit 一定生成正式 SO Number
@@ -1304,16 +1382,11 @@ namespace SjcEBooking.Application.WhsOrder
             var warehouse = await _repositoryService
                 .WhsWarehouseRepository
                 .GetAllReadonly()
-                .FirstOrDefaultAsync(x =>
-                    x.pk == ebookingOrder.wso_warehouse_pk);
+                .FirstOrDefaultAsync(x => x.pk == ebookingOrder.wso_warehouse_pk);
 
-            if (warehouse == null ||
-                string.IsNullOrWhiteSpace(
-                    warehouse.warehouse_code))
+            if (warehouse == null || string.IsNullOrWhiteSpace(warehouse.warehouse_code))
             {
-                throw new AppException(
-                    $"Warehouse [{ebookingOrder.wso_warehouse_pk}] " +
-                    "code cannot be empty.");
+                throw new AppException($"Warehouse [{ebookingOrder.wso_warehouse_pk}] code cannot be empty.");
             }
 
             #endregion
@@ -1332,8 +1405,7 @@ namespace SjcEBooking.Application.WhsOrder
                         x.wso_address_type == WhsOrderAddressType.Shipper &&
                         x.wso_is_active == 1);
 
-                if (shipper == null ||
-                    string.IsNullOrWhiteSpace(shipper.wso_address_code))
+                if (shipper == null || string.IsNullOrWhiteSpace(shipper.wso_address_code))
                 {
                     throw new AppException("Shipper Code cannot be empty when generating SO Number.");
                 }
@@ -1355,12 +1427,10 @@ namespace SjcEBooking.Application.WhsOrder
             else
             {
                 // 只有 Market PK 与 Plant ID 均未改变，才保留 WMS 原正式单号。
-                ebookingOrder.wso_consign_no =
-                    whsOrder.wso_consign_no;
+                ebookingOrder.wso_consign_no = whsOrder.wso_consign_no;
             }
 
             #endregion
-
 
 
             #region 10. 同步 WHS_ORDER Header
@@ -1378,9 +1448,7 @@ namespace SjcEBooking.Application.WhsOrder
 
                 whsOrder.wso_shipment_status = WhsOrderStatus.Ordered;
 
-                whsOrder.Id = await _repositoryService
-                    .WhsOrderRepository
-                    .InsertAndGetIdAsync(whsOrder);
+                whsOrder.Id = await _repositoryService.WhsOrderRepository.InsertAndGetIdAsync(whsOrder);
             }
             else
             {
@@ -1396,6 +1464,29 @@ namespace SjcEBooking.Application.WhsOrder
 
             #endregion
 
+            #region 10.1 更新订单级附件信息
+
+            var orderDocuments = await _repositoryService
+                .WhsEDocsRepository
+                .GetAll()
+                .Where(x =>
+                    x.parent_table == WhsOrderParentTable &&
+                    x.related_key == ebookingOrder.pk &&
+                    x.file_type == BookingUploadFileType)
+                .ToListAsync();
+
+            foreach (var document in orderDocuments)
+            {
+                document.ref_no = ebookingOrder.wso_consign_no;
+                document.warehouse_pk = ebookingOrder.wso_warehouse_pk;
+            }
+
+            if (orderDocuments.Any())
+            {
+                await CurrentUnitOfWork.SaveChangesAsync();
+            }
+
+            #endregion
 
 
             #region 11. 同步 WHS_ORDER_ITEM
@@ -1414,14 +1505,9 @@ namespace SjcEBooking.Application.WhsOrder
 
                 foreach (var item in ebookingItems)
                 {
-                    var wmsItem =
-                        WhsOrderSubmitMapper.CopyItem(
-                            item,
-                            ebookingOrder.pk);
+                    var wmsItem = WhsOrderSubmitMapper.CopyItem(item, ebookingOrder.pk);
 
-                    await _repositoryService
-                        .WhsOrderItemRepository
-                        .InsertAsync(wmsItem);
+                    await _repositoryService.WhsOrderItemRepository.InsertAsync(wmsItem);
                 }
             }
             else
@@ -1430,6 +1516,17 @@ namespace SjcEBooking.Application.WhsOrder
                 // 根据 PK 同步更新、新增、删除。
                 await SyncUnlockedOrderItemsToWmsAsync(ebookingOrder.pk, orgHeaderPk);
             }
+
+            #endregion
+
+            // 先保存 WMS Order Item
+            // 确保后续附件同步查询能够获取刚刚新增的 Item。
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            #region 11.1 同步及校验 Item 附件
+
+            await SyncOrderItemDocumentsToWmsAsync(ebookingOrder.pk, orgHeaderPk);
 
             #endregion
 
@@ -1472,8 +1569,7 @@ namespace SjcEBooking.Application.WhsOrder
                 .ToListAsync();
 
             // 3. 转换并保存到 WMS
-            var wmsAddressEntities =
-                new List<WHS_ORDER_ADDRESS>();
+            var wmsAddressEntities = new List<WHS_ORDER_ADDRESS>();
 
             foreach (var sourceAddress in ebookingAddresses)
             {
@@ -1492,14 +1588,17 @@ namespace SjcEBooking.Application.WhsOrder
 
             #endregion
 
-            #region 13. 恢复 Portal Status
+            //#region 14. 同步 Item 级附件
 
-            ebookingOrder.wso_status =
-                EbookingOrderStatus.Submitted;
+            //await SyncOrderItemDocumentsToWmsAsync(ebookingOrder.pk, orgHeaderPk);
 
-            await _repositoryService
-                .EbookingWhsOrderRepository
-                .UpdateAsync(ebookingOrder);
+            //#endregion
+
+            #region 15. 更新 EBooking 状态
+
+            ebookingOrder.wso_status = EbookingOrderStatus.Submitted;
+
+            await _repositoryService.EbookingWhsOrderRepository.UpdateAsync(ebookingOrder);
 
             #endregion
 
@@ -1656,11 +1755,6 @@ namespace SjcEBooking.Application.WhsOrder
 
         /// <summary>
         /// Unlock 后重新 Submit：
-        /// 同步最新的 EBooking Order Line 到 WMS。
-        /// </summary>
-
-        /// <summary>
-        /// Unlock 后重新 Submit：
         /// 将 EBooking 最新 Order Line 同步到 WMS。
         ///
         /// 规则：
@@ -1807,35 +1901,27 @@ namespace SjcEBooking.Application.WhsOrder
             {
                 var itemPk = ebookingItem.pk.Trim();
 
-                if (wmsItemMap.TryGetValue(
-                        itemPk,
-                        out var wmsItem))
+                if (wmsItemMap.TryGetValue(itemPk, out var wmsItem))
                 {
                     // 已存在：更新原 WMS Item。
-                    // 保留现有 PK、Id 及 Parent 关系。
-                    WhsOrderSubmitMapper.UpdateItem(
-                        ebookingItem,
-                        wmsItem,
-                        orderPk);
+                    WhsOrderSubmitMapper.UpdateItem(ebookingItem, wmsItem, orderPk);
 
-                    await _repositoryService
-                        .WhsOrderItemRepository
-                        .UpdateAsync(wmsItem);
+                    // 显式同步 Item 附件 PK。
+                    wmsItem.whs_doc_pk = ebookingItem.whs_doc_pk;
+
+                    await _repositoryService.WhsOrderItemRepository.UpdateAsync(wmsItem);
                 }
                 else
                 {
-                    // EBooking 新增的 Item：
-                    // 同步新增到 WMS，并沿用 EBooking PK。
-                    var newWmsItem =
-                        WhsOrderSubmitMapper.CopyItem(
-                            ebookingItem,
-                            orderPk);
+                    // EBooking 新增的 Item：同步新增到 WMS。
+                    var newWmsItem = WhsOrderSubmitMapper.CopyItem(ebookingItem, orderPk);
 
                     newWmsItem.pk = itemPk;
 
-                    await _repositoryService
-                        .WhsOrderItemRepository
-                        .InsertAsync(newWmsItem);
+                    // 显式同步 Item 附件 PK。
+                    newWmsItem.whs_doc_pk = ebookingItem.whs_doc_pk;
+
+                    await _repositoryService.WhsOrderItemRepository.InsertAsync(newWmsItem);
                 }
             }
 
@@ -1879,6 +1965,91 @@ namespace SjcEBooking.Application.WhsOrder
 
             #endregion
         }
+
+        /// <summary>
+        /// 同步并校验 Order Item 附件。
+        /// 1. 校验 EBooking Item 附件 PK。
+        /// 2. 校验 WHS_E_DOCS 文件记录存在。
+        /// 3. 确保 WMS Item 的 whs_doc_pk 与 EBooking 一致。
+        /// </summary>
+        private async Task SyncOrderItemDocumentsToWmsAsync(string orderPk, string orgHeaderPk)
+        {
+            // 1. 查询 EBooking Items
+            var ebookingItems = await _repositoryService
+                .EbookingWhsOrderItemRepository
+                .GetAllReadonly()
+                .Where(x =>
+                    x.woi_parent_id == orderPk &&
+                    x.woi_parent_table == WhsOrderParentTable &&
+                    x.woi_org_header_pk == orgHeaderPk)
+                .ToListAsync();
+
+            // 2. 收集全部附件 PK
+            var allDocPks = ebookingItems
+                .SelectMany(x => ParseDocPks(x.whs_doc_pk))
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .Select(x => x.Trim())
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            if (allDocPks.Any())
+            {
+                // 3. 查询附件记录
+                var documents = await _repositoryService
+                    .WhsEDocsRepository
+                    .GetAllReadonly()
+                    .Where(x =>
+                        x.parent_table == WhsOrderParentTable &&
+                        x.related_key == orderPk &&
+                        allDocPks.Contains(x.pk))
+                    .Select(x => x.pk)
+                    .ToListAsync();
+
+                var existingDocPks = new HashSet<string>(documents, StringComparer.OrdinalIgnoreCase);
+
+                // 4. 检查是否存在缺失附件
+                var missingDocPks = allDocPks
+                    .Where(x => !existingDocPks.Contains(x))
+                    .ToList();
+
+                if (missingDocPks.Any())
+                {
+                    throw new AppException(
+                        "Order Item attachment records do not exist. " +
+                        $"OrderPK={orderPk}, " +
+                        $"DocumentPK={string.Join(",", missingDocPks)}");
+                }
+            }
+
+            // 5. 查询 WMS Items
+            var wmsItems = await _repositoryService
+                .WhsOrderItemRepository
+                .GetAll()
+                .Where(x =>
+                    x.woi_parent_id == orderPk &&
+                    x.woi_parent_table == WhsTableCode.Whs)
+                .ToListAsync();
+
+            var wmsItemMap = wmsItems.ToDictionary(x => x.pk.Trim(), x => x, StringComparer.OrdinalIgnoreCase);
+
+            // 6. 同步附件 PK
+            foreach (var ebookingItem in ebookingItems)
+            {
+                var itemPk = ebookingItem.pk.Trim();
+
+                if (!wmsItemMap.TryGetValue(itemPk, out var wmsItem))
+                {
+                    throw new AppException($"WMS Order Item does not exist. OrderPK={orderPk}, ItemPK={itemPk}");
+                }
+
+                wmsItem.whs_doc_pk = ebookingItem.whs_doc_pk;
+
+                await _repositoryService.WhsOrderItemRepository.UpdateAsync(wmsItem);
+            }
+
+            await CurrentUnitOfWork.SaveChangesAsync();
+        }
+
         #endregion
 
         private async Task<string> GetRequiredOrgHeaderPkForQueryPage()
@@ -4139,7 +4310,7 @@ namespace SjcEBooking.Application.WhsOrder
                 {
                     DocumentPk = documentPk,
                     FilePath = blobName,
-                    FileName = savedFileName
+                    FileName = originalFileName
                 };
             }
             catch
@@ -4183,6 +4354,24 @@ namespace SjcEBooking.Application.WhsOrder
             if (document == null)
             {
                 throw new AppException($"Booking upload document does not exist. " + $"Document PK: {documentPk}.");
+            }
+
+            if (document.parent_table != WhsOrderParentTable)
+            {
+                throw new AppException(
+                    "Invalid Booking upload document.");
+            }
+
+            // 只允许：
+            // 1. 尚未绑定的 OCR 文件（related_key = document.pk）
+            // 2. 已经绑定当前订单的文件（重复保存）
+            var currentRelatedKey = document.related_key?.Trim();
+
+            if (!string.Equals(currentRelatedKey, document.pk, StringComparison.OrdinalIgnoreCase)
+                &&
+                !string.Equals(currentRelatedKey, orderPk.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                throw new AppException( "Booking upload document has already been bound to another order.");
             }
 
             document.parent_table = WhsOrderParentTable;
@@ -5376,7 +5565,7 @@ namespace SjcEBooking.Application.WhsOrder
 
                 #region 建立 upload_key 与最终明细 PK 映射
 
-                var itemPkByUploadKey =new Dictionary<string, string>( StringComparer.OrdinalIgnoreCase);
+                var itemPkByUploadKey = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
                 foreach (var item in input.item_list)
                 {
@@ -5394,7 +5583,7 @@ namespace SjcEBooking.Application.WhsOrder
                             $"UploadKey={item.upload_key}");
                     }
 
-                    itemPkByUploadKey[item.upload_key] =item.pk.Trim();
+                    itemPkByUploadKey[item.upload_key] = item.pk.Trim();
                 }
 
                 #endregion
@@ -5622,7 +5811,7 @@ namespace SjcEBooking.Application.WhsOrder
                 .Where(x =>
                     x.pk == orderItemPk &&
                     x.woi_parent_id == orderPk
-                    &&x.woi_parent_table == WhsOrderParentTable)
+                    && x.woi_parent_table == WhsOrderParentTable)
                 .Select(x => new
                 {
                     x.woi_market,
