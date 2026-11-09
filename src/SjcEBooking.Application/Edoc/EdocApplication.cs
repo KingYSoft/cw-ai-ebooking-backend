@@ -1,6 +1,7 @@
 using Abp.Timing;
 using Facade;
 using Microsoft.EntityFrameworkCore;
+using Sjc.Application.Edoc.Dto;
 using SjcEBooking.Application.Edoc.Dto;
 using SjcEBooking.Application.Po.Dto;
 using SjcEBooking.DomainService.Authorization.Session;
@@ -11,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace SjcEBooking.Application.Edoc
@@ -272,5 +274,120 @@ namespace SjcEBooking.Application.Edoc
             }
             await _appFileStorage.DeleteAsync(document.file_path);
         }
+
+        #region ebooking warehouse
+
+        /// <inheritdoc />
+        public async Task WhsSave(WhsEdocSaveInput input,Stream file,string fileName,CancellationToken cancellationToken = default)
+        {
+            if (input == null || string.IsNullOrWhiteSpace(input.ref_no))
+            {
+                throw new AppException("Ref No can not null.");
+            }
+            if (string.IsNullOrWhiteSpace(input.file_type))
+            {
+                throw new AppException("File Type can not null.");
+            }
+            if (file == null)
+            {
+                throw new AppException("File content can not be empty.");
+            }
+
+            // WHS 文档固定关联未取消的 whs_order，related_key 只保存主表 pk。
+            var relatedKey = await _repositoryService.EbookingWhsOrderRepository.GetAllReadonly()
+                .Where(order => order.wso_consign_no == input.ref_no&& order.wso_is_cancelled == 0)
+                .Select(order => order.pk)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (string.IsNullOrWhiteSpace(relatedKey))
+            {
+                throw new AppException($"No record found for WHS with ref_no: {input.ref_no}");
+            }
+
+            var blobName = AppBlobPath.BuildUploadBlobName(
+                AppBlobModule.Warehouse,
+                null,
+                AppBlobFunction.So,
+                input.ref_no,
+                fileName);
+            var safeFileName = Path.GetFileName(blobName);
+
+            // 先保存 Blob，再写业务记录；数据库失败时补偿删除本次文件，避免产生孤儿对象。
+            await _appFileStorage.SaveAsync(blobName, file, cancellationToken: cancellationToken);
+            var entity = new WHS_E_DOCS
+            {
+                parent_table = "WSO",
+                related_key = relatedKey,
+                file_name = safeFileName,
+                file_type = input.file_type,
+                file_path = blobName,
+                ref_no = input.ref_no,
+                received_time = Clock.Now,
+                file_type_code = input.file_type,
+            };
+
+            try
+            {
+                entity.Id = await _repositoryService.WhsEDocsRepository.InsertAndGetIdAsync(entity);
+            }
+            catch
+            {
+                try
+                {
+                    // 即使请求已取消，也必须尝试完成数据库失败后的 Blob 补偿清理。
+                    await _appFileStorage.DeleteAsync(blobName, CancellationToken.None);
+                }
+                catch (Exception cleanupException)
+                {
+                    Logger.Warn($"Delete orphan WHS blob failed. BlobName={blobName}", cleanupException);
+                }
+
+                throw;
+            }
+        }
+
+        /// <inheritdoc />
+        public async Task<WhsEdocSearchOutput> WhsSearch(WhsEdocSearchInput input,CancellationToken cancellationToken = default)
+        {
+            var output = new WhsEdocSearchOutput();
+            if (input == null || string.IsNullOrWhiteSpace(input.related_key))
+            {
+                return output;
+            }
+
+            var relatedKey = input.related_key.Trim();
+
+            // WHS 查询以 whs_order.pk 为唯一关联条件，不使用当前用户部门限制。
+            output.list = await _repositoryService.WhsEDocsRepository.GetAllReadonly()
+                .Where(document => document.related_key == relatedKey)
+                .OrderByDescending(document => document.received_time)
+                .Select(document => new WhsEDocsDtoOutput
+                {
+                    Id = document.Id,
+                    pk = document.pk,
+                    parent_table = document.parent_table,
+                    related_key = document.related_key,
+                    file_name = document.file_name,
+                    file_type = document.file_type,
+                    file_path = document.file_path,
+                    ref_no = document.ref_no,
+                    remarks = document.remarks,
+                    received_time = document.received_time,
+                    company_pk = document.company_pk,
+                    department_pk = document.department_pk,
+                    branch_pk = document.branch_pk,
+                    create_user = document.create_user,
+                    last_modify_user = document.last_modify_user,
+                    is_ebooking_visible = document.is_ebooking_visible,
+                    file_type_code = document.file_type_code,
+                    file_type_name = document.file_type_name,
+                })
+                .ToListAsync(cancellationToken);
+
+            return output;
+        }
+
+
+        #endregion
     }
 }
