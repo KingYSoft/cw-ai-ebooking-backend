@@ -254,5 +254,13 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string wso_temp_number { get; set; }
+        [MaxLength(200)]
+        public string wso_customer_so_number { get; set; }
+        [MaxLength(200)]
+        public string wso_oc_number { get; set; }
+        [MaxLength(200)]
+        public string wso_customer_code { get; set; }
+        [MaxLength(200)]
+        public string wso_customer_name { get; set; }
     }
 }

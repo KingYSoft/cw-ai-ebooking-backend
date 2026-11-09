@@ -296,10 +296,16 @@ namespace SjcEBooking.DomainService.Repositories
         public IEbookingSysUserWarehouseRepository EbookingSysUserWarehouseRepository => IocManager.Instance.Resolve<IEbookingSysUserWarehouseRepository>();
         /// <summary>
         /// </summary>
+        public IWhsDeliveryReminderConfigRepository WhsDeliveryReminderConfigRepository => IocManager.Instance.Resolve<IWhsDeliveryReminderConfigRepository>();
+        /// <summary>
+        /// </summary>
         public IPacJobPackingRepository PacJobPackingRepository => IocManager.Instance.Resolve<IPacJobPackingRepository>();
         /// <summary>
         /// </summary>
         public IAtdMappingPortCodeRepository AtdMappingPortCodeRepository => IocManager.Instance.Resolve<IAtdMappingPortCodeRepository>();
+        /// <summary>
+        /// </summary>
+        public IWhsDeliveryReminderLogRepository WhsDeliveryReminderLogRepository => IocManager.Instance.Resolve<IWhsDeliveryReminderLogRepository>();
         /// <summary>
         /// </summary>
         public IWhsInboundRepository WhsInboundRepository => IocManager.Instance.Resolve<IWhsInboundRepository>();
@@ -318,6 +324,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         public IShpShipmentRepository ShpShipmentRepository => IocManager.Instance.Resolve<IShpShipmentRepository>();
+        /// <summary>
+        /// </summary>
+        public IWhsHolidayRepository WhsHolidayRepository => IocManager.Instance.Resolve<IWhsHolidayRepository>();
         /// <summary>
         /// </summary>
         public IWhsInboundItemRepository WhsInboundItemRepository => IocManager.Instance.Resolve<IWhsInboundItemRepository>();

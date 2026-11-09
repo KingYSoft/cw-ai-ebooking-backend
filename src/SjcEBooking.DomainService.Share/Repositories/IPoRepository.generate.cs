@@ -754,6 +754,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// whs delivery reminder config
+    /// IWhsDeliveryReminderConfigRepository
+    /// </summary>
+    public partial interface IWhsDeliveryReminderConfigRepository : IRepository<WHS_DELIVERY_REMINDER_CONFIG, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// job address
     /// IPacJobPackingRepository
     /// </summary>
@@ -766,6 +774,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IAtdMappingPortCodeRepository
     /// </summary>
     public partial interface IAtdMappingPortCodeRepository : IRepository<ATD_MAPPING_PORT_CODE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// whs holiday
+    /// IWhsDeliveryReminderLogRepository
+    /// </summary>
+    public partial interface IWhsDeliveryReminderLogRepository : IRepository<WHS_DELIVERY_REMINDER_LOG, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -814,6 +830,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IShpShipmentRepository
     /// </summary>
     public partial interface IShpShipmentRepository : IRepository<SHP_SHIPMENT, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// whs holiday
+    /// IWhsHolidayRepository
+    /// </summary>
+    public partial interface IWhsHolidayRepository : IRepository<WHS_HOLIDAY, long>, Abp.Dependency.ITransientDependency
     {
     }
 
