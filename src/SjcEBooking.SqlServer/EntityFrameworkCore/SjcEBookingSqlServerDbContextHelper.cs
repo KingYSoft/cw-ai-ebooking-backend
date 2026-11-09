@@ -605,11 +605,13 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.pk });
         t.HasIndex(a => new { a.pac_is_active });
         t.HasIndex(a => new { a.pac_bkg });
-        t.HasIndex(a => new { a.pac_e_bkg, a.pac_is_active });
         t.HasIndex(a => new { a.pac_shp });
         t.HasIndex(a => new { a.pac_shp, a.pac_is_active })
                   .HasDatabaseName("IX_pac_job_packing_shp_container")
                   .IncludeProperties(a => new { a.pac_container_type, a.pac_container_count, a.pac_container_num });
+
+        t.HasIndex(a => new { a.pac_e_bkg, a.pac_is_active });
+        t.HasIndex(a => new { a.pac_bkg, a.pac_is_active });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.pac_is_active).HasDefaultValue(1);
@@ -3167,6 +3169,70 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.header_table_name });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+
+      builder.Entity<WHS_HOLIDAY>(t =>
+      {
+        var t_table_name = nameof(WHS_HOLIDAY).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+        {
+          a.HasComment("whs holiday");
+        });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.is_active });
+        t.HasIndex(a => new { a.is_active, a.country_code, a.holiday_date, a.warehouse_pk });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(a => a.is_active).HasDefaultValue(1);
+
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+      builder.Entity<WHS_DELIVERY_REMINDER_CONFIG>(t =>
+      {
+        var t_table_name = nameof(WHS_DELIVERY_REMINDER_CONFIG).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+        {
+          a.HasComment("whs delivery reminder config");
+        });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.is_active });
+        t.HasIndex(a => new { a.is_active, a.config_code });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(a => a.is_active).HasDefaultValue(1);
+
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
+      builder.Entity<WHS_DELIVERY_REMINDER_LOG>(t =>
+      {
+        var t_table_name = nameof(WHS_DELIVERY_REMINDER_LOG).ToLower();
+
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+        {
+          a.HasComment("whs holiday");
+        });
+        t.HasIndex(a => new { a.pk });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+
 
         t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
         t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");

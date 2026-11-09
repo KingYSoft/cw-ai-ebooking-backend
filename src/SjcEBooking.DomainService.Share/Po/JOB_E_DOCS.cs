@@ -127,5 +127,7 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string published_by { get; set; }
         public DateTime? published_time { get; set; }
+
+        public int? version_no { get; set; }
     }
 }

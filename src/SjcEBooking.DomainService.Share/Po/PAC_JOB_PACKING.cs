@@ -92,6 +92,9 @@ namespace SjcEBooking.DomainService.Share.Po
         [MaxLength(200)]
         public string pac_bkg { get; set; }
 
+        /// <summary>
+        /// related eBooking booking pk
+        /// </summary>
         [MaxLength(200)]
         public string pac_e_bkg { get; set; }
 
@@ -128,7 +131,6 @@ namespace SjcEBooking.DomainService.Share.Po
         /// 1=SOC, 0=not SOC
         /// </summary>
         public int pac_is_soc { get; set; }
-
 
         [MaxLength(500)]
         public string pac_remark { get; set; }

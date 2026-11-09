@@ -1034,6 +1034,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// whs delivery reminder config
+    /// WhsDeliveryReminderConfigRepository
+    /// </summary>
+    public partial class WhsDeliveryReminderConfigRepository : SqlServerEfCoreRepositoryBase<WHS_DELIVERY_REMINDER_CONFIG, long>, IWhsDeliveryReminderConfigRepository
+    {
+        public WhsDeliveryReminderConfigRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// job address
     /// PacJobPackingRepository
     /// </summary>
@@ -1051,6 +1062,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class AtdMappingPortCodeRepository : SqlServerEfCoreRepositoryBase<ATD_MAPPING_PORT_CODE, long>, IAtdMappingPortCodeRepository
     {
         public AtdMappingPortCodeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs holiday
+    /// WhsDeliveryReminderLogRepository
+    /// </summary>
+    public partial class WhsDeliveryReminderLogRepository : SqlServerEfCoreRepositoryBase<WHS_DELIVERY_REMINDER_LOG, long>, IWhsDeliveryReminderLogRepository
+    {
+        public WhsDeliveryReminderLogRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -1117,6 +1139,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class ShpShipmentRepository : SqlServerEfCoreRepositoryBase<SHP_SHIPMENT, long>, IShpShipmentRepository
     {
         public ShpShipmentRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// whs holiday
+    /// WhsHolidayRepository
+    /// </summary>
+    public partial class WhsHolidayRepository : SqlServerEfCoreRepositoryBase<WHS_HOLIDAY, long>, IWhsHolidayRepository
+    {
+        public WhsHolidayRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }

@@ -295,10 +295,16 @@ namespace SjcEBooking.DomainService.Repositories
         IEbookingSysUserWarehouseRepository EbookingSysUserWarehouseRepository { get; }
         /// <summary>
         /// </summary>
+        IWhsDeliveryReminderConfigRepository WhsDeliveryReminderConfigRepository { get; }
+        /// <summary>
+        /// </summary>
         IPacJobPackingRepository PacJobPackingRepository { get; }
         /// <summary>
         /// </summary>
         IAtdMappingPortCodeRepository AtdMappingPortCodeRepository { get; }
+        /// <summary>
+        /// </summary>
+        IWhsDeliveryReminderLogRepository WhsDeliveryReminderLogRepository { get; }
         /// <summary>
         /// </summary>
         IWhsInboundRepository WhsInboundRepository { get; }
@@ -317,6 +323,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         IShpShipmentRepository ShpShipmentRepository { get; }
+        /// <summary>
+        /// </summary>
+        IWhsHolidayRepository WhsHolidayRepository { get; }
         /// <summary>
         /// </summary>
         IWhsInboundItemRepository WhsInboundItemRepository { get; }

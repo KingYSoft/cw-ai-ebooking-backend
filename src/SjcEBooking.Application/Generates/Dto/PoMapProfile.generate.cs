@@ -1128,6 +1128,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsDeliveryReminderConfigMapProfile
+    /// </summary>
+    public partial class WhsDeliveryReminderConfigMapProfile : Profile
+    {
+        public WhsDeliveryReminderConfigMapProfile()
+        {
+            CreateMap<WhsDeliveryReminderConfigCreateUpdateDtoInput, WHS_DELIVERY_REMINDER_CONFIG>();
+            CreateMap<WHS_DELIVERY_REMINDER_CONFIG, WhsDeliveryReminderConfigDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// PacJobPackingMapProfile
     /// </summary>
     public partial class PacJobPackingMapProfile : Profile
@@ -1148,6 +1160,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<AtdMappingPortCodeCreateUpdateDtoInput, ATD_MAPPING_PORT_CODE>();
             CreateMap<ATD_MAPPING_PORT_CODE, AtdMappingPortCodeDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsDeliveryReminderLogMapProfile
+    /// </summary>
+    public partial class WhsDeliveryReminderLogMapProfile : Profile
+    {
+        public WhsDeliveryReminderLogMapProfile()
+        {
+            CreateMap<WhsDeliveryReminderLogCreateUpdateDtoInput, WHS_DELIVERY_REMINDER_LOG>();
+            CreateMap<WHS_DELIVERY_REMINDER_LOG, WhsDeliveryReminderLogDtoOutput>();
         }
     }
     /// <summary>
@@ -1220,6 +1244,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<ShpShipmentCreateUpdateDtoInput, SHP_SHIPMENT>();
             CreateMap<SHP_SHIPMENT, ShpShipmentDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// WhsHolidayMapProfile
+    /// </summary>
+    public partial class WhsHolidayMapProfile : Profile
+    {
+        public WhsHolidayMapProfile()
+        {
+            CreateMap<WhsHolidayCreateUpdateDtoInput, WHS_HOLIDAY>();
+            CreateMap<WHS_HOLIDAY, WhsHolidayDtoOutput>();
         }
     }
     /// <summary>
