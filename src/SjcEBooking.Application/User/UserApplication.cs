@@ -106,11 +106,8 @@ select count(1) from org_header t
             {
                 throw new AppException("User Not Found Organization");
             }
-            CurrentUnitOfWork.Completed += (object sender, EventArgs args) =>
-            {
-                u.last_logon_date = Clock.Now.ToString("yyyy-MM-dd HH:mm:ss");
-                _repositoryService.EbookingSysUserRepository.Update(u);
-            };
+            u.last_logon_date = Clock.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            await _repositoryService.EbookingSysUserRepository.UpdateAsync(u);
             return user;
         }
         // public async Task<UserLoginDtoOutput> SwitchBranch(UserSwitchBranchInput input)

@@ -88,6 +88,11 @@ namespace SjcEBooking.Web.Core.Authentication
             }
             try
             {
+                var facade_lang = context.HttpContext.Request.Query["facade_language"].FirstOrDefault();
+                if (facade_lang != null)
+                {
+                    context.HttpContext.Request.Headers["Facade-Language"] = facade_lang;
+                }
                 // Set auth token from cookie
                 context.Token = SimpleStringCipher.Instance.Decrypt(qsAuthToken, AppConsts.DefaultPassPhrase);
             }
