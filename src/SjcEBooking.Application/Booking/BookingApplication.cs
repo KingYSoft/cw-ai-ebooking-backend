@@ -1103,11 +1103,9 @@ WHERE d.pk = @dept_pk
             if (input.doc_data != null)
             {
                 BookingSiEditableDocDataHelper.Apply(docData, input.doc_data);
-                await _repositoryService.EbookingJobDocDataRepository.UpdateAsync(docData);
             }
 
             ApplySiEditableBookingFields(ebooking, input);
-            await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
 
             var shipment = await _repositoryService.ShpShipmentRepository.GetAllReadonly()
                 .Where(x => x.shp_is_cancelled == 0
@@ -1152,6 +1150,12 @@ WHERE d.pk = @dept_pk
                     .OrderBy(x => x.Id)
                     .ToListAsync();
             }
+            ValidateSiSubmitRequiredFields(ebooking, docData);
+            if (input.doc_data != null)
+            {
+                await _repositoryService.EbookingJobDocDataRepository.UpdateAsync(docData);
+            }
+            await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
             var isContainerMode = ebooking.bkg_transport_mode == "SEA" && ebooking.bkg_packing_mode == "FCL";
 
             var comboboxConfig = await _appComboboxService.ComboboxConfig();
@@ -1623,6 +1627,49 @@ WHERE add_parent_id = @pk
                 return;
             BookingSiEditableDocDataHelper.Apply(docData, input);
             await _repositoryService.EbookingJobDocDataRepository.UpdateAsync(docData);
+        }
+
+        private static void ValidateSiSubmitRequiredFields(EBOOKING_BKG_BOOKING ebooking, JOB_DOC_DATA docData)
+        {
+            var missingFields = new List<string>();
+            void Require(string label, string value)
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    missingFields.Add(label);
+                }
+            }
+            void RequirePositive(string label, decimal? value)
+            {
+                if (!value.HasValue || value.Value <= 0)
+                {
+                    missingFields.Add(label);
+                }
+            }
+            Require("Transport", ebooking.bkg_transport_mode);
+            Require("Container", ebooking.bkg_packing_mode);
+            RequirePositive("Gross Weight", ebooking.bkg_actual_weight);
+            RequirePositive("CBM", ebooking.bkg_actual_volume);
+            RequirePositive("No. of Package", ebooking.bkg_total_package_count.HasValue
+                ? (decimal?)ebooking.bkg_total_package_count.Value
+                : null);
+            Require("Cargo Ready Date", ebooking.bkg_cargo_ready);
+            Require("Commodity", ebooking.bkg_commodity);
+            Require("Inco Term", ebooking.bkg_inco);
+            Require("Freight Terms", ebooking.bkg_freight_terms);
+            Require("Origin", docData.origin_code);
+            Require("POL", docData.port_of_loading);
+            Require("Destination", docData.destination_code);
+            Require("POD", docData.port_of_discharge);
+            Require("Vessel", docData.vessel_name);
+            Require("ETD", docData.etd);
+            Require("Voyage", docData.voyage_number);
+            Require("ETA", docData.eta);
+
+            if (missingFields.Count > 0)
+            {
+                throw new AppException($"Missing {string.Join(" and ", missingFields)}, SI cannot be submitted");
+            }
         }
 
         private static void ApplySiEditableBookingFields(EBOOKING_BKG_BOOKING ebooking, BookingSaveInput input)
