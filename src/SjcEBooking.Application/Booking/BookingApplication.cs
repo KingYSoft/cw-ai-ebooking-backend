@@ -500,6 +500,7 @@ where 1 = 1
                 }
                 if (IsBookingStatus(entity.bkg_status, "Release"))
                 {
+                    ApplySiEditableBookingFields(entity, input);
                     await SaveSiDocData(entity, input.doc_data);
                     await SaveEbookingSiPackings(entity.pk, input.si_pac_list);
                     await SaveEbookingSiAddresses(entity.pk, input);
@@ -517,6 +518,11 @@ where 1 = 1
                 if (IsBookingStatus(entity.bkg_status, "Pending Approve"))
                 {
                     throw new AppException("The booking is pending modification approval.");
+                }
+                if (IsBookingStatus(entity.bkg_status, "Booking Completed")
+                    || IsBookingStatus(entity.bkg_status, "Completed"))
+                {
+                    throw new AppException($"The current eBooking status is {entity.bkg_status} and cannot be saved.");
                 }
                 // Submit 后仅允许再次 Submit；外部 Save 只允许 Draft 阶段。
                 if (!IsBookingStatus(entity.bkg_status, "Draft")
@@ -1097,35 +1103,9 @@ WHERE d.pk = @dept_pk
             if (input.doc_data != null)
             {
                 BookingSiEditableDocDataHelper.Apply(docData, input.doc_data);
-                await _repositoryService.EbookingJobDocDataRepository.UpdateAsync(docData);
             }
 
-            ebooking.bkg_actual_weight = input.bkg_actual_weight;
-            ebooking.bkg_unit_of_weight = input.bkg_unit_of_weight;
-            ebooking.bkg_actual_volume = input.bkg_actual_volume;
-            ebooking.bkg_unit_of_volume = input.bkg_unit_of_volume;
-            ebooking.bkg_volume_weight = input.bkg_volume_weight;
-            ebooking.bkg_volume_weight_unit = input.bkg_volume_weight_unit;
-            ebooking.bkg_actual_chargeable = input.bkg_actual_chargeable;
-            ebooking.bkg_actual_chargeable_unit = input.bkg_actual_chargeable_unit;
-            ebooking.bkg_total_package_count = input.bkg_total_package_count;
-            ebooking.bkg_pack_type = input.bkg_pack_type;
-            ebooking.bkg_pack_type_desc = input.bkg_pack_type_desc;
-            ebooking.bkg_cargo_ready = input.bkg_cargo_ready;
-            ebooking.bkg_release_type = input.bkg_release_type;
-            ebooking.bkg_service_level = input.bkg_service_level;
-            ebooking.bkg_delivery_mode = input.bkg_delivery_mode;
-            ebooking.bkg_commodity = input.bkg_commodity;
-            ebooking.bkg_po_number = input.bkg_po_number;
-            ebooking.bkg_inco = input.bkg_inco;
-            ebooking.bkg_freight_terms = input.bkg_freight_terms;
-            ebooking.bkg_goods_value = input.bkg_goods_value;
-            ebooking.bkg_goods_value_currency = input.bkg_goods_value_currency;
-            ebooking.bkg_insurance_value = input.bkg_insurance_value;
-            ebooking.bkg_insurance_currency = input.bkg_insurance_currency;
-            ebooking.bkg_booking_reference = input.bkg_booking_reference;
-            ebooking.bkg_additional_terms = input.bkg_additional_terms;
-            await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
+            ApplySiEditableBookingFields(ebooking, input);
 
             var shipment = await _repositoryService.ShpShipmentRepository.GetAllReadonly()
                 .Where(x => x.shp_is_cancelled == 0
@@ -1170,6 +1150,12 @@ WHERE d.pk = @dept_pk
                     .OrderBy(x => x.Id)
                     .ToListAsync();
             }
+            ValidateSiSubmitRequiredFields(ebooking, docData);
+            if (input.doc_data != null)
+            {
+                await _repositoryService.EbookingJobDocDataRepository.UpdateAsync(docData);
+            }
+            await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
             var isContainerMode = ebooking.bkg_transport_mode == "SEA" && ebooking.bkg_packing_mode == "FCL";
 
             var comboboxConfig = await _appComboboxService.ComboboxConfig();
@@ -1641,6 +1627,78 @@ WHERE add_parent_id = @pk
                 return;
             BookingSiEditableDocDataHelper.Apply(docData, input);
             await _repositoryService.EbookingJobDocDataRepository.UpdateAsync(docData);
+        }
+
+        private static void ValidateSiSubmitRequiredFields(EBOOKING_BKG_BOOKING ebooking, JOB_DOC_DATA docData)
+        {
+            var missingFields = new List<string>();
+            void Require(string label, string value)
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                {
+                    missingFields.Add(label);
+                }
+            }
+            void RequirePositive(string label, decimal? value)
+            {
+                if (!value.HasValue || value.Value <= 0)
+                {
+                    missingFields.Add(label);
+                }
+            }
+            Require("Transport", ebooking.bkg_transport_mode);
+            Require("Container", ebooking.bkg_packing_mode);
+            RequirePositive("Gross Weight", ebooking.bkg_actual_weight);
+            RequirePositive("CBM", ebooking.bkg_actual_volume);
+            RequirePositive("No. of Package", ebooking.bkg_total_package_count.HasValue
+                ? (decimal?)ebooking.bkg_total_package_count.Value
+                : null);
+            Require("Cargo Ready Date", ebooking.bkg_cargo_ready);
+            Require("Commodity", ebooking.bkg_commodity);
+            Require("Inco Term", ebooking.bkg_inco);
+            Require("Freight Terms", ebooking.bkg_freight_terms);
+            Require("Origin", docData.origin_code);
+            Require("POL", docData.port_of_loading);
+            Require("Destination", docData.destination_code);
+            Require("POD", docData.port_of_discharge);
+            Require("Vessel", docData.vessel_name);
+            Require("ETD", docData.etd);
+            Require("Voyage", docData.voyage_number);
+            Require("ETA", docData.eta);
+
+            if (missingFields.Count > 0)
+            {
+                throw new AppException($"Missing {string.Join(" and ", missingFields)}, SI cannot be submitted");
+            }
+        }
+
+        private static void ApplySiEditableBookingFields(EBOOKING_BKG_BOOKING ebooking, BookingSaveInput input)
+        {
+            ebooking.bkg_actual_weight = input.bkg_actual_weight;
+            ebooking.bkg_unit_of_weight = input.bkg_unit_of_weight;
+            ebooking.bkg_actual_volume = input.bkg_actual_volume;
+            ebooking.bkg_unit_of_volume = input.bkg_unit_of_volume;
+            ebooking.bkg_volume_weight = input.bkg_volume_weight;
+            ebooking.bkg_volume_weight_unit = input.bkg_volume_weight_unit;
+            ebooking.bkg_actual_chargeable = input.bkg_actual_chargeable;
+            ebooking.bkg_actual_chargeable_unit = input.bkg_actual_chargeable_unit;
+            ebooking.bkg_total_package_count = input.bkg_total_package_count;
+            ebooking.bkg_pack_type = input.bkg_pack_type;
+            ebooking.bkg_pack_type_desc = input.bkg_pack_type_desc;
+            ebooking.bkg_cargo_ready = input.bkg_cargo_ready;
+            ebooking.bkg_release_type = input.bkg_release_type;
+            ebooking.bkg_service_level = input.bkg_service_level;
+            ebooking.bkg_delivery_mode = input.bkg_delivery_mode;
+            ebooking.bkg_commodity = input.bkg_commodity;
+            ebooking.bkg_po_number = input.bkg_po_number;
+            ebooking.bkg_inco = input.bkg_inco;
+            ebooking.bkg_freight_terms = input.bkg_freight_terms;
+            ebooking.bkg_goods_value = input.bkg_goods_value;
+            ebooking.bkg_goods_value_currency = input.bkg_goods_value_currency;
+            ebooking.bkg_insurance_value = input.bkg_insurance_value;
+            ebooking.bkg_insurance_currency = input.bkg_insurance_currency;
+            ebooking.bkg_booking_reference = input.bkg_booking_reference;
+            ebooking.bkg_additional_terms = input.bkg_additional_terms;
         }
 
         private AddJobAddressCreateUpdateDtoInput MapAddress(
