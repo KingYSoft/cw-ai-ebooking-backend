@@ -338,6 +338,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IPubHolidayRepository PubHolidayRepository => IocManager.Instance.Resolve<IPubHolidayRepository>();
         /// <summary>
         /// </summary>
+        public IWhsOrderSiItemRepository WhsOrderSiItemRepository => IocManager.Instance.Resolve<IWhsOrderSiItemRepository>();
+        /// <summary>
+        /// </summary>
         public IEbookingPartyRoleRepository EbookingPartyRoleRepository => IocManager.Instance.Resolve<IEbookingPartyRoleRepository>();
         /// <summary>
         /// </summary>

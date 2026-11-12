@@ -3177,6 +3177,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string wso_oc_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_si_goods_desc { get; set; }
     }
 
     /// <summary>
@@ -7594,6 +7598,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string wso_oc_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string wso_si_goods_desc { get; set; }
     }
 
     /// <summary>
@@ -11867,6 +11875,87 @@ namespace SjcEBooking.Application.Po.Dto
 
     /// <summary>
     /// 实体输出（AutoMapper）
+    /// WhsOrderSiItemDtoOutput
+    /// </summary>
+    [Serializable]
+    public partial class WhsOrderSiItemDtoOutput : EntityDto<long>
+    {
+        /// <summary>
+        /// GUID PK
+        /// </summary>
+        public string pk { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_si_parent_table { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_si_parent_id { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_si_market { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_si_invoice_no { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_si_packing_list_no { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_si_item_no { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_si_item_desc { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int? whs_si_package { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? whs_si_pieces { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? whs_si_gross_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? whs_si_net_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? whs_si_cbm { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int whs_si_is_palletization { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int whs_si_is_battery_included { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_si_hs_code { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string create_user { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string last_modify_user { get; set; }
+    }
+
+    /// <summary>
+    /// 实体输出（AutoMapper）
     /// EbookingPartyRoleDtoOutput
     /// </summary>
     [Serializable]
@@ -14964,6 +15053,18 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string whs_delivery_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public System.DateTime? whs_laden_on_board_date { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_vessel { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string whs_voyage { get; set; }
     }
 
     /// <summary>

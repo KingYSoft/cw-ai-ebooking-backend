@@ -337,6 +337,9 @@ namespace SjcEBooking.DomainService.Repositories
         IPubHolidayRepository PubHolidayRepository { get; }
         /// <summary>
         /// </summary>
+        IWhsOrderSiItemRepository WhsOrderSiItemRepository { get; }
+        /// <summary>
+        /// </summary>
         IEbookingPartyRoleRepository EbookingPartyRoleRepository { get; }
         /// <summary>
         /// </summary>

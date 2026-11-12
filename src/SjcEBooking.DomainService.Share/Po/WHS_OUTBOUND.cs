@@ -88,5 +88,11 @@ namespace SjcEBooking.DomainService.Share.Po
         public string whs_delivery_type { get; set; }
         [MaxLength(200)]
         public string whs_delivery_dock { get; set; }
+        [MaxLength(200)]
+        public string whs_vessel { get; set; }
+        [MaxLength(200)]
+        public string whs_voyage { get; set; }
+        [MaxLength(200)]
+        public DateTime? whs_laden_on_board_date { get; set; }
     }
 }

@@ -438,6 +438,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.pk });
         t.HasIndex(a => new { a.jch_job })
                   .HasDatabaseName("IX_jch_job_charge_jch_job");
+        t.HasIndex(a => new { a.jch_job, a.jch_is_locked, a.jch_line_type })
+                  .HasDatabaseName("IX_jch_job_charge_profit_report")
+                  .IncludeProperties(a => new { a.jch_home_sell_amt, a.jch_ts_sell_amt, a.jch_home_cost_amt, a.jch_ts_cost_amt });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.jch_is_included_in_profit_share).HasDefaultValue(0);
@@ -480,6 +483,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.job_parent_table_code, a.job_parent_id, a.job_department, a.job_is_active })
                   .HasDatabaseName("IX_job_job_shp_department_active")
                   .IncludeProperties(a => new { a.pk });
+        t.HasIndex(a => new { a.job_parent_table_code, a.job_parent_id, a.job_is_active, a.CreationTime, a.pk })
+                  .HasDatabaseName("IX_job_job_shp_first_job")
+                  .IncludeProperties(a => new { a.job_status, a.job_company, a.job_department, a.job_direction, a.job_open_date });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.job_is_active).HasDefaultValue(1);
@@ -578,6 +584,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.add_parent_table_code, a.add_address_type, a.add_is_active, a.add_parent_id })
                   .HasDatabaseName("IX_add_job_address_shp_name_filter")
                   .IncludeProperties(a => new { a.add_address_name });
+        t.HasIndex(a => new { a.add_parent_table_code, a.add_parent_id, a.add_address_type, a.add_is_active, a.Id })
+                  .HasDatabaseName("IX_add_job_address_report_first")
+                  .IncludeProperties(a => new { a.add_address_code, a.add_address_name });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.add_is_active).HasDefaultValue(1).HasComment("1=active, 0=inactive");
@@ -653,6 +662,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.tth_job, a.tth_department, a.tth_ledger, a.Id })
                   .HasDatabaseName("IX_tth_transaction_header_job_dept_ledger")
                   .IncludeProperties(a => new { a.pk, a.tth_is_cancelled, a.tth_number, a.tth_consolidated_invoice_ref });
+        t.HasIndex(a => new { a.tth_job, a.tth_is_cancelled, a.tth_type, a.tth_ledger, a.tth_periodic_type })
+                  .HasDatabaseName("IX_tth_transaction_header_profit_report")
+                  .IncludeProperties(a => new { a.tth_home_total });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.tth_is_cancelled).HasDefaultValue(0);
@@ -710,6 +722,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.ttl_job, a.ttl_department, a.ttl_line_type, a.ttl_tth, a.ttl_post_date, a.Id })
                   .HasDatabaseName("IX_ttl_temp_lines_job_dept_draft")
                   .IncludeProperties(a => new { a.ttl_temp_number, a.ttl_consolidated_invoice_ref, a.ttl_is_cancelled });
+        t.HasIndex(a => new { a.ttl_job, a.ttl_is_cancelled, a.ttl_line_type, a.ttl_tth })
+                  .HasDatabaseName("IX_ttl_temp_lines_profit_report")
+                  .IncludeProperties(a => new { a.job_charge_pk, a.ttl_home_amount });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.ttl_is_cancelled).HasDefaultValue(0);
@@ -2128,6 +2143,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.job_pk, a.sys_branch, a.is_cancelled, a.consol_cost_owner })
                   .HasDatabaseName("IX_con_cost_billing_summary_lookup")
                   .IncludeProperties(a => new { a.home_sell_amount, a.home_cost_amount });
+        t.HasIndex(a => new { a.consol_cost_owner, a.is_cancelled, a.sys_branch, a.sys_department, a.job_pk })
+                  .HasDatabaseName("IX_con_cost_profit_report");
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.is_cancelled).HasDefaultValue(0);
@@ -2251,6 +2268,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
                 a.HasComment("con charge");
               });
         t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.jch_job, a.jch_line_type })
+                  .HasDatabaseName("IX_jch_con_charge_profit_report")
+                  .IncludeProperties(a => new { a.pk });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.jch_is_included_in_profit_share).HasDefaultValue(0);
@@ -3239,7 +3259,28 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
         t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
       });
+      builder.Entity<WHS_ORDER_SI_ITEM>(t =>
+      {
+        var t_table_name = nameof(WHS_ORDER_SI_ITEM).ToLower();
 
+        t.HasKey(a => a.Id).HasName($"{t_table_name}_pk");
+        t.ToTable(t_table_name, a =>
+        {
+          a.HasComment("whs order si item");
+        });
+        t.HasIndex(a => new { a.pk });
+        t.HasIndex(a => new { a.whs_si_parent_table, a.whs_si_parent_id });
+
+        t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
+        t.Property(a => a.whs_si_is_palletization).HasDefaultValue(0);
+        t.Property(a => a.whs_si_is_battery_included).HasDefaultValue(0);
+
+
+        t.Property(a => a.CreationTime).HasDefaultValueSql("getutcdate()").HasComment("Creation Time");
+        t.Property(a => a.CreatorUserId).HasDefaultValue(null).HasComment("Creator User");
+        t.Property(a => a.LastModificationTime).HasDefaultValue(null).HasComment("Last Modification Time");
+        t.Property(a => a.LastModifierUserId).HasDefaultValue(null).HasComment("LastModifier User");
+      });
 
     }
   }
