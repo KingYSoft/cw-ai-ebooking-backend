@@ -7501,7 +7501,7 @@ namespace SjcEBooking.Application.WhsOrder
 
         #endregion
 
-        #region
+        #region Reuqest Unlock
 
         private static class EbookingOrderStatus
         {
@@ -7650,6 +7650,55 @@ namespace SjcEBooking.Application.WhsOrder
                 .GetAllReadonly()
                 .AnyAsync(x => x.whs_order_pk == orderPk);
         }
+        #endregion
+
+        #region DI-  OCR
+
+        #region Dto
+
+        private sealed class DIRecognitionAddressDto
+        {
+            public string add_name { get; set; }
+
+            public string add_address_code { get; set; }
+
+            public string add_address_desc { get; set; }
+
+            public string add_address1 { get; set; }
+
+            public string add_address2 { get; set; }
+
+            public string add_address3 { get; set; }
+
+            public string add_city { get; set; }
+
+            public string add_state { get; set; }
+
+            public string add_country { get; set; }
+
+            public string add_postal_code { get; set; }
+
+            public string add_contact { get; set; }
+
+            public string add_attn { get; set; }
+
+            public string add_tel { get; set; }
+
+            public string add_email { get; set; }
+
+            public string add_fax { get; set; }
+
+            public string add_ein_number { get; set; }
+
+            public string add_vat_number { get; set; }
+
+            public string add_usci { get; set; }
+        }
+
+
+        #endregion
+
+
         #endregion
 
     }
