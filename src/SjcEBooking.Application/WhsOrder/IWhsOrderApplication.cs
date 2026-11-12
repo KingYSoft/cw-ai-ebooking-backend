@@ -18,5 +18,6 @@ namespace SjcEBooking.Application.WhsOrder
         Task<EbookingWhsOrderItemExcelParseOutput> ParseEbookingWhsOrderItemsExcelAsync(EbookingWhsOrderItemExcelParseInput input, string fileName, byte[] fileBytes, CancellationToken cancellationToken = default);
         Task<byte[]> DownloadOrderLineTemplateAsync();
         Task RequestUnlockAsync(string orderPk);
+        Task<WhsBookingFileRecognizeOutput> RecognizeWhsDIFileAsync(string fileName, byte[] fileBytes, CancellationToken cancellationToken = default);
     }
 }

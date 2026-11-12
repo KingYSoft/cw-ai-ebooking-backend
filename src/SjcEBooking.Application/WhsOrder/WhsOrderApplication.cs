@@ -4371,7 +4371,7 @@ namespace SjcEBooking.Application.WhsOrder
                 &&
                 !string.Equals(currentRelatedKey, orderPk.Trim(), StringComparison.OrdinalIgnoreCase))
             {
-                throw new AppException( "Booking upload document has already been bound to another order.");
+                throw new AppException("Booking upload document has already been bound to another order.");
             }
 
             document.parent_table = WhsOrderParentTable;
@@ -7696,6 +7696,429 @@ namespace SjcEBooking.Application.WhsOrder
         }
 
 
+        #endregion
+
+        /// <summary>
+        /// DI OCR 文件识别。
+        /// 只负责识别、映射和返回前端预览数据，不保存 Ebooking WHS Order。
+        /// 支持 PDF、XLSX。
+        /// </summary>
+        public async Task<WhsBookingFileRecognizeOutput> RecognizeWhsDIFileAsync(string fileName, byte[] fileBytes,
+            CancellationToken cancellationToken = default)
+        {
+            #region 校验
+
+            if (string.IsNullOrWhiteSpace(fileName))
+                throw new AppException("File name can not be empty.");
+
+            if (fileBytes == null || fileBytes.Length == 0)
+                throw new AppException("Upload file can not be empty.");
+
+            if (string.IsNullOrWhiteSpace(_facadeConfiguration.WarehouseOCRUrl))
+                throw new AppException("WarehouseOCRUrl is not configured.");
+
+            const long maxFileSizeMb = 30;
+            var maxFileSizeBytes = maxFileSizeMb * 1024L * 1024L;
+
+            if (fileBytes.LongLength > maxFileSizeBytes)
+                throw new AppException(
+                    $"The uploaded file can not exceed {maxFileSizeMb} MB.");
+
+            var extension = Path.GetExtension(fileName)?.ToLowerInvariant();
+
+            if (extension != ".pdf" && extension != ".xlsx")
+                throw new AppException("Only PDF and XLSX files are supported.");
+
+            var uploadFileName = Path.GetFileName(fileName);
+
+            if (string.IsNullOrWhiteSpace(uploadFileName))
+                uploadFileName = $"di_{Guid.NewGuid():N}{extension}";
+
+            var contentType = extension switch
+            {
+                ".pdf" => "application/pdf",
+                ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                _ => "application/octet-stream"
+            };
+
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(180));
+            #endregion
+
+            try
+            {
+                Logger.Info($"开始调用 DI OCR，文件名：{uploadFileName}");
+
+                // 1. 调用 AI OCR
+                var responseJson = await _thirdPartyOCRApiClient.OCRAsync(
+                    _facadeConfiguration.WarehouseDIOCRUrl,
+                    fileBytes,
+                    uploadFileName,
+                    contentType: contentType,
+                    cancellationTokenSource: timeoutCts);
+
+                if (string.IsNullOrWhiteSpace(responseJson))
+                    throw new AppException("DI recognition service returned an empty response.");
+
+                Logger.Info($"DI OCR 识别成功，文件名：{uploadFileName}，结果：{responseJson}");
+
+                // 2. 独立 DI JSON 映射
+                var recognizeResult = await MapDIRecognitionResponseAsync(responseJson, cancellationToken);
+
+                recognizeResult ??= new WhsBookingFileRecognizeOutput
+                {
+                    orders = new List<EbookingWhsOrderDetailOutput>()
+                };
+
+                recognizeResult.orders ??= new List<EbookingWhsOrderDetailOutput>();
+
+                // 3. 获取默认 Warehouse
+                var defaultWarehouse = await GetCurrentDeptDefaultWarehouseAsync(cancellationToken);
+
+                if (defaultWarehouse == null)
+                    throw new AppException("Current department has no default Warehouse.");
+
+                foreach (var order in recognizeResult.orders)
+                {
+                    order.wso_trade_type = "DI";
+
+                    order.wso_warehouse_pk = defaultWarehouse.pk;
+                    order.wso_warehouse_code = defaultWarehouse.warehouse_code;
+                }
+
+                if (!recognizeResult.orders.Any())
+                {
+                    throw new AppException("No valid DI order was recognized from the uploaded file.");
+                }
+
+                // 4. 保存原始上传文件
+                var firstOrder = recognizeResult.orders.FirstOrDefault();
+
+                var document = await SaveBookingUploadDocumentAsync(
+                   uploadFileName,
+                   fileBytes,
+                   orderPk: null,
+                   referenceNo: firstOrder?.wso_consign_no,
+                   warehousePk: defaultWarehouse.pk);
+
+                // 5. 返回附件信息
+                recognizeResult.document_pk = document.DocumentPk;
+                recognizeResult.file_path = document.FilePath;
+                recognizeResult.file_name = document.FileName;
+
+                foreach (var order in recognizeResult.orders)
+                {
+                    order.document_pk = document.DocumentPk;
+                }
+
+                return recognizeResult;
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                Logger.Error("DI recognition service timed out after 180 seconds.");
+
+                throw new AppException("DI recognition service timed out after 180 seconds.");
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (HttpRequestException ex)
+            {
+                Logger.Error("DI OCR connection failed.", ex);
+
+                throw new AppException("Unable to connect to DI recognition service. " + $"Error: [{ex.Message}]");
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"DI OCR processing failed. File: {uploadFileName}", ex);
+
+                throw;
+            }
+        }
+
+        #region DI Json映射 转换dto
+
+        /// <summary>
+        /// DI OCR JSON 转换为 WhsOrderSaveInput。
+        /// 只负责识别结果映射，不查询 Market / Organization。
+        /// </summary>
+        private async Task<WhsBookingFileRecognizeOutput> MapDIRecognitionResponseAsync(string responseJson, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (string.IsNullOrWhiteSpace(responseJson))
+                throw new AppException("DI recognition response can not be empty.");
+
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+
+            using var jsonDocument = JsonDocument.Parse(responseJson);
+
+            var orderElements = GetThirdPartyOrderElements(jsonDocument.RootElement);
+
+            var result = new WhsBookingFileRecognizeOutput
+            {
+                orders = new List<EbookingWhsOrderDetailOutput>()
+            };
+
+            var soNumberSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var element in orderElements)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (element.ValueKind != JsonValueKind.Object)
+                    continue;
+
+                // 1. 数字精度和布尔值处理
+                var normalizedJson = NormalizeBookingBooleanToInt(element.GetRawText());
+
+                normalizedJson = NormalizeBookingNumberPrecision(normalizedJson);
+
+                // 2. 转换主表和 Item
+                var order = JsonSerializer.Deserialize<EbookingWhsOrderDetailOutput>(normalizedJson, options);
+
+                if (order == null)
+                    continue;
+
+                // 3. DI 类型
+                order.wso_trade_type = "DI";
+
+                // 4. Mattel SO Number
+                order.wso_consign_no = GetJsonString(element, "Mattel_SO_No");
+
+                if (!string.IsNullOrWhiteSpace(order.wso_consign_no))
+                {
+                    var normalizedSoNumber = order.wso_consign_no.Trim();
+
+                    // 1. 检查当前 OCR 文件内部是否重复
+                    if (!soNumberSet.Add(normalizedSoNumber))
+                    {
+                        throw new AppException($"Duplicate Mattel SO Number [{normalizedSoNumber}] found in DI OCR result.");
+                    }
+
+                    // 2. 检查数据库中是否已经存在
+                    await ValidateDiSoNumberAsync(normalizedSoNumber);
+
+                    order.wso_consign_no = normalizedSoNumber;
+                }
+                else
+                {
+                    // Mattel SO Number 未识别到，正常返回，不做重复校验
+                    order.wso_consign_no = null;
+                }
+                // 5. DI 额外预览字段
+                order.wso_oc_number = GetJsonString(element, "OC_No");
+
+                order.wso_customer_code = GetJsonString(element, "customer_code");
+
+                order.wso_customer_name = GetJsonString(element, "customer_name");
+
+                // 6. DI 不使用 Market
+                order.market = null;
+                order.wso_market = null;
+                order.wso_market_pk = null;
+                order.wso_plant_id = null;
+
+                // 7. Factory
+                order.factory = MapDIFactory(element);
+
+                // 8. Shipper
+                order.shipper = MapDIAddress(element, "shipper");
+
+                // 9. Consignee
+                order.consignee = MapDIAddress(element, "consignee");
+
+                // 10. Notify
+                order.notify_party = MapDIAddress(element, "notify");
+
+                // 11. Item
+                order.item_list ??= new List<EbookingWhsOrderItemOutput>();
+
+
+                foreach (var item in order.item_list)
+                {
+                    if (item == null)
+                        continue;
+
+                    // DI 无 Market
+                    item.woi_market = null;
+                    item.woi_market_pk = null;
+                    item.woi_plant_id = null;
+
+                    // Item Code
+                    item.woi_item = FirstNotEmpty(item.woi_item_code, item.woi_item);
+                }
+
+                // 12. 过滤完全空白订单
+                var hasData =!string.IsNullOrWhiteSpace(order.wso_consign_no)
+                    || !string.IsNullOrWhiteSpace(order.wso_customer_code)
+                    || !string.IsNullOrWhiteSpace(order.wso_customer_name)
+                    || order.item_list.Any()
+                    || !string.IsNullOrWhiteSpace(order.shipper.add_name)
+                    || !string.IsNullOrWhiteSpace(order.consignee.add_name)
+                    || !string.IsNullOrWhiteSpace(order.notify_party.add_name);
+
+                if (!hasData)
+                    continue;
+
+                result.orders.Add(order);
+            }
+
+            return result;
+        }
+
+        #endregion
+
+        #region Private
+
+        /// <summary>
+        /// DI Mattel SO Number 重复校验。
+        /// 不区分大小写，忽略首尾空格。
+        /// 新增时检查全部历史记录；修改时排除当前订单。
+        /// </summary>
+        private async Task ValidateDiSoNumberAsync(string soNumber, string currentOrderPk = null)
+        {
+            // Mattel SO Number 为空时，不需要进行重复校验
+            if (string.IsNullOrWhiteSpace(soNumber))
+            {
+                return;
+            }
+
+            soNumber = soNumber.Trim();
+
+            var normalizedNumber = soNumber.ToUpperInvariant();
+
+            var query = _repositoryService.EbookingWhsOrderRepository
+                .GetAllReadonly()
+                .Where(x => x.wso_consign_no != null && x.wso_consign_no.Trim().ToUpper() == normalizedNumber);
+
+            // 修改时排除当前订单
+            if (!string.IsNullOrWhiteSpace(currentOrderPk))
+            {
+                query = query.Where(x => x.pk != currentOrderPk);
+            }
+
+            var exists = await query.AnyAsync();
+
+            if (exists)
+            {
+                throw new AppException($"Mattel SO Number [{soNumber}] already exists.");
+            }
+        }
+
+
+        /// <summary>
+        /// DI 地址直接映射，不查询系统地址主数据。
+        /// </summary>
+        private static WhsOrderAddressInput MapDIAddress(JsonElement orderElement, string propertyName)
+        {
+            if (!orderElement.TryGetProperty(propertyName, out var addressElement))
+            {
+                return new WhsOrderAddressInput();
+            }
+
+            if (addressElement.ValueKind != JsonValueKind.Object)
+                return new WhsOrderAddressInput();
+
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+
+            var source = JsonSerializer.Deserialize<ThirdPartyBookingAddressDto>(addressElement.GetRawText(), options);
+
+            if (source == null)
+                return new WhsOrderAddressInput();
+
+            // 直接保留 OCR 地址内容
+            var address1 = GetJsonString(addressElement, "add_address1");
+            var address2 = GetJsonString(addressElement, "add_address2");
+            var address3 = GetJsonString(addressElement, "add_address3");
+
+            var fullAddress = string.Join(", ", new[] { address1, address2, address3 }.Where(x => !string.IsNullOrWhiteSpace(x)));
+
+            return new WhsOrderAddressInput
+            {
+                add_name = source.add_name,
+                add_address_name = source.add_name,
+                add_address_code = source.add_address_code,
+                add_address_desc = FirstNotEmpty(source.add_address_desc, fullAddress),
+                add_address = FirstNotEmpty(source.add_address_desc, fullAddress),
+                add_address1 = address1,
+                add_address2 = address2,
+                add_address3 = address3,
+                add_contact = source.add_contact,
+                add_attn = source.add_attn,
+                add_tel = source.add_tel,
+                add_phone = source.add_tel,
+                add_email = source.add_email,
+                add_fax = source.add_fax,
+                add_tax_no = source.add_tax_no,
+                add_ein_number = source.add_ein_number,
+                add_vat_number = source.add_vat_number,
+                add_usci = source.add_usci,
+                source_type = "OCR",
+                sequence = 1
+            };
+        }
+
+        private static string GetJsonString(JsonElement element, string propertyName)
+        {
+            if (!element.TryGetProperty(propertyName, out var value)) return null;
+
+            return value.ValueKind == JsonValueKind.String
+                ? value.GetString()?.Trim()
+                : null;
+        }
+
+        /// <summary>
+        /// DI Factory 地址。
+        /// </summary>
+        private static WhsOrderAddressInput MapDIFactory(JsonElement orderElement)
+        {
+            var factoryName = GetDIJsonString(orderElement, "factory_name");
+
+            var factoryAddress = GetDIJsonString(orderElement, "factory_address");
+
+            var result = new WhsOrderAddressInput
+            {
+                add_name = factoryName,
+                add_address_name = factoryName,
+
+                add_address_desc = factoryAddress,
+                add_address = factoryAddress,
+
+                source_type = "OCR",
+                sequence = 1
+            };
+
+            ApplyBookingAddressLines(result, factoryAddress);
+
+            return result;
+        }
+
+        /// <summary>
+        /// 安全获取 JSON 字符串。
+        /// </summary>
+        private static string GetDIJsonString(JsonElement element, string propertyName)
+        {
+            if (!element.TryGetProperty(
+                propertyName, out var value))
+                return null;
+
+            if (value.ValueKind == JsonValueKind.Null ||
+                value.ValueKind == JsonValueKind.Undefined)
+                return null;
+
+            return value.ValueKind == JsonValueKind.String
+                ? value.GetString()?.Trim()
+                : value.ToString()?.Trim();
+        }
         #endregion
 
 

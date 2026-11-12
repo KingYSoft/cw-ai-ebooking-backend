@@ -232,5 +232,36 @@ namespace SjcEBooking.Web.Host.Controllers
         {
             await _whsOrderApplication.RequestUnlockAsync(orderPk);
         }
+
+        /// <summary>
+        /// 上传 DI PDF/XLSX Booking 文件进行识别
+        /// </summary>
+        [Route("recognize-di-whs-booking-file")]
+        [HttpPost]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(30 * 1024 * 1024)]
+        [NoToken]
+        [DisableAuditing]
+        public async Task<JsonResponse<WhsBookingFileRecognizeOutput>> RecognizeWhsDIFile(IFormFile file, CancellationToken cancellationToken)
+        {
+            if (file == null || file.Length == 0)
+            {
+                throw new AppException("Upload file can not be empty.");
+            }
+
+            await using var memoryStream = new MemoryStream();
+
+            await file.CopyToAsync(memoryStream, cancellationToken);
+
+            var result = await _whsOrderApplication .RecognizeWhsDIFileAsync(
+                    file.FileName,
+                    memoryStream.ToArray(),
+                    cancellationToken);
+
+            return new JsonResponse<WhsBookingFileRecognizeOutput>
+            {
+                Data = result
+            };
+        }
     }
 }
