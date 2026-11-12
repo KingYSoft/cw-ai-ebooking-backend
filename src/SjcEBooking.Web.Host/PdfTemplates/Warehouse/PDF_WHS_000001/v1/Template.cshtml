@@ -2,30 +2,30 @@
 @model WhsOrderPdfOutput
 
 @{
-var order = Model.whsOrder;
-var shipper = Model.shipper;
-var consignee = Model.consignee;
-var notifyParty = Model.others;
-var company = Model.company;
-var warehouse = Model.warehouse;
+    var order = Model.whsOrder;
+    var shipper = Model.shipper;
+    var consignee = Model.consignee;
+    var notifyParty = Model.others;
+    var company = Model.company;
+    var warehouse = Model.warehouse;
 
-var loadPortText = order == null
-? string.Empty
-: (!string.IsNullOrWhiteSpace(order.wso_load_port_name)
-? order.wso_load_port_name
-: (order.wso_load_port ?? string.Empty));
+    var loadPortText = order == null
+    ? string.Empty
+    : (!string.IsNullOrWhiteSpace(order.wso_load_port_name)
+    ? order.wso_load_port_name
+    : (order.wso_load_port ?? string.Empty));
 
-var dischargePortText = order == null
-? string.Empty
-: (!string.IsNullOrWhiteSpace(order.wso_discharge_port_name)
-? order.wso_discharge_port_name
-: (order.wso_discharge_port ?? string.Empty));
+    var dischargePortText = order == null
+    ? string.Empty
+    : (!string.IsNullOrWhiteSpace(order.wso_discharge_port_name)
+    ? order.wso_discharge_port_name
+    : (order.wso_discharge_port ?? string.Empty));
 
-var placeOfDeliveryText = order == null
-? string.Empty
-: (!string.IsNullOrWhiteSpace(order.wso_place_of_delivery_name)
-? order.wso_place_of_delivery_name
-: (order.wso_place_of_delivery ?? string.Empty));
+    var placeOfDeliveryText = order == null
+    ? string.Empty
+    : (!string.IsNullOrWhiteSpace(order.wso_place_of_delivery_name)
+    ? order.wso_place_of_delivery_name
+    : (order.wso_place_of_delivery ?? string.Empty));
 }
 
 
@@ -33,1318 +33,1366 @@ var placeOfDeliveryText = order == null
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CFS Booking Form</title>
-  <style>
-    @@page {
-      size: A4 portrait;
-      margin: 8mm;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 6pt;
-      line-height: 1.2;
-      color: #000;
-      background: #fff;
-    }
-
-    .page {
-      width: 194mm;
-      min-height: 281mm;
-      margin: 0 auto;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .page>table.form {
-      flex-shrink: 0;
-    }
-
-    .goods-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      /*   border-left: 1px solid #000;
-      border-right: 1px solid #000; */
-    }
-
-    .goods-area .goods-disclaimer {
-      flex-shrink: 0;
-      border: 1px solid #000;
-      border-bottom: none;
-      margin: 0;
-      font-size: 7pt;
-      font-weight: bold;
-      text-align: left;
-      padding: 6px 4px;
-    }
-
-    .goods-area .goods-table-wrap {
-      flex-shrink: 0;
-    }
-
-    .goods-spacer {
-      flex: 1;
-      min-height: 40px;
-      border-left: 1px solid #000;
-      border-right: 1px solid #000;
-      /* margin: 0 -1px; */
-    }
-
-    .page-bottom {
-      flex-shrink: 0;
-      margin-top: auto;
-    }
-
-    .page-bottom .goods-data {
-      border-top: 1px solid #000;
-    }
-
-    .form-footer {
-      width: 100%;
-      border: 1px solid #000;
-      border-top: none;
-      font-size: 7pt;
-    }
-
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 42% 1fr;
-      grid-template-rows: auto auto;
-    }
-
-    .footer-legal {
-      grid-column: 1;
-      grid-row: 1 / 3;
-      padding: 3px 4px;
-      border-right: 1px solid #000;
-    }
-
-    .footer-top-right {
-      grid-column: 2;
-      grid-row: 1;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-bottom: 1px solid #000;
-      min-width: 0;
-    }
-
-    .footer-delivery {
-      display: flex;
-      border-right: 1px solid #000;
-      min-width: 0;
-    }
-
-    .footer-delivery .label {
-      flex: 1;
-      border-right: 1px solid #000;
-      padding: 4px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      font-size: 9pt;
-      /* font-weight: bold; */
-      line-height: 1.2;
-      text-align: center;
-    }
-
-    .footer-delivery .footer-line {
-      flex: 1;
-      min-height: 28px;
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      font-size: 9pt;
-      font-weight: bold;
-      line-height: 1.2;
-      text-align: center;
-    }
-
-    .footer-sign {
-      padding: 4px;
-      min-width: 0;
-    }
-
-    .footer-sign .footer-line {
-      border-bottom: 1px solid #000;
-      min-height: 22px;
-      margin-top: 2px;
-    }
-
-    .footer-warehouse {
-      grid-column: 2;
-      grid-row: 2;
-      width: 100%;
-      min-width: 0;
-      font-size: 7pt;
-      box-sizing: border-box;
-    }
-
-    .footer-warehouse .warehouse-code {
-      float: right;
-      width: 50%;
-      border-left: 1px solid #000;
-      border-bottom: 1px solid #000;
-    }
-
-    .footer-warehouse .content {
-      padding: 4px 0 0 2px;
-      display: block;
-    }
-
-    table.form {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-
-    table.form td,
-    table.form th {
-      border: 1px solid #000;
-      vertical-align: top;
-      padding: 2px 4px;
-      word-wrap: break-word;
-    }
-
-    .no-border {
-      border: none !important;
-    }
-
-    .no-border td {
-      border: none !important;
-    }
-
-    .label {
-      font-weight: bold;
-    }
-
-    .blue {
-      color: #003399;
-    }
-
-    .red {
-      color: #cc0000;
-    }
-
-    .underline {
-      text-decoration: underline;
-    }
-
-    .center {
-      text-align: center;
-    }
-
-    .right {
-      text-align: right;
-    }
-
-    .title {
-      font-size: 11pt;
-      font-weight: bold;
-      text-decoration: underline;
-      text-align: center;
-    }
-
-    .company-name {
-      font-size: 10pt;
-      font-weight: bold;
-      color: #0000CC;
-    }
-
-    .so-value {
-      font-size: 9pt;
-      font-weight: bold;
-      margin-left: 6px;
-    }
-
-    .disclaimer-small {
-      font-size: 6.5pt;
-      line-height: 1.15;
-    }
-
-    .goods-data {
-      width: 100%;
-      table-layout: fixed;
-    }
-
-    .goods-header {
-      font-size: 6pt;
-      font-weight: bold;
-      text-align: center;
-      vertical-align: middle;
-      flex: 1;
-    }
-
-    table.form th.goods-header {
-      font-size: 6pt;
-      font-weight: bold;
-      text-align: center;
-      vertical-align: middle;
-    }
-
-    table .goods-disclaimer {
-      font-size: 7pt;
-      font-weight: bold;
-      text-align: left;
-      padding: 6px 2px !important;
-      border-bottom: none !important;
-    }
-
-
-    .goods-disclaimer-split {
-      display: flex;
-      align-items: stretch;
-      padding: 0 !important;
-      min-height: 32px;
-    }
-
-    .goods-disclaimer-split>div {
-      min-width: 0;
-      padding: 6px 4px;
-      display: flex;
-      align-items: center;
-    }
-
-    /* 左侧容器 */
-    .goods-disclaimer-left {
-      flex: 1;
-      border-right: 1px solid #000;
-    }
-
-    /* 右侧容器 */
-    .goods-disclaimer-right {
-      flex: 1;
-    }
-
-
-    .goods-data td {
-      font-size: 7.5pt;
-      vertical-align: middle;
-      text-align: center;
-      padding: 2px 2px;
-
-      /* 内容过长时自动换行并完整展示 */
-      white-space: normal;
-      overflow: visible;
-      text-overflow: clip;
-
-      /* 普通文本、超长连续字符串都允许换行 */
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-      word-break: break-word;
-    }
-
-    .goods-data .left {
-      text-align: left;
-    }
-
-    .total-row td {
-      background: #fcd5b5;
-      font-weight: bold;
-    }
-
-    .cb {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border: 1px solid #000;
-      margin-right: 2px;
-      vertical-align: middle;
-      text-align: center;
-      line-height: 7px;
-      font-size: 7px;
-      font-weight: bold;
-    }
-
-    .cb.checked::after {
-      content: '✓';
-    }
-
-    .cb-x.checked::after {
-      content: '×';
-      font-size: 8px;
-      line-height: 8px;
-    }
-
-    .inner-grid {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .inner-grid td {
-      border: 1px solid #000;
-      padding: 1px 3px;
-      font-size: 7.5pt;
-    }
-
-    .field-row td {
-      padding: 1px 3px;
-      font-size: 7.5pt;
-    }
-
-    .legal-block {
-      font-size: 7pt;
-      line-height: 1.25;
-      padding: 3px 4px;
-    }
-
-    .signature-line {
-      margin-top: 28px;
-      border-top: 1px solid #000;
-      padding-top: 2px;
-      font-size: 7.5pt;
-    }
-
-    .page-bottom .footer-note {
-      font-size: 6pt;
-      text-align: left;
-      padding: 2px 4px;
-      border-top: none;
-    }
-
-    .header-layout {
-      display: flex;
-      width: 100%;
-      align-items: stretch;
-    }
-
-    /* 左边：Logo 区域 */
-    .header-logo {
-      width: 135px;
-      min-width: 135px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* 右边：上标题，下公司信息 */
-    .header-info {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .header-info .title {
-      text-align: center;
-    }
-
-    .header-company {
-      text-align: center;
-      color: #1007A0;
-      margin-top: 4px;
-    }
-
-
-    .logo-wrap {
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .top-row>td {
-      vertical-align: top;
-    }
-
-    .logo-svg {
-      width: 125px;
-      height: auto;
-      flex-shrink: 0;
-    }
-
-    .box-left {
-      width: 40%;
-      vertical-align: top;
-      padding: 0 !important;
-    }
-
-    .box-right {
-      width: 60%;
-      vertical-align: top;
-      padding: 0 !important;
-    }
-
-    .box-full {
-      padding: 0 !important;
-    }
-
-    .so-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .so-header div {
-      border-right: 1px solid #000;
-      padding: 12px 4px;
-      font-size: 11pt;
-      vertical-align: middle;
-      height: 100%;
-      font-weight: bold;
-    }
-
-    .so-header .trade-cell {
-      text-align: center;
-      font-weight: bold;
-      border-right: none;
-    }
-
-    .so-header .so-value-cell {
-      font-size: 10pt;
-      font-weight: bold;
-      flex: 1;
-      text-align: center;
-    }
-
-    .shipping-grid {
-      width: 100%;
-      /* border-top: 1px solid #000; */
-      font-size: 7.5pt;
-      /* margin-top: -17px; */
-    }
-
-    .shipping-row {
-      display: grid;
-      grid-template-columns: 2fr 2fr 1.5fr 1.5fr 3fr;
-    }
-
-    .shipping-row--ports {
-      grid-template-columns: 1fr 1fr 1fr 2fr;
-      border-top: 1px solid #000;
-    }
-
-    .shipping-cell {
-      padding: 2px 4px;
-      border-right: 1px solid #000;
-      min-height: 32px;
-    }
-
-    .shipping-cell:last-child {
-      border-right: none;
-    }
-
-    .shipping-cell .shipping-value {
-      margin-top: 2px;
-    }
-
-    .right-header {
-      padding: 4px 6px;
-      text-align: center;
-    }
-
-    .right-columns {
-      display: flex;
-      border-top: 1px solid #000;
-      font-size: 7pt;
-    }
-
-    .right-col {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .right-col+.right-col {
-      border-left: 1px solid #000;
-    }
-
-    /* 左框连体 + 右文无框（与 CFS-CFS 区块一致） */
-    .box-label-group {
-      display: flex;
-    }
-
-    .box-label-boxes {
-      width: 60px;
-      min-width: 60px;
-      flex-shrink: 0;
-      border-right: 1px solid #000;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .box-label-item {
-      flex: 1;
-      height: 12px;
-      border-bottom: 1px solid #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 6.5pt;
-      line-height: 1;
-    }
-
-    .box-label-item:first-child {
-      /* border-top: 1px solid #000; */
-    }
-
-
-    .box-label-texts {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      font-size: 7pt;
-    }
-
-    .box-label-text {
-      flex: 1;
-      min-height: 13px;
-      padding: 0px 4px;
-      display: flex;
-      align-items: center;
-      line-height: 1.2;
-    }
-
-    .full-line {
-      padding: 2px 4px;
-      font-size: 7pt;
-      line-height: 1.2;
-    }
-
-    .container-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      font-size: 7pt;
-    }
-
-    .container-cell {
-      display: flex;
-      align-items: stretch;
-      margin: -1px 0 0 -1px;
-      min-height: 17px;
-    }
-
-    .container-cell .container-box {
-      width: 60px;
-      min-width: 60px;
-      border: 1px solid #000;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
-    }
-
-    .container-cell .container-label {
-      flex: 1;
-      padding: 2px 4px;
-      display: flex;
-      align-items: center;
-    }
-
-    .container-cell--full {
-      grid-column: 1 / -1;
-    }
-
-    .blank-line {
-      border-bottom: 1px solid #000;
-      min-height: 0;
-    }
-
-    .block-panel {
-      border-bottom: 1px solid #000;
-      padding: 2px 4px;
-      font-size: 7pt;
-    }
-
-    .block-panel .block-space {
-      min-height: 48px;
-      margin-top: 2px;
-    }
-
-    .block-panel .block-space-sm {
-      min-height: 14px;
-      margin-top: 2px;
-    }
-
-    .block-panel .block-space-md {
-      min-height: 28px;
-      margin-top: 2px;
-    }
-
-    .party-block {
-      line-height: 1.25;
-      padding: 2px 4px;
-    }
-
-    .party-block+.party-block {
-      border-top: 1px solid #000;
-    }
-
-    .party-line {
-      margin-top: 2px;
-    }
-
-    .party-split {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-top: 2px;
-      gap: 20px;
-    }
-
-    .party-split>div {
-      flex: 1;
-      white-space: nowrap;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .mt20 {
-      margin-top: 20px;
-    }
-
-    .height-60 {
-      height: 80px;
-    }
-
-    .party-split .party-value {
-      text-align: right;
-    }
-
-
-    .header-so {
-      font-size: 11pt;
-      font-weight: bold;
-    }
-
-    .page-bottom .total-table {
-      width: calc(100% - 2px);
-      margin-left: 1px;
-    }
-
-    @@media print {
-      body {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      .page {
-        width: 100%;
-        margin: 0;
-        min-height: 100vh;
-      }
-    }
-  </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CFS Booking Form</title>
+    <style>
+            @@page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 6pt;
+                line-height: 1.2;
+                color: #000;
+                background: #fff;
+            }
+
+            .page {
+                width: 194mm;
+                min-height: 281mm;
+                margin: 0 auto;
+                padding: 0;
+                display: flex;
+                flex-direction: column;
+            }
+
+                .page > table.form {
+                    flex-shrink: 0;
+                }
+
+            .goods-area {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+                /*   border-left: 1px solid #000;
+                                border-right: 1px solid #000; */
+            }
+
+                .goods-area .goods-disclaimer {
+                    flex-shrink: 0;
+                    border: 1px solid #000;
+                    border-bottom: none;
+                    margin: 0;
+                    font-size: 7pt;
+                    font-weight: bold;
+                    text-align: left;
+                    padding: 6px 4px;
+                }
+
+                .goods-area .goods-table-wrap {
+                    flex-shrink: 0;
+                }
+
+            .goods-spacer {
+                flex: 1;
+                min-height: 40px;
+                border-left: 1px solid #000;
+                border-right: 1px solid #000;
+                /* margin: 0 -1px; */
+            }
+
+            .page-bottom {
+                flex-shrink: 0;
+                margin-top: auto;
+            }
+
+                .page-bottom .goods-data {
+                    border-top: 1px solid #000;
+                }
+
+            .form-footer {
+                width: 100%;
+                border: 1px solid #000;
+                border-top: none;
+                font-size: 7pt;
+            }
+
+            .footer-grid {
+                display: grid;
+                grid-template-columns: 42% 1fr;
+                grid-template-rows: auto auto;
+            }
+
+            .footer-legal {
+                grid-column: 1;
+                grid-row: 1 / 3;
+                padding: 3px 4px;
+                border-right: 1px solid #000;
+            }
+
+            .footer-top-right {
+                grid-column: 2;
+                grid-row: 1;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                border-bottom: 1px solid #000;
+                min-width: 0;
+            }
+
+            .footer-delivery {
+                display: flex;
+                border-right: 1px solid #000;
+                min-width: 0;
+            }
+
+                .footer-delivery .label {
+                    flex: 1;
+                    border-right: 1px solid #000;
+                    padding: 4px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 9pt;
+                    /* font-weight: bold; */
+                    line-height: 1.2;
+                    text-align: center;
+                }
+
+                .footer-delivery .footer-line {
+                    flex: 1;
+                    min-height: 28px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 9pt;
+                    font-weight: bold;
+                    line-height: 1.2;
+                    text-align: center;
+                }
+
+            .footer-sign {
+                padding: 4px;
+                min-width: 0;
+            }
+
+                .footer-sign .footer-line {
+                    border-bottom: 1px solid #000;
+                    min-height: 22px;
+                    margin-top: 2px;
+                }
+
+            .footer-warehouse {
+                grid-column: 2;
+                grid-row: 2;
+                width: 100%;
+                min-width: 0;
+                font-size: 7pt;
+                box-sizing: border-box;
+            }
+
+                .footer-warehouse .warehouse-code {
+                    float: right;
+                    width: 50%;
+                    border-left: 1px solid #000;
+                    border-bottom: 1px solid #000;
+                }
+
+                .footer-warehouse .content {
+                    padding: 4px 0 0 2px;
+                    display: block;
+                }
+
+            table.form {
+                width: 100%;
+                border-collapse: collapse;
+                table-layout: fixed;
+            }
+
+                table.form td,
+                table.form th {
+                    border: 1px solid #000;
+                    vertical-align: top;
+                    padding: 2px 4px;
+                    word-wrap: break-word;
+                }
+
+            .no-border {
+                border: none !important;
+            }
+
+                .no-border td {
+                    border: none !important;
+                }
+
+            .label {
+                font-weight: bold;
+            }
+
+            .blue {
+                color: #003399;
+            }
+
+            .red {
+                color: #cc0000;
+            }
+
+            .underline {
+                text-decoration: underline;
+            }
+
+            .center {
+                text-align: center;
+            }
+
+            .right {
+                text-align: right;
+            }
+
+            .title {
+                font-size: 11pt;
+                font-weight: bold;
+                text-decoration: underline;
+                text-align: center;
+            }
+
+            .company-name {
+                font-size: 10pt;
+                font-weight: bold;
+                color: #0000CC;
+            }
+
+            .so-value {
+                font-size: 9pt;
+                font-weight: bold;
+                margin-left: 6px;
+            }
+
+            .disclaimer-small {
+                font-size: 6.5pt;
+                line-height: 1.15;
+            }
+
+            .goods-data {
+                width: 100%;
+                table-layout: fixed;
+            }
+
+            .goods-header {
+                font-size: 6pt;
+                font-weight: bold;
+                text-align: center;
+                vertical-align: middle;
+                flex: 1;
+            }
+
+            table.form th.goods-header {
+                font-size: 6pt;
+                font-weight: bold;
+                text-align: center;
+                vertical-align: middle;
+            }
+
+            table .goods-disclaimer {
+                font-size: 7pt;
+                font-weight: bold;
+                text-align: left;
+                padding: 6px 2px !important;
+                border-bottom: none !important;
+            }
+
+
+            .goods-disclaimer-split {
+                display: flex;
+                align-items: stretch;
+                padding: 0 !important;
+                min-height: 32px;
+            }
+
+                .goods-disclaimer-split > div {
+                    min-width: 0;
+                    padding: 6px 4px;
+                    display: flex;
+                    align-items: center;
+                }
+
+            /* 左侧容器 */
+            .goods-disclaimer-left {
+                flex: 1;
+                border-right: 1px solid #000;
+            }
+
+            /* 右侧容器 */
+            .goods-disclaimer-right {
+                flex: 1;
+            }
+
+
+            .goods-data td {
+                font-size: 7.5pt;
+                vertical-align: middle;
+                text-align: center;
+                padding: 2px 2px;
+                /* 内容过长时自动换行并完整展示 */
+                white-space: normal;
+                overflow: visible;
+                text-overflow: clip;
+                /* 普通文本、超长连续字符串都允许换行 */
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+                word-break: break-word;
+            }
+
+            .goods-data .left {
+                text-align: left;
+            }
+
+            .total-row td {
+                background: #fcd5b5;
+                font-weight: bold;
+            }
+
+            .cb {
+                display: inline-block;
+                width: 9px;
+                height: 9px;
+                border: 1px solid #000;
+                margin-right: 2px;
+                vertical-align: middle;
+                text-align: center;
+                line-height: 7px;
+                font-size: 7px;
+                font-weight: bold;
+            }
+
+                .cb.checked::after {
+                    content: '✓';
+                }
+
+            .cb-x.checked::after {
+                content: '×';
+                font-size: 8px;
+                line-height: 8px;
+            }
+
+            .inner-grid {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+                .inner-grid td {
+                    border: 1px solid #000;
+                    padding: 1px 3px;
+                    font-size: 7.5pt;
+                }
+
+            .field-row td {
+                padding: 1px 3px;
+                font-size: 7.5pt;
+            }
+
+            .legal-block {
+                font-size: 7pt;
+                line-height: 1.25;
+                padding: 3px 4px;
+            }
+
+            .signature-line {
+                margin-top: 28px;
+                border-top: 1px solid #000;
+                padding-top: 2px;
+                font-size: 7.5pt;
+            }
+
+            .page-bottom .footer-note {
+                font-size: 6pt;
+                text-align: left;
+                padding: 2px 4px;
+                border-top: none;
+            }
+
+            .header-layout {
+                display: flex;
+                width: 100%;
+                align-items: stretch;
+            }
+
+            /* 左边：Logo 区域 */
+            .header-logo {
+                width: 135px;
+                min-width: 135px;
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* 右边：上标题，下公司信息 */
+            .header-info {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+            }
+
+                .header-info .title {
+                    text-align: center;
+                }
+
+            .header-company {
+                text-align: center;
+                color: #1007A0;
+                margin-top: 4px;
+            }
+
+
+            .logo-wrap {
+                display: flex;
+                align-items: flex-start;
+                justify-content: center;
+                gap: 6px;
+            }
+
+            .top-row > td {
+                vertical-align: top;
+            }
+
+            .logo-svg {
+                width: 125px;
+                height: auto;
+                flex-shrink: 0;
+            }
+
+            .box-left {
+                width: 40%;
+                vertical-align: top;
+                padding: 0 !important;
+            }
+
+            .box-right {
+                width: 60%;
+                vertical-align: top;
+                padding: 0 !important;
+            }
+
+            .box-full {
+                padding: 0 !important;
+            }
+
+            table.so-header {
+                width: 100%;
+                table-layout: fixed;
+                border-collapse: collapse;
+            }
+
+            table.form table.so-header td {
+                border: 0;
+                padding: 12px 4px;
+                vertical-align: middle;
+                text-align: center;
+                font-size: 11pt;
+                font-weight: bold;
+                white-space: nowrap;
+            }
+
+            table.form table.so-header .so-label-cell,
+            table.form table.so-header .so-value-cell {
+                border-right: 1px solid #000;
+            }
+
+            table.form table.so-header .so-label-cell {
+                width: 17.5%;
+            }
+
+            table.form table.so-header .so-value-cell {
+                font-size: 8pt;
+            }
+
+            table.form table.so-header .trade-cell {
+                width: 20.5%;
+            }
+
+            table.so-header .so-value-text {
+                display: inline-block;
+            }
+
+            .shipping-grid {
+                width: 100%;
+                /* border-top: 1px solid #000; */
+                font-size: 7.5pt;
+                /* margin-top: -17px; */
+            }
+
+            .shipping-row {
+                display: grid;
+                grid-template-columns: 2fr 2fr 1.5fr 1.5fr 3fr;
+            }
+
+            .shipping-row--ports {
+                grid-template-columns: 1fr 1fr 1fr 2fr;
+                border-top: 1px solid #000;
+            }
+
+            .shipping-cell {
+                padding: 2px 4px;
+                border-right: 1px solid #000;
+                min-height: 32px;
+            }
+
+                .shipping-cell:last-child {
+                    border-right: none;
+                }
+
+                .shipping-cell .shipping-value {
+                    margin-top: 2px;
+                }
+
+            .right-header {
+                padding: 4px 6px;
+                text-align: center;
+            }
+
+            .right-columns {
+                display: flex;
+                border-top: 1px solid #000;
+                font-size: 7pt;
+            }
+
+            .right-col {
+                flex: 1;
+                min-width: 0;
+            }
+
+                .right-col + .right-col {
+                    border-left: 1px solid #000;
+                }
+
+            /* 左框连体 + 右文无框（与 CFS-CFS 区块一致） */
+            .box-label-group {
+                display: flex;
+            }
+
+            .box-label-boxes {
+                width: 60px;
+                min-width: 60px;
+                flex-shrink: 0;
+                border-right: 1px solid #000;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .box-label-item {
+                flex: 1;
+                height: 12px;
+                border-bottom: 1px solid #000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 6.5pt;
+                line-height: 1;
+            }
+
+                .box-label-item:first-child {
+                    /* border-top: 1px solid #000; */
+                }
+
+
+            .box-label-texts {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                font-size: 7pt;
+            }
+
+            .box-label-text {
+                flex: 1;
+                min-height: 13px;
+                padding: 0px 4px;
+                display: flex;
+                align-items: center;
+                line-height: 1.2;
+            }
+
+            .full-line {
+                padding: 2px 4px;
+                font-size: 7pt;
+                line-height: 1.2;
+            }
+
+            .container-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                font-size: 7pt;
+            }
+
+            .container-cell {
+                display: flex;
+                align-items: stretch;
+                /* margin: -1px 0 0 -1px; */
+                min-height: 17px;
+            }
+
+                .container-cell .container-box {
+                    width: 60px;
+                    min-width: 60px;
+                    border: 1px solid #000;
+                    flex-shrink: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: bold;
+                }
+
+                .container-cell:nth-child(odd) .container-box {
+                    border-left: none;
+                }
+
+                .container-cell:nth-child(n+3) .container-box {
+                    border-top: none;
+                }
+
+                .container-cell .container-label {
+                    flex: 1;
+                    padding: 2px 4px;
+                    display: flex;
+                    align-items: center;
+                }
+
+            .container-cell--full {
+                grid-column: 1 / -1;
+            }
+
+            .blank-line {
+                border-bottom: 1px solid #000;
+                min-height: 0;
+            }
+
+            .block-panel {
+                border-bottom: 1px solid #000;
+                padding: 2px 4px;
+                font-size: 7pt;
+            }
+
+                .block-panel .block-space {
+                    min-height: 48px;
+                    margin-top: 2px;
+                }
+
+                .block-panel .block-space-sm {
+                    min-height: 14px;
+                    margin-top: 2px;
+                }
+
+                .block-panel .block-space-md {
+                    min-height: 28px;
+                    margin-top: 2px;
+                }
+
+            .party-block {
+                line-height: 1.25;
+                padding: 2px 4px;
+            }
+
+                .party-block + .party-block {
+                    border-top: 1px solid #000;
+                }
+
+            .party-line {
+                margin-top: 2px;
+            }
+
+            .party-split {
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                margin-top: 2px;
+                gap: 20px;
+            }
+
+                .party-split > div {
+                    flex: 1;
+                    white-space: nowrap;
+                    display: flex;
+                    justify-content: space-between;
+                }
+
+            .mt20 {
+                margin-top: 20px;
+            }
+
+            .height-60 {
+                height: 80px;
+            }
+
+            .party-split .party-value {
+                text-align: right;
+            }
+
+
+            .header-so {
+                font-size: 11pt;
+                font-weight: bold;
+            }
+
+            /*      .page-bottom .total-table {
+                                width: calc(100% - 2px);
+                                margin-left: 1px;
+                              } */
+
+            @@media print {
+                body {
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+
+                .page {
+                    width: calc(100% - 1mm);
+                    margin: 0;
+                    min-height: 100vh;
+                }
+            }
+    </style>
 </head>
+<script>
+    (function () {
+        function fitSoNumber() {
+            var number = document.querySelector('.so-value-text');
+            var cell = number.parentElement;
+            var cellStyle = window.getComputedStyle(cell);
+            var availableWidth = cell.clientWidth
+                - parseFloat(cellStyle.paddingLeft)
+                - parseFloat(cellStyle.paddingRight) - 1;
+
+            number.style.fontSize = '';
+            var textWidth = number.getBoundingClientRect().width;
+
+            if (availableWidth > 0 && textWidth > availableWidth) {
+                var fontSize = parseFloat(window.getComputedStyle(number).fontSize);
+                number.style.fontSize = (fontSize * availableWidth / textWidth) + 'px';
+            }
+        }
+
+        fitSoNumber();
+        window.addEventListener('load', fitSoNumber);
+        window.addEventListener('resize', fitSoNumber);
+        window.addEventListener('beforeprint', fitSoNumber);
+    }());
+</script>
 
 <body>
-  <div class="page">
-    <table class="form">
-      <!-- 上半部分左右两栏 -->
-      <tr class="top-row">
-        <!-- 左栏：S/O、Shipper、Consignee、Notify Party -->
-        <td class="box-left">
-          <div class="so-header">
-            <div><span class="label">S/O #:</span></div>
-            <div class="so-value-cell">@(order?.wso_consign_no ?? string.Empty)</div>
-            <div class="trade-cell">@(order?.wso_trade_type ?? string.Empty)</div>
-          </div>
+    <div class="page">
+        <table class="form">
+            <!-- 上半部分左右两栏 -->
+            <tr class="top-row">
+                <!-- 左栏：S/O、Shipper、Consignee、Notify Party -->
+                <td class="box-left">
+                    <table class="so-header" role="presentation">
+                        <tr>
+                            <td class="so-label-cell">
+                                <span class="label">S/O #:</span>
+                            </td>
+                            <td class="so-value-cell">
+                                <span class="so-value-text">@(order?.wso_consign_no ?? string.Empty)</span>
+                            </td>
+                            <td class="trade-cell">@(order?.wso_trade_type ?? string.Empty)</td>
+                        </tr>
+                    </table>
 
-          <!-- Shipper -->
-          <div class="party-block" style="border-top: 1px solid #000;">
-            <div class="height-60">
-              <span class="label">Shipper (Full Name &amp; Address)</span><br />
+                    <!-- Shipper -->
+                    <div class="party-block" style="border-top: 1px solid #000;">
+                        <div class="height-60">
+                            <span class="label">Shipper (Full Name &amp; Address)</span><br />
 
-              @if (shipper != null)
-              {
-              if (!string.IsNullOrWhiteSpace(shipper.add_address_name))
-              {
-              <div>@shipper.add_address_name</div>
-              }
+                            @if (shipper != null)
+                            {
+                                if (!string.IsNullOrWhiteSpace(shipper.add_address_name))
+                                {
+                                    <div>@shipper.add_address_name</div>
+                                }
 
-              if (!string.IsNullOrWhiteSpace(shipper.add_address1))
-              {
-              <div>@shipper.add_address1</div>
-              }
+                                if (!string.IsNullOrWhiteSpace(shipper.add_address1))
+                                {
+                                    <div>@shipper.add_address1</div>
+                                }
 
-              if (!string.IsNullOrWhiteSpace(shipper.add_address2))
-              {
-              <div>@shipper.add_address2</div>
-              }
+                                if (!string.IsNullOrWhiteSpace(shipper.add_address2))
+                                {
+                                    <div>@shipper.add_address2</div>
+                                }
 
-              if (!string.IsNullOrWhiteSpace(shipper.add_address3))
-              {
-              <div>@shipper.add_address3</div>
-              }
-              }
-            </div>
+                                if (!string.IsNullOrWhiteSpace(shipper.add_address3))
+                                {
+                                    <div>@shipper.add_address3</div>
+                                }
+                            }
+                        </div>
 
-            <div class="party-split">
-              <div>
-                <span>USCI#:</span>
-                <span class="party-value">@(shipper?.add_gov_reg_num ?? string.Empty)</span>
-              </div>
-            </div>
+                        <div class="party-split">
+                            <div>
+                                <span>USCI#:</span>
+                                <span class="party-value">@(shipper?.add_gov_reg_num ?? string.Empty)</span>
+                            </div>
+                        </div>
 
-            <div class="party-split">
-              <div>
-                <span>Contact:</span>
-                <span class="party-value">@(shipper?.add_contact ?? string.Empty)</span>
-              </div>
-              <div>
-                <span>Tel:</span>
-                <span class="party-value">@(shipper?.add_phone ?? string.Empty)</span>
-              </div>
-            </div>
+                        <div class="party-split">
+                            <div>
+                                <span>Contact:</span>
+                                <span class="party-value">@(shipper?.add_contact ?? string.Empty)</span>
+                            </div>
+                            <div>
+                                <span>Tel:</span>
+                                <span class="party-value">@(shipper?.add_phone ?? string.Empty)</span>
+                            </div>
+                        </div>
 
-            <div class="party-split">
-              <div>
-                <span>Email:</span>
-                <span class="party-value">@(shipper?.add_email ?? string.Empty)</span>
-              </div>
-              <div>
-                <span>Fax:</span>
-                <span class="party-value">@(shipper?.add_fax ?? string.Empty)</span>
-              </div>
-            </div>
-          </div>
+                        <div class="party-split">
+                            <div>
+                                <span>Email:</span>
+                                <span class="party-value">@(shipper?.add_email ?? string.Empty)</span>
+                            </div>
+                            <div>
+                                <span>Fax:</span>
+                                <span class="party-value">@(shipper?.add_fax ?? string.Empty)</span>
+                            </div>
+                        </div>
+                    </div>
 
-          <!-- Consignee -->
-          <div class="party-block">
-            <div class="height-60">
-              <span class="label">Consignee (If &quot;To Order&quot; state Notify Party)</span><br />
+                    <!-- Consignee -->
+                    <div class="party-block">
+                        <div class="height-60">
+                            <span class="label">Consignee (If &quot;To Order&quot; state Notify Party)</span><br />
 
-              @if (consignee != null)
-              {
-              if (!string.IsNullOrWhiteSpace(consignee.add_address_name))
-              {
-              <div>@consignee.add_address_name</div>
-              }
+                            @if (consignee != null)
+                            {
+                                if (!string.IsNullOrWhiteSpace(consignee.add_address_name))
+                                {
+                                    <div>@consignee.add_address_name</div>
+                                }
 
-              if (!string.IsNullOrWhiteSpace(consignee.add_address1))
-              {
-              <div>@consignee.add_address1</div>
-              }
+                                if (!string.IsNullOrWhiteSpace(consignee.add_address1))
+                                {
+                                    <div>@consignee.add_address1</div>
+                                }
 
-              if (!string.IsNullOrWhiteSpace(consignee.add_address2))
-              {
-              <div>@consignee.add_address2</div>
-              }
+                                if (!string.IsNullOrWhiteSpace(consignee.add_address2))
+                                {
+                                    <div>@consignee.add_address2</div>
+                                }
 
-              if (!string.IsNullOrWhiteSpace(consignee.add_address3))
-              {
-              <div>@consignee.add_address3</div>
-              }
+                                if (!string.IsNullOrWhiteSpace(consignee.add_address3))
+                                {
+                                    <div>@consignee.add_address3</div>
+                                }
 
-              if (!string.IsNullOrWhiteSpace(consignee.add_gov_reg_num))
-              {
-              <div>TAX ID : @consignee.add_gov_reg_num</div>
-              }
-              }
-            </div>
+                                if (!string.IsNullOrWhiteSpace(consignee.add_gov_reg_num))
+                                {
+                                    <div>TAX ID : @consignee.add_gov_reg_num</div>
+                                }
+                            }
+                        </div>
 
-            <div class="party-split">
-              <div>
-                <span>Contact:</span>
-                <span class="party-value">@(consignee?.add_contact ?? string.Empty)</span>
-              </div>
-              <div>
-                <span>Tel:</span>
-                <span class="party-value">@(consignee?.add_phone ?? string.Empty)</span>
-              </div>
-            </div>
+                        <div class="party-split">
+                            <div>
+                                <span>Contact:</span>
+                                <span class="party-value">@(consignee?.add_contact ?? string.Empty)</span>
+                            </div>
+                            <div>
+                                <span>Tel:</span>
+                                <span class="party-value">@(consignee?.add_phone ?? string.Empty)</span>
+                            </div>
+                        </div>
 
-            <div class="party-split">
-              <div>
-                <span>Email:</span>
-                <span class="party-value">@(consignee?.add_email ?? string.Empty)</span>
-              </div>
-              <div>
-                <span>Fax:</span>
-                <span class="party-value">@(consignee?.add_fax ?? string.Empty)</span>
-              </div>
-            </div>
-          </div>
+                        <div class="party-split">
+                            <div>
+                                <span>Email:</span>
+                                <span class="party-value">@(consignee?.add_email ?? string.Empty)</span>
+                            </div>
+                            <div>
+                                <span>Fax:</span>
+                                <span class="party-value">@(consignee?.add_fax ?? string.Empty)</span>
+                            </div>
+                        </div>
+                    </div>
 
-          <!-- Notify Party -->
-          <div class="party-block">
-            <div class="height-60">
-              <span class="label">Notify Party</span><br />
+                    <!-- Notify Party -->
+                    <div class="party-block">
+                        <div class="height-60">
+                            <span class="label">Notify Party</span><br />
 
-              @if (notifyParty != null)
-              {
-              if (!string.IsNullOrWhiteSpace(notifyParty.add_address_name))
-              {
-              <div>@notifyParty.add_address_name</div>
-              }
+                            @if (notifyParty != null)
+                            {
+                                if (!string.IsNullOrWhiteSpace(notifyParty.add_address_name))
+                                {
+                                    <div>@notifyParty.add_address_name</div>
+                                }
 
-              if (!string.IsNullOrWhiteSpace(notifyParty.add_address1))
-              {
-              <div>@notifyParty.add_address1</div>
-              }
+                                if (!string.IsNullOrWhiteSpace(notifyParty.add_address1))
+                                {
+                                    <div>@notifyParty.add_address1</div>
+                                }
 
-              if (!string.IsNullOrWhiteSpace(notifyParty.add_address2))
-              {
-              <div>@notifyParty.add_address2</div>
-              }
+                                if (!string.IsNullOrWhiteSpace(notifyParty.add_address2))
+                                {
+                                    <div>@notifyParty.add_address2</div>
+                                }
 
-              if (!string.IsNullOrWhiteSpace(notifyParty.add_address3))
-              {
-              <div>@notifyParty.add_address3</div>
-              }
-              }
-              else
-              {
-              <div>Same as consignee</div>
-              }
-            </div>
+                                if (!string.IsNullOrWhiteSpace(notifyParty.add_address3))
+                                {
+                                    <div>@notifyParty.add_address3</div>
+                                }
+                            }
+                            else
+                            {
+                                <div>Same as consignee</div>
+                            }
+                        </div>
 
-            <div class="party-split">
-              <div>
-                <span>Contact:</span>
-                <span class="party-value">@(notifyParty?.add_contact ?? consignee?.add_contact ?? string.Empty)</span>
-              </div>
-              <div>
-                <span>Tel:</span>
-                <span class="party-value">@(notifyParty?.add_phone ?? consignee?.add_phone ?? string.Empty)</span>
-              </div>
-            </div>
+                        <div class="party-split">
+                            <div>
+                                <span>Contact:</span>
+                                <span class="party-value">@(notifyParty?.add_contact ?? consignee?.add_contact ?? string.Empty)</span>
+                            </div>
+                            <div>
+                                <span>Tel:</span>
+                                <span class="party-value">@(notifyParty?.add_phone ?? consignee?.add_phone ?? string.Empty)</span>
+                            </div>
+                        </div>
 
-            <div class="party-split">
-              <div>
-                <span>Email:</span>
-                <span class="party-value">@(notifyParty?.add_email ?? consignee?.add_email ?? string.Empty)</span>
-              </div>
-              <div>
-                <span>Fax:</span>
-                <span class="party-value">@(notifyParty?.add_fax ?? consignee?.add_fax ?? string.Empty)</span>
-              </div>
-            </div>
-          </div>
-        </td>
+                        <div class="party-split">
+                            <div>
+                                <span>Email:</span>
+                                <span class="party-value">@(notifyParty?.add_email ?? consignee?.add_email ?? string.Empty)</span>
+                            </div>
+                            <div>
+                                <span>Fax:</span>
+                                <span class="party-value">@(notifyParty?.add_fax ?? consignee?.add_fax ?? string.Empty)</span>
+                            </div>
+                        </div>
+                    </div>
+                </td>
 
-        <!-- 右栏：公司抬头、物流选项 -->
-        <td class="box-right">
-          <div class="right-header">
+                <!-- 右栏：公司抬头、物流选项 -->
+                <td class="box-right">
+                    <div class="right-header">
 
-            <div class="header-layout">
-              <!-- 左边：Logo，水平 + 垂直居中 -->
-              <div class="header-logo">
-                @if (!string.IsNullOrWhiteSpace(Model.logoBase64))
-                {
-                var logoSrc = Model.logoBase64.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
-                ? Model.logoBase64
-                : $"data:image/png;base64,{Model.logoBase64}";
-                <img class="logo-svg" src="@logoSrc" alt="logo" />
-                }
-              </div>
+                        <div class="header-layout">
+                            <!-- 左边：Logo，水平 + 垂直居中 -->
+                            <div class="header-logo">
+                                @if (!string.IsNullOrWhiteSpace(Model.logoBase64))
+                                {
+                                    var logoSrc = Model.logoBase64.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
+                                    ? Model.logoBase64
+                                    : $"data:image/png;base64,{Model.logoBase64}";
+                                    <img class="logo-svg" src="@logoSrc" alt="logo" />
+                                }
+                            </div>
 
-              <!-- 右边：上下布局 -->
-              <div class="header-info">
-                <!-- 右上：标题 -->
-                <div class="title">CFS Booking Form</div>
+                            <!-- 右边：上下布局 -->
+                            <div class="header-info">
+                                <!-- 右上：标题 -->
+                                <div class="title">CFS Booking Form</div>
 
-                <!-- 右下：公司信息 -->
-                <div class="header-company">
-                  <div class="company-name">SJ Clemenger International Freight (Vietnam) Company Ltd</div>
-                  <div class="disclaimer-small" style="margin-top: 15px;">(hereinafter referred to as &quot;the
-                    Company&quot;)</div>
-                  <div class="disclaimer-small" style="margin-top: 2px;">
-                    Room 1806, 18th FL, CATBI Plaza, No. 1 Le Hong Phong Street<br />
-                    Ngo Quyen District, Hai Phong City, Vietnam<br />
-                    <strong>TEL: (84) 2253 888 679</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
+                                <!-- 右下：公司信息 -->
+                                <div class="header-company">
+                                    <div class="company-name">SJ Clemenger International Freight (Vietnam) Company Ltd</div>
+                                    <div class="disclaimer-small" style="margin-top: 15px;">
+                                        (hereinafter referred to as &quot;the
+                                        Company&quot;)
+                                    </div>
+                                    <div class="disclaimer-small" style="margin-top: 2px;">
+                                        Room 1806, 18th FL, CATBI Plaza, No. 1 Le Hong Phong Street<br />
+                                        Ngo Quyen District, Hai Phong City, Vietnam<br />
+                                        <strong>TEL: (84) 2253 888 679</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
 
-          </div>
-          <div class="right-columns">
-            <div class="right-col">
-              <div class="box-label-group">
-                <div class="box-label-boxes">
-                  <div class="box-label-item">
-                    <span class="container-label">@(order?.wso_delivery_mode ?? string.Empty)</span>
-                  </div>
-                  <div class="box-label-item"></div>
-                  <div class="box-label-item"></div>
-                </div>
+                    </div>
+                    <div class="right-columns">
+                        <div class="right-col">
+                            <div class="box-label-group">
+                                <div class="box-label-boxes">
+                                    <div class="box-label-item">
+                                        <span class="container-label">@(order?.wso_delivery_mode ?? string.Empty)</span>
+                                    </div>
+                                    <div class="box-label-item"></div>
+                                    <div class="box-label-item"></div>
+                                </div>
 
-                <div class="box-label-texts">
-                  <div class="box-label-text">
-                    Service mode
+                                <div class="box-label-texts">
+                                    <div class="box-label-text">
+                                        Service mode
 
-                  </div>
-                  <div class="box-label-text">Haulage by</div>
-                  <div class="box-label-text">VGM declaration</div>
-                </div>
-              </div>
+                                    </div>
+                                    <div class="box-label-text">Haulage by</div>
+                                    <div class="box-label-text">VGM declaration</div>
+                                </div>
+                            </div>
 
-              <div class="full-line">For FCL, pls specify nr. Of container</div>
+                            <div class="full-line">For FCL, pls specify nr. Of container</div>
 
-              <div class="container-grid">
-                <div class="container-cell">
-                  <div class="container-box">@(Model.container20Gp > 0 ? Model.container20Gp.ToString() : string.Empty)
-                  </div>
-                  <span class="container-label">20&apos;GP</span>
-                </div>
+                            <div class="container-grid">
+                                <div class="container-cell">
+                                    <div class="container-box">
+                                        @(Model.container20Gp > 0 ? Model.container20Gp.ToString() : string.Empty)
+                                    </div>
+                                    <span class="container-label">20&apos;GP</span>
+                                </div>
 
-                <div class="container-cell">
-                  <div class="container-box">@(Model.container40Hq > 0 ? Model.container40Hq.ToString() : string.Empty)
-                  </div>
-                  <span class="container-label">40&apos;HQ</span>
-                </div>
+                                <div class="container-cell">
+                                    <div class="container-box">
+                                        @(Model.container40Hq > 0 ? Model.container40Hq.ToString() : string.Empty)
+                                    </div>
+                                    <span class="container-label">40&apos;HQ</span>
+                                </div>
 
-                <div class="container-cell">
-                  <div class="container-box">@(Model.container40Gp > 0 ? Model.container40Gp.ToString() : string.Empty)
-                  </div>
-                  <span class="container-label">40&apos;GP</span>
-                </div>
+                                <div class="container-cell">
+                                    <div class="container-box">
+                                        @(Model.container40Gp > 0 ? Model.container40Gp.ToString() : string.Empty)
+                                    </div>
+                                    <span class="container-label">40&apos;GP</span>
+                                </div>
 
-                <div class="container-cell">
-                  <div class="container-box">@(Model.container45Hq > 0 ? Model.container45Hq.ToString() : string.Empty)
-                  </div>
-                  <span class="container-label">45&apos;HQ</span>
-                </div>
+                                <div class="container-cell">
+                                    <div class="container-box">
+                                        @(Model.container45Hq > 0 ? Model.container45Hq.ToString() : string.Empty)
+                                    </div>
+                                    <span class="container-label">45&apos;HQ</span>
+                                </div>
 
-                <div class="container-cell container-cell--full">
-                  <div class="container-box">@(Model.isLcl ? "X" : string.Empty)</div>
-                  <span class="container-label">LCL</span>
-                </div>
-              </div>
+                                <div class="container-cell container-cell--full">
+                                    <div class="container-box">@(Model.isLcl ? "X" : string.Empty)</div>
+                                    <span class="container-label">LCL</span>
+                                </div>
+                            </div>
 
-              <div class="full-line">Others :</div>
-              <div class="blank-line"></div>
+                            <div class="full-line">Others :</div>
+                            <div class="blank-line"></div>
 
-              <div class="full-line">Document Required :-</div>
+                            <div class="full-line">Document Required :-</div>
 
-              <!-- 当前 WHS Order 暂无对应单证要求字段，先保留空框 -->
-              <div class="box-label-group">
-                <div class="box-label-boxes">
-                  <div class="box-label-item" style="border-top: 1px solid #000;"></div>
-                  <div class="box-label-item"></div>
-                  <div class="box-label-item"></div>
-                  <div class="box-label-item"></div>
-                  <div class="box-label-item"></div>
-                  <div class="box-label-item"></div>
-                  <div class="box-label-item"></div>
-                </div>
+                            <!-- 当前 WHS Order 暂无对应单证要求字段，先保留空框 -->
+                            <div class="box-label-group">
+                                <div class="box-label-boxes">
+                                    <div class="box-label-item" style="border-top: 1px solid #000;"></div>
+                                    <div class="box-label-item"></div>
+                                    <div class="box-label-item"></div>
+                                    <div class="box-label-item"></div>
+                                    <div class="box-label-item"></div>
+                                    <div class="box-label-item"></div>
+                                    <div class="box-label-item"></div>
+                                </div>
 
-                <div class="box-label-texts">
-                  <div class="box-label-text">Telex Release (charge applied)</div>
-                  <div class="box-label-text">Original B/L</div>
-                  <div class="box-label-text">Cargo Receipt</div>
-                  <div class="box-label-text">Switch B/L</div>
-                  <div class="box-label-text">Insurance Required</div>
-                  <div class="box-label-text">Export Declaration</div>
-                  <div class="box-label-text">Export License Required</div>
-                </div>
-              </div>
-            </div>
+                                <div class="box-label-texts">
+                                    <div class="box-label-text">Telex Release (charge applied)</div>
+                                    <div class="box-label-text">Original B/L</div>
+                                    <div class="box-label-text">Cargo Receipt</div>
+                                    <div class="box-label-text">Switch B/L</div>
+                                    <div class="box-label-text">Insurance Required</div>
+                                    <div class="box-label-text">Export Declaration</div>
+                                    <div class="box-label-text">Export License Required</div>
+                                </div>
+                            </div>
+                        </div>
 
-            <div class="right-col">
-              <div class="box-label-group">
-                <div class="box-label-boxes">
-                  <div class="box-label-item"></div>
-                </div>
+                        <div class="right-col">
+                            <div class="box-label-group">
+                                <div class="box-label-boxes">
+                                    <div class="box-label-item"></div>
+                                </div>
 
-                <div class="box-label-texts">
-                  <div class="box-label-text">
-                    Incoterms
-                    <span class="container-label">@(order?.wso_inco ?? string.Empty)</span>
-                  </div>
-                </div>
-              </div>
+                                <div class="box-label-texts">
+                                    <div class="box-label-text">
+                                        Incoterms
+                                        <span class="container-label">@(order?.wso_inco ?? string.Empty)</span>
+                                    </div>
+                                </div>
+                            </div>
 
-              <div class="block-panel">
-                Pick up address (if required)
-                <div class="block-space"></div>
-                Contact Person &amp; nr.
-              </div>
+                            <div class="block-panel">
+                                Pick up address (if required)
+                                <div class="block-space"></div>
+                                Contact Person &amp; nr.
+                            </div>
 
-              <div class="box-label-group">
-                <div class="box-label-boxes">
-                  <div class="box-label-item">@(order?.wso_freight_terms ?? string.Empty)</div>
-                  <div class="box-label-item"></div>
-                </div>
+                            <div class="box-label-group">
+                                <div class="box-label-boxes">
+                                    <div class="box-label-item">@(order?.wso_freight_terms ?? string.Empty)</div>
+                                    <div class="box-label-item"></div>
+                                </div>
 
-                <div class="box-label-texts">
-                  <div class="box-label-text">Ocean Freight</div>
-                  <div class="box-label-text">Local Charges</div>
-                </div>
-              </div>
+                                <div class="box-label-texts">
+                                    <div class="box-label-text">Ocean Freight</div>
+                                    <div class="box-label-text">Local Charges</div>
+                                </div>
+                            </div>
 
-              <div class="block-panel" style="font-size: 6.5pt;">
-                If payable by Third party, pls specify name of company and contact details
-                <div class="block-space-md"></div>
-                Contact Person &amp; nbr.
-              </div>
+                            <div class="block-panel" style="font-size: 6.5pt;">
+                                If payable by Third party, pls specify name of company and contact details
+                                <div class="block-space-md"></div>
+                                Contact Person &amp; nbr.
+                            </div>
 
-              <!-- DG / Battery -->
-              <div class="box-label-group">
-                <div class="box-label-boxes">
-                  <div class="box-label-item">@(Model.hasDangerousGoods ? "X" : string.Empty)</div>
-                  <div class="box-label-item">@(Model.hasBattery ? "X" : string.Empty)</div>
-                  <div class="box-label-item"></div>
-                  <div class="box-label-item"></div>
-                </div>
+                            <!-- DG / Battery -->
+                            <div class="box-label-group">
+                                <div class="box-label-boxes">
+                                    <div class="box-label-item">@(Model.hasDangerousGoods ? "X" : string.Empty)</div>
+                                    <div class="box-label-item">@(Model.hasBattery ? "X" : string.Empty)</div>
+                                    <div class="box-label-item"></div>
+                                    <div class="box-label-item"></div>
+                                </div>
 
-                <div class="box-label-texts">
-                  <div class="box-label-text">Dangerous Goods Declaration</div>
-                  <div class="box-label-text">The goods or any part thereof contain batteries?</div>
-                  <div class="box-label-text">Dry Batteries</div>
-                  <div class="box-label-text">Lithium Batteries</div>
-                </div>
-              </div>
+                                <div class="box-label-texts">
+                                    <div class="box-label-text">Dangerous Goods Declaration</div>
+                                    <div class="box-label-text">The goods or any part thereof contain batteries?</div>
+                                    <div class="box-label-text">Dry Batteries</div>
+                                    <div class="box-label-text">Lithium Batteries</div>
+                                </div>
+                            </div>
 
-              <div class="full-line">Others :</div>
-              <div class="blank-line" style="border-bottom: none;"></div>
-            </div>
-          </div>
-        </td>
-      </tr>
+                            <div class="full-line">Others :</div>
+                            <div class="blank-line" style="border-bottom: none;"></div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
 
-      <!-- 船期 / 港口 -->
-      <tr>
-        <td colspan="2" class="box-full" style="padding: 0; border-bottom: none !important;">
-          <div class="shipping-grid">
-            <div class="shipping-row">
-              <div class="shipping-cell">
-                <span class="label">Intended Vessel</span>
-                <div class="shipping-value">@(Model?.vesselVoyage ?? string.Empty)</div>
-              </div>
+            <!-- 船期 / 港口 -->
+            <tr>
+                <td colspan="2" class="box-full" style="padding: 0; border-bottom: none !important;">
+                    <div class="shipping-grid">
+                        <div class="shipping-row">
+                            <div class="shipping-cell">
+                                <span class="label">Intended Vessel</span>
+                                <div class="shipping-value">@(Model?.vesselVoyage ?? string.Empty)</div>
+                            </div>
 
-              <div class="shipping-cell">
-                <span class="label">Place of Receipt</span>
-                <div class="shipping-value">@(order?.wso_place_of_receipt ?? string.Empty)</div>
-              </div>
+                            <div class="shipping-cell">
+                                <span class="label">Place of Receipt</span>
+                                <div class="shipping-value">@(order?.wso_place_of_receipt ?? string.Empty)</div>
+                            </div>
 
-              <div class="shipping-cell">
-                <span class="label">ETD</span>
-                <div class="shipping-value">@(order?.wso_etd ?? string.Empty)</div>
-              </div>
+                            <div class="shipping-cell">
+                                <span class="label">ETD</span>
+                                <div class="shipping-value">@(order?.wso_etd ?? string.Empty)</div>
+                            </div>
 
-              <div class="shipping-cell">
-                <span class="label">CFS CUT OFF</span>
-                <div class="shipping-value">@(order?.wso_cfs_cut_off ?? string.Empty)</div>
-              </div>
-            </div>
+                            <div class="shipping-cell">
+                                <span class="label">CFS CUT OFF</span>
+                                <div class="shipping-value">@(order?.wso_cfs_cut_off ?? string.Empty)</div>
+                            </div>
+                        </div>
 
-            <div class="shipping-row shipping-row--ports">
-              <div class="shipping-cell">
-                <span class="label">Port of Loading</span>
-                <div class="shipping-value">@Model.portOfLoadingDesc</div>
-              </div>
+                        <div class="shipping-row shipping-row--ports">
+                            <div class="shipping-cell">
+                                <span class="label">Port of Loading</span>
+                                <div class="shipping-value">@Model.portOfLoadingDesc</div>
+                            </div>
 
-              <div class="shipping-cell">
-                <span class="label">Port of Discharge</span>
-                <div class="shipping-value">@Model.portOfDischargeDesc</div>
-              </div>
+                            <div class="shipping-cell">
+                                <span class="label">Port of Discharge</span>
+                                <div class="shipping-value">@Model.portOfDischargeDesc</div>
+                            </div>
 
-              <div class="shipping-cell">
-                <span class="label">Place of Delivery</span>
-                <div class="shipping-value">@Model.portOfDeliveryDesc</div>
-              </div>
-            </div>
-          </div>
-        </td>
-      </tr>
-    </table>
-
-    <!-- 货物表头 + 明细 -->
-    <div class="goods-area">
-      <div class="goods-disclaimer">
-        BELOW PARTICULARS OF GOODS DECLARED BY SHIPPER, AND ARE UNKNOWN TO THE COMPANY
-      </div>
-
-      <div class="goods-table-wrap">
-        <table class="form goods-data" style="border: none; border-top: 1px solid #000;">
-          <colgroup>
-            <col style="width: 5.31%;" />
-            <col style="width: 5.31%;" />
-            <col style="width: 12.39%;" />
-            <col style="width: 15.93%;" />
-            <col style="width: 12.39%;" />
-            <col style="width: 7.08%;" />
-            <col style="width: 7.08%;" />
-            <col style="width: 7.96%;" />
-            <col style="width: 7.96%;" />
-            <col style="width: 6.19%;" />
-            <col style="width: 5.31%;" />
-            <col style="width: 7.09%;" />
-          </colgroup>
-
-          <tr>
-            <th class="goods-header">Market</th>
-            <th class="goods-header">Plant ID</th>
-            <th class="goods-header">Packing list<br />Number</th>
-            <th class="goods-header">Description of goods</th>
-            <th class="goods-header">ITEM CODE<br />(with Dash)</th>
-            <th class="goods-header">Number of<br />PCS</th>
-            <th class="goods-header">Number of<br />Cartons</th>
-            <th class="goods-header">Gross<br />Weight (KG)</th>
-            <th class="goods-header">Net Weight<br />(KG)</th>
-            <th class="goods-header">Measurement<br />(CBM)</th>
-            <th class="goods-header">Palletization?<br />(Y/N)</th>
-            <th class="goods-header">
-              <span class="red">Battery included?</span><br />
-              (If yes, please<br />provide MSDS)
-            </th>
-          </tr>
-
-          @if (Model.itemList != null)
-          {
-          foreach (var item in Model.itemList)
-          {
-          <tr>
-            <td>@item.woi_market</td>
-            <td>@item.woi_plant_id</td>
-            <td>@item.woi_packlist_no</td>
-            <td>@item.woi_desc</td>
-            <td>@item.woi_item</td>
-            <td>@item.woi_pieces</td>
-            <td>@item.woi_outer_pack</td>
-            <td>@item.woi_gross_wt</td>
-            <td>@item.woi_net_wt</td>
-            <td>@item.woi_volume</td>
-            <td>@(item.woi_is_palletization == 1 ? "Y" : "N")</td>
-            <td>@(item.woi_is_battery_included == 1 ? "Y" : "N")</td>
-          </tr>
-          }
-          }
+                            <div class="shipping-cell">
+                                <span class="label">Place of Delivery</span>
+                                <div class="shipping-value">@Model.portOfDeliveryDesc</div>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
         </table>
-      </div>
 
-      <div class="goods-spacer"></div>
-    </div>
-
-    <!-- TOTAL + 页脚 -->
-    <div class="page-bottom">
-
-      <table class="form goods-data total-table" style="border: none;">
-        <colgroup>
-          <col style="width: 5.31%;" />
-          <col style="width: 5.31%;" />
-          <col style="width: 12.39%;" />
-          <col style="width: 15.93%;" />
-          <col style="width: 12.39%;" />
-          <col style="width: 7.08%;" />
-          <col style="width: 7.08%;" />
-          <col style="width: 7.96%;" />
-          <col style="width: 7.96%;" />
-          <col style="width: 6.19%;" />
-          <col style="width: 5.31%;" />
-          <col style="width: 7.09%;" />
-        </colgroup>
-
-        <tr class="total-row">
-          <td colspan="5" class="center">TOTAL</td>
-          <td>@Model.totalPieces.ToString("0.##")</td>
-          <td>@Model.totalCartons.ToString("0.##")</td>
-          <td>@Model.totalGrossWeight.ToString("0.###")</td>
-          <td>@Model.totalNetWeight.ToString("0.###")</td>
-          <td>@Model.totalVolume.ToString("0.###")</td>
-          <td></td>
-          <td></td>
-        </tr>
-      </table>
-
-      <div class="form-footer">
-        <div class="footer-grid">
-          <div class="footer-legal legal-block">
-            The Company received the goods or the containers or the packages said
-            to contains the goods as specified herein for the custody and carriage
-            of the said goods or the said containers or packages in accordance
-            with the terms and conditions of the Carriers regular form of Bill of
-            Lading which shall be deemed to be incorporated herein. Neither carrier
-            nor the Company are responsible for cargo being shut out or offloaded
-            or consequence arising therefrom.<br /><br />
-
-            For and on behalf of @(company?.name ?? string.Empty)<br />
-            acknowledge receipt of the Shipper&apos;s booking.
-          </div>
-
-          <div class="footer-top-right">
-            <div class="footer-delivery">
-              <div class="label">Delivery Date:</div>
-              <div class="footer-line">@(order?.wso_est_delivery ?? string.Empty)</div>
+        <!-- 货物表头 + 明细 -->
+        <div class="goods-area">
+            <div class="goods-disclaimer">
+                BELOW PARTICULARS OF GOODS DECLARED BY SHIPPER, AND ARE UNKNOWN TO THE COMPANY
             </div>
 
-            <div class="footer-sign">
-              <span>Shipper&apos;s Signature and Company Stamp:</span>
+            <div class="goods-table-wrap">
+                <table class="form goods-data" style="border: none; border-top: 1px solid #000;">
+                    <colgroup>
+                        <col style="width: 5.31%;" />
+                        <col style="width: 5.31%;" />
+                        <col style="width: 12.39%;" />
+                        <col style="width: 15.93%;" />
+                        <col style="width: 12.39%;" />
+                        <col style="width: 7.08%;" />
+                        <col style="width: 7.08%;" />
+                        <col style="width: 7.96%;" />
+                        <col style="width: 7.96%;" />
+                        <col style="width: 6.19%;" />
+                        <col style="width: 5.31%;" />
+                        <col style="width: 7.09%;" />
+                    </colgroup>
+
+                    <tr>
+                        <th class="goods-header">Market</th>
+                        <th class="goods-header">Plant ID</th>
+                        <th class="goods-header">Packing list<br />Number</th>
+                        <th class="goods-header">Description of goods</th>
+                        <th class="goods-header">ITEM CODE<br />(with Dash)</th>
+                        <th class="goods-header">Number of<br />PCS</th>
+                        <th class="goods-header">Number of<br />Cartons</th>
+                        <th class="goods-header">Gross<br />Weight (KG)</th>
+                        <th class="goods-header">Net Weight<br />(KG)</th>
+                        <th class="goods-header">Measurement<br />(CBM)</th>
+                        <th class="goods-header">Palletization?<br />(Y/N)</th>
+                        <th class="goods-header">
+                            <span class="red">Battery included?</span><br />
+                            (If yes, please<br />provide MSDS)
+                        </th>
+                    </tr>
+
+                    @if (Model.itemList != null)
+                    {
+                        foreach (var item in Model.itemList)
+                        {
+                            <tr>
+                                <td>@item.woi_market</td>
+                                <td>@item.woi_plant_id</td>
+                                <td>@item.woi_packlist_no</td>
+                                <td>@item.woi_desc</td>
+                                <td>@item.woi_item</td>
+                                <td>@item.woi_pieces</td>
+                                <td>@item.woi_outer_pack</td>
+                                <td>@item.woi_gross_wt</td>
+                                <td>@item.woi_net_wt</td>
+                                <td>@item.woi_volume</td>
+                                <td>@(item.woi_is_palletization == 1 ? "Y" : "N")</td>
+                                <td>@(item.woi_is_battery_included == 1 ? "Y" : "N")</td>
+                            </tr>
+                        }
+                    }
+                </table>
             </div>
-          </div>
 
-          <div class="footer-warehouse">
-            <span class="label red warehouse-code">
-              CFS Warehouse code: 03CCC14
-            </span>
-
-            <span class="label" style="margin-left: 2px;">Warehouse address:</span><br />
-
-            <span class="content">
-              @if (warehouse != null)
-              {
-
-              if (!string.IsNullOrWhiteSpace(warehouse.detail_address2))
-              {
-              <text>@warehouse.detail_address2 </text>
-              }
-              if (!string.IsNullOrWhiteSpace(warehouse.detail_address))
-              {
-              <text>@warehouse.detail_address </text>
-              }
-
-              if (!string.IsNullOrWhiteSpace(warehouse.province))
-              {
-              <text>@warehouse.province </text>
-              }
-
-              if (!string.IsNullOrWhiteSpace(warehouse.city))
-              {
-              <text>@warehouse.city </text>
-              }
-
-              if (!string.IsNullOrWhiteSpace(warehouse.district))
-              {
-              <text>@warehouse.district </text>
-              }
-
-              if (!string.IsNullOrWhiteSpace(warehouse.detail_address))
-              {
-              <text>@warehouse.detail_address</text>
-              }
-              }
-            </span>
-
-            <span class="red" style="margin-left: 2px;">
-              Contact person:
-              @(warehouse?.contact_name ?? string.Empty)
-
-              @if (!string.IsNullOrWhiteSpace(warehouse?.contact_phone))
-              {
-              <text>(@warehouse.contact_phone)</text>
-              }
-            </span>
-          </div>
+            <div class="goods-spacer"></div>
         </div>
-      </div>
 
-      <div class="footer-note">
-        All transactions are subject to the Company&apos;s Standard Trading Conditions
-        (copy is available upon request) which in certain circumstances limit or exempt
-        the Company&apos;s liability.
-      </div>
+        <!-- TOTAL + 页脚 -->
+        <div class="page-bottom">
+
+            <table class="form goods-data total-table" style="border: none;">
+                <colgroup>
+                    <col style="width: 5.31%;" />
+                    <col style="width: 5.31%;" />
+                    <col style="width: 12.39%;" />
+                    <col style="width: 15.93%;" />
+                    <col style="width: 12.39%;" />
+                    <col style="width: 7.08%;" />
+                    <col style="width: 7.08%;" />
+                    <col style="width: 7.96%;" />
+                    <col style="width: 7.96%;" />
+                    <col style="width: 6.19%;" />
+                    <col style="width: 5.31%;" />
+                    <col style="width: 7.09%;" />
+                </colgroup>
+
+                <tr class="total-row">
+                    <td colspan="5" class="center">TOTAL</td>
+                    <td>@Model.totalPieces.ToString("0.##")</td>
+                    <td>@Model.totalCartons.ToString("0.##")</td>
+                    <td>@Model.totalGrossWeight.ToString("0.###")</td>
+                    <td>@Model.totalNetWeight.ToString("0.###")</td>
+                    <td>@Model.totalVolume.ToString("0.###")</td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            </table>
+
+            <div class="form-footer">
+                <div class="footer-grid">
+                    <div class="footer-legal legal-block">
+                        The Company received the goods or the containers or the packages said
+                        to contains the goods as specified herein for the custody and carriage
+                        of the said goods or the said containers or packages in accordance
+                        with the terms and conditions of the Carriers regular form of Bill of
+                        Lading which shall be deemed to be incorporated herein. Neither carrier
+                        nor the Company are responsible for cargo being shut out or offloaded
+                        or consequence arising therefrom.<br /><br />
+
+                        For and on behalf of @(company?.name ?? string.Empty)<br />
+                        acknowledge receipt of the Shipper&apos;s booking.
+                    </div>
+
+                    <div class="footer-top-right">
+                        <div class="footer-delivery">
+                            <div class="label">Delivery Date:</div>
+                            <div class="footer-line">@(order?.wso_est_delivery ?? string.Empty)</div>
+                        </div>
+
+                        <div class="footer-sign">
+                            <span>Shipper&apos;s Signature and Company Stamp:</span>
+                        </div>
+                    </div>
+
+                    <div class="footer-warehouse">
+                        <span class="label red warehouse-code">
+                            CFS Warehouse code: 03CCC14
+                        </span>
+
+                        <span class="label" style="margin-left: 2px;">Warehouse address:</span><br />
+
+                        <span class="content">
+                            @if (warehouse != null)
+                            {
+
+                                if (!string.IsNullOrWhiteSpace(warehouse.detail_address2))
+                                {
+                                    <text>@warehouse.detail_address2 </text>
+                                }
+                                if (!string.IsNullOrWhiteSpace(warehouse.detail_address))
+                                {
+                                    <text>@warehouse.detail_address </text>
+                                }
+
+                                if (!string.IsNullOrWhiteSpace(warehouse.province))
+                                {
+                                    <text>@warehouse.province </text>
+                                }
+
+                                if (!string.IsNullOrWhiteSpace(warehouse.city))
+                                {
+                                    <text>@warehouse.city </text>
+                                }
+
+                                if (!string.IsNullOrWhiteSpace(warehouse.district))
+                                {
+                                    <text>@warehouse.district </text>
+                                }
+
+                                if (!string.IsNullOrWhiteSpace(warehouse.detail_address))
+                                {
+                                    <text>@warehouse.detail_address</text>
+                                }
+                            }
+                        </span>
+
+                        <span class="red" style="margin-left: 2px;">
+                            Contact person:
+                            @(warehouse?.contact_name ?? string.Empty)
+
+                            @if (!string.IsNullOrWhiteSpace(warehouse?.contact_phone))
+                            {
+                                <text>(@warehouse.contact_phone)</text>
+                            }
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-note">
+                All transactions are subject to the Company&apos;s Standard Trading Conditions
+                (copy is available upon request) which in certain circumstances limit or exempt
+                the Company&apos;s liability.
+            </div>
+        </div>
     </div>
-  </div>
 </body>
 
 </html>
