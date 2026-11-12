@@ -1296,6 +1296,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// WhsOrderSiItemMapProfile
+    /// </summary>
+    public partial class WhsOrderSiItemMapProfile : Profile
+    {
+        public WhsOrderSiItemMapProfile()
+        {
+            CreateMap<WhsOrderSiItemCreateUpdateDtoInput, WHS_ORDER_SI_ITEM>();
+            CreateMap<WHS_ORDER_SI_ITEM, WhsOrderSiItemDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// EbookingPartyRoleMapProfile
     /// </summary>
     public partial class EbookingPartyRoleMapProfile : Profile

@@ -866,6 +866,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// whs order si item
+    /// IWhsOrderSiItemRepository
+    /// </summary>
+    public partial interface IWhsOrderSiItemRepository : IRepository<WHS_ORDER_SI_ITEM, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// ebooking party role
     /// IEbookingPartyRoleRepository
     /// </summary>
