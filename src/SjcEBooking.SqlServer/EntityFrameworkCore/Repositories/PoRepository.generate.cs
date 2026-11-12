@@ -1188,6 +1188,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// whs order si item
+    /// WhsOrderSiItemRepository
+    /// </summary>
+    public partial class WhsOrderSiItemRepository : SqlServerEfCoreRepositoryBase<WHS_ORDER_SI_ITEM, long>, IWhsOrderSiItemRepository
+    {
+        public WhsOrderSiItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// ebooking party role
     /// EbookingPartyRoleRepository
     /// </summary>
