@@ -665,6 +665,19 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.tth_job, a.tth_is_cancelled, a.tth_type, a.tth_ledger, a.tth_periodic_type })
                   .HasDatabaseName("IX_tth_transaction_header_profit_report")
                   .IncludeProperties(a => new { a.tth_home_total });
+        t.HasIndex(a => new { a.tth_department, a.tth_is_cancelled, a.tth_ledger, a.tth_invoice_date, a.pk })
+                  .HasDatabaseName("IX_tth_transaction_header_billing_report")
+                  .IncludeProperties(a => new
+                  {
+                    a.tth_job,
+                    a.tth_branch,
+                    a.tth_billing_party,
+                    a.tth_number,
+                    a.tth_invoice_currency,
+                    a.tth_ts_currency,
+                    a.create_user
+                  });
+        t.HasIndex(a => new { a.tth_tax_invoice_number });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.tth_is_cancelled).HasDefaultValue(0);
@@ -691,6 +704,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.pk });
         t.HasIndex(a => new { a.ttl_job })
                   .HasDatabaseName("IX_ttl_transaction_lines_ttl_job");
+        t.HasIndex(a => new { a.ttl_tth, a.ttl_is_cancelled, a.ttl_sequence, a.pk })
+                  .HasDatabaseName("IX_ttl_transaction_lines_billing_report")
+                  .IncludeProperties(a => new { a.ttl_job, a.ttl_charge_code, a.ttl_home_amount });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.ttl_is_cancelled).HasDefaultValue(0);
@@ -1416,6 +1432,7 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.pk });
         t.HasIndex(a => new { a.ttl_invoice_type, a.ttl_line_type, a.ttl_invoice_number, a.department_pk, a.branch_pk })
           .HasDatabaseName("ix_job_e_docs_invoice_lookup");
+        t.HasIndex(a => new { a.ref_no });
 
         t.Property(a => a.pk).HasDefaultValueSql("NEWID()");
         t.Property(a => a.received_time).HasDefaultValue(null);
@@ -2302,6 +2319,9 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         t.HasIndex(a => new { a.ttl_job });
         t.HasIndex(a => new { a.ttl_branch });
         t.HasIndex(a => new { a.ttl_company });
+        t.HasIndex(a => new { a.ttl_job, a.ttl_department, a.ttl_is_cancelled, a.ttl_line_type, a.ttl_tth })
+                  .HasDatabaseName("IX_con_temp_lines_profit_report")
+                  .IncludeProperties(a => new { a.job_charge_pk, a.ttl_home_amount });
         t.HasIndex(a => new { a.cost_pk, a.job_charge_pk, a.ttl_is_cancelled })
                   .HasDatabaseName("IX_con_temp_lines_billing_summary_lookup")
                   .IncludeProperties(a => new { a.ttl_tth });
