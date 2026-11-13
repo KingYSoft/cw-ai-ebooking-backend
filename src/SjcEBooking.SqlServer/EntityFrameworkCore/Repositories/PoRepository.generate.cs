@@ -1166,17 +1166,6 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
-    /// ebooking party relation
-    /// EbookingPartyRelationRepository
-    /// </summary>
-    public partial class EbookingPartyRelationRepository : SqlServerEfCoreRepositoryBase<EBOOKING_PARTY_RELATION, long>, IEbookingPartyRelationRepository
-    {
-        public EbookingPartyRelationRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
-        {
-        }
-    }
-
-    /// <summary>
     /// publick holiday
     /// PubHolidayRepository
     /// </summary>
@@ -1194,17 +1183,6 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class WhsOrderSiItemRepository : SqlServerEfCoreRepositoryBase<WHS_ORDER_SI_ITEM, long>, IWhsOrderSiItemRepository
     {
         public WhsOrderSiItemRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
-        {
-        }
-    }
-
-    /// <summary>
-    /// ebooking party role
-    /// EbookingPartyRoleRepository
-    /// </summary>
-    public partial class EbookingPartyRoleRepository : SqlServerEfCoreRepositoryBase<EBOOKING_PARTY_ROLE, long>, IEbookingPartyRoleRepository
-    {
-        public EbookingPartyRoleRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }

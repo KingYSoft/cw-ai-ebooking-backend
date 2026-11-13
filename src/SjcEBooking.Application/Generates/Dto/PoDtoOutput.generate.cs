@@ -11897,35 +11897,6 @@ namespace SjcEBooking.Application.Po.Dto
 
     /// <summary>
     /// 实体输出（AutoMapper）
-    /// EbookingPartyRelationDtoOutput
-    /// </summary>
-    [Serializable]
-    public partial class EbookingPartyRelationDtoOutput : EntityDto<long>
-    {
-        /// <summary>
-        /// GUID PK
-        /// </summary>
-        public string pk { get; set; }
-        /// <summary>
-        /// 
-        /// </summary>
-        public string agent_org_header_pk { get; set; }
-        /// <summary>
-        /// 
-        /// </summary>
-        public string consignee_org_header_pk { get; set; }
-        /// <summary>
-        /// 
-        /// </summary>
-        public string shipper_org_header_pk { get; set; }
-        /// <summary>
-        /// 
-        /// </summary>
-        public string role_relation_pk { get; set; }
-    }
-
-    /// <summary>
-    /// 实体输出（AutoMapper）
     /// PubHolidayDtoOutput
     /// </summary>
     [Serializable]
@@ -12044,39 +12015,6 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string whs_si_hs_code { get; set; }
-        /// <summary>
-        /// 
-        /// </summary>
-        public string create_user { get; set; }
-        /// <summary>
-        /// 
-        /// </summary>
-        public string last_modify_user { get; set; }
-    }
-
-    /// <summary>
-    /// 实体输出（AutoMapper）
-    /// EbookingPartyRoleDtoOutput
-    /// </summary>
-    [Serializable]
-    public partial class EbookingPartyRoleDtoOutput : EntityDto<long>
-    {
-        /// <summary>
-        /// GUID PK
-        /// </summary>
-        public string pk { get; set; }
-        /// <summary>
-        /// 
-        /// </summary>
-        public string code { get; set; }
-        /// <summary>
-        /// 
-        /// </summary>
-        public string description { get; set; }
-        /// <summary>
-        /// 
-        /// </summary>
-        public int is_active { get; set; }
         /// <summary>
         /// 
         /// </summary>

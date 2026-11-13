@@ -850,14 +850,6 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
-    /// ebooking party relation
-    /// IEbookingPartyRelationRepository
-    /// </summary>
-    public partial interface IEbookingPartyRelationRepository : IRepository<EBOOKING_PARTY_RELATION, long>, Abp.Dependency.ITransientDependency
-    {
-    }
-
-    /// <summary>
     /// publick holiday
     /// IPubHolidayRepository
     /// </summary>
@@ -870,14 +862,6 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IWhsOrderSiItemRepository
     /// </summary>
     public partial interface IWhsOrderSiItemRepository : IRepository<WHS_ORDER_SI_ITEM, long>, Abp.Dependency.ITransientDependency
-    {
-    }
-
-    /// <summary>
-    /// ebooking party role
-    /// IEbookingPartyRoleRepository
-    /// </summary>
-    public partial interface IEbookingPartyRoleRepository : IRepository<EBOOKING_PARTY_ROLE, long>, Abp.Dependency.ITransientDependency
     {
     }
 
