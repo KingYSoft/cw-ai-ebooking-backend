@@ -331,16 +331,10 @@ namespace SjcEBooking.DomainService.Repositories
         IWhsInboundItemRepository WhsInboundItemRepository { get; }
         /// <summary>
         /// </summary>
-        IEbookingPartyRelationRepository EbookingPartyRelationRepository { get; }
-        /// <summary>
-        /// </summary>
         IPubHolidayRepository PubHolidayRepository { get; }
         /// <summary>
         /// </summary>
         IWhsOrderSiItemRepository WhsOrderSiItemRepository { get; }
-        /// <summary>
-        /// </summary>
-        IEbookingPartyRoleRepository EbookingPartyRoleRepository { get; }
         /// <summary>
         /// </summary>
         IPoLineRepository PoLineRepository { get; }

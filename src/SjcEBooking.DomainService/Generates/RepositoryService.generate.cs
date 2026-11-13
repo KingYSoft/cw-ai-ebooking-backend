@@ -332,16 +332,10 @@ namespace SjcEBooking.DomainService.Repositories
         public IWhsInboundItemRepository WhsInboundItemRepository => IocManager.Instance.Resolve<IWhsInboundItemRepository>();
         /// <summary>
         /// </summary>
-        public IEbookingPartyRelationRepository EbookingPartyRelationRepository => IocManager.Instance.Resolve<IEbookingPartyRelationRepository>();
-        /// <summary>
-        /// </summary>
         public IPubHolidayRepository PubHolidayRepository => IocManager.Instance.Resolve<IPubHolidayRepository>();
         /// <summary>
         /// </summary>
         public IWhsOrderSiItemRepository WhsOrderSiItemRepository => IocManager.Instance.Resolve<IWhsOrderSiItemRepository>();
-        /// <summary>
-        /// </summary>
-        public IEbookingPartyRoleRepository EbookingPartyRoleRepository => IocManager.Instance.Resolve<IEbookingPartyRoleRepository>();
         /// <summary>
         /// </summary>
         public IPoLineRepository PoLineRepository => IocManager.Instance.Resolve<IPoLineRepository>();

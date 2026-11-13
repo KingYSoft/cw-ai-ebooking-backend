@@ -1272,18 +1272,6 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
-    /// EbookingPartyRelationMapProfile
-    /// </summary>
-    public partial class EbookingPartyRelationMapProfile : Profile
-    {
-        public EbookingPartyRelationMapProfile()
-        {
-            CreateMap<EbookingPartyRelationCreateUpdateDtoInput, EBOOKING_PARTY_RELATION>();
-            CreateMap<EBOOKING_PARTY_RELATION, EbookingPartyRelationDtoOutput>();
-        }
-    }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
     /// PubHolidayMapProfile
     /// </summary>
     public partial class PubHolidayMapProfile : Profile
@@ -1304,18 +1292,6 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<WhsOrderSiItemCreateUpdateDtoInput, WHS_ORDER_SI_ITEM>();
             CreateMap<WHS_ORDER_SI_ITEM, WhsOrderSiItemDtoOutput>();
-        }
-    }
-    /// <summary>
-    /// AutoMapper Profile 实体映射文件
-    /// EbookingPartyRoleMapProfile
-    /// </summary>
-    public partial class EbookingPartyRoleMapProfile : Profile
-    {
-        public EbookingPartyRoleMapProfile()
-        {
-            CreateMap<EbookingPartyRoleCreateUpdateDtoInput, EBOOKING_PARTY_ROLE>();
-            CreateMap<EBOOKING_PARTY_ROLE, EbookingPartyRoleDtoOutput>();
         }
     }
     /// <summary>
