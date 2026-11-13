@@ -361,5 +361,108 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string voy { get; set; }
+
+
+        /// <summary>
+        /// gross weight
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? doc_actual_weight { get; set; }
+        /// <summary>
+        /// gross weight unit
+        /// </summary>
+        [MaxLength(200)]
+        public string doc_unit_of_weight { get; set; }
+
+        /// <summary>
+        /// CBM
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? doc_actual_volume { get; set; }
+        /// <summary>
+        /// CBM unit
+        /// </summary>
+        [MaxLength(200)]
+        public string doc_unit_of_volume { get; set; }
+        /// <summary>
+        /// volume weight
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? doc_volume_weight { get; set; }
+        /// <summary>
+        /// volume weight unit
+        /// </summary>
+        [MaxLength(200)]
+        public string doc_volume_weight_unit { get; set; }
+        /// <summary>
+        /// chargeable weight
+        /// </summary>
+        [Precision(18, 5)]
+        public decimal? doc_actual_chargeable { get; set; }
+        /// <summary>
+        /// chargeable weight unit
+        /// </summary>
+        [MaxLength(200)]
+        public string doc_actual_chargeable_unit { get; set; }
+
+
+        /// <summary>
+        /// package count
+        /// </summary>
+        public int? doc_total_package_count { get; set; }
+        /// <summary>   
+        /// package type
+        /// </summary>
+        [MaxLength(200)]
+        public string doc_pack_type { get; set; }
+        /// <summary> 
+        /// package type desc
+        /// </summary>
+        [MaxLength(200)]
+        public string doc_pack_type_desc { get; set; }
+        [MaxLength(200)]
+        public string doc_cargo_ready { get; set; }
+        [MaxLength(200)]
+        public string doc_release_type { get; set; }
+        [MaxLength(200)]
+        public string doc_service_level { get; set; }
+        /// <summary>
+        /// CY/CY
+        /// </summary>
+        [MaxLength(200)]
+        public string doc_delivery_mode { get; set; }
+        [MaxLength(1000)]
+        public string doc_commodity { get; set; }
+
+        [MaxLength(200)]
+        public string doc_inco { get; set; }
+        [MaxLength(200)]
+        public string doc_freight_terms { get; set; }
+
+
+        [Precision(18, 5)]
+        public decimal? doc_goods_value { get; set; }
+
+        [MaxLength(200)]
+        public string doc_goods_value_currency { get; set; }
+
+        [Precision(18, 5)]
+        public decimal? doc_insurance_value { get; set; }
+
+        [MaxLength(200)]
+        public string doc_insurance_currency { get; set; }
+
+        /// <summary>
+        /// shipperRef
+        /// </summary>
+        [MaxLength(200)]
+        public string doc_booking_reference { get; set; }
+
+
+        [MaxLength(200)]
+        public string doc_additional_terms { get; set; }
+
+        [MaxLength(200)]
+        public string doc_po_number { get; set; }
     }
 }

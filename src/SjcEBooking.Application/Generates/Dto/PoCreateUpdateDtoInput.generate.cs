@@ -8256,6 +8256,106 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string voy { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_actual_chargeable { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_actual_chargeable_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_actual_volume { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_actual_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_additional_terms { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_booking_reference { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_cargo_ready { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_commodity { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_delivery_mode { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_freight_terms { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_goods_value { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_goods_value_currency { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_inco { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_insurance_currency { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_insurance_value { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_pack_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_pack_type_desc { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_po_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_release_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_service_level { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int? doc_total_package_count { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_unit_of_volume { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_unit_of_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_volume_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_volume_weight_unit { get; set; }
     }
 
     /// <summary>
@@ -13148,6 +13248,106 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string voy { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_actual_chargeable { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_actual_chargeable_unit { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_actual_volume { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_actual_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_additional_terms { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_booking_reference { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_cargo_ready { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_commodity { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_delivery_mode { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_freight_terms { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_goods_value { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_goods_value_currency { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_inco { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_insurance_currency { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_insurance_value { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_pack_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_pack_type_desc { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_po_number { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_release_type { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_service_level { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public int? doc_total_package_count { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_unit_of_volume { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_unit_of_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public decimal? doc_volume_weight { get; set; }
+        /// <summary>
+        /// 
+        /// </summary>
+        public string doc_volume_weight_unit { get; set; }
     }
 
     /// <summary>
