@@ -6601,6 +6601,10 @@ namespace SjcEBooking.Application.Po.Dto
         /// 
         /// </summary>
         public string addr_language { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public string whs_factory_short_code { get; set; }
     }
 
     /// <summary>
