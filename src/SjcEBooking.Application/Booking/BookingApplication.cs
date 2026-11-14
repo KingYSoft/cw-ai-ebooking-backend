@@ -500,7 +500,6 @@ where 1 = 1
                 }
                 if (IsBookingStatus(entity.bkg_status, "Release"))
                 {
-                    ApplySiEditableBookingFields(entity, input);
                     await SaveSiDocData(entity, input.doc_data);
                     await SaveEbookingSiPackings(entity.pk, input.si_pac_list);
                     await SaveEbookingSiAddresses(entity.pk, input);
@@ -1105,8 +1104,6 @@ WHERE d.pk = @dept_pk
                 BookingSiEditableDocDataHelper.Apply(docData, input.doc_data);
             }
 
-            ApplySiEditableBookingFields(ebooking, input);
-
             var shipment = await _repositoryService.ShpShipmentRepository.GetAllReadonly()
                 .Where(x => x.shp_is_cancelled == 0
                     && x.shp_ebooking_number == ebooking.bkg_consign_no)
@@ -1155,7 +1152,6 @@ WHERE d.pk = @dept_pk
             {
                 await _repositoryService.EbookingJobDocDataRepository.UpdateAsync(docData);
             }
-            await _repositoryService.EbookingBkgBookingRepository.UpdateAsync(ebooking);
             var isContainerMode = ebooking.bkg_transport_mode == "SEA" && ebooking.bkg_packing_mode == "FCL";
 
             var comboboxConfig = await _appComboboxService.ComboboxConfig();
@@ -1196,7 +1192,7 @@ WHERE d.pk = @dept_pk
                     new
                     {
                         ebooking_number = ebooking.bkg_consign_no,
-                        booking_reference = ebooking.bkg_booking_reference,
+                        booking_reference = docData.doc_booking_reference,
                         house_bill_of_lading = ebooking.bkg_house_bill,
                         container_mode = ebooking.bkg_packing_mode,
                         containers = isContainerMode
@@ -1250,39 +1246,39 @@ WHERE d.pk = @dept_pk
                                 package_type = x.pac_pack_type,
                             }).ToArray()
                             : Array.Empty<object>(),
-                        packages = ebooking.bkg_total_package_count,
-                        package_type = ebooking.bkg_pack_type,
-                        delivery_mode = ebooking.bkg_delivery_mode,
+                        packages = docData.doc_total_package_count,
+                        package_type = docData.doc_pack_type,
+                        delivery_mode = docData.doc_delivery_mode,
                         transport_mode = ebooking.bkg_transport_mode,
-                        release_type = ebooking.bkg_release_type,
+                        release_type = docData.doc_release_type,
                         so_number = ebooking.bkg_so_number,
-                        po_number = ebooking.bkg_po_number,
+                        po_number = docData.doc_po_number,
                         contract_number = ebooking.bkg_carrier_contract_number,
-                        service_level = ebooking.bkg_service_level,
-                        additional_terms = ebooking.bkg_additional_terms,
-                        goods_value = ebooking.bkg_goods_value,
-                        goods_value_currency = ebooking.bkg_goods_value_currency,
-                        insurance_value = ebooking.bkg_insurance_value,
-                        insurance_currency = ebooking.bkg_insurance_currency,
-                        commodity = ebooking.bkg_commodity,
-                        cargo_ready_date = ebooking.bkg_cargo_ready,
+                        service_level = docData.doc_service_level,
+                        additional_terms = docData.doc_additional_terms,
+                        goods_value = docData.doc_goods_value,
+                        goods_value_currency = docData.doc_goods_value_currency,
+                        insurance_value = docData.doc_insurance_value,
+                        insurance_currency = docData.doc_insurance_currency,
+                        commodity = docData.doc_commodity,
+                        cargo_ready_date = docData.doc_cargo_ready,
                         good_desc = docData.goods_description,
                         mark_no = docData.marks_nos,
-                        origin = ebooking.bkg_origin,
-                        destination = ebooking.bkg_destination,
+                        origin = docData.origin_code,
+                        destination = docData.destination_code,
                         carrier = ebooking.bkg_preferred_carrier,
-                        etd = ebooking.bkg_etd,
-                        eta = ebooking.bkg_eta,
-                        freight_terms = ebooking.bkg_freight_terms,
-                        incoterm = ebooking.bkg_inco,
-                        gross_weight = ebooking.bkg_actual_weight,
-                        gross_weight_uom = ebooking.bkg_unit_of_weight,
-                        cbm = ebooking.bkg_actual_volume,
-                        cbm_uom = ebooking.bkg_unit_of_volume,
-                        chargeable_weight = ebooking.bkg_actual_chargeable,
-                        chargeable_weight_uom = ebooking.bkg_actual_chargeable_unit,
-                        volume_weight = ebooking.bkg_volume_weight,
-                        volume_weight_uom = ebooking.bkg_volume_weight_unit,
+                        etd = docData.etd,
+                        eta = docData.eta,
+                        freight_terms = docData.doc_freight_terms,
+                        incoterm = docData.doc_inco,
+                        gross_weight = docData.doc_actual_weight,
+                        gross_weight_uom = docData.doc_unit_of_weight,
+                        cbm = docData.doc_actual_volume,
+                        cbm_uom = docData.doc_unit_of_volume,
+                        chargeable_weight = docData.doc_actual_chargeable,
+                        chargeable_weight_uom = docData.doc_actual_chargeable_unit,
+                        volume_weight = docData.doc_volume_weight,
+                        volume_weight_uom = docData.doc_volume_weight_unit,
                         bkg_allow_bcn = ebooking.bkg_allow_bcn,
                         org_header_pk = ebooking.bkg_org_header_pk,
                         dept_pk = deptPk,
@@ -1648,15 +1644,15 @@ WHERE add_parent_id = @pk
             }
             Require("Transport", ebooking.bkg_transport_mode);
             Require("Container", ebooking.bkg_packing_mode);
-            RequirePositive("Gross Weight", ebooking.bkg_actual_weight);
-            RequirePositive("CBM", ebooking.bkg_actual_volume);
-            RequirePositive("No. of Package", ebooking.bkg_total_package_count.HasValue
-                ? (decimal?)ebooking.bkg_total_package_count.Value
+            RequirePositive("Gross Weight", docData.doc_actual_weight);
+            RequirePositive("CBM", docData.doc_actual_volume);
+            RequirePositive("No. of Package", docData.doc_total_package_count.HasValue
+                ? (decimal?)docData.doc_total_package_count.Value
                 : null);
-            Require("Cargo Ready Date", ebooking.bkg_cargo_ready);
-            Require("Commodity", ebooking.bkg_commodity);
-            Require("Inco Term", ebooking.bkg_inco);
-            Require("Freight Terms", ebooking.bkg_freight_terms);
+            Require("Cargo Ready Date", docData.doc_cargo_ready);
+            Require("Commodity", docData.doc_commodity);
+            Require("Inco Term", docData.doc_inco);
+            Require("Freight Terms", docData.doc_freight_terms);
             Require("Origin", docData.origin_code);
             Require("POL", docData.port_of_loading);
             Require("Destination", docData.destination_code);
@@ -1670,35 +1666,6 @@ WHERE add_parent_id = @pk
             {
                 throw new AppException($"Missing {string.Join(" and ", missingFields)}, SI cannot be submitted");
             }
-        }
-
-        private static void ApplySiEditableBookingFields(EBOOKING_BKG_BOOKING ebooking, BookingSaveInput input)
-        {
-            ebooking.bkg_actual_weight = input.bkg_actual_weight;
-            ebooking.bkg_unit_of_weight = input.bkg_unit_of_weight;
-            ebooking.bkg_actual_volume = input.bkg_actual_volume;
-            ebooking.bkg_unit_of_volume = input.bkg_unit_of_volume;
-            ebooking.bkg_volume_weight = input.bkg_volume_weight;
-            ebooking.bkg_volume_weight_unit = input.bkg_volume_weight_unit;
-            ebooking.bkg_actual_chargeable = input.bkg_actual_chargeable;
-            ebooking.bkg_actual_chargeable_unit = input.bkg_actual_chargeable_unit;
-            ebooking.bkg_total_package_count = input.bkg_total_package_count;
-            ebooking.bkg_pack_type = input.bkg_pack_type;
-            ebooking.bkg_pack_type_desc = input.bkg_pack_type_desc;
-            ebooking.bkg_cargo_ready = input.bkg_cargo_ready;
-            ebooking.bkg_release_type = input.bkg_release_type;
-            ebooking.bkg_service_level = input.bkg_service_level;
-            ebooking.bkg_delivery_mode = input.bkg_delivery_mode;
-            ebooking.bkg_commodity = input.bkg_commodity;
-            ebooking.bkg_po_number = input.bkg_po_number;
-            ebooking.bkg_inco = input.bkg_inco;
-            ebooking.bkg_freight_terms = input.bkg_freight_terms;
-            ebooking.bkg_goods_value = input.bkg_goods_value;
-            ebooking.bkg_goods_value_currency = input.bkg_goods_value_currency;
-            ebooking.bkg_insurance_value = input.bkg_insurance_value;
-            ebooking.bkg_insurance_currency = input.bkg_insurance_currency;
-            ebooking.bkg_booking_reference = input.bkg_booking_reference;
-            ebooking.bkg_additional_terms = input.bkg_additional_terms;
         }
 
         private AddJobAddressCreateUpdateDtoInput MapAddress(
