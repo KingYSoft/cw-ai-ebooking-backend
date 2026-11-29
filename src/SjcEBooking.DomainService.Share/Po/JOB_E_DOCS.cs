@@ -128,6 +128,7 @@ namespace SjcEBooking.DomainService.Share.Po
         public string published_by { get; set; }
         public DateTime? published_time { get; set; }
 
-        public int? version_no { get; set; }
+        [Precision(3, 1)]
+        public decimal? version_no { get; set; }
     }
 }

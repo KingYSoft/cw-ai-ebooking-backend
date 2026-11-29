@@ -122,5 +122,8 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string warehouse_pk { get; set; }
+
+        [MaxLength(200)]
+        public string market_related_type { get; set; }
     }
 }

@@ -373,6 +373,9 @@ namespace SjcEBooking.DomainService.Repositories
         IWhsOrderContainerRepository WhsOrderContainerRepository { get; }
         /// <summary>
         /// </summary>
+        IEbookingShipperRelationConsigneeRepository EbookingShipperRelationConsigneeRepository { get; }
+        /// <summary>
+        /// </summary>
         ITakShipBusinessRepository TakShipBusinessRepository { get; }
         /// <summary>
         /// </summary>
@@ -380,6 +383,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         IEbookingPartyGroupLinkRepository EbookingPartyGroupLinkRepository { get; }
+        /// <summary>
+        /// </summary>
+        IEbookingShipperRelationUserRepository EbookingShipperRelationUserRepository { get; }
         /// <summary>
         /// </summary>
         IWhsMarketPartyRepository WhsMarketPartyRepository { get; }
@@ -397,6 +403,9 @@ namespace SjcEBooking.DomainService.Repositories
         IWhsInventoryRepository WhsInventoryRepository { get; }
         /// <summary>
         /// </summary>
+        IEbookingShipperRelationRepository EbookingShipperRelationRepository { get; }
+        /// <summary>
+        /// </summary>
         IAirlinesRepository AirlinesRepository { get; }
         /// <summary>
         /// </summary>
@@ -410,6 +419,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         IWhsInventoryTransactionRepository WhsInventoryTransactionRepository { get; }
+        /// <summary>
+        /// </summary>
+        IJchChargeTemplateMapRepository JchChargeTemplateMapRepository { get; }
         /// <summary>
         /// </summary>
         ISysUserRepository SysUserRepository { get; }

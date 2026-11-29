@@ -34,6 +34,9 @@ namespace SjcEBooking.DomainService.Share.Po
         public string housebill_number { get; set; }
         [MaxLength(200)]
         public string masterbill_number { get; set; }
+        /// <summary>
+        /// 空 = HBL, HBL / SBL
+        /// </summary>
         [MaxLength(200)]
         public string bill_type { get; set; }
         [MaxLength(200)]
@@ -262,6 +265,8 @@ namespace SjcEBooking.DomainService.Share.Po
         public string issue_date { get; set; }
         [MaxLength(200)]
         public string pay_at { get; set; }
+        [MaxLength(200)]
+        public string pay_at_desc { get; set; }
 
         [Column(TypeName = "ntext")]
         public string goods_description { get; set; }
@@ -464,5 +469,10 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(200)]
         public string doc_po_number { get; set; }
+
+        /// <summary>
+        /// 是否需要触发 get data
+        /// </summary>
+        public int doc_is_tigger_get_data { get; set; }
     }
 }

@@ -20,7 +20,7 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
         {
             base.OnModelCreating(builder);
 
-            SjcSqlServerDbContextHelper.Build(builder);
+            SjcEBookingSqlServerDbContextHelper.Build(builder);
         }
     }
 }
