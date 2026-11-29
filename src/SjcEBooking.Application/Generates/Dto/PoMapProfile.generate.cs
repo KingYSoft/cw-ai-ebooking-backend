@@ -1440,6 +1440,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// EbookingShipperRelationConsigneeMapProfile
+    /// </summary>
+    public partial class EbookingShipperRelationConsigneeMapProfile : Profile
+    {
+        public EbookingShipperRelationConsigneeMapProfile()
+        {
+            CreateMap<EbookingShipperRelationConsigneeCreateUpdateDtoInput, EBOOKING_SHIPPER_RELATION_CONSIGNEE>();
+            CreateMap<EBOOKING_SHIPPER_RELATION_CONSIGNEE, EbookingShipperRelationConsigneeDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// TakShipBusinessMapProfile
     /// </summary>
     public partial class TakShipBusinessMapProfile : Profile
@@ -1472,6 +1484,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<EbookingPartyGroupLinkCreateUpdateDtoInput, EBOOKING_PARTY_GROUP_LINK>();
             CreateMap<EBOOKING_PARTY_GROUP_LINK, EbookingPartyGroupLinkDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// EbookingShipperRelationUserMapProfile
+    /// </summary>
+    public partial class EbookingShipperRelationUserMapProfile : Profile
+    {
+        public EbookingShipperRelationUserMapProfile()
+        {
+            CreateMap<EbookingShipperRelationUserCreateUpdateDtoInput, EBOOKING_SHIPPER_RELATION_USER>();
+            CreateMap<EBOOKING_SHIPPER_RELATION_USER, EbookingShipperRelationUserDtoOutput>();
         }
     }
     /// <summary>
@@ -1536,6 +1560,18 @@ namespace SjcEBooking.Application.Po.Dto
     }
     /// <summary>
     /// AutoMapper Profile 实体映射文件
+    /// EbookingShipperRelationMapProfile
+    /// </summary>
+    public partial class EbookingShipperRelationMapProfile : Profile
+    {
+        public EbookingShipperRelationMapProfile()
+        {
+            CreateMap<EbookingShipperRelationCreateUpdateDtoInput, EBOOKING_SHIPPER_RELATION>();
+            CreateMap<EBOOKING_SHIPPER_RELATION, EbookingShipperRelationDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
     /// AirlinesMapProfile
     /// </summary>
     public partial class AirlinesMapProfile : Profile
@@ -1592,6 +1628,18 @@ namespace SjcEBooking.Application.Po.Dto
         {
             CreateMap<WhsInventoryTransactionCreateUpdateDtoInput, WHS_INVENTORY_TRANSACTION>();
             CreateMap<WHS_INVENTORY_TRANSACTION, WhsInventoryTransactionDtoOutput>();
+        }
+    }
+    /// <summary>
+    /// AutoMapper Profile 实体映射文件
+    /// JchChargeTemplateMapMapProfile
+    /// </summary>
+    public partial class JchChargeTemplateMapMapProfile : Profile
+    {
+        public JchChargeTemplateMapMapProfile()
+        {
+            CreateMap<JchChargeTemplateMapCreateUpdateDtoInput, JCH_CHARGE_TEMPLATE_MAP>();
+            CreateMap<JCH_CHARGE_TEMPLATE_MAP, JchChargeTemplateMapDtoOutput>();
         }
     }
     /// <summary>

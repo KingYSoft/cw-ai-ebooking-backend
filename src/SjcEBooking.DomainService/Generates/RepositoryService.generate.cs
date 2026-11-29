@@ -374,6 +374,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IWhsOrderContainerRepository WhsOrderContainerRepository => IocManager.Instance.Resolve<IWhsOrderContainerRepository>();
         /// <summary>
         /// </summary>
+        public IEbookingShipperRelationConsigneeRepository EbookingShipperRelationConsigneeRepository => IocManager.Instance.Resolve<IEbookingShipperRelationConsigneeRepository>();
+        /// <summary>
+        /// </summary>
         public ITakShipBusinessRepository TakShipBusinessRepository => IocManager.Instance.Resolve<ITakShipBusinessRepository>();
         /// <summary>
         /// </summary>
@@ -381,6 +384,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         public IEbookingPartyGroupLinkRepository EbookingPartyGroupLinkRepository => IocManager.Instance.Resolve<IEbookingPartyGroupLinkRepository>();
+        /// <summary>
+        /// </summary>
+        public IEbookingShipperRelationUserRepository EbookingShipperRelationUserRepository => IocManager.Instance.Resolve<IEbookingShipperRelationUserRepository>();
         /// <summary>
         /// </summary>
         public IWhsMarketPartyRepository WhsMarketPartyRepository => IocManager.Instance.Resolve<IWhsMarketPartyRepository>();
@@ -398,6 +404,9 @@ namespace SjcEBooking.DomainService.Repositories
         public IWhsInventoryRepository WhsInventoryRepository => IocManager.Instance.Resolve<IWhsInventoryRepository>();
         /// <summary>
         /// </summary>
+        public IEbookingShipperRelationRepository EbookingShipperRelationRepository => IocManager.Instance.Resolve<IEbookingShipperRelationRepository>();
+        /// <summary>
+        /// </summary>
         public IAirlinesRepository AirlinesRepository => IocManager.Instance.Resolve<IAirlinesRepository>();
         /// <summary>
         /// </summary>
@@ -411,6 +420,9 @@ namespace SjcEBooking.DomainService.Repositories
         /// <summary>
         /// </summary>
         public IWhsInventoryTransactionRepository WhsInventoryTransactionRepository => IocManager.Instance.Resolve<IWhsInventoryTransactionRepository>();
+        /// <summary>
+        /// </summary>
+        public IJchChargeTemplateMapRepository JchChargeTemplateMapRepository => IocManager.Instance.Resolve<IJchChargeTemplateMapRepository>();
         /// <summary>
         /// </summary>
         public ISysUserRepository SysUserRepository => IocManager.Instance.Resolve<ISysUserRepository>();

@@ -29,7 +29,7 @@ namespace SjcEBooking.DomainService.Share.Po
     public string document_pk { get; set; }
     /// <summary>
     /// 正式 Release 时间
-    /// </summary> 
+    /// </summary>
     public DateTime? release_time { get; set; }
     /// <summary>
     /// Release 操作人
@@ -38,7 +38,7 @@ namespace SjcEBooking.DomainService.Share.Po
     public string release_by { get; set; }
 
     /// <summary>
-    /// 
+    ///
     /// </s是否当前最新版本ummary>
     public int is_latest { get; set; }
 

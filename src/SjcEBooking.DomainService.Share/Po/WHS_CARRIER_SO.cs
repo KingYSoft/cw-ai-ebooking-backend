@@ -202,5 +202,7 @@ namespace SjcEBooking.DomainService.Share.Po
 
     [MaxLength(200)]
     public string warehouse_pk { get; set; }
+
+    public DateTime? laden_on_board_date { get; set; }
   }
 }

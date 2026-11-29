@@ -129,5 +129,10 @@ namespace SjcEBooking.DomainService.Share.Po
         /// 同步时间
         /// </summary>
         public DateTime? sync_time { get; set; }
+
+        [Precision(18, 5)]
+        public decimal? woi_si_gross_weight { get; set; }
+        [Precision(18, 5)]
+        public decimal? woi_si_cbm { get; set; }
     }
 }
