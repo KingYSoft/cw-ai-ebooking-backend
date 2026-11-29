@@ -61,7 +61,7 @@ var abp = abp || {};
                 }
             }
         };
-        if (window.location.href.indexOf("89.117.23.126:8082") >= 0) {
+        if (window.location.href.indexOf("43.228.125.82:6082") >= 0) {
             xhr.open('POST', '/apis/user/login', true)
         } else {
             xhr.open('POST', '/user/login', true);
