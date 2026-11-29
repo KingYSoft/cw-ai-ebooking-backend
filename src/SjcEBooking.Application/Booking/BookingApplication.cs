@@ -1,9 +1,9 @@
 using Abp.Application.Services.Dto;
-using Abp.Json;
 using Facade.AutoMapper;
 using Facade;
 using Microsoft.EntityFrameworkCore;
 using SjcEBooking.Application.Booking.Dto;
+using SjcEBooking.Application.Booking.Ocr;
 using SjcEBooking.Application.Booking.helpers;
 using SjcEBooking.Application.Common;
 using SjcEBooking.Application.Common.Dto;
@@ -15,6 +15,9 @@ using SjcEBooking.DomainService.Share.Po;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Xml.Linq;
 using System.Linq;
 using System.Threading.Tasks;
 using SjcEBooking.DomainService.Sequence;
@@ -108,11 +111,6 @@ namespace SjcEBooking.Application.Booking
             UserSessionInfoDto userSession,
             string orgHeaderPk)
         {
-            if (string.IsNullOrWhiteSpace(orgHeaderPk))
-            {
-                return query.Where(x => false);
-            }
-
             input ??= new BookingQueryPageInput();
             input.filters ??= new List<BookingQueryPageInputDto>();
 
@@ -138,12 +136,15 @@ namespace SjcEBooking.Application.Booking
                         : value));
             }
 
+            if (string.IsNullOrWhiteSpace(orgHeaderPk))
+                return query.Where(x => x.source_email_id != null && x.bkg_is_cancelled == 0).ApplyFilters(filters, BookingAllowedKeys);
+
             return query
-                .Where(x => (x.bkg_org_header_pk == orgHeaderPk
+                .Where(x => (x.source_email_id != null || (x.bkg_org_header_pk == orgHeaderPk
                     || userSession.agent_org_header_pk_list.Contains(x.bkg_agent_org_header_pk)
                     || userSession.shipper_org_header_pk_list.Contains(x.bkg_shipper_org_header_pk)
                     || userSession.consignee_org_header_pk_list.Contains(x.bkg_consignee_org_header_pk)
-                )
+                ))
                  && x.bkg_is_cancelled == 0)
                 .ApplyFilters(filters, BookingAllowedKeys);
         }
@@ -152,10 +153,6 @@ namespace SjcEBooking.Application.Booking
         {
             input ??= new BookingQueryPageInput();
             var orgHeaderPk = await GetRequiredOrgHeaderPkForQueryPage();
-            if (string.IsNullOrWhiteSpace(orgHeaderPk))
-            {
-                return new BookingQueryPageOutput(0, new List<EbookingBkgBookingDtoOutput>());
-            }
             var userSession = await _sessionManager.UserSession();
             var query = _repositoryService.EbookingBkgBookingRepository.GetAllReadonly();
             query = ApplyBookings(query, input, userSession, orgHeaderPk);
@@ -581,6 +578,7 @@ where 1 = 1
                         .ForMember(d => d.pk, opt => opt.Ignore())
                         .ForMember(d => d.bkg_consign_no, opt => opt.Ignore())
                         .ForMember(d => d.bkg_org_header_pk, opt => opt.Ignore())
+                        .ForMember(d => d.source_email_id, opt => opt.Ignore())
                         .ForMember(d => d.bkg_is_cancelled, opt => opt.Ignore())
                         .ForMember(d => d.bkg_is_forward_registered, opt => opt.Ignore())
                         .ForMember(d => d.bkg_status, opt => opt.Ignore())
@@ -610,7 +608,7 @@ where 1 = 1
                         entity.bkg_consignee_org_header_pk = ss.pk;
                     }
                 }
-                if (session.role_type == "AGENT")
+                if (entity.source_email_id == null && session.role_type == "AGENT")
                 {
                     entity.bkg_agent_org_header_pk = orgHeaderPk;
                 }
@@ -1770,176 +1768,97 @@ WHERE add_parent_id = @pk
 
         public async Task<BookingOcrNewBookingOutput> OcrNewBooking(string fileName, byte[] fileBytes, string contentType = null)
         {
-            // OCR 结果用于预填充新 Booking，识别成功后允许用户直接编辑并保存。
-            var output = new BookingOcrNewBookingOutput
-            {
-                can_save = true,
-            };
             if (string.IsNullOrWhiteSpace(_facadeConfiguration.OCRUrl))
             {
                 Logger.Warn("OCR API Not Configure.");
                 throw new AppException("OCR Fail.");
             }
 
+            if (string.Equals(Path.GetExtension(fileName), ".xlsx", StringComparison.OrdinalIgnoreCase))
+                fileBytes = RepairExcelStyles(fileBytes);
+
             var response = await _thirdPartyOCRApiClient.OCRAsync(_facadeConfiguration.OCRUrl, fileBytes, fileName, contentType: contentType);
-            if (string.IsNullOrWhiteSpace(response))
-            {
+            Logger.Debug($"eBooking OCR response: {response}");
+            if (!BookingOcrPayload.TryParse(response, out var payload, requireBookingData: false))
                 throw new AppException("OCR Fail.");
-            }
 
-            var recognized = response.FromJsonString<BookingOcrNewBookingResponse>();
-            if (recognized?.BookingSea == null)
-            {
-                throw new AppException("OCR Fail.");
-            }
-
-            var booking = recognized.BookingSea;
-            if (booking.Shipper != null)
-            {
-                output.shipper = new AddJobAddressDtoOutput
-                {
-                    add_address_name = booking.Shipper.Name,
-                    add_address1 = booking.Shipper.Address1,
-                    add_address2 = booking.Shipper.Address2,
-                    add_address3 = booking.Shipper.Address3,
-                    add_city = booking.Shipper.City,
-                    add_country_code = booking.Shipper.CountryCode,
-                    add_email = booking.Shipper.Email,
-                    add_fax = booking.Shipper.Fax,
-                    add_phone = booking.Shipper.Phone,
-                    add_postal_code = booking.Shipper.PostalCode,
-                    add_state = booking.Shipper.State,
-                    add_address_type = "SHIPPER",
-                };
-            }
-
-            if (booking.Consignee != null)
-            {
-                output.consignee = new AddJobAddressDtoOutput
-                {
-                    add_address_name = booking.Consignee.Name,
-                    add_address1 = booking.Consignee.Address1,
-                    add_address2 = booking.Consignee.Address2,
-                    add_address3 = booking.Consignee.Address3,
-                    add_city = booking.Consignee.City,
-                    add_country_code = booking.Consignee.CountryCode,
-                    add_email = booking.Consignee.Email,
-                    add_fax = booking.Consignee.Fax,
-                    add_phone = booking.Consignee.Phone,
-                    add_postal_code = booking.Consignee.PostalCode,
-                    add_state = booking.Consignee.State,
-                    add_address_type = "CONSIGNEE",
-                };
-            }
-
-            if (booking.NotifyParty != null)
-            {
-                output.notify_party = new AddJobAddressDtoOutput
-                {
-                    add_address_name = booking.NotifyParty.Name,
-                    add_address1 = booking.NotifyParty.Address1,
-                    add_address2 = booking.NotifyParty.Address2,
-                    add_address3 = booking.NotifyParty.Address3,
-                    add_city = booking.NotifyParty.City,
-                    add_country_code = booking.NotifyParty.CountryCode,
-                    add_email = booking.NotifyParty.Email,
-                    add_fax = booking.NotifyParty.Fax,
-                    add_phone = booking.NotifyParty.Phone,
-                    add_postal_code = booking.NotifyParty.PostalCode,
-                    add_state = booking.NotifyParty.State,
-                    add_address_type = "NOTIFY_PARTY",
-                };
-            }
-
-            if (int.TryParse(booking.NoOfPkgs, out var packageCount))
-            {
-                output.bkg_total_package_count = packageCount;
-            }
-
-            output.bkg_transport_mode = "SEA";
-            if (!string.IsNullOrWhiteSpace(booking.FreightTerms))
-            {
-                output.bkg_freight_terms = booking.FreightTerms.Equals("prepaid", StringComparison.OrdinalIgnoreCase)
-                    ? "PP"
-                    : "CC";
-            }
-
-            output.bkg_goods_description = booking.DescriptionOfGoods;
-            if (booking.PlaceOfReceipt != null)
-            {
-                output.bkg_place_of_receipt = booking.PlaceOfReceipt.UnlocCode;
-                output.bkg_place_of_receipt_name = booking.PlaceOfReceipt.Name;
-                output.bkg_origin = booking.PlaceOfReceipt.UnlocCode;
-                output.bkg_origin_name = booking.PlaceOfReceipt.Name;
-            }
-
-            if (booking.PortOfLoading != null)
-            {
-                output.bkg_load_port = booking.PortOfLoading.UnlocCode;
-                output.bkg_load_port_name = booking.PortOfLoading.Name;
-                if (string.IsNullOrWhiteSpace(output.bkg_origin))
-                {
-                    output.bkg_origin = booking.PortOfLoading.UnlocCode;
-                    output.bkg_origin_name = booking.PortOfLoading.Name;
-                }
-            }
-
-            if (booking.PortOfDischarge != null)
-            {
-                output.bkg_discharge_port = booking.PortOfDischarge.UnlocCode;
-                output.bkg_discharge_port_name = booking.PortOfDischarge.Name;
-                output.bkg_destination = booking.PortOfDischarge.UnlocCode;
-                output.bkg_destination_name = booking.PortOfDischarge.Name;
-            }
-
-            if (booking.PortOfDelivery != null)
-            {
-                output.bkg_place_of_delivery = booking.PortOfDelivery.UnlocCode;
-                output.bkg_place_of_delivery_name = booking.PortOfDelivery.Name;
-                if (string.IsNullOrWhiteSpace(output.bkg_destination))
-                {
-                    output.bkg_destination = booking.PortOfDelivery.UnlocCode;
-                    output.bkg_destination_name = booking.PortOfDelivery.Name;
-                }
-            }
-
-            if (decimal.TryParse(booking.Cbm, out var cbm))
-            {
-                output.bkg_actual_volume = cbm;
-            }
-
-            output.bkg_unit_of_volume = "M3";
-            if (decimal.TryParse(booking.GrossWeight, out var grossWeight))
-            {
-                output.bkg_actual_weight = grossWeight;
-            }
-
-            output.bkg_unit_of_weight = booking.GrossWeightUnit;
-            if (booking.CargoDetails != null && booking.CargoDetails.Any())
-            {
-                output.bkg_packing_mode = "LCL";
-                var index = 0;
-                foreach (var cargo in booking.CargoDetails)
-                {
-                    index++;
-                    output.pac_list.Add(new PacJobPackingDtoOutput
-                    {
-                        Id = index,
-                        pac_description = cargo.Description,
-                        pac_gross_weight = decimal.TryParse(cargo.GrossWeight, out var cargoWeight) ? cargoWeight : null,
-                        pac_weight_unit = cargo.GrossWeightUnit,
-                        pac_marks_and_numbers = cargo.MarksAndNumbers,
-                        pac_actual_volume = decimal.TryParse(cargo.MeasurementCbm, out var cargoVolume) ? cargoVolume : null,
-                        pac_uom = "M3",
-                        pac_pack_type = string.IsNullOrWhiteSpace(cargo.PackageType)
-                            ? null
-                            : cargo.PackageType.ToUpperInvariant().Replace("(S)", string.Empty),
-                        pac_package_count = int.TryParse(cargo.Quantity, out var cargoCount) ? cargoCount : null,
-                    });
-                }
-            }
-
+            await payload.PopulatePackageDescriptionsAsync(_repositoryService);
+            var output = ObjectMapper.Map<BookingOcrNewBookingOutput>(payload.Booking);
+            output.can_save = true;
+            if (payload.Shipper != null) output.shipper = ObjectMapper.Map<AddJobAddressDtoOutput>(payload.Shipper);
+            if (payload.Consignee != null) output.consignee = ObjectMapper.Map<AddJobAddressDtoOutput>(payload.Consignee);
+            if (payload.NotifyParty != null) output.notify_party = ObjectMapper.Map<AddJobAddressDtoOutput>(payload.NotifyParty);
+            output.pac_list = ObjectMapper.Map<List<PacJobPackingDtoOutput>>(payload.Packings);
+            for (var i = 0; i < output.pac_list.Count; i++) output.pac_list[i].Id = i + 1;
             return output;
+        }
+
+        private static byte[] RepairExcelStyles(byte[] fileBytes)
+        {
+            using var input = new MemoryStream(fileBytes, writable: false);
+            using var sourceArchive = new ZipArchive(input, ZipArchiveMode.Read, leaveOpen: true);
+            var stylesEntry = sourceArchive.GetEntry("xl/styles.xml");
+            if (stylesEntry == null)
+            {
+                return fileBytes;
+            }
+
+            XDocument stylesDocument;
+            using (var stylesStream = stylesEntry.Open())
+            {
+                stylesDocument = XDocument.Load(stylesStream, LoadOptions.PreserveWhitespace);
+            }
+
+            var changed = false;
+            XNamespace spreadsheetNamespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+            foreach (var color in stylesDocument.Descendants(spreadsheetNamespace + "color"))
+            {
+                var rgbAttribute = color.Attribute("rgb");
+                var rgb = rgbAttribute?.Value;
+                if (string.IsNullOrWhiteSpace(rgb))
+                {
+                    continue;
+                }
+
+                if (rgb.Length == 6 && uint.TryParse(rgb, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out _))
+                {
+                    rgbAttribute.Value = "FF" + rgb;
+                    changed = true;
+                    continue;
+                }
+
+                if (rgb.Length != 8 || !uint.TryParse(rgb, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out _))
+                {
+                    rgbAttribute.Remove();
+                    changed = true;
+                }
+            }
+
+            if (!changed)
+            {
+                return fileBytes;
+            }
+
+            using var output = new MemoryStream();
+            using (var targetArchive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                foreach (var sourceEntry in sourceArchive.Entries)
+                {
+                    var targetEntry = targetArchive.CreateEntry(sourceEntry.FullName, CompressionLevel.Optimal);
+                    using var sourceStream = sourceEntry.Open();
+                    using var targetStream = targetEntry.Open();
+                    if (string.Equals(sourceEntry.FullName, "xl/styles.xml", StringComparison.OrdinalIgnoreCase))
+                    {
+                        stylesDocument.Save(targetStream, SaveOptions.DisableFormatting);
+                    }
+                    else
+                    {
+                        sourceStream.CopyTo(targetStream);
+                    }
+                }
+            }
+
+            return output.ToArray();
         }
 
         private async Task<string> GetRequiredOrgHeaderPkForQueryPage()

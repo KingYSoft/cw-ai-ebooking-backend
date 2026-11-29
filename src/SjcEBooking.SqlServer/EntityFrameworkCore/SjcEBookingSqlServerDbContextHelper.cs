@@ -118,6 +118,8 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore
               });
         t.HasIndex(a => new { a.pk });
         t.HasIndex(a => new { a.bkg_is_cancelled });
+        t.HasIndex(a => a.source_email_id).IsUnique().HasFilter("[source_email_id] IS NOT NULL")
+            .HasDatabaseName("UX_ebooking_bkg_booking_source_email_id");
         t.HasIndex(a => new { a.bkg_is_cancelled, a.bkg_is_forward_registered });
         t.HasIndex(a => new { a.CreationTime });
         t.HasIndex(a => new { a.bkg_etd });
