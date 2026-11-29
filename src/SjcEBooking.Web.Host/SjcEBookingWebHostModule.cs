@@ -135,9 +135,9 @@ namespace SjcEBooking.Web.Host
 
             if (bool.TryParse(_appConfiguration["EmailBookingImport:Enabled"], out var enabled) && enabled)
             {
-                var sourceConnection = _appConfiguration["EmailBookingImport:SourceConnectionString"];
+                var sourceConnection = _appConfiguration.GetConnectionString("Default");
                 if (string.IsNullOrWhiteSpace(sourceConnection))
-                    throw new InvalidOperationException("EmailBookingImport:SourceConnectionString is required.");
+                    throw new InvalidOperationException("ConnectionStrings:Default is required for email booking import.");
                 var intervalText = _appConfiguration["EmailBookingImport:IntervalSeconds"];
                 var interval = string.IsNullOrWhiteSpace(intervalText) ? 60 :
                     int.TryParse(intervalText, out var seconds) && seconds > 0 ? seconds :

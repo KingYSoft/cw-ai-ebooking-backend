@@ -80,9 +80,9 @@ FROM dbo.booking_extraction WHERE email_id = @emailId ORDER BY id DESC;";
 
         private SqlConnection OpenConnection()
         {
-            var connectionString = configuration["EmailBookingImport:SourceConnectionString"];
+            var connectionString = configuration.GetConnectionString("Default");
             if (string.IsNullOrWhiteSpace(connectionString))
-                throw new AppException("Email booking source connection is not configured.");
+                throw new AppException("Default database connection is not configured.");
             return new SqlConnection(connectionString);
         }
 
