@@ -44,7 +44,7 @@ namespace SjcEBooking.Web.Core
             facadeConfiguration.AppRootPath = _env.ContentRootPath;
             facadeConfiguration.IsDevelopment = _env.EnvironmentName.Equals("Development", StringComparison.OrdinalIgnoreCase);
             facadeConfiguration.AppEnvName = _env.EnvironmentName;
-            facadeConfiguration.SqlServerConnString = _appConfiguration.GetConnectionString(SjcEBookingConsts.ConnectionStringName);
+            facadeConfiguration.SqlServerConnString = SjcEBookingConsts.DefaultConnectionString;
             facadeConfiguration.MySqlConnString = _appConfiguration.GetConnectionString(SjcEBookingConsts.MySqlConnectionStringName);
 
             Configuration.Auditing.IsEnabled = true;
@@ -52,7 +52,7 @@ namespace SjcEBooking.Web.Core
             Configuration.Auditing.SaveReturnValues = true;
             Configuration.BackgroundJobs.IsJobExecutionEnabled = true;
             Configuration.MultiTenancy.IsEnabled = SjcEBookingConsts.MultiTenancyEnabled;
-            Configuration.DefaultNameOrConnectionString = _appConfiguration.GetConnectionString(SjcEBookingConsts.ConnectionStringName);
+            Configuration.DefaultNameOrConnectionString = SjcEBookingConsts.DefaultConnectionString;
             Configuration.UnitOfWork.Timeout = new TimeSpan(0, 0, 30);
 
             Configuration.Localization.Languages.Clear();

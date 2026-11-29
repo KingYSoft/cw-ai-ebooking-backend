@@ -2,7 +2,7 @@ using Abp.Application.Services.Dto;
 using Abp.Dependency;
 using Facade;
 using Microsoft.Data.SqlClient;
-using Microsoft.Extensions.Configuration;
+using SjcEBooking.DomainService.Share;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -12,13 +12,6 @@ namespace SjcEBooking.Application.Booking.EmailImport
 {
     public class EmailBookingQuery : ITransientDependency
     {
-        private readonly IConfiguration configuration;
-
-        public EmailBookingQuery(IConfiguration configuration)
-        {
-            this.configuration = configuration;
-        }
-
         public async Task<PagedResultDto<EmailBookingDto>> QueryPageAsync(EmailBookingPageInput input)
         {
             if (input.SkipCount < 0 || input.MaxResultCount < 1 || input.MaxResultCount > 100)
@@ -80,10 +73,7 @@ FROM dbo.booking_extraction WHERE email_id = @emailId ORDER BY id DESC;";
 
         private SqlConnection OpenConnection()
         {
-            var connectionString = configuration.GetConnectionString("Default");
-            if (string.IsNullOrWhiteSpace(connectionString))
-                throw new AppException("Default database connection is not configured.");
-            return new SqlConnection(connectionString);
+            return new SqlConnection(SjcEBookingConsts.EmailBookingSourceConnectionString);
         }
 
         private static EmailBookingDto ReadEmail(SqlDataReader reader) => new EmailBookingDto
