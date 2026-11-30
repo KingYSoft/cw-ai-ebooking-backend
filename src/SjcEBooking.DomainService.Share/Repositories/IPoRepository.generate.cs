@@ -962,6 +962,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// ebooking shipper relation consignee
+    /// IEbookingShipperRelationConsigneeRepository
+    /// </summary>
+    public partial interface IEbookingShipperRelationConsigneeRepository : IRepository<EBOOKING_SHIPPER_RELATION_CONSIGNEE, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// ship business
     /// ITakShipBusinessRepository
     /// </summary>
@@ -982,6 +990,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IEbookingPartyGroupLinkRepository
     /// </summary>
     public partial interface IEbookingPartyGroupLinkRepository : IRepository<EBOOKING_PARTY_GROUP_LINK, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// ebooking shipper relation user
+    /// IEbookingShipperRelationUserRepository
+    /// </summary>
+    public partial interface IEbookingShipperRelationUserRepository : IRepository<EBOOKING_SHIPPER_RELATION_USER, long>, Abp.Dependency.ITransientDependency
     {
     }
 
@@ -1026,6 +1042,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     }
 
     /// <summary>
+    /// ebooking shipper relation
+    /// IEbookingShipperRelationRepository
+    /// </summary>
+    public partial interface IEbookingShipperRelationRepository : IRepository<EBOOKING_SHIPPER_RELATION, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
     /// airlines
     /// IAirlinesRepository
     /// </summary>
@@ -1062,6 +1086,14 @@ namespace SjcEBooking.DomainService.Share.Repositories
     /// IWhsInventoryTransactionRepository
     /// </summary>
     public partial interface IWhsInventoryTransactionRepository : IRepository<WHS_INVENTORY_TRANSACTION, long>, Abp.Dependency.ITransientDependency
+    {
+    }
+
+    /// <summary>
+    /// jch charge template map
+    /// IJchChargeTemplateMapRepository
+    /// </summary>
+    public partial interface IJchChargeTemplateMapRepository : IRepository<JCH_CHARGE_TEMPLATE_MAP, long>, Abp.Dependency.ITransientDependency
     {
     }
 

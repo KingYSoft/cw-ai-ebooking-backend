@@ -1320,6 +1320,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// ebooking shipper relation consignee
+    /// EbookingShipperRelationConsigneeRepository
+    /// </summary>
+    public partial class EbookingShipperRelationConsigneeRepository : SqlServerEfCoreRepositoryBase<EBOOKING_SHIPPER_RELATION_CONSIGNEE, long>, IEbookingShipperRelationConsigneeRepository
+    {
+        public EbookingShipperRelationConsigneeRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// ship business
     /// TakShipBusinessRepository
     /// </summary>
@@ -1348,6 +1359,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class EbookingPartyGroupLinkRepository : SqlServerEfCoreRepositoryBase<EBOOKING_PARTY_GROUP_LINK, long>, IEbookingPartyGroupLinkRepository
     {
         public EbookingPartyGroupLinkRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// ebooking shipper relation user
+    /// EbookingShipperRelationUserRepository
+    /// </summary>
+    public partial class EbookingShipperRelationUserRepository : SqlServerEfCoreRepositoryBase<EBOOKING_SHIPPER_RELATION_USER, long>, IEbookingShipperRelationUserRepository
+    {
+        public EbookingShipperRelationUserRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }
@@ -1408,6 +1430,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     }
 
     /// <summary>
+    /// ebooking shipper relation
+    /// EbookingShipperRelationRepository
+    /// </summary>
+    public partial class EbookingShipperRelationRepository : SqlServerEfCoreRepositoryBase<EBOOKING_SHIPPER_RELATION, long>, IEbookingShipperRelationRepository
+    {
+        public EbookingShipperRelationRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
     /// airlines
     /// AirlinesRepository
     /// </summary>
@@ -1458,6 +1491,17 @@ namespace SjcEBooking.SqlServer.EntityFrameworkCore.Repositories
     public partial class WhsInventoryTransactionRepository : SqlServerEfCoreRepositoryBase<WHS_INVENTORY_TRANSACTION, long>, IWhsInventoryTransactionRepository
     {
         public WhsInventoryTransactionRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
+        {
+        }
+    }
+
+    /// <summary>
+    /// jch charge template map
+    /// JchChargeTemplateMapRepository
+    /// </summary>
+    public partial class JchChargeTemplateMapRepository : SqlServerEfCoreRepositoryBase<JCH_CHARGE_TEMPLATE_MAP, long>, IJchChargeTemplateMapRepository
+    {
+        public JchChargeTemplateMapRepository(IDbContextProvider<SjcEBookingSqlServerDbContext> dbContextProvider) : base(dbContextProvider)
         {
         }
     }

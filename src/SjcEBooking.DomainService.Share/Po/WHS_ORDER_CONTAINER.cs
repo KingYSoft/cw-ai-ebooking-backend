@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace SjcEBooking.DomainService.Share.Po
 {
   /// <summary>
-  /// 
+  ///
   /// </summary>
   public class WHS_ORDER_CONTAINER : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
   {

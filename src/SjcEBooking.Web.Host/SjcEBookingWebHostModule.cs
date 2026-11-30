@@ -7,6 +7,7 @@ using Facade.Core.Configuration;
 using SjcEBooking.DomainService.Folders;
 using SjcEBooking.Web.Core;
 using SjcEBooking.Web.Host.Hubs;
+using SjcEBooking.Web.Host.Schedules;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using System.IO;
@@ -131,6 +132,16 @@ namespace SjcEBooking.Web.Host
                 .WithCronSchedule("0/5 * * * * ? *")
                 .StartNow();
             });
+
+            if (bool.TryParse(_appConfiguration["EmailBookingImport:Enabled"], out var enabled) && enabled)
+            {
+                var sourceConnection = SjcEBookingConsts.EmailBookingSourceConnectionString;
+                _job.ScheduleAsync<EmailBookingSchedule>(job =>
+                    job.WithIdentity("EmailBookingSchedule").UsingJobData("SourceConnectionString", sourceConnection),
+                    trigger => trigger.WithIdentity("EmailBookingScheduleTrigger")
+                        .WithSimpleSchedule(schedule => schedule.WithIntervalInSeconds(60).RepeatForever())
+                        .StartNow());
+            }
 
             // _job.ScheduleAsync<DemoSchedule>(job =>
             // {

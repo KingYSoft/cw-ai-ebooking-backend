@@ -10,6 +10,8 @@ namespace SjcEBooking.DomainService.Share.Po
 {
     public class EBOOKING_BKG_BOOKING : BKG_BOOKING_BASE
     {
+        public long? source_email_id { get; set; }
+
         /// <summary>
         /// 关联 当前用户登入的 org_Header_pk, 用于数据隔离
         /// </summary>
@@ -31,6 +33,11 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string bkg_shipper_org_header_pk { get; set; }
+
+        /// <summary>
+        /// 1 = deactive
+        /// </summary>
+        public int bkg_is_deactive { get; set; }
     }
 }
 

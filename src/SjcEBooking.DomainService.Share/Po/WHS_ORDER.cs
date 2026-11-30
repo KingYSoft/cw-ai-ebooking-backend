@@ -265,5 +265,9 @@ namespace SjcEBooking.DomainService.Share.Po
 
         [MaxLength(1000)]
         public string wso_si_goods_desc { get; set; }
+
+        [MaxLength(200)]
+        public string wso_si_vessel_voyage { get; set; }
+        public DateTime? wso_si_laden_on_board_date { get; set; }
     }
 }

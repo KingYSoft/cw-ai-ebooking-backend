@@ -11,6 +11,11 @@ namespace SjcEBooking.Application.Booking
         {
             CreateMap<BookingSaveInput, EBOOKING_BKG_BOOKING>().ReverseMap();
             CreateMap<EBOOKING_BKG_BOOKING, BookingDetailOutput>();
+            CreateMap<EBOOKING_BKG_BOOKING, BookingOcrNewBookingOutput>()
+                .ForMember(x => x.shipper, opt => opt.Ignore())
+                .ForMember(x => x.consignee, opt => opt.Ignore())
+                .ForMember(x => x.notify_party, opt => opt.Ignore())
+                .ForMember(x => x.pac_list, opt => opt.Ignore());
             CreateMap<PAC_JOB_PACKING, PacJobPackingCreateUpdateDtoInput>();
             CreateMap<ADD_JOB_ADDRESS, AddJobAddressCreateUpdateDtoInput>();
         }

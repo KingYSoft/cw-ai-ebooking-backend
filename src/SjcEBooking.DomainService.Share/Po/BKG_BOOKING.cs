@@ -20,6 +20,17 @@ namespace SjcEBooking.DomainService.Share.Po
         /// 0 = from booking
         /// </summary>
         public int bkg_is_ebooking { get; set; }
+
+        /// <summary>
+        /// ebooking 需要 vessel
+        /// </summary>
+        [MaxLength(200)]
+        public string bkg_vessel { get; set; }
+        /// <summary>
+        /// ebooking 需要 voyage
+        /// </summary>
+        [MaxLength(200)]
+        public string bkg_voyage { get; set; }
     }
     public abstract class BKG_BOOKING_BASE : AuditedEntity<long>, IPk, ICreateUser, ILastModifyUser
     {
@@ -338,6 +349,7 @@ namespace SjcEBooking.DomainService.Share.Po
         public string bkg_agent_system_no { get; set; }
         [MaxLength(200)]
         public string bkg_receiving_agent_code { get; set; }
+
     }
 }
 

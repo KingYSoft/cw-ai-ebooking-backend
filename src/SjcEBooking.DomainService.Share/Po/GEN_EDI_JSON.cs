@@ -59,5 +59,11 @@ namespace SjcEBooking.DomainService.Share.Po
         /// </summary>
         [MaxLength(200)]
         public string from_docs_edi { get; set; }
+
+        [MaxLength(200)]
+        public string processing_status_code { get; set; }
+
+        [Column(TypeName = "ntext")]
+        public string processing_log { get; set; }
     }
 }
