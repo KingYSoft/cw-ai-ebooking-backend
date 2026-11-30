@@ -135,17 +135,11 @@ namespace SjcEBooking.Web.Host
 
             if (bool.TryParse(_appConfiguration["EmailBookingImport:Enabled"], out var enabled) && enabled)
             {
-                var sourceConnection = _appConfiguration["EmailBookingImport:SourceConnectionString"];
-                if (string.IsNullOrWhiteSpace(sourceConnection))
-                    throw new InvalidOperationException("EmailBookingImport:SourceConnectionString is required.");
-                var intervalText = _appConfiguration["EmailBookingImport:IntervalSeconds"];
-                var interval = string.IsNullOrWhiteSpace(intervalText) ? 60 :
-                    int.TryParse(intervalText, out var seconds) && seconds > 0 ? seconds :
-                    throw new InvalidOperationException("EmailBookingImport:IntervalSeconds must be positive.");
+                var sourceConnection = SjcEBookingConsts.EmailBookingSourceConnectionString;
                 _job.ScheduleAsync<EmailBookingSchedule>(job =>
                     job.WithIdentity("EmailBookingSchedule").UsingJobData("SourceConnectionString", sourceConnection),
                     trigger => trigger.WithIdentity("EmailBookingScheduleTrigger")
-                        .WithSimpleSchedule(schedule => schedule.WithIntervalInSeconds(interval).RepeatForever())
+                        .WithSimpleSchedule(schedule => schedule.WithIntervalInSeconds(60).RepeatForever())
                         .StartNow());
             }
 
