@@ -54,12 +54,14 @@ namespace SjcEBooking.Application.Booking.EmailImport
             await connection.OpenAsync();
             await using var command = connection.CreateCommand();
             command.CommandText = @"SELECT TOP (1) id, email_id, sender, subject, email_receive_date, email_size, email_content
-FROM dbo.booking_extraction WHERE email_id = @emailId ORDER BY id DESC;";
+FROM dbo.booking_extraction WHERE email_id = @emailId ORDER BY id DESC;
+SELECT id, file_name, content_type, file_ext, file_size, storage_path, is_image, ocr_used, extract_status
+FROM dbo.email_attachment WHERE email_id = @emailId ORDER BY id;";
             command.Parameters.Add("@emailId", SqlDbType.Int).Value = emailId;
             await using var reader = await command.ExecuteReaderAsync();
             if (!await reader.ReadAsync()) throw new AppException("Email not found.");
             var email = ReadEmail(reader);
-            return new EmailBookingDetailDto
+            var detail = new EmailBookingDetailDto
             {
                 id = email.id,
                 email_id = email.email_id,
@@ -69,6 +71,23 @@ FROM dbo.booking_extraction WHERE email_id = @emailId ORDER BY id DESC;";
                 email_size = email.email_size,
                 email_content = reader.IsDBNull(6) ? null : reader.GetString(6)
             };
+            await reader.NextResultAsync();
+            while (await reader.ReadAsync())
+            {
+                detail.attachments.Add(new EmailBookingAttachmentDto
+                {
+                    id = reader.GetInt32(0),
+                    file_name = reader.IsDBNull(1) ? null : reader.GetString(1),
+                    content_type = reader.IsDBNull(2) ? null : reader.GetString(2),
+                    file_ext = reader.IsDBNull(3) ? null : reader.GetString(3),
+                    file_size = reader.IsDBNull(4) ? null : reader.GetInt32(4),
+                    storage_path = reader.IsDBNull(5) ? null : reader.GetString(5),
+                    is_image = !reader.IsDBNull(6) && reader.GetBoolean(6),
+                    ocr_used = !reader.IsDBNull(7) && reader.GetBoolean(7),
+                    extract_status = reader.IsDBNull(8) ? null : reader.GetString(8)
+                });
+            }
+            return detail;
         }
 
         private SqlConnection OpenConnection()
@@ -108,5 +127,19 @@ FROM dbo.booking_extraction WHERE email_id = @emailId ORDER BY id DESC;";
     public class EmailBookingDetailDto : EmailBookingDto
     {
         public string email_content { get; set; }
+        public List<EmailBookingAttachmentDto> attachments { get; set; } = new List<EmailBookingAttachmentDto>();
+    }
+
+    public class EmailBookingAttachmentDto
+    {
+        public int id { get; set; }
+        public string file_name { get; set; }
+        public string content_type { get; set; }
+        public string file_ext { get; set; }
+        public int? file_size { get; set; }
+        public string storage_path { get; set; }
+        public bool is_image { get; set; }
+        public bool ocr_used { get; set; }
+        public string extract_status { get; set; }
     }
 }
