@@ -6,6 +6,7 @@ using SjcEBooking.DomainService.Share;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.IO;
 using System.Threading.Tasks;
 
 namespace SjcEBooking.Application.Booking.EmailImport
@@ -90,6 +91,33 @@ FROM dbo.email_attachment WHERE email_id = @emailId ORDER BY id;";
             return detail;
         }
 
+        public async Task<EmailBookingAttachmentDownloadDto> DownloadAttachmentAsync(int attachmentId)
+        {
+            if (attachmentId <= 0) throw new AppException("Invalid attachment ID.");
+
+            await using var connection = OpenConnection();
+            await connection.OpenAsync();
+            await using var command = connection.CreateCommand();
+            command.CommandText = @"SELECT file_name, content_type, storage_path
+FROM dbo.email_attachment WHERE id = @attachmentId;";
+            command.Parameters.Add("@attachmentId", SqlDbType.Int).Value = attachmentId;
+            await using var reader = await command.ExecuteReaderAsync();
+            if (!await reader.ReadAsync()) throw new AppException("Email attachment not found.");
+
+            var fileName = reader.IsDBNull(0) ? null : reader.GetString(0);
+            var contentType = reader.IsDBNull(1) ? null : reader.GetString(1);
+            var storagePath = reader.IsDBNull(2) ? null : reader.GetString(2);
+            if (string.IsNullOrWhiteSpace(storagePath) || !File.Exists(storagePath))
+                throw new AppException("Email attachment file not found.");
+
+            return new EmailBookingAttachmentDownloadDto
+            {
+                file_name = fileName,
+                content_type = contentType,
+                content = await File.ReadAllBytesAsync(storagePath)
+            };
+        }
+
         private SqlConnection OpenConnection()
         {
             return new SqlConnection(SjcEBookingConsts.EmailBookingSourceConnectionString);
@@ -141,5 +169,12 @@ FROM dbo.email_attachment WHERE email_id = @emailId ORDER BY id;";
         public bool is_image { get; set; }
         public bool ocr_used { get; set; }
         public string extract_status { get; set; }
+    }
+
+    public class EmailBookingAttachmentDownloadDto
+    {
+        public string file_name { get; set; }
+        public string content_type { get; set; }
+        public byte[] content { get; set; }
     }
 }
